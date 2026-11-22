@@ -18,6 +18,8 @@ Singleton {
 
     property bool wifi: true
     property bool ethernet: false
+    // A Wi-Fi adapter is there, its radio on or off.
+    property bool wifiDevice: true
 
     property bool wifiEnabled: false
     property bool wifiScanning: false
@@ -318,6 +320,7 @@ Singleton {
             root.wifiStatus = wifiStatus;
             root.ethernet = hasEthernet;
             root.wifi = hasWifi;
+            root.wifiDevice = lines.some(line => line.startsWith("wifi:"));
             // updateNetworkStrength's awk prints nothing when no AP is in use, so
             // its SplitParser never fires and networkStrength would keep the value
             // from the last connected AP. Clear it here instead.
@@ -503,6 +506,7 @@ Singleton {
             root.wifiStatus = kind === "wifi" ? "connected" : kind === "connecting" ? "connecting"
                 : kind === "searching" ? "disconnected" : "disabled";
             root.wifi = kind === "wifi";
+            root.wifiDevice = kind !== "none";
             root.networkStrength = kind === "wifi" ? Math.max(0, Math.min(100, parseInt(words[1] ?? "80") || 0)) : 0;
             root.networkName = kind === "wifi" ? "Simulated Wi-Fi" : kind === "ethernet" ? "Simulated cable" : "";
             return status();
