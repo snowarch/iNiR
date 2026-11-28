@@ -1112,6 +1112,7 @@
   "Tint app icons": "색조 앱 아이콘",
   "Tint tray icons": "색조 트레이 아이콘",
   "Title": "제목",
+  "Title color": "제목 색상",
   "Today": "오늘",
   "Todo Added": "할일 추가됨",
   "Toggle Bar Auto-hide": "토글 바 자동 숨기기",
@@ -2441,6 +2442,7 @@
   "Bottom bar": "하단 바",
   "Bun": "쿠션",
   "Caption": "캡션",
+  "Caption color": "캡션 색상",
   "Clam Shell": "조개껍데기",
   "Clover4 Leaf": "네잎클로버",
   "Clover8 Leaf": "여덟잎클로버",
@@ -2459,6 +2461,7 @@
   "Fan": "부채꼴",
   "Filled": "채움",
   "Footer": "하단 영역",
+  "Footer color": "바닥글 색상",
   "Ghostish": "은은한 고스트",
   "Inset": "안쪽 여백",
   "Label": "레이블",
@@ -3982,5 +3985,7 @@
   "Frosted diffusion mixed into liquid glass surfaces.": "리퀴드 글라스 표면에 섞이는 불투명 확산입니다.",
   "Lens dome": "렌즈 돔",
   "Subtle convex bulge across the centre of liquid glass.": "리퀴드 글라스 중앙의 미세한 볼록 곡면입니다.",
-  "Group": "그룹"
+  "Open wallpaper gallery": "배경화면 갤러리 열기",
+  "Preview: Done applies it": "미리 보기: 완료를 누르면 적용",
+  "Edit Desktop": "데스크톱 편집"
 }

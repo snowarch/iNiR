@@ -1112,6 +1112,7 @@
   "Tint app icons": "Biểu tượng ứng dụng Tint",
   "Tint tray icons": "Biểu tượng khay màu",
   "Title": "Tiêu đề",
+  "Title color": "Màu tiêu đề",
   "Today": "Hôm nay",
   "Todo Added": "Việc cần làm đã thêm",
   "Toggle Bar Auto-hide": "Thanh chuyển đổi Tự động ẩn",
@@ -2441,6 +2442,7 @@
   "Bottom bar": "Thanh dưới",
   "Bun": "Đệm",
   "Caption": "Chú thích",
+  "Caption color": "Màu chú thích",
   "Clam Shell": "Vỏ sò",
   "Clover4 Leaf": "Cỏ bốn lá",
   "Clover8 Leaf": "Cỏ tám lá",
@@ -2459,6 +2461,7 @@
   "Fan": "Hình quạt",
   "Filled": "Tô đầy",
   "Footer": "Chân trang",
+  "Footer color": "Màu chân trang",
   "Ghostish": "Mờ ảo",
   "Inset": "Khoảng lùi",
   "Label": "Nhãn",
@@ -3982,5 +3985,7 @@
   "Frosted diffusion mixed into liquid glass surfaces.": "Độ khuếch tán mờ hòa trộn vào bề mặt kính lỏng.",
   "Lens dome": "Độ cong thấu kính",
   "Subtle convex bulge across the centre of liquid glass.": "Độ cong lồi nhẹ ở giữa bề mặt kính lỏng.",
-  "Group": "Nhóm"
+  "Open wallpaper gallery": "Mở thư viện hình nền",
+  "Preview: Done applies it": "Xem trước: Đã xong để áp dụng",
+  "Edit Desktop": "Chỉnh sửa màn hình nền"
 }

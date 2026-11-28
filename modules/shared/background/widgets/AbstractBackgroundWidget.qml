@@ -85,7 +85,7 @@ AbstractWidget {
     readonly property string layerKey: root.stacked ? root.outputName + "::stack:" + root.stack.id : root.editInstanceKey
     readonly property int desktopPersistentZ: {
         Config.revision
-        const order = Config.getNestedValue("background.widgets.layerOrder", []) ?? []
+        const order = DesktopWidgetLayout.layerOrder
         const index = order.indexOf(root.layerKey)
         return index >= 0 ? 1000 + index : root.widgetIndex
     }

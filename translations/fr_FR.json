@@ -1112,6 +1112,7 @@
   "Tint app icons": "Icônes d'application de teinte",
   "Tint tray icons": "Icônes du bac de teinte",
   "Title": "Titre",
+  "Title color": "Couleur du titre",
   "Today": "Aujourd'hui",
   "Todo Added": "À faire ajouté",
   "Toggle Bar Auto-hide": "Masquer automatiquement la barre",
@@ -2441,6 +2442,7 @@
   "Bottom bar": "Barre inférieure",
   "Bun": "Coussin",
   "Caption": "Légende",
+  "Caption color": "Couleur de la légende",
   "Clam Shell": "Coquille",
   "Clover4 Leaf": "Trèfle à 4 feuilles",
   "Clover8 Leaf": "Trèfle à 8 feuilles",
@@ -2459,6 +2461,7 @@
   "Fan": "Éventail",
   "Filled": "Rempli",
   "Footer": "Pied de page",
+  "Footer color": "Couleur du pied",
   "Ghostish": "Éthéré",
   "Inset": "Marge intérieure",
   "Label": "Libellé",
@@ -3982,5 +3985,7 @@
   "Frosted diffusion mixed into liquid glass surfaces.": "Diffusion dépolie mêlée aux surfaces en verre liquide.",
   "Lens dome": "Dôme de lentille",
   "Subtle convex bulge across the centre of liquid glass.": "Bombement convexe subtil au centre du verre liquide.",
-  "Group": "Groupe"
+  "Open wallpaper gallery": "Ouvrir la galerie de fonds d'écran",
+  "Preview: Done applies it": "Aperçu : Terminé l’applique",
+  "Edit Desktop": "Modifier le bureau"
 }

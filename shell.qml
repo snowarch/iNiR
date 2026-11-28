@@ -1297,6 +1297,7 @@ ShellRoot {
             _transitionUsesOverlay = false
         }
         if (_transitionInProgress) return
+        if (GlobalStates.widgetEditMode) GlobalStates.setWidgetEditMode(false)
         const leave = GlobalStates.familyVerb("family", "leave")
         if (leave) leave()
 
@@ -1348,6 +1349,8 @@ ShellRoot {
         }
 
         root._familyRestartPending = true
+        // The restart helper reads config before it stops this process.
+        Config.flushWritesAndWait()
         Quickshell.execDetached([
             Quickshell.shellPath("scripts/lib/accel-run"),
             "switch-family",

@@ -1112,6 +1112,7 @@
   "Tint app icons": "Colora icone app",
   "Tint tray icons": "Colora icone barra",
   "Title": "Titolo",
+  "Title color": "Colore del titolo",
   "Today": "Oggi",
   "Todo Added": "Attività aggiunta",
   "Toggle Bar Auto-hide": "Attiva/disattiva nascondimento automatico barra",
@@ -2441,6 +2442,7 @@
   "Bottom bar": "Barra inferiore",
   "Bun": "Cuscino",
   "Caption": "Didascalia",
+  "Caption color": "Colore della didascalia",
   "Clam Shell": "Conchiglia",
   "Clover4 Leaf": "Quadrifoglio",
   "Clover8 Leaf": "Trifoglio a 8 foglie",
@@ -2459,6 +2461,7 @@
   "Fan": "Ventaglio",
   "Filled": "Pieno",
   "Footer": "Piè di pagina",
+  "Footer color": "Colore del piè di pagina",
   "Ghostish": "Etereo",
   "Inset": "Margine interno",
   "Label": "Etichetta",
@@ -3982,5 +3985,7 @@
   "Frosted diffusion mixed into liquid glass surfaces.": "Diffusione satinata miscelata nelle superfici in vetro liquido.",
   "Lens dome": "Cupola della lente",
   "Subtle convex bulge across the centre of liquid glass.": "Leggera curvatura convessa al centro del vetro liquido.",
-  "Group": "Gruppo"
+  "Open wallpaper gallery": "Apri galleria sfondi",
+  "Preview: Done applies it": "Anteprima: Fatto la applica",
+  "Edit Desktop": "Modifica scrivania"
 }

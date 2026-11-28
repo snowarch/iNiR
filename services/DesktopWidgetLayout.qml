@@ -10,7 +10,17 @@ Singleton {
 
     readonly property int layoutVersion: 1
     readonly property int rememberedSizes: 6
-    readonly property var records: Config.options?.background?.widgets?.outputOverrides ?? []
+    readonly property string recordsPath: "background.widgets.outputOverrides"
+    readonly property string layerOrderPath: "background.widgets.layerOrder"
+    readonly property string familyLayerOrdersPath: "background.widgets.familyLayerOrders"
+    readonly property var familyLayerOrders: Config.options?.background?.widgets?.familyLayerOrders ?? []
+    readonly property var layerOrder: Array.from(root.familyLayerOrders).find(entry => entry?.family === root.family)?.order
+        ?? Config.options?.background?.widgets?.layerOrder ?? []
+    readonly property string family: Config.options?.panelFamily ?? "ii"
+    readonly property var storedRecords: Config.options?.background?.widgets?.outputOverrides ?? []
+    readonly property var records: Array.from(root.storedRecords ?? [], record => root.readRecord(record))
+    readonly property var geometryKeys: ["x", "y", "placementStrategy", "sizeClass", "widgetScale", "freeWidth", "freeHeight", "locked"]
+    readonly property var outputKeys: ["layouts", "width", "height", "layoutVersion"]
 
     function _clone(value): var {
         try {
@@ -18,6 +28,91 @@ Singleton {
         } catch (error) {
             return null
         }
+    }
+
+    function fields(values, keys, include): var {
+        const result = ({})
+        for (const key of Object.keys(values ?? {}))
+            if (keys.includes(key) === include) result[key] = values[key]
+        return result
+    }
+
+    function layoutKeys(widgetKey): var {
+        // A widget with a family-owned config also keeps its per-output switch with that family's layout.
+        return root._basePath(widgetKey).startsWith("background.widgets.") ? root.geometryKeys : [...root.geometryKeys, "enable"]
+    }
+
+    function geometry(record): var {
+        const result = root.fields(record, root.outputKeys, true)
+        result.widgets = ({})
+        for (const key of Object.keys(record?.widgets ?? {})) {
+            const values = root.fields(record.widgets[key], root.layoutKeys(key), true)
+            if (Object.keys(values).length) result.widgets[key] = values
+        }
+        return result
+    }
+
+    function withGeometry(record, layout): var {
+        const result = Object.assign(root.fields(record, root.outputKeys, false), root.fields(layout, root.outputKeys, true))
+        delete result.familyLayouts
+        result.widgets = ({})
+        const widgets = record?.widgets ?? {}
+        for (const key of new Set([...Object.keys(widgets), ...Object.keys(layout.widgets ?? {})])) {
+            const values = Object.assign(root.fields(widgets[key], root.layoutKeys(key), false), layout.widgets?.[key] ?? {})
+            if (Object.keys(values).length) result.widgets[key] = values
+        }
+        return result
+    }
+
+    function readRecord(record): var {
+        return record?.familyLayouts && !root.isLockScope(record.output)
+            ? root.withGeometry(record, record.familyLayouts[root.family] ?? root.geometry(record)) : record
+    }
+
+    // Keep the legacy geometry as a seed for families that have not arranged this output yet.
+    // Snapshots only see the active family's geometry; restores cannot overwrite another family's layout.
+    function storeRecords(records): var {
+        const byOutput = new Map(Array.from(records, record => [record.output, record]))
+        const stored = new Map(Array.from(root.storedRecords ?? [], record => [record.output, record]))
+        const result = []
+        for (const output of new Set([...byOutput.keys(), ...stored.keys()])) {
+            const next = byOutput.get(output)
+            if (root.isLockScope(output)) {
+                if (next) result.push(next)
+                continue
+            }
+            const old = stored.get(output)
+            const seed = root.geometry(old)
+            const layout = root.geometry(next)
+            const families = Object.assign({}, old?.familyLayouts ?? {})
+            if (JSON.stringify(layout) !== JSON.stringify(root.geometry(root.readRecord(old))))
+                families[root.family] = layout
+            const record = root.withGeometry(next ?? { output: output }, seed)
+            if (Object.keys(families).length) record.familyLayouts = families
+            if (next || Object.keys(families).length) result.push(record)
+        }
+        return result
+    }
+
+    function restoreSnapshot(snapshot): void {
+        const updates = Object.assign({}, snapshot)
+        if (root.recordsPath in updates) updates[root.recordsPath] = root.storeRecords(updates[root.recordsPath])
+        if (!DesktopWidgetStacks.familySupportsStacks) delete updates["background.widgets.stacks"]
+        if (root.layerOrderPath in updates) {
+            const orders = Array.from(root.familyLayerOrders).filter(entry => entry?.family !== root.family)
+            orders.push({ family: root.family, order: updates[root.layerOrderPath] })
+            updates[root.familyLayerOrdersPath] = orders
+            delete updates[root.layerOrderPath]
+        }
+        Config.setNestedValues(updates)
+    }
+
+    function setLayerOrder(order): void {
+        root.restoreSnapshot({ [root.layerOrderPath]: order })
+    }
+
+    function writeRecords(records): void {
+        Config.setNestedValue(root.recordsPath, root.storeRecords(records))
     }
 
     function _outputName(value): string {
@@ -48,7 +143,7 @@ Singleton {
         const name = root._outputName(outputName)
         if (!name)
             return null
-        const list = root.records
+        const list = root.records ?? []
         for (let i = 0; i < list.length; ++i) {
             const record = list[i]
             if (root._outputName(record?.output) === name)
@@ -173,7 +268,7 @@ Singleton {
     function _normalizedRecords(): var {
         const result = []
         const byOutput = ({})
-        for (const rawRecord of root.records) {
+        for (const rawRecord of root.records ?? []) {
             const output = root._outputName(rawRecord?.output)
             if (!output)
                 continue
@@ -229,7 +324,7 @@ Singleton {
             return false
         for (const holder of Object.keys(holders))
             record.widgets[holder] = holders[holder]
-        Config.setNestedValue("background.widgets.outputOverrides", list)
+        root.writeRecords(list)
         return true
     }
 
@@ -319,7 +414,7 @@ Singleton {
         record.layoutVersion = root.layoutVersion
         record.width = outputWidth
         record.height = outputHeight
-        Config.setNestedValue("background.widgets.outputOverrides", list)
+        root.writeRecords(list)
         return true
     }
 
@@ -336,7 +431,7 @@ Singleton {
         if (Object.keys(list[index].widgets).length === 0
                 && Number(list[index].layoutVersion ?? 0) === 0)
             list.splice(index, 1)
-        Config.setNestedValue("background.widgets.outputOverrides", list)
+        root.writeRecords(list)
         return true
     }
 
@@ -367,7 +462,7 @@ Singleton {
         if (Object.keys(list[index].widgets).length === 0
                 && Number(list[index].layoutVersion ?? 0) === 0)
             list.splice(index, 1)
-        Config.setNestedValue("background.widgets.outputOverrides", list)
+        root.writeRecords(list)
         return true
     }
 
@@ -375,7 +470,7 @@ Singleton {
         const path = root._basePath(widgetKey)
         if (!path)
             return false
-        if (!enabled)
+        if (!enabled && DesktopWidgetStacks.familySupportsStacks)
             DesktopWidgetStacks.leave(root._widgetKey(widgetKey))
         Config.setNestedValue(path + ".enable", Boolean(enabled))
         root.clearEnableOverrides(widgetKey)
@@ -458,9 +553,9 @@ Singleton {
         if (!wrote)
             return false
         if (cleared)
-            updates["background.widgets.outputOverrides"] = list.filter(record => Object.keys(record.widgets).length > 0
+            updates[root.recordsPath] = list.filter(record => Object.keys(record.widgets).length > 0
                 || Number(record.layoutVersion ?? 0) > 0)
-        Config.setNestedValues(updates)
+        root.restoreSnapshot(updates)
         return true
     }
 
@@ -488,7 +583,7 @@ Singleton {
             return false
         const next = list.filter(record => Object.keys(record.widgets).length > 0
             || Number(record.layoutVersion ?? 0) > 0)
-        Config.setNestedValue("background.widgets.outputOverrides", next)
+        root.writeRecords(next)
         return true
     }
 
@@ -500,7 +595,7 @@ Singleton {
         const next = list.filter(item => item.output !== output)
         if (next.length === list.length)
             return false
-        Config.setNestedValue("background.widgets.outputOverrides", next)
+        root.writeRecords(next)
         return true
     }
 
@@ -524,7 +619,7 @@ Singleton {
     readonly property var savedOutputs: {
         const seen = new Set()
         const out = []
-        for (const record of root.records) {
+        for (const record of root.records ?? []) {
             const output = root._outputName(record?.output)
             if (!output || seen.has(output) || root.isLockScope(output))
                 continue

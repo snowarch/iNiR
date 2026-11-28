@@ -21,17 +21,32 @@ AbstractBackgroundWidget {
     readonly property bool _ornaments: root.look.ornaments
     readonly property bool centered: composition === "quote"
     readonly property real inset: root.look.cardInset * scaleFactor
+    readonly property color titleInk: root.textInk("titleColor", editorialPlate.item?.ink ?? root.widgetInk)
+    readonly property color captionInk: root.textInk("captionColor", editorialPlate.item?.accent ?? root.widgetAccentVisible)
+    readonly property color footerInk: root.textInk("footerColor", editorialPlate.item?.inkSecondary ?? root.widgetInkMuted)
+
+    function textInk(key: string, fallback: color): color {
+        const hex = String(root._readConfigKey(key) ?? "").trim()
+        return /^#[0-9a-f]{6}$/i.test(hex) ? Qt.color(hex) : fallback
+    }
+
+    // Use the family's desktop glass without replacing Editorial's free-size drawing or a Design's own print.
+    Loader {
+        id: editorialPlate
+        anchors.fill: parent
+        active: plateSource.length > 0
+        readonly property string plateSource: !root.familyFaced && root.wearsFamily && root.lookIn
+            ? Plugins.part(Plugins.active, "widgetPlate.editorial") : ""
+        onPlateSourceChanged: setSource(plateSource, { widget: root })
+        Component.onCompleted: setSource(plateSource, { widget: root })
+    }
 
     Loader {
         anchors.fill: parent
-        active: !root.familyFaced
-        sourceComponent: Item {
-            WidgetSurface {
-                visible: !root.familyFaced
-                widget: root
-                anchors.fill: parent
-                surfaceColor: root.widgetInk
-            }
+        active: !root.familyFaced && editorialPlate.status !== Loader.Ready
+        sourceComponent: WidgetSurface {
+            widget: root
+            surfaceColor: root.widgetInk
         }
     }
 
@@ -62,7 +77,7 @@ AbstractBackgroundWidget {
                         text: String(root._readConfigKey("caption") ?? "A LITTLE EVERY DAY")
                         textFormat: Text.PlainText
                         font.capitalization: Font.AllUppercase
-                        color: root.widgetAccentVisible
+                        color: root.captionInk
                         font.pixelSize: Appearance.font.pixelSize.smallest * root.scaleFactor
                         font.weight: root._globalEditorial ? root.look.labelWeight(root) : Font.DemiBold
                         font.letterSpacing: root.look.metadataTracking(root)
@@ -82,7 +97,7 @@ AbstractBackgroundWidget {
                     Layout.minimumHeight: 0
                     text: String(root._readConfigKey("title") ?? "Make room for wonder.")
                     textFormat: Text.PlainText
-                    color: root.widgetInk
+                    color: root.titleInk
                     font.family: root.centered
                         ? root.look.serifFamily
                         : (root._globalEditorial ? root.look.titleFamily(root) : Appearance.font.family.main)
@@ -109,7 +124,7 @@ AbstractBackgroundWidget {
                     Layout.fillWidth: true
                     text: String(root._readConfigKey("footer") ?? "YOUR OWN PERSPECTIVE")
                     textFormat: Text.PlainText
-                    color: root.widgetInkMuted
+                    color: root.footerInk
                     font.pixelSize: Appearance.font.pixelSize.smallest * root.scaleFactor
                     horizontalAlignment: root.centered ? Text.AlignHCenter : Text.AlignLeft
                     elide: Text.ElideRight

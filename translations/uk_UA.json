@@ -1112,6 +1112,7 @@
   "Tint app icons": "Тонування значків програм",
   "Tint tray icons": "Піктограми в області відтінків",
   "Title": "Назва",
+  "Title color": "Колір заголовка",
   "Today": "Сьогодні",
   "Todo Added": "Завдання додано",
   "Toggle Bar Auto-hide": "Перемкніть автоматичне приховування панелі",
@@ -2441,6 +2442,7 @@
   "Bottom bar": "Нижня панель",
   "Bun": "Подушка",
   "Caption": "Підпис",
+  "Caption color": "Колір підпису",
   "Clam Shell": "Мушля",
   "Clover4 Leaf": "Чотирилиста конюшина",
   "Clover8 Leaf": "Восьмилиста конюшина",
@@ -2459,6 +2461,7 @@
   "Fan": "Віяло",
   "Filled": "Заповнений",
   "Footer": "Нижня частина",
+  "Footer color": "Колір нижнього рядка",
   "Ghostish": "Примарний",
   "Inset": "Внутрішній відступ",
   "Label": "Підпис",
@@ -3982,5 +3985,7 @@
   "Frosted diffusion mixed into liquid glass surfaces.": "Матове розсіювання у поверхнях рідкого скла.",
   "Lens dome": "Опуклість лінзи",
   "Subtle convex bulge across the centre of liquid glass.": "Легка опуклість у центрі рідкого скла.",
-  "Group": "Групування"
+  "Open wallpaper gallery": "Відкрити галерею шпалер",
+  "Preview: Done applies it": "Попередній перегляд: Готово застосує",
+  "Edit Desktop": "Редагування робочого столу"
 }

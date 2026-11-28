@@ -1112,6 +1112,7 @@
   "Tint app icons": "应用图标着色",
   "Tint tray icons": "色调托盘图标",
   "Title": "标题",
+  "Title color": "标题颜色",
   "Today": "今天",
   "Todo Added": "添加待办事项",
   "Toggle Bar Auto-hide": "切换栏自动隐藏",
@@ -2441,6 +2442,7 @@
   "Bottom bar": "底部栏",
   "Bun": "软垫",
   "Caption": "说明文字",
+  "Caption color": "说明文字颜色",
   "Clam Shell": "贝壳",
   "Clover4 Leaf": "四叶草",
   "Clover8 Leaf": "八叶草",
@@ -2459,6 +2461,7 @@
   "Fan": "扇形",
   "Filled": "填充",
   "Footer": "页脚",
+  "Footer color": "页脚颜色",
   "Ghostish": "轻幽灵感",
   "Inset": "内缩",
   "Label": "标签",
@@ -3982,5 +3985,7 @@
   "Frosted diffusion mixed into liquid glass surfaces.": "混入液态玻璃表面的磨砂漫射效果。",
   "Lens dome": "透镜弧度",
   "Subtle convex bulge across the centre of liquid glass.": "液态玻璃中央的细微凸面弧度。",
-  "Group": "分组"
+  "Open wallpaper gallery": "打开壁纸库",
+  "Preview: Done applies it": "预览：点完成即应用",
+  "Edit Desktop": "编辑桌面"
 }

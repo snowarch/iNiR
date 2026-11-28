@@ -33,6 +33,9 @@ Some things are easier to change where they sit.
   background key on the widget's capsule turns its plate on and off, and it's the same setting as the Look page.
 - Waffle: **Waffle Settings › Shell Layout** places the taskbar.
 
+For the **Editorial** widget, edit the title, caption and footer in **Widget**. In iRiS, open **Look** and press
+**Choose** next to a text colour to open the colour picker. **Automatic** restores the original colour.
+
 While you drag anything (a widget, a window in the overview, a row in a Settings editor), **Esc** puts it back where
 it was and saves nothing. Long lists scroll by themselves when you hold a row near their top or bottom edge.
 

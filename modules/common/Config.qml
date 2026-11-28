@@ -31,6 +31,12 @@ Singleton {
         root.revision = (root.revision + 1) % 2147483647;
     }
 
+    function flushWritesAndWait(): void {
+        configFileView.waitForJob?.();
+        root.flushWrites();
+        configFileView.waitForJob?.();
+    }
+
     function flushWrites(): void {
         fileWriteTimer.stop();
         fileReloadTimer.stop();

@@ -1112,6 +1112,7 @@
   "Tint app icons": "アプリアイコンに淡い色付けをする",
   "Tint tray icons": "色合いトレイのアイコン",
   "Title": "タイトル",
+  "Title color": "タイトルの色",
   "Today": "今日",
   "Todo Added": "Todoを追加しました",
   "Toggle Bar Auto-hide": "トグルバーの自動非表示",
@@ -2441,6 +2442,7 @@
   "Bottom bar": "下部バー",
   "Bun": "クッション",
   "Caption": "キャプション",
+  "Caption color": "キャプションの色",
   "Clam Shell": "貝殻",
   "Clover4 Leaf": "四つ葉のクローバー",
   "Clover8 Leaf": "8 枚葉のクローバー",
@@ -2459,6 +2461,7 @@
   "Fan": "扇形",
   "Filled": "塗りつぶし",
   "Footer": "フッター",
+  "Footer color": "フッターの色",
   "Ghostish": "淡いゴースト",
   "Inset": "内側余白",
   "Label": "ラベル",
@@ -3982,5 +3985,7 @@
   "Frosted diffusion mixed into liquid glass surfaces.": "リキッドガラス表面に混ざるすりガラス拡散。",
   "Lens dome": "レンズドーム",
   "Subtle convex bulge across the centre of liquid glass.": "リキッドガラス中央のわずかな凸曲面。",
-  "Group": "グループ"
+  "Open wallpaper gallery": "壁紙ギャラリーを開く",
+  "Preview: Done applies it": "プレビュー：完了で適用",
+  "Edit Desktop": "デスクトップを編集"
 }

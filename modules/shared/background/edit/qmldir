@@ -1,3 +1,5 @@
 module qs.modules.shared.background.edit
 WidgetShelf 1.0 WidgetShelf.qml
 WidgetPortraits 1.0 WidgetPortraits.qml
+EditWallpaperStrip 1.0 EditWallpaperStrip.qml
+ScrollEdgeFade 1.0 ScrollEdgeFade.qml

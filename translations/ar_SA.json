@@ -1112,6 +1112,7 @@
   "Tint app icons": "تلوين أيقونات التطبيق",
   "Tint tray icons": "أيقونات علبة الصبغة",
   "Title": "العنوان",
+  "Title color": "لون العنوان",
   "Today": "اليوم",
   "Todo Added": "تمت إضافة تودو",
   "Toggle Bar Auto-hide": "تبديل شريط الإخفاء التلقائي",
@@ -2441,6 +2442,7 @@
   "Bottom bar": "الشريط السفلي",
   "Bun": "وسادة",
   "Caption": "تسمية توضيحية",
+  "Caption color": "لون التعليق",
   "Clam Shell": "صدفة محار",
   "Clover4 Leaf": "برسيم بأربع أوراق",
   "Clover8 Leaf": "برسيم بثماني أوراق",
@@ -2459,6 +2461,7 @@
   "Fan": "مروحة",
   "Filled": "ممتلئ",
   "Footer": "تذييل",
+  "Footer color": "لون التذييل",
   "Ghostish": "شبحي خفيف",
   "Inset": "هامش داخلي",
   "Label": "تسمية",
@@ -3982,5 +3985,7 @@
   "Frosted diffusion mixed into liquid glass surfaces.": "انتشار مصنفر ممزوج في أسطح الزجاج السائل.",
   "Lens dome": "قبة العدسة",
   "Subtle convex bulge across the centre of liquid glass.": "تحدّب لطيف في منتصف الزجاج السائل.",
-  "Group": "مجموعة"
+  "Open wallpaper gallery": "فتح معرض الخلفيات",
+  "Preview: Done applies it": "معاينة: يُطبَّق عند الضغط على تم",
+  "Edit Desktop": "تحرير سطح المكتب"
 }

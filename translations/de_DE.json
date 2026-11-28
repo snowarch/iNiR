@@ -1112,6 +1112,7 @@
   "Tint app icons": "Tönungs-App-Symbole",
   "Tint tray icons": "Symbole im Tönungsfach",
   "Title": "Titel",
+  "Title color": "Titelfarbe",
   "Today": "Heute",
   "Todo Added": "Todo hinzugefügt",
   "Toggle Bar Auto-hide": "Automatisches Ausblenden der Leiste umschalten",
@@ -2441,6 +2442,7 @@
   "Bottom bar": "Untere Leiste",
   "Bun": "Kissen",
   "Caption": "Bildunterschrift",
+  "Caption color": "Farbe der Beschriftung",
   "Clam Shell": "Muschelschale",
   "Clover4 Leaf": "Vierblättriges Kleeblatt",
   "Clover8 Leaf": "Achtblättriges Kleeblatt",
@@ -2459,6 +2461,7 @@
   "Fan": "Fächer",
   "Filled": "Gefüllt",
   "Footer": "Fußbereich",
+  "Footer color": "Farbe der Fußzeile",
   "Ghostish": "Geisterhaft",
   "Inset": "Einzug",
   "Label": "Beschriftung",
@@ -3982,5 +3985,7 @@
   "Frosted diffusion mixed into liquid glass surfaces.": "Mattierte Streuung in Flüssigglas-Oberflächen.",
   "Lens dome": "Linsenwölbung",
   "Subtle convex bulge across the centre of liquid glass.": "Subtile konvexe Wölbung in der Mitte des Flüssigglases.",
-  "Group": "Gruppe"
+  "Open wallpaper gallery": "Hintergrundgalerie öffnen",
+  "Preview: Done applies it": "Vorschau: Fertig übernimmt es",
+  "Edit Desktop": "Schreibtisch bearbeiten"
 }
