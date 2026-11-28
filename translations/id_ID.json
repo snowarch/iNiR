@@ -1112,6 +1112,7 @@
   "Tint app icons": "Warnai ikon aplikasi",
   "Tint tray icons": "Warnai ikon baki",
   "Title": "Judul",
+  "Title color": "Warna judul",
   "Today": "Hari ini",
   "Todo Added": "Tugas Ditambahkan",
   "Toggle Bar Auto-hide": "Alihkan Sembunyikan Otomatis Bilah",
@@ -2441,6 +2442,7 @@
   "Bottom bar": "Bilah bawah",
   "Bun": "Roti",
   "Caption": "Keterangan",
+  "Caption color": "Warna keterangan",
   "Clam Shell": "Cangkang kerang",
   "Clover4 Leaf": "Semanggi 4 daun",
   "Clover8 Leaf": "Semanggi 8 daun",
@@ -2459,6 +2461,7 @@
   "Fan": "Kipas",
   "Filled": "Terisi",
   "Footer": "Kaki",
+  "Footer color": "Warna teks bawah",
   "Ghostish": "Seperti hantu",
   "Inset": "Inset",
   "Label": "Label",
@@ -3982,5 +3985,7 @@
   "Frosted diffusion mixed into liquid glass surfaces.": "Difusi buram yang tercampur di permukaan kaca cair.",
   "Lens dome": "Kubah lensa",
   "Subtle convex bulge across the centre of liquid glass.": "Lengkungan cembung halus di tengah kaca cair.",
-  "Group": "Grup"
+  "Open wallpaper gallery": "Buka galeri wallpaper",
+  "Preview: Done applies it": "Pratinjau: Selesai menerapkannya",
+  "Edit Desktop": "Edit Desktop"
 }

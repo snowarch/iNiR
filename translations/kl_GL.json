@@ -1112,6 +1112,7 @@
   "Tint app icons": "App icon-it tint-gikkit",
   "Tint tray icons": "Tray icon-it tint-gikkit",
   "Title": "Qulequtaq",
+  "Title color": "Qulequttap qalipaataa",
   "Today": "Ullumikkut",
   "Todo Added": "Todo ilanngunneqarpoq",
   "Toggle Bar Auto-hide": "Bar Auto-hide toggle",
@@ -2441,6 +2442,7 @@
   "Bottom bar": "Ataani bar",
   "Bun": "Bun",
   "Caption": "Nassuiaat",
+  "Caption color": "Nassuiaatip qalipaataa",
   "Clam Shell": "Clam Shell",
   "Clover4 Leaf": "Clover4 Leaf",
   "Clover8 Leaf": "Clover8 Leaf",
@@ -2459,6 +2461,7 @@
   "Fan": "Pujortuleqattartoq",
   "Filled": "Immerneqartoq",
   "Footer": "Footer-i",
+  "Footer color": "Allassimasup ataaniittup qalipaataa",
   "Ghostish": "Anersarpalaartoq",
   "Inset": "Iluanut",
   "Label": "Taaguut",
@@ -3982,5 +3985,7 @@
   "Frosted diffusion mixed into liquid glass surfaces.": "Igalaap imerpalasup qaavani ersernerlunneq.",
   "Lens dome": "Linsip quleraa",
   "Subtle convex bulge across the centre of liquid glass.": "Igalaap imerpalasup qeqqani quleralersineq.",
-  "Group": "Gruppi"
+  "Open wallpaper gallery": "Tunuliaquttat ammakkit",
+  "Preview: Done applies it": "Takussutissaq: Naammassivoq tooruk atuutilersinniarlugu",
+  "Edit Desktop": "Desktop aaqqissoruk"
 }

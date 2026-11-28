@@ -20,8 +20,9 @@ Singleton {
     onFamilyPathsChanged: if (root.active) root.adopt()
     function trackedPaths(): var {
         // The widgets' look travels with them: a saved or factory desktop wears its material and accents too.
-        const out = ["background.widgets.outputOverrides", "background.widgets.layerOrder", "background.widgets.stacks",
+        const out = [DesktopWidgetLayout.recordsPath, DesktopWidgetLayout.layerOrderPath,
             "iris.widgets.material", "iris.widgets.tint"]
+        if (DesktopWidgetStacks.familySupportsStacks) out.push("background.widgets.stacks")
         const widgets = Config.options?.background?.widgets ?? {}
         for (const key of Object.keys(widgets)) {
             const value = widgets[key]
@@ -43,7 +44,9 @@ Singleton {
     function widgetSnapshot(): var {
         const values = {}
         for (const path of root.trackedPaths())
-            values[path] = root.plain(Config.getNestedValue(path, path.endsWith(".enable") ? false : path.startsWith("iris.") ? "" : []))
+            values[path] = root.plain(path === DesktopWidgetLayout.recordsPath ? DesktopWidgetLayout.records
+                : path === DesktopWidgetLayout.layerOrderPath ? DesktopWidgetLayout.layerOrder
+                : Config.getNestedValue(path, path.endsWith(".enable") ? false : path.startsWith("iris.") ? "" : []))
         return values
     }
     function snapshot(): var {
@@ -141,7 +144,7 @@ Singleton {
         root.dropWallpaperDraft()
         if (root.entry && JSON.stringify(root.snapshot()) !== root.entryKey) {
             root.restoring = true
-            Config.setNestedValues(root.entry)
+            DesktopWidgetLayout.restoreSnapshot(root.entry)
         }
         GlobalStates.setWidgetEditMode(false)
     }
@@ -163,7 +166,7 @@ Singleton {
         root.undoStack = root.undoStack.slice(0, -1)
         root.redoStack = root.redoStack.concat([root.snapshot()])
         root.restoring = true
-        Config.setNestedValues(previous)
+        DesktopWidgetLayout.restoreSnapshot(previous)
         root.say(Translation.tr("Undone"))
     }
     function redo(): void {
@@ -172,7 +175,7 @@ Singleton {
         root.redoStack = root.redoStack.slice(0, -1)
         root.undoStack = root.undoStack.concat([root.snapshot()])
         root.restoring = true
-        Config.setNestedValues(next)
+        DesktopWidgetLayout.restoreSnapshot(next)
         root.say(Translation.tr("Redone"))
     }
     Timer { id: noticeTimer; interval: 2400; onTriggered: root.notice = "" }

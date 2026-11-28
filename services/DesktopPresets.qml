@@ -66,7 +66,7 @@ Singleton {
         for (const path of DesktopEditHistory.trackedPaths())
             if (path.endsWith(".enable"))
                 values[path] = keys.includes(path.split(".")[2]) && !path.includes(".custom.")
-        const records = DesktopEditHistory.plain(Config.options?.background?.widgets?.outputOverrides ?? [])
+        const records = DesktopEditHistory.plain(DesktopWidgetLayout.records)
         const out = (Array.isArray(records) ? records : []).filter(record => !Quickshell.screens.some(screen => screen.name === record?.output))
         for (const screen of Quickshell.screens) {
             const old = (Array.isArray(records) ? records : []).find(record => record?.output === screen.name) ?? {}
@@ -106,7 +106,7 @@ Singleton {
     function wear(id: string): void {
         const preset = root.find(id)
         if (!preset) return
-        Config.setNestedValues(root.isFactory(id) ? root.factoryValues(preset) : preset.values)
+        DesktopWidgetLayout.restoreSnapshot(root.isFactory(id) ? root.factoryValues(preset) : preset.values)
         DesktopEditHistory.say(Translation.tr("Wearing %1").arg(preset.name))
     }
     function rename(id: string, name: string): void {

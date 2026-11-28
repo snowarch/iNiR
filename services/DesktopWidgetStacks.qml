@@ -36,6 +36,7 @@ Singleton {
     // faces draw (`faces` in `widgetDesign`: Prism in iRiS), whose pages turn in the same face (11-08: under Prism a
     // widget dropped on another was pushed aside).
     readonly property var _design: Plugins.manifests[Plugins.active]?.widgetDesign ?? ({})
+    readonly property bool familySupportsStacks: Boolean(root._design.face)
     readonly property bool live: {
         void Config.revision
         const face = root._design.face ?? ""
@@ -203,7 +204,7 @@ Singleton {
             return common[0]
         }
         const key = root.prefix + id
-        for (const record of (Config.options?.background?.widgets?.outputOverrides ?? [])) {
+        for (const record of DesktopWidgetLayout.records) {
             const size = record?.widgets?.[key]?.["sizeClass"]
             if (size !== undefined && fit(size) !== size)
                 DesktopWidgetLayout.setValue(String(record.output), key, "sizeClass", fit(size))
@@ -369,7 +370,7 @@ Singleton {
             updates["background.widgets." + key + "." + own] = "auto"
         if (Object.keys(updates).length > 0)
             Config.setNestedValues(updates)
-        for (const record of (Config.options?.background?.widgets?.outputOverrides ?? [])) {
+        for (const record of DesktopWidgetLayout.records) {
             const value = record?.widgets?.[key]?.[own]
             if (value !== undefined && value !== "auto")
                 DesktopWidgetLayout.setValue(String(record.output), key, own, "auto")

@@ -1896,7 +1896,9 @@ export_inir_cli_for_shell() {
     local cli found=""
     for cli in "${INIR_CLI:-}" "${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli/inir" \
                /usr/local/lib/inir/inir /usr/lib/inir/inir; do
-        [[ -n "$cli" && -f "$cli" && -x "$cli" ]] && { found="$cli"; break; }
+        [[ -n "$cli" && -f "$cli" && -x "$cli" ]] || continue
+        # as sdata/lib/cli-binary.sh: present is not enough, it must run here (a truncated download, a missing library)
+        "$cli" cli version >/dev/null 2>&1 && { found="$cli"; break; }
     done
     if [[ -n "$found" ]]; then export INIR_CLI="$found"; else unset INIR_CLI; fi
     local launcher="${config_dir:+$config_dir/scripts/inir}"

@@ -1112,6 +1112,7 @@
   "Tint app icons": "Tint app icons",
   "Tint tray icons": "Tint tray icons",
   "Title": "Title",
+  "Title color": "Title color",
   "Today": "Today",
   "Todo Added": "Todo Added",
   "Toggle Bar Auto-hide": "Toggle Bar Auto-hide",
@@ -2441,6 +2442,7 @@
   "Bottom bar": "Bottom bar",
   "Bun": "Bun",
   "Caption": "Caption",
+  "Caption color": "Caption color",
   "Clam Shell": "Clam Shell",
   "Clover4 Leaf": "Clover4 Leaf",
   "Clover8 Leaf": "Clover8 Leaf",
@@ -2459,6 +2461,7 @@
   "Fan": "Fan",
   "Filled": "Filled",
   "Footer": "Footer",
+  "Footer color": "Footer color",
   "Ghostish": "Ghostish",
   "Inset": "Inset",
   "Label": "Label",
@@ -3982,5 +3985,7 @@
   "Frosted diffusion mixed into liquid glass surfaces.": "Frosted diffusion mixed into liquid glass surfaces.",
   "Lens dome": "Lens dome",
   "Subtle convex bulge across the centre of liquid glass.": "Subtle convex bulge across the centre of liquid glass.",
-  "Group": "Group"
+  "Open wallpaper gallery": "Open wallpaper gallery",
+  "Preview: Done applies it": "Preview: Done applies it",
+  "Edit Desktop": "Edit Desktop"
 }

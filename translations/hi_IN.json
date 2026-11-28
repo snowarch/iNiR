@@ -1112,6 +1112,7 @@
   "Tint app icons": "टिंट ऐप आइकन",
   "Tint tray icons": "टिंट ट्रे चिह्न",
   "Title": "शीर्षक",
+  "Title color": "शीर्षक का रंग",
   "Today": "आज",
   "Todo Added": "टोडो जोड़ा गया",
   "Toggle Bar Auto-hide": "टॉगल बार ऑटो-छिपाएँ",
@@ -2441,6 +2442,7 @@
   "Bottom bar": "नीचे की bar",
   "Bun": "कुशन",
   "Caption": "कैप्शन",
+  "Caption color": "कैप्शन का रंग",
   "Clam Shell": "सीप का खोल",
   "Clover4 Leaf": "चार पत्तियों वाला क्लोवर",
   "Clover8 Leaf": "आठ पत्तियों वाला क्लोवर",
@@ -2459,6 +2461,7 @@
   "Fan": "पंखा आकार",
   "Filled": "भरा हुआ",
   "Footer": "फ़ुटर",
+  "Footer color": "पाद लेख का रंग",
   "Ghostish": "हल्का धुँधला",
   "Inset": "अंदरूनी margin",
   "Label": "लेबल",
@@ -3982,5 +3985,7 @@
   "Frosted diffusion mixed into liquid glass surfaces.": "लिक्विड ग्लास सतहों में मिला हुआ धुंधला फैलाव।",
   "Lens dome": "लेंस गुंबद",
   "Subtle convex bulge across the centre of liquid glass.": "लिक्विड ग्लास के केंद्र में हल्का उत्तल उभार।",
-  "Group": "समूह"
+  "Open wallpaper gallery": "वॉलपेपर गैलरी खोलें",
+  "Preview: Done applies it": "पूर्वावलोकन: हो गया दबाने पर लागू होगा",
+  "Edit Desktop": "डेस्कटॉप संपादित करें"
 }

@@ -49,6 +49,8 @@ Item {
         enabled: root.draggable && !dragEscape.letGo
         drag.target: root.draggable ? root : undefined
         drag.threshold: root.dragThreshold
+        // Keep the original grab point in desktop Edit Mode: Qt's smoothing discards the whole first move past the threshold.
+        drag.smoothed: !root.dragAboveContent
         cursorShape: root.draggable && drag.active ? Qt.ClosedHandCursor
             : root.draggable && root.grabCursor ? Qt.OpenHandCursor : Qt.ArrowCursor
         onPositionChanged: mouse => root.dragModifiers = mouse.modifiers

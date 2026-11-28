@@ -14,6 +14,9 @@
     "title": "Make room for wonder.",
     "caption": "A LITTLE EVERY DAY",
     "footer": "YOUR OWN PERSPECTIVE",
+    "titleColor": "",
+    "captionColor": "",
+    "footerColor": "",
     "style": "poster",
     "showAccent": true,
     "widgetScale": 100,
@@ -31,9 +34,12 @@
   "bare": true,
   "options": [
     {"key":"style","label":"Style","type":"choice","default":"poster","choices":[["poster","Poster"],["quote","Quote"],["label","Label"]]},
-    {"key":"title","label":"Title","type":"text","default":"Make room for wonder.","placeholder":"Title"},
-    {"key":"caption","label":"Caption","type":"text","default":"A LITTLE EVERY DAY","placeholder":"Caption"},
-    {"key":"footer","label":"Footer","type":"text","default":"YOUR OWN PERSPECTIVE","placeholder":"Footer"},
-    {"key":"showAccent","label":"Accents","type":"choice","default":true,"choices":[[true,"Decorative accents"],[false,"Text only"]]}
+    {"key":"title","label":"Title","type":"text","default":"Make room for wonder.","placeholder":"Title","wide":true},
+    {"key":"caption","label":"Caption","type":"text","default":"A LITTLE EVERY DAY","placeholder":"Caption","wide":true},
+    {"key":"footer","label":"Footer","type":"text","default":"YOUR OWN PERSPECTIVE","placeholder":"Footer","wide":true},
+    {"key":"showAccent","label":"Accents","type":"choice","default":true,"choices":[[true,"Decorative accents"],[false,"Text only"]]},
+    {"key":"titleColor","label":"Title color","type":"text","default":"","placeholder":"#RRGGBB","page":"look","colorPicker":true},
+    {"key":"captionColor","label":"Caption color","type":"text","default":"","placeholder":"#RRGGBB","page":"look","colorPicker":true},
+    {"key":"footerColor","label":"Footer color","type":"text","default":"","placeholder":"#RRGGBB","page":"look","colorPicker":true}
   ]
 }

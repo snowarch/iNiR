@@ -1112,6 +1112,7 @@
   "Tint app icons": "Uygulama simgelerini renklendir",
   "Tint tray icons": "Tepsi simgelerini renklendir",
   "Title": "Başlık",
+  "Title color": "Başlık rengi",
   "Today": "Bugün",
   "Todo Added": "Yapılacak Eklendi",
   "Toggle Bar Auto-hide": "Çubuk Otomatik Gizlemeyi Aç/Kapat",
@@ -2441,6 +2442,7 @@
   "Bottom bar": "Alt çubuk",
   "Bun": "Yastık",
   "Caption": "Açıklama",
+  "Caption color": "Açıklama rengi",
   "Clam Shell": "Deniz kabuğu",
   "Clover4 Leaf": "4 yapraklı yonca",
   "Clover8 Leaf": "8 yapraklı yonca",
@@ -2459,6 +2461,7 @@
   "Fan": "Yelpaze",
   "Filled": "Dolu",
   "Footer": "Alt bilgi",
+  "Footer color": "Alt bilgi rengi",
   "Ghostish": "Hayaletimsi",
   "Inset": "İç boşluk",
   "Label": "Etiket",
@@ -3982,5 +3985,7 @@
   "Frosted diffusion mixed into liquid glass surfaces.": "Sıvı cam yüzeylere karışan buzlu difüzyon.",
   "Lens dome": "Mercek bombesi",
   "Subtle convex bulge across the centre of liquid glass.": "Sıvı camın merkezinde hafif dışbükey kavis.",
-  "Group": "Grupla"
+  "Open wallpaper gallery": "Duvar kağıdı galerisini aç",
+  "Preview: Done applies it": "Önizleme: Bitti ile uygulanır",
+  "Edit Desktop": "Masaüstünü düzenle"
 }

@@ -1112,6 +1112,7 @@
   "Tint app icons": "אייקוני אפליקציות בגוון",
   "Tint tray icons": "סמלי מגש גוון",
   "Title": "כותרת",
+  "Title color": "צבע הכותרת",
   "Today": "היום",
   "Todo Added": "Todo נוסף",
   "Toggle Bar Auto-hide": "סרגל החלף הסתר אוטומטי",
@@ -2441,6 +2442,7 @@
   "Bottom bar": "סרגל תחתון",
   "Bun": "כרית",
   "Caption": "כיתוב",
+  "Caption color": "צבע הכיתוב",
   "Clam Shell": "צדפה",
   "Clover4 Leaf": "תלתן בעל 4 עלים",
   "Clover8 Leaf": "תלתן בעל 8 עלים",
@@ -2459,6 +2461,7 @@
   "Fan": "מניפה",
   "Filled": "מלא",
   "Footer": "אזור תחתון",
+  "Footer color": "צבע הכותרת התחתונה",
   "Ghostish": "רפאים עדין",
   "Inset": "שול פנימי",
   "Label": "תווית",
@@ -3982,5 +3985,7 @@
   "Frosted diffusion mixed into liquid glass surfaces.": "פיזור חלבי המשולב במשטחי הזכוכית הנוזלית.",
   "Lens dome": "קימור עדשה",
   "Subtle convex bulge across the centre of liquid glass.": "קימור קמור עדין במרכז הזכוכית הנוזלית.",
-  "Group": "קבוצה"
+  "Open wallpaper gallery": "פתח גלריית רקעים",
+  "Preview: Done applies it": "תצוגה מקדימה: הושלם מחיל אותו",
+  "Edit Desktop": "עריכת שולחן העבודה"
 }

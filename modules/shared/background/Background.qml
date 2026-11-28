@@ -35,8 +35,8 @@ Scope {
     function promoteDesktopWidgetKey(instanceKey: string): var {
         const key = String(instanceKey ?? "")
         if (key.length === 0)
-            return Config.getNestedValue("background.widgets.layerOrder", []) ?? []
-        const stored = Config.getNestedValue("background.widgets.layerOrder", []) ?? []
+            return DesktopWidgetLayout.layerOrder
+        const stored = DesktopWidgetLayout.layerOrder
         const order = []
         for (let i = 0; i < stored.length; ++i) {
             const candidate = String(stored[i] ?? "")
@@ -45,7 +45,7 @@ Scope {
                 order.push(candidate)
         }
         order.push(key)
-        Config.setNestedValue("background.widgets.layerOrder", order)
+        DesktopWidgetLayout.setLayerOrder(order)
         return order
     }
 
@@ -282,8 +282,8 @@ Scope {
                 active: GlobalStates.widgetEditMode,
                 selected: GlobalStates.selectedDesktopWidget,
                 quickControls: GlobalStates.desktopWidgetQuickControls,
-                layerOrder: Config.getNestedValue("background.widgets.layerOrder", []) ?? [],
-                outputOverrides: Config.options?.background?.widgets?.outputOverrides ?? [],
+                layerOrder: DesktopWidgetLayout.layerOrder,
+                outputOverrides: DesktopWidgetLayout.records,
                 outputs: Quickshell.screens.map(screen => ({
                     name: screen?.name ?? "",
                     width: screen?.width ?? 0,
@@ -490,7 +490,7 @@ Scope {
 
         /// Reset desktop widgets to their built-in stacking order
         function resetLayerOrder(): string {
-            Config.setNestedValue("background.widgets.layerOrder", [])
+            DesktopWidgetLayout.setLayerOrder([])
             return "widget layer order reset"
         }
 
