@@ -98,18 +98,22 @@ Item {
     Timer {
         id: watchdog
         interval: 3000
-        onTriggered: if (root.sitting.length > 0) root.giveUp()
+        onTriggered: if (root.sitting.length > 0) root.giveUp(DesktopEditStage.pictureKey)
     }
+    // Each sitting ends here and the next is asked for: the list of those still wanted changes while one sits (its
+    // picture lands, or it fails), and that change alone would leave the rest waiting.
     function release(): void {
         watchdog.stop()
         settleTimer.stop()
         nextTimer.stop()
         sitter.source = ""
         root.sitting = ""
+        if (root.running) nextTimer.restart()
     }
-    function giveUp(): void {
+    // A widget that gave no picture for this look is not tried again in it.
+    function giveUp(look: string): void {
         const next = Object.assign({}, root.failed)
-        next[root.sitting + "@" + DesktopEditStage.pictureKey] = true
+        next[root.sitting + "@" + look] = true
         root.failed = next
         root.release()
     }
@@ -122,7 +126,7 @@ Item {
         asynchronous: true
         onStatusChanged: {
             if (sitter.status === Loader.Ready) settleTimer.restart()
-            else if (sitter.status === Loader.Error) root.giveUp()
+            else if (sitter.status === Loader.Error) root.giveUp(DesktopEditStage.pictureKey)
         }
     }
     // Its face loads and its data lands a moment after it is made.
@@ -136,17 +140,21 @@ Item {
             const w = Math.round(widget?.width ?? 0)
             const h = Math.round(widget?.height ?? 0)
             if (!widget || w < 8 || h < 8 || !sitter.Window.window?.visible) {
-                root.giveUp()
+                root.giveUp(look)
                 return
             }
             const asked = widget.grabToImage(result => {
+                if (root.sitting !== key) return
+                // The look changed while it sat: this picture is of the old one, so none is kept and it sits again.
+                if (look !== DesktopEditStage.pictureKey) { root.release(); return }
                 const path = DesktopEditStage.savedPicture(key)
-                if (look !== DesktopEditStage.pictureKey || root.sitting !== key || !result.saveToFile(path)) { root.giveUp(); return }
+                if (!result.saveToFile(path)) { root.giveUp(look); return }
                 probe.path = path
+                probe.look = look
                 probe.url = "file://" + path + "?" + Date.now()
                 probe.loadImage(probe.url)
             }, Qt.size(w, h))
-            if (!asked) root.giveUp()
+            if (!asked) root.giveUp(look)
         }
     }
     // A picture with nothing in it (a visualizer with no sound) is no picture: it goes, and the card keeps its glyph.
@@ -157,6 +165,7 @@ Item {
         width: 8
         height: 8
         property string path: ""
+        property string look: ""
         property string url: ""
         onImageLoaded: probe.requestPaint()
         onPaint: {
@@ -173,11 +182,11 @@ Item {
             probe.url = ""
             if (alpha < 64) {
                 Quickshell.execDetached(["rm", "-f", probe.path])
-                root.giveUp()
+                root.giveUp(probe.look)
                 return
             }
             const next = Object.assign({}, root.made)
-            next[root.sitting + "@" + DesktopEditStage.pictureKey] = url
+            next[root.sitting + "@" + probe.look] = url
             root.made = next
             root.madeAny = true
             root.release()
