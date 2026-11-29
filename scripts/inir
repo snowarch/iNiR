@@ -4,7 +4,7 @@ set -euo pipefail
 # The inir binary (snowarch/inir-cli) is the front door when it is installed: it does
 # what it knows and hands the rest back to this file (INIR_CLI_DELEGATED set). Nothing
 # here changes without it. INIR_NO_CLI=1 skips it; a binary that cannot run is skipped too.
-# The binary starts the session itself (`run --session`, `cleanup-orphans`); one released before it hands them back.
+# The session start (`run --session`, `cleanup-orphans`) is the binary's alone: no bash path is left for it.
 if [[ -z "${INIR_CLI_DELEGATED:-}" && -z "${INIR_NO_CLI:-}" ]]; then
     for _inir_cli in "${INIR_CLI:-}" "${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli/inir" \
                      /usr/local/lib/inir/inir /usr/lib/inir/inir; do
@@ -1554,7 +1554,7 @@ check_qs_abi() {
 
     # A terminal can rebuild now. Nothing blocks the start: the shell usually runs, and a
     # session start has no terminal to rebuild in.
-    if [[ -t 0 && -t 1 && "${_session_boot:-}" != "true" ]]; then
+    if [[ -t 0 && -t 1 ]]; then
         _inir_run_quickshell_rebuild interactive && return 0
     fi
     echo "Fix: inir doctor --fix-abi" >&2
@@ -1678,32 +1678,6 @@ apply_shell_scale() {
     unset QT_SCREEN_SCALE_FACTORS 2>/dev/null || true
     unset GDK_SCALE 2>/dev/null || true
     unset GDK_DPI_SCALE 2>/dev/null || true
-}
-
-wait_for_wayland_socket() {
-    # The compositor (Niri or Umbriel) is the authority for WAYLAND_DISPLAY.  Never
-    # guess another socket from XDG_RUNTIME_DIR: nested compositors and gamescope can coexist.
-    if [[ -z "${WAYLAND_DISPLAY:-}" ]]; then
-        echo "Error: WAYLAND_DISPLAY is missing from the compositor's session environment" >&2
-        return 1
-    fi
-
-    local runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
-    local socket_path="$WAYLAND_DISPLAY"
-    [[ "$socket_path" == /* ]] || socket_path="$runtime_dir/$socket_path"
-    [[ -S "$socket_path" ]] && return 0
-
-    local max_polls=50  # 50 × 0.2s = 10 seconds max
-    local i=0
-
-    while (( i < max_polls )); do
-        [[ -S "$socket_path" ]] && return 0
-        sleep 0.2
-        (( i++ )) || true
-    done
-
-    echo "Error: the compositor's WAYLAND_DISPLAY socket did not appear: $socket_path" >&2
-    return 1
 }
 
 apply_hot_reload_policy_for_dir() {
@@ -2075,13 +2049,10 @@ resolve_config_dir() {
     # Prefer the path of an already-running instance to avoid path-identity
     # mismatches where the launcher would target a different path than the
     # running shell (e.g. dev repo vs setup-installed symlink).
-    # Skip this probe during session boot (no running instance, saves a qs subprocess).
-    if [[ "${_skip_running_detect:-}" != true ]]; then
-        local running
-        if running="$(detect_running_instance_dir)"; then
-            config_dir="$(canonicalize_path "$running")"
-            return
-        fi
+    local running
+    if running="$(detect_running_instance_dir)"; then
+        config_dir="$(canonicalize_path "$running")"
+        return
     fi
 
     local candidate
@@ -2322,148 +2293,6 @@ start_background() {
 
 kill_wrapper() {
     return 0
-}
-
-# Clean up stale Quickshell runtime entries and orphaned qs processes.
-# Called by ExecStopPost in inir.service after crashes where KillMode=process
-# only terminated the main PID, leaving child processes and runtime artifacts.
-cleanup_orphans() {
-    local qs_runtime_dir="/run/user/$(id -u)/quickshell"
-
-    [[ -d "$qs_runtime_dir" ]] || return 0
-
-    # Phase 1: Prune stale by-pid entries (PIDs that no longer exist).
-    # by-pid/PID is a symlink to by-id/INSTANCE_ID.
-    if [[ -d "$qs_runtime_dir/by-pid" ]]; then
-        for pidfile in "$qs_runtime_dir/by-pid"/*; do
-            [[ -e "$pidfile" || -L "$pidfile" ]] || continue
-            local pid
-            pid="$(basename "$pidfile")"
-            if ! kill -0 "$pid" 2>/dev/null; then
-                rm -rf "$pidfile" 2>/dev/null || true
-            fi
-        done
-    fi
-
-    # Phase 2: Prune orphaned by-id instance directories.
-    # An instance dir is orphaned if no by-pid symlink points to it.
-    if [[ -d "$qs_runtime_dir/by-id" ]]; then
-        local live_targets=()
-        # Collect targets of surviving by-pid symlinks
-        for pidfile in "$qs_runtime_dir/by-pid"/*; do
-            [[ -L "$pidfile" ]] || continue
-            local target
-            target="$(readlink -f "$pidfile" 2>/dev/null || true)"
-            [[ -n "$target" ]] && live_targets+=("$target")
-        done
-
-        for iddir in "$qs_runtime_dir/by-id"/*/; do
-            [[ -d "$iddir" ]] || continue
-            local idpath
-            idpath="$(realpath "$iddir" 2>/dev/null || true)"
-            # Keep if referenced by a live by-pid symlink
-            local is_live=false
-            for t in "${live_targets[@]}"; do
-                if [[ "$t" == "$idpath" ]]; then
-                    is_live=true
-                    break
-                fi
-            done
-            if [[ "$is_live" == false ]]; then
-                rm -rf "$iddir" 2>/dev/null || true
-            fi
-        done
-    fi
-
-    # Phase 3: Prune stale by-shell entries (dangling symlinks or empty dirs)
-    if [[ -d "$qs_runtime_dir/by-shell" ]]; then
-        for shelldir in "$qs_runtime_dir/by-shell"/*; do
-            [[ -d "$shelldir" ]] || continue
-            for entry in "$shelldir"/*; do
-                [[ -e "$entry" || -L "$entry" ]] || continue
-                # Remove dangling symlinks
-                if [[ -L "$entry" && ! -e "$entry" ]]; then
-                    rm -f "$entry" 2>/dev/null || true
-                fi
-            done
-            # Remove shelldir if empty
-            rmdir "$shelldir" 2>/dev/null || true
-        done
-    fi
-
-    # Phase 4: Kill only orphaned Quickshell processes that still belong to
-    # inir.service. A foreground `qs -p ...` or another Quickshell config is not
-    # owned by this service and must survive its ExecStopPost cleanup.
-    local alive_pids service_main_pid=""
-    if has_usable_systemd_user_manager; then
-        service_main_pid="$(systemctl --user show -p MainPID inir.service 2>/dev/null | cut -d= -f2 || true)"
-    elif command -v sv >/dev/null 2>&1; then
-        service_main_pid="$(sv status "${XDG_CONFIG_HOME:-$HOME/.config}/service/inir" 2>/dev/null | sed -n 's/.*(pid \([0-9][0-9]*\)).*/\1/p')"
-    fi
-    alive_pids="$(pgrep -x 'quickshell|qs|inir-shell' 2>/dev/null || true)"
-    if [[ -n "$alive_pids" ]]; then
-        while IFS= read -r pid; do
-            [[ -n "$pid" ]] || continue
-            [[ "$pid" == "$service_main_pid" ]] && continue
-            local qs_cgroup
-            qs_cgroup="$(cat "/proc/$pid/cgroup" 2>/dev/null || true)"
-            [[ "$qs_cgroup" == *"/inir.service"* ]] || continue
-            kill "$pid" 2>/dev/null || true
-        done <<< "$alive_pids"
-    fi
-
-    # Runit reparents helpers to PID 1, so runtime paths are the ownership boundary.
-    local _pid _cgroup _ppid _cmdline _runtime_root _owned
-    local _using_runit=false
-    is_using_runit_supervisor && _using_runit=true
-    while IFS= read -r _pid; do
-        [[ -n "$_pid" ]] || continue
-        _ppid="$(ps -o ppid= -p "$_pid" 2>/dev/null | tr -d ' ' || true)"
-        # Skip processes owned by the live service main pid or its children
-        if [[ -n "$service_main_pid" && "$service_main_pid" != "0" ]]; then
-            [[ "$_ppid" == "$service_main_pid" ]] && continue
-        fi
-
-        if [[ "$_using_runit" == true ]]; then
-            [[ "$_ppid" == "1" ]] || continue
-            _cmdline="$(tr '\0' ' ' < "/proc/$_pid/cmdline" 2>/dev/null || true)"
-            _owned=false
-            for _runtime_root in "$user_config_dir" "$system_config_dir" "$fallback_system_config_dir"; do
-                if [[ "$_cmdline" == *"$_runtime_root/scripts/daemon/keyboard_lock_state_daemon.py"* || "$_cmdline" == *"inir-accel keyboard-lock-daemon"* ]] \
-                        || { [[ "$_cmdline" == "swayidle -w "* || "$_cmdline" == *"/swayidle -w "* ]] && [[ "$_cmdline" == *"$_runtime_root/scripts/inir"* ]]; }; then
-                    _owned=true
-                    break
-                fi
-            done
-            [[ "$_owned" == true ]] || continue
-        else
-            _cgroup="$(cat /proc/$_pid/cgroup 2>/dev/null || true)"
-            [[ "$_cgroup" == *"inir.service"* ]] || continue
-        fi
-        kill "$_pid" 2>/dev/null || true
-    # qs-rs starts helpers by the name the shell gives (swayidle), Quickshell by their full path (/usr/bin/swayidle);
-    # DeviceEvents' udev monitor too, which the next shell would only reap at its start
-    done < <(pgrep -f 'keyboard_lock_state_daemon\.py|inir-accel keyboard-lock-daemon|nmcli monitor|^(/[^ ]*/)?swayidle -w|^(/[^ ]*/)?udevadm monitor --udev --subsystem-match=usb/usb_device' 2>/dev/null || true)
-
-    # Phase 6: Thumbnail generation uses a multiprocessing pool. Older runs
-    # could outlive qs because KillMode=process intentionally preserves apps
-    # launched from the shell. Limit cleanup to iNiR's own thumbnail commands
-    # inside this service cgroup; never match arbitrary Python or user jobs.
-    local _thumb_pattern='scripts/thumbnails/(thumbgen-venv\.sh|thumbgen\.py|generate-thumbnails-magick\.sh)|inir-accel thumbgen'
-    local _thumb_pids=()
-    while IFS= read -r _pid; do
-        [[ -n "$_pid" ]] || continue
-        _thumb_pids+=("$_pid")
-        kill "$_pid" 2>/dev/null || true
-    done < <(pgrep -f "$_thumb_pattern" 2>/dev/null || true)
-
-    if (( ${#_thumb_pids[@]} > 0 )); then
-        sleep 0.2
-        for _pid in "${_thumb_pids[@]}"; do
-            kill -0 "$_pid" 2>/dev/null || continue
-            kill -KILL "$_pid" 2>/dev/null || true
-        done
-    fi
 }
 
 kill_shell() {
@@ -4543,7 +4372,6 @@ case "$command_name" in
         sync_package_runtime || exit 1
         require_qs
         foreground=true
-        _session_boot=false
         while [[ $# -gt 0 ]]; do
             case "$1" in
                 -c|--config)
@@ -4559,9 +4387,9 @@ case "$command_name" in
                     shift
                     ;;
                 --session)
-                    foreground=true
-                    _session_boot=true
-                    shift
+                    # The supervised start (environment, orphans, ABI check, compositor hooks) is the binary's.
+                    echo "inir run --session needs the inir binary (docs/adr/0007-the-inir-binary-is-required.md) and none runs here: repair it with ./setup doctor" >&2
+                    exit 1
                     ;;
                 -h|--help)
                     usage
@@ -4573,30 +4401,6 @@ case "$command_name" in
                     ;;
             esac
         done
-
-        if [[ "$_session_boot" == true ]]; then
-            # ── Session boot fast path ──
-            # The service unit pre-seeds QT_SCALE_FACTOR and QT_LOGGING_RULES, so
-            # apply_shell_scale / apply_qt_logging_rules are no-ops here.
-            # Systemd manages lifecycle (Restart=on-failure) and I/O priority.
-            _skip_running_detect=true
-            resolve_config_dir
-            # Clean helpers orphaned by the previous supervised shell.
-            cleanup_orphans
-            apply_hot_reload_policy_for_dir "$config_dir"
-            check_qs_abi
-            apply_qt_runtime_env          # import Niri-owned session env if needed
-            wait_for_wayland_socket       # validate the exact Niri-owned socket
-            # Under Umbriel: iNiR's config on the first login, the person's Niri keys on every one, beside the shell.
-            if [[ -n "${UMBRIEL_SOCKET:-}" ]] && source_compositor_helper; then
-                compositor_umbriel_session_start "$config_dir/defaults/umbriel" </dev/null >/dev/null 2>&1 &
-            fi
-            # Under Rin: iNiR's keys, rules and colours, current on every login.
-            if [[ -n "${RIN_SOCKET:-}" ]] && source_compositor_helper; then
-                compositor_rin_session_start "$config_dir/defaults/rin" </dev/null >/dev/null 2>&1 &
-            fi
-            exec "$(shell_exec_bin)" -n -p "$config_dir"
-        fi
 
         # ── Normal run path (manual invocation) ──
         resolve_config_dir
@@ -4982,7 +4786,8 @@ case "$command_name" in
         run_compositor_command "$@"
         ;;
     cleanup-orphans)
-        cleanup_orphans
+        echo "inir cleanup-orphans needs the inir binary (docs/adr/0007-the-inir-binary-is-required.md) and none runs here: repair it with ./setup doctor" >&2
+        exit 1
         ;;
     doctor)
         # Doctor may run outside the graphical session; reuse the live shell environment.
