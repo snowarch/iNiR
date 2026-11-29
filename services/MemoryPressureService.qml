@@ -67,7 +67,7 @@ Singleton {
             threshold: root.deletedMappingsThreshold,
             notificationShown: root.notificationShown,
             userDismissed: root.userDismissed,
-            residentMb: root.residentMb,
+            residentMb: root.residentMb(),
             availableMb: root.availableMb,
             floorMb: root.floorMb,
             over: root.over,
@@ -137,26 +137,32 @@ Singleton {
     // gallery, Spotlight, Orbit: KeepWarm and the families' panel keeps) lets go at once. The pressure is the system's,
     // never the shell's own size: a fixed budget on the shell (480 MB until 11-28) sat under what a desktop with
     // widgets uses, so Settings was dropped at every close and rebuilt, slowly, at every open.
-    property int residentMb: 0
     property int availableMb: -1
     property int totalMb: 0
     readonly property int floorMb: Math.max(768, Math.round(root.totalMb * 0.1))
     readonly property bool over: root.availableMb >= 0 && root.availableMb < root.floorMb
-    function kib(text: string, key: string): int {
+    // A /proc field given in kB ("KEY:  N kB"), in MB.
+    function mb(text: string, key: string): int {
         return Math.round(Number(text.match(new RegExp(key + ":\\s*(\\d+)"))?.[1] ?? 0) / 1024)
+    }
+    // The shell's own size feeds only `inir memory stats`: read when asked, never polled.
+    function residentMb(): int {
+        status.reload()
+        return root.mb(status.text(), "VmRSS")
     }
     FileView {
         id: status
         path: "/proc/self/status"
-        onLoaded: root.residentMb = root.kib(status.text(), "VmRSS")
+        preload: false
+        blockAllReads: true
     }
     FileView {
         id: meminfo
         path: "/proc/meminfo"
         onLoaded: {
             const text = meminfo.text()
-            root.totalMb = root.kib(text, "MemTotal")
-            root.availableMb = root.kib(text, "MemAvailable")
+            root.totalMb = root.mb(text, "MemTotal")
+            root.availableMb = root.mb(text, "MemAvailable")
         }
     }
     Timer {
@@ -164,10 +170,7 @@ Singleton {
         running: true
         repeat: true
         triggeredOnStart: true
-        onTriggered: {
-            status.reload()
-            meminfo.reload()
-        }
+        onTriggered: meminfo.reload()
     }
 
     // ── IPC ───────────────────────────────────────────────────────────────

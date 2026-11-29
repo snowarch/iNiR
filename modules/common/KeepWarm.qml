@@ -20,13 +20,13 @@ QtObject {
         else root.release.restart()
     }
 
-    // Over budget it lets go on the next turn of the event loop, never inside the change that let it go: the item it
-    // drops is what `busy` reads.
+    // Short of memory it lets go on the next turn of the event loop, never inside the change that let it go: the item
+    // it drops is what `busy` reads.
     property Timer release: Timer {
         interval: MemoryPressureService.over ? 0 : root.keepMs
         onTriggered: root.warm = root.held
     }
-    property Connections budget: Connections {
+    property Connections pressure: Connections {
         target: MemoryPressureService
         function onOverChanged(): void { if (MemoryPressureService.over && !root.held && root.warm) root.release.restart() }
     }
