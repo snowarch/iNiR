@@ -35,6 +35,9 @@ AbstractWidget {
     property int screenHeight: root.desktop?.screen?.height ?? 0
     property int scaledScreenWidth: root.screenWidth
     property int scaledScreenHeight: root.screenHeight
+    // Read by nothing here since 3.1.2; families released before it (iRiS's lock widgets) still set it, and a family a
+    // newer base refuses to load stops the whole family. Keep it until every published family has let it go.
+    property real wallpaperScale: 1
     property string outputName: root.desktop?.screen?.name ?? ""
     readonly property string _configPath: "background.widgets." + root.configEntryName
 
