@@ -24,8 +24,9 @@ Singleton {
 	
 	// Quickshell reads Position from D-Bus only on a track or playback change or a Seeked signal and
 	// extrapolates in between. Browsers skip Seeked for some in-page seeks, so the shown time drifts
-	// until the next track. While a player plays, its real Position is read every few seconds and a
-	// drift past 1.5 s becomes an offset that positionOf() applies; nothing is ever seeked.
+	// until the next track. While a player plays, its real Position is read every few seconds: qs-rs
+	// takes it as the position itself (syncPosition); on a runtime before it, busctl reads it and a drift
+	// past 1.5 s becomes an offset that positionOf() applies. Nothing is ever seeked.
 	property var positionOffsets: ({})
 	function positionOf(player): real {
 		if (!player) return 0
@@ -243,7 +244,10 @@ Singleton {
 		repeat: true
 		running: (root.activePlayer?.isPlaying ?? false) && !(root.activePlayer?.dbusName ?? "").includes("inir")
 		onTriggered: {
-			if (positionProbe.running || !root.activePlayer) return
+			if (!root.activePlayer) return
+			// qs-rs reads Position itself (one D-Bus Get, no process); busctl stays for a runtime before it.
+			if (SystemInfo.runtimeHas(["mpris-sync-position"])) { root.activePlayer.syncPosition(); return }
+			if (positionProbe.running) return
 			positionProbe.player = root.activePlayer
 			positionProbe.running = true
 		}
