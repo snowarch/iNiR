@@ -1,7 +1,8 @@
 # shellcheck shell=bash
 # The inir binary (snowarch/inir-cli), required (docs/adr/0007): the shell runs it, scripts/inir hands over to it and
 # the Hub lives in it. Every install and update fetches the tag `cli.version` in sdata/prebuilt.json names into
-# ${XDG_DATA_HOME:-~/.local/share}/inir/cli/inir; INIR_FETCH_CLI=0 skips that (a package ships it, INIR_CLI names it),
+# ${XDG_DATA_HOME:-~/.local/share}/inir/cli/inir (INIR_CLI_DEST: another folder, as make install's PREFIX/lib/inir);
+# INIR_FETCH_CLI=0 skips that (a package ships it, INIR_CLI names it),
 # INIR_CLI_RELEASES points at another release directory (a mirror, or file:// in the bench). A failed or unverified
 # download keeps the old copy.
 
@@ -43,7 +44,7 @@ install_inir_cli_binary() {
     version="$(sed -n '/"cli"/,/}/s/.*"version": *"\([^"]*\)".*/\1/p' "$pin" | head -n1)"
   done
   base="${INIR_CLI_RELEASES:-https://github.com/snowarch/inir-cli/releases/download/v${version:-0.2.0}}"
-  local dest="${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli"
+  local dest="${INIR_CLI_DEST:-${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli}"
   local name="inir_linux_${arch}.tar.gz" tmp out rc=1 why=""
   tmp="$(mktemp -d)" || return 1
   # each step says what failed, on stderr: a quiet failure surfaced later as "could not get your families".
