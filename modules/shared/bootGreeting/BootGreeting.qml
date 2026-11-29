@@ -203,11 +203,18 @@ Scope {
                 saturation: Appearance.effectsEnabled ? 0.1 : 0
             }
 
-            // Dark scrim overlay
+            // The scheme's own surface, as thick as the wallpaper needs for the scheme's ink to read on it: a fixed dark
+            // scrim left a light scheme's dark ink grey on near black over a dark wallpaper.
             Rectangle {
                 anchors.fill: parent
-                color: Appearance.colors.colScrim
-                opacity: 0.5
+                color: Appearance.colors.colLayer0
+                opacity: {
+                    const ink = Appearance.zzzEverywhere ? Appearance.zzz.onBg : Appearance.colors.colOnLayer0
+                    const wall = Appearance.wallpaperDominantColor
+                    for (let a = 0.25; a < 0.9; a += 0.05)
+                        if (ColorUtils.contrastRatio(ink, ColorUtils.mix(Appearance.colors.colLayer0, wall, a)) >= 5) return a
+                    return 0.9
+                }
             }
 
             // Subtle vignette
