@@ -126,8 +126,8 @@ Singleton {
         if (Wallpapers.isBackdropTarget(target)) Wallpapers.cancelWallpaperPreview()
         else Wallpapers.clearWallpaperPreview()
     }
-    // Done: keeps the arrangement and applies the drafted wallpaper.
-    // A fullscreen window taking an output (a game) ends arranging, as Escape does: the mode covers what it shows.
+    // A fullscreen window coming up while arranging (a game) ends it, as Escape does: the desktop sits under it. Only
+    // the change counts: opening the mode moves to an empty workspace, so a fullscreen window already up stays behind.
     Connections {
         target: GameMode
         enabled: root.active
@@ -135,6 +135,7 @@ Singleton {
             if (GameMode.hasVisibleFullscreenWindow) GlobalStates.setWidgetEditMode(false)
         }
     }
+    // Done: keeps the arrangement and applies the drafted wallpaper.
     function finish(): void {
         root.applyWallpaperDraft()
         GlobalStates.setWidgetEditMode(false)
