@@ -3989,5 +3989,15 @@
   "Preview: Done applies it": "Предпросмотр: Готово применит",
   "Edit Desktop": "Редактирование рабочего стола",
   "Style: Crystal": "Стиль: Кристалл",
-  "Switch to Crystal style": "Переключиться на стиль «Кристалл»"
+  "Switch to Crystal style": "Переключиться на стиль «Кристалл»",
+  "Frost": "Иней",
+  "Clear glass": "Прозрачное стекло",
+  "Edge light": "Свет края",
+  "Emerald": "Изумруд",
+  "Wall thickness": "Толщина стенки",
+  "Perspective": "Перспектива",
+  "Refraction": "Преломление",
+  "Dispersion": "Дисперсия",
+  "Iridescence": "Иризация",
+  "Light angle": "Угол света"
 }
