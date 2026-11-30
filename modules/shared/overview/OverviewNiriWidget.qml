@@ -1213,6 +1213,7 @@ Item {
                             windowId: windowItem.windowId || -1
                             active: GlobalStates.overviewOpen && parent.showPreviews
                             fillMode: windowPreview.fillMode
+                            radius: windowItem.windowRadius
                         }
 
                         Rectangle {
