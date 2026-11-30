@@ -98,10 +98,18 @@ Rectangle {
     // Never expose a raw transparent hole while the wallpaper is loading or
     // unavailable. Consumers can provide a solid style base as fallback; once
     // the backdrop is ready this becomes transparent and the glass stack takes over.
-    color: root.compositorBacked || (root.useWallpaperBackdrop && root.backdropReady) ? "transparent"
+    readonly property color veilColor: root.compositorBacked && Config.family?.glassOpacity !== undefined
+        && (Appearance.globalStyle === "material" || Appearance.globalStyle === "cards")
+        ? Appearance.glassTint(root.fallbackColor, true)
+        : root.angelEverywhere && !root.forceNeutralMaterial
+        ? ColorUtils.transparentize(Appearance.colors.colLayer0Base, Appearance.angel.overlayOpacity)
+        : ColorUtils.transparentize(root.overlayColor, root.auroraTransparency)
+    color: root.compositorBacked ? root.veilColor
+        : root.useWallpaperBackdrop && root.backdropReady ? "transparent"
         : root.inirEverywhere ? root.inirColor
         : root.fallbackColor
-    
+    antialiasing: true
+
     property bool hovered: false
 
     border.width: 0
@@ -116,12 +124,18 @@ Rectangle {
     Item {
         id: backdrop
         anchors.fill: parent
-        layer.enabled: root.useWallpaperBackdrop && root.visible
+        layer.enabled: root.visible && (root.useWallpaperBackdrop
+            || (root.angelEverywhere && !root.forceNeutralMaterial))
         layer.effect: GE.OpacityMask {
             maskSource: Rectangle {
                 width: backdrop.width
                 height: backdrop.height
                 radius: root.radius
+                topLeftRadius: root.topLeftRadius
+                topRightRadius: root.topRightRadius
+                bottomLeftRadius: root.bottomLeftRadius
+                bottomRightRadius: root.bottomRightRadius
+                antialiasing: true
             }
         }
 
@@ -168,13 +182,8 @@ Rectangle {
 
         Rectangle {
             anchors.fill: parent
-            visible: root.useWallpaperBackdrop || root.compositorBacked
-            color: root.compositorBacked && Config.family?.glassOpacity !== undefined
-                && (Appearance.globalStyle === "material" || Appearance.globalStyle === "cards")
-                ? Appearance.glassTint(root.fallbackColor, true)
-                : root.angelEverywhere && !root.forceNeutralMaterial
-                ? ColorUtils.transparentize(Appearance.colors.colLayer0Base, Appearance.angel.overlayOpacity)
-                : ColorUtils.transparentize(root.overlayColor, root.auroraTransparency)
+            visible: root.useWallpaperBackdrop
+            color: root.veilColor
         }
 
         // Inset glow — light-from-above on top edge, angel only

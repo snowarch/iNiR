@@ -3,6 +3,8 @@ import QtQuick
 import QtQuick.Window
 import Quickshell
 import Quickshell.Widgets
+import Quickshell.Wayland
+import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 
@@ -91,7 +93,24 @@ Item {
     Component {
         id: popupTooltip
         PopupWindow {
+            id: tipWindow
             visible: true
+            readonly property bool nativeBlurActive: Appearance.familyNativeGlass && !!root._content?.blurSurface
+                && !Appearance.regaliaEverywhere && !(Appearance.zzzEverywhere && !Appearance.zzz.round)
+                && Appearance.useCompositorBlur("panels", Appearance.blurTopology.roundedRectangle)
+            readonly property SurfaceBlurRegion nativeBlurRegion: SurfaceBlurRegion {
+                plate: root._content?.blurSurface ?? null
+                active: tipWindow.nativeBlurActive && root._shown
+            }
+            readonly property Binding tint: Binding {
+                target: root._content
+                property: "compositorBacked"
+                when: !!root._content?.blurSurface
+                value: tipWindow.nativeBlurActive
+                restoreMode: Binding.RestoreBindingOrValue
+            }
+            BackgroundEffect.blurRegion: CompositorService.blurRegions && nativeBlurActive && root._shown
+                ? nativeBlurRegion : null
             // A property, not a child: `data` below is bound and would drop it.
             readonly property Timer showDelay: Timer {
                 interval: root._wait

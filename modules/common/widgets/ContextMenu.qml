@@ -228,12 +228,15 @@ Loader {
         color: "transparent"
 
         // Blurred by the compositor where panels are (Niri); elsewhere the plate carries the wallpaper glass.
-        readonly property bool nativeBlurActive: Appearance.useCompositorBlur("panels", Appearance.blurTopology.roundedRectangle)
-        property Region nativeBlurRegion: Region {
-            item: popupWindow.nativeBlurActive ? realContent : null
-            radius: realContent.radius
+        readonly property bool nativeBlurActive: !Appearance.regaliaEverywhere
+            && !(Appearance.zzzEverywhere && !Appearance.zzz.round)
+            && Appearance.useCompositorBlur("panels", Appearance.blurTopology.roundedRectangle)
+        property SurfaceBlurRegion nativeBlurRegion: SurfaceBlurRegion {
+            plate: realContent
+            active: popupWindow.nativeBlurActive && realContent.opacity > 0.01
         }
-        BackgroundEffect.blurRegion: CompositorService.blurRegions ? nativeBlurRegion : null
+        BackgroundEffect.blurRegion: CompositorService.blurRegions && nativeBlurActive
+            ? nativeBlurRegion : null
 
         StyledRectangularShadow {
             target: realContent
