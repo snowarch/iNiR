@@ -93,9 +93,9 @@ Rectangle {
         : (Appearance.blurBackendFor("panels", Appearance.blurTopology.unsupported) === "wallpaper"
             && root.wallpaperBackdropEnabled))
     // Cut from crystal (CrystalGlass) instead of frosted: the Crystal style's every glass surface, or any one by choice.
-    // A whole screen softened is a scrim, not a slab.
+    // A scrim over the whole screen is no slab: it says `crystal: false`. Never read this plate's size here: a menu
+    // sizes itself by its walls, and that loops.
     property bool crystal: Appearance.crystalEverywhere && !root.forceNeutralMaterial
-        && !(root.width >= root.screenWidth && root.height >= root.screenHeight)
     readonly property bool frosted: root.useWallpaperBackdrop && !root.crystal
     // A leaning slab shows more of its lower wall: its face's middle stands this far above its own.
     readonly property real faceLift: root.crystal ? Math.round(CrystalStyle.depthFor(root.width, root.height) * CrystalStyle.lean) : 0
