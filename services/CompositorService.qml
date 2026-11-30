@@ -27,6 +27,8 @@ Singleton {
     readonly property bool windowCapture: SystemInfo.runtimeHas(["toplevel-image-copy"])
         ? (niriNative || isUmbriel || isRin) && ToplevelManager.canCaptureWindows
         : niriNative && SystemInfo.runtimeHas(["niri-window-capture"])
+    // Rin draws windows into the shell's own surfaces (rin-window-view-v1, qs-rs WindowView): live, with no copy.
+    readonly property bool windowViews: isRin && SystemInfo.runtimeHas(["rin-window-view"]) && ToplevelManager.canViewWindows
     // A captured window off screen keeps drawing: Umbriel and Rin send it frames while captured.
     readonly property bool capturedWindowsDraw: isUmbriel || isRin
 
