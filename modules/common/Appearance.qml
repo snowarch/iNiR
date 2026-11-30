@@ -130,7 +130,7 @@ Singleton {
     // surfaces that publish a shape-accurate Region may use this global capability.
     readonly property bool compositorBlurActive: effectsEnabled
         && (Config.options?.performance?.compositorBlur ?? true)
-        && (CompositorService?.isNiri ?? false)
+        && (CompositorService?.blurRegions ?? false)
         && root.nativeBlurSupported
 
     // A surface must name the topology it actually publishes to Niri. This is
@@ -164,9 +164,12 @@ Singleton {
             return requested
         if (requested === "compositor")
             return compositorBlurActive && topologyExact ? "compositor" : "wallpaper"
-        // Auto is fidelity-first: only where a style wants glass. On Niri native blur is an explicit choice, never a
-        // reason to replace a style-owned wallpaper material. On Rin the compositor's glass is the material: it sees
-        // what is really behind and keeps the shape a surface publishes exactly.
+        // Families can opt into native glass on their ordinary surfaces. Other
+        // styles retain their own wallpaper material in Auto.
+        const materialGlass = Config.family?.glassOpacity !== undefined
+            && (root.globalStyle === "material" || root.globalStyle === "cards")
+        if (materialGlass && compositorBlurActive && topologyExact)
+            return "compositor"
         const wantsGlass = area === "islands" || area === "waffle" || auroraEverywhere || angelEverywhere
             || (editorialEverywhere && editorial.glassActive)
             || (zzzEverywhere && (root.styleConfig?.zzz?.glass ?? true))
@@ -177,6 +180,14 @@ Singleton {
 
     function useCompositorBlur(area: string, topology): bool {
         return blurBackendFor(area, topology) === "compositor"
+    }
+
+    // A native blur request is invisible behind an opaque plate. Keep the
+    // colour token and only thin the outer material, never the controls or text.
+    function glassTint(color: color, active: bool, opacityPercent: var): color {
+        if (!active) return color
+        const percent = Number(opacityPercent ?? Config.family?.glassOpacity ?? 72)
+        return ColorUtils.applyAlpha(color, Math.min(color.a, Math.max(0.15, Math.min(1, percent / 100))))
     }
 
     // Minimal mode: panels become transparent, no backgrounds, reduced visual weight
