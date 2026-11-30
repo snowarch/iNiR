@@ -29,7 +29,7 @@ Each part is its own repository and reaches your machine prebuilt; nothing compi
 
 ## The base and the plugins
 
-- **Material (ii)**: the default. Bar on an edge, sidebars, overview, nine global styles.
+- **Material (ii)**: the default. Bar on an edge, sidebars, overview, ten global styles.
 - **Waffle**: Windows 11 layouts, with a taskbar at the bottom.
 - **iRiS**: one Island that sits on any edge or becomes a full-width bar, plus a Dock.
 
