@@ -4000,5 +4000,7 @@
   "Switch to Liquid style": "リキッドスタイルに切り替え",
   "Drop": "ドロップ",
   "How soft what is behind looks": "背後の見え方の柔らかさ",
-  "How far the edge bends the wallpaper behind it.": "縁が背後の壁紙を曲げる度合い。"
+  "How far the edge bends the wallpaper behind it.": "縁が背後の壁紙を曲げる度合い。",
+  "Reset to default": "既定値に戻す",
+  "Reset to default: %1": "既定値に戻す：%1"
 }

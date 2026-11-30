@@ -4000,5 +4000,7 @@
   "Switch to Liquid style": "Переключиться на стиль «Жидкий»",
   "Drop": "Перетащить",
   "How soft what is behind looks": "Насколько мягким выглядит то, что позади",
-  "How far the edge bends the wallpaper behind it.": "Насколько край преломляет обои за ним."
+  "How far the edge bends the wallpaper behind it.": "Насколько край преломляет обои за ним.",
+  "Reset to default": "Восстановить значение по умолчанию",
+  "Reset to default: %1": "Восстановить значение по умолчанию: %1"
 }

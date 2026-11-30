@@ -4000,5 +4000,7 @@
   "Switch to Liquid style": "Sıvı stiline geç",
   "Drop": "Bırak",
   "How soft what is behind looks": "Arkadakinin ne kadar yumuşak göründüğü",
-  "How far the edge bends the wallpaper behind it.": "Kenarın arkasındaki duvar kâğıdını ne kadar büktüğü."
+  "How far the edge bends the wallpaper behind it.": "Kenarın arkasındaki duvar kâğıdını ne kadar büktüğü.",
+  "Reset to default": "Varsayılana sıfırla",
+  "Reset to default: %1": "Varsayılana sıfırla: %1"
 }

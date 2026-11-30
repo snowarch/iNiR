@@ -148,6 +148,8 @@ OrganicAudioMotion 1.0 OrganicAudioMotion.qml
 OrganicScreenEdge 1.0 OrganicScreenEdge.qml
 singleton OrganicIdleClock 1.0 OrganicIdleClock.qml
 NotificationStatusButton 1.0 NotificationStatusButton.qml
+SettingDefault 1.0 SettingDefault.qml
+SettingResetMark 1.0 SettingResetMark.qml
 SettingsNativeDialogGuard 1.0 SettingsNativeDialogGuard.qml
 LiveWindowCapture 1.0 LiveWindowCapture.qml
 LiveWindowCaptureView 1.0 LiveWindowCaptureView.qml

@@ -22,6 +22,27 @@ TextField {
     Material.containerStyle: Appearance.regaliaEverywhere ? Material.Filled : Material.Outlined
     renderType: Text.QtRendering
 
+    // The option it edits: while it differs from the factory text, a mark at its end puts it back.
+    property var setting: ""
+    readonly property SettingDefault factoryState: SettingDefault {
+        setting: root.setting
+        describe: value => typeof value === "string" && value.length < 48 ? value : ""
+    }
+    Binding {
+        target: root
+        property: "rightPadding"
+        value: resetMark.width + 16
+        when: resetMark.shown
+    }
+    SettingResetMark {
+        id: resetMark
+        z: 2
+        anchors.right: parent.right
+        anchors.rightMargin: 8
+        anchors.verticalCenter: parent.verticalCenter
+        states: [root.factoryState]
+    }
+
     // Settings search integration
     property bool enableSettingsSearch: true
     property int settingsSearchOptionId: -1

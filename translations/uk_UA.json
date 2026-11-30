@@ -4000,5 +4000,7 @@
   "Switch to Liquid style": "Перейти на стиль «Рідкий»",
   "Drop": "Відпустити",
   "How soft what is behind looks": "Наскільки м’яким виглядає те, що позаду",
-  "How far the edge bends the wallpaper behind it.": "Наскільки край заломлює шпалери за ним."
+  "How far the edge bends the wallpaper behind it.": "Наскільки край заломлює шпалери за ним.",
+  "Reset to default": "Відновити типове значення",
+  "Reset to default: %1": "Відновити типове значення: %1"
 }
