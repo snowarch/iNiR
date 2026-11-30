@@ -9,6 +9,10 @@ import Quickshell
 StyledListView { // Scrollable window
     id: root
     property bool popup: false
+    property bool nativeBlurActive: false
+    readonly property var blurItems: nativeBlurActive
+        ? Array.from(contentItem?.children ?? []).filter(child => child.blurSurface && child.visible && child.opacity > 0.01)
+            .map(child => child.blurSurface) : []
     // History-only filter; popups are never filtered.
     property string filterQuery: ""
 
@@ -65,6 +69,7 @@ StyledListView { // Scrollable window
         required property int index
         required property var modelData
         popup: root.popup
+        nativeBlurActive: root.nativeBlurActive
         anchors.left: parent?.left
         anchors.right: parent?.right
         notificationGroup: popup ?
