@@ -1634,7 +1634,7 @@ run_backup() {
         snapshot_id=$(create_snapshot "manual" "Manual backup via setup TUI" "$current_commit")
 
         if [[ -n "$snapshot_id" ]]; then
-            tui_alert "success" "Snapshot created" "ID: $snapshot_id\nVersion: $current_ver ($current_commit)\nRestore with: ./setup rollback"
+            tui_alert "success" "Snapshot created" "ID: $snapshot_id\nVersion: $current_ver ($current_commit)\nRestore with: inir rollback"
         else
             tui_error "Failed to create snapshot; see why with: ./setup doctor"
         fi
@@ -1732,7 +1732,7 @@ show_install_completion() {
     tui_section_start "After that"
     tui_list_item "Super+/ lists every shortcut, Super+, opens Settings"
     tui_list_item "Something off? inir doctor, then inir logs"
-    tui_list_item "Regret it? ./setup rollback"
+    tui_list_item "Regret it? inir rollback"
     tui_section_end
 
     if [[ "${IS_UPDATE}" != "true" || ${#INIR_REBOOT_REASONS[@]} -gt 0 ]]; then
@@ -1753,7 +1753,7 @@ show_update_completion() {
     tui_section_start "If something looks off"
     tui_list_item "Verify the result: inir status"
     tui_list_item "Run diagnostics: inir doctor"
-    tui_list_item "Undo this update: ./setup rollback"
+    tui_list_item "Undo this update: inir rollback"
     tui_section_end
 }
 
@@ -2512,8 +2512,8 @@ run_update() {
         tracked_branch="$(get_update_tracking_branch 2>/dev/null || echo "main")"
         if [[ "$current_branch" == "HEAD" ]]; then
             tui_warn "Detached HEAD checkout. Updates will track origin/${tracked_branch}."
-        elif [[ "$current_branch" != "main" && "$current_branch" != "master" && "$current_branch" != "unknown" ]]; then
-            tui_warn "On branch '$current_branch' (non-release). Updates will track this branch."
+        elif [[ "$current_branch" != "main" && "$current_branch" != "master" && "$current_branch" != "prerelease" && "$current_branch" != "unknown" ]]; then
+            tui_warn "On branch '$current_branch', neither stable (main) nor prerelease. Updates will track this branch."
         else
             tui_info "Branch: $tracked_branch"
         fi

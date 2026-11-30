@@ -573,8 +573,8 @@ check_repo_checkout_state() {
         doctor_pass "Repo remote check unavailable in this context"
     fi
 
-    if [[ "$branch" != "main" && "$branch" != "master" ]]; then
-        tui_warn "Tracking non-release branch: ${branch}"
+    if [[ "$branch" != "main" && "$branch" != "master" && "$branch" != "prerelease" ]]; then
+        tui_warn "Tracking neither stable nor prerelease: ${branch}"
     fi
 }
 
