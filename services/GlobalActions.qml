@@ -369,13 +369,13 @@ Singleton {
             execute: () => { root.applyGlobalStyle("aurora") }
         },
         {
-            id: "style-crystal",
-            name: Translation.tr("Style: Crystal"),
-            description: Translation.tr("Switch to Crystal style"),
+            id: "style-liquid",
+            name: Translation.tr("Style: Liquid"),
+            description: Translation.tr("Switch to Liquid style"),
             icon: "diamond",
             category: "appearance",
-            keywords: ["style", "crystal", "theme", "glass", "refraction", "prism"],
-            execute: () => { root.applyGlobalStyle("crystal") }
+            keywords: ["style", "liquid", "theme", "glass", "refraction", "lens"],
+            execute: () => { root.applyGlobalStyle("liquid") }
         },
         {
             id: "style-inir",

@@ -48,11 +48,11 @@ Rectangle {
     // The wallpaper behind the plate, frosted. Half size: nobody sees it through this blur, and the blur radius is in
     // source pixels, so it's halved too.
     property bool glass: false
-    // That glass cut from crystal: its tint, colour and alpha.
-    property bool crystal: false
-    property color crystalTint: root.baseFill
-    property real crystalOpacity: CrystalStyle.tint
-    readonly property bool frosted: root.glass && !root.crystal && !root.compositorGlass && root.visible
+    // That glass as a lens: its tint, colour and alpha.
+    property bool liquid: false
+    property color liquidTint: root.baseFill
+    property real liquidOpacity: LiquidStyle.tint
+    readonly property bool frosted: root.glass && !root.liquid && !root.compositorGlass && root.visible
     property real glassSaturation: 0.15
     // The widget's Blur strength scales what the family's style blurs by; the radius grows past 100 %.
     property real glassBlur: 0.8
@@ -92,7 +92,7 @@ Rectangle {
     // On Rin, desktop widgets sit above the Background wallpaper layer so Rin's GPU blur /
     // Liquid Glass blurs and refracts natively with zero per-widget Qt blur FBOs.
     readonly property var _host: QsWindow.window ?? root.QsWindow?.window ?? null
-    readonly property bool compositorGlass: root.glass && !(root.crystal && CrystalStyle.refracts) && root.visible && Boolean(root._host?.compositorWidgetGlass)
+    readonly property bool compositorGlass: root.glass && !(root.liquid && LiquidStyle.refracts) && root.visible && Boolean(root._host?.compositorWidgetGlass)
     readonly property string _blurKey: "plate:" + String(root.surface?.widget?.configEntryName ?? "") + "@" + String(root)
     function _syncCompositorBlur(): void {
         const win = root._host
@@ -216,13 +216,13 @@ Rectangle {
         }
     }
 
-    // Crystal bends the same layer, so what its walls show is what is really beside them.
+    // The lens bends the same layer, so what its rim shows is what is really beside it.
     Loader {
         anchors.fill: parent
-        active: root.glass && root.crystal && root.visible && root.surface.powerActive
+        active: root.glass && root.liquid && root.visible && root.surface.powerActive
         sourceComponent: Item {
-            id: slab
-            readonly property real reach: Math.round(1.2 * glass.blur + 2.6 * glass.depth * glass.refraction + 8)
+            id: lens
+            readonly property real reach: Math.round(glass.blur + glass.depth * Math.min(1, 0.5 * Math.min(root.width, root.height) / glass.bevel) * 0.6 * (1 + glass.dispersion) + 8)
             Loader {
                 id: scene
                 active: root._layer !== null && !root.compositorGlass
@@ -235,11 +235,11 @@ Rectangle {
                     }
                     readonly property real scale: glass.blur < 8 ? 1 : 0.5
                     visible: false
-                    width: root.width + slab.reach * 2
-                    height: root.height + slab.reach * 2
+                    width: root.width + lens.reach * 2
+                    height: root.height + lens.reach * 2
                     sourceItem: root._layer
                     live: Boolean(root.surface.widget?._shelfMoving)
-                    sourceRect: Qt.rect(at.x - slab.reach, at.y - slab.reach, width, height)
+                    sourceRect: Qt.rect(at.x - lens.reach, at.y - lens.reach, width, height)
                     textureSize: Qt.size(Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale)))
                     mipmap: true
                     smooth: true
@@ -248,21 +248,21 @@ Rectangle {
                     onAtChanged: scheduleUpdate()
                 }
             }
-            CrystalGlass {
+            LiquidGlass {
                 id: glass
                 anchors.fill: parent
                 radius: root.radius
                 backdrop: scene.item
-                screenX: scene.item ? slab.reach : root.surface.screenX
-                screenY: scene.item ? slab.reach : root.surface.screenY
+                screenX: scene.item ? lens.reach : root.surface.screenX
+                screenY: scene.item ? lens.reach : root.surface.screenY
                 screenWidth: scene.item ? scene.item.width : root.surface.screenWidth
                 screenHeight: scene.item ? scene.item.height : root.surface.screenHeight
                 compositorBacked: root.compositorGlass
                 // Widgets pick their ink for the glass they stand on, not for the scheme's own tone.
-                pressed: false
-                blur: Math.min(64, CrystalStyle.blur * (root.surface.widget?.blurStrength ?? 1))
-                tint: root.crystalTint
-                tintOpacity: root.crystalOpacity
+                readable: false
+                blur: Math.min(64, LiquidStyle.blur * (root.surface.widget?.blurStrength ?? 1))
+                tint: root.liquidTint
+                tintOpacity: root.liquidOpacity
             }
         }
     }

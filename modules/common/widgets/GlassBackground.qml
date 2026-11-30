@@ -92,14 +92,11 @@ Rectangle {
         ? Appearance.effectsEnabled
         : (Appearance.blurBackendFor("panels", Appearance.blurTopology.unsupported) === "wallpaper"
             && root.wallpaperBackdropEnabled))
-    // Cut from crystal (CrystalGlass) instead of frosted: the Crystal style's every glass surface, or any one by choice.
-    // A scrim over the whole screen is no slab: it says `crystal: false`. Never read this plate's size here: a menu
-    // sizes itself by its walls, and that loops.
-    property bool crystal: Appearance.crystalEverywhere && !root.forceNeutralMaterial
-    readonly property bool frosted: root.useWallpaperBackdrop && !root.crystal
-    // A leaning slab shows more of its lower wall: its face's middle stands this far above its own.
-    readonly property real faceLift: root.crystal ? Math.round(CrystalStyle.depthFor(root.width, root.height) * CrystalStyle.lean) : 0
-    readonly property bool backdropReady: !root.useWallpaperBackdrop || root.crystal
+    // A lens (LiquidGlass) instead of frost: the Liquid style's every glass surface, or any one by choice.
+    // A scrim over the whole screen is no lens: it says `liquid: false`.
+    property bool liquid: Appearance.liquidEverywhere && !root.forceNeutralMaterial
+    readonly property bool frosted: root.useWallpaperBackdrop && !root.liquid
+    readonly property bool backdropReady: !root.useWallpaperBackdrop || root.liquid
         || blurredWallpaper.status === Image.Ready
     
     // Never expose a raw transparent hole while the wallpaper is loading or
@@ -111,7 +108,7 @@ Rectangle {
         : root.angelEverywhere && !root.forceNeutralMaterial
         ? ColorUtils.transparentize(Appearance.colors.colLayer0Base, Appearance.angel.overlayOpacity)
         : ColorUtils.transparentize(root.overlayColor, root.auroraTransparency)
-    color: root.compositorBacked ? (root.crystal ? "transparent" : root.veilColor)
+    color: root.compositorBacked ? (root.liquid ? "transparent" : root.veilColor)
         : root.useWallpaperBackdrop && root.backdropReady ? "transparent"
         : root.inirEverywhere ? root.inirColor
         : root.fallbackColor
@@ -206,8 +203,8 @@ Rectangle {
 
     Loader {
         anchors.fill: parent
-        active: root.crystal && (root.useWallpaperBackdrop || root.compositorBacked)
-        sourceComponent: CrystalGlass {
+        active: root.liquid && (root.useWallpaperBackdrop || root.compositorBacked)
+        sourceComponent: LiquidGlass {
             topLeftRadius: root.topLeftRadius
             topRightRadius: root.topRightRadius
             bottomRightRadius: root.bottomRightRadius
