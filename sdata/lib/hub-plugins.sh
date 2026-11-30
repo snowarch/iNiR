@@ -6,8 +6,9 @@
 _hub() {
     local cli="${INIR_CLI:-${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli/inir}"
     [[ -x "$cli" ]] || return 127
-    # the running shell is the old one until the restart: nothing to tell it yet
-    INIR_HUB_FROM_SHELL=1 "$cli" hub "$@"
+    # the running shell is the old one until the restart: nothing to tell it yet. The checkout's branch picks the
+    # catalogue (prerelease reads the hub's prerelease too), and a fresh install has recorded none yet.
+    INIR_HUB_FROM_SHELL=1 INIR_REPO_ROOT="${REPO_ROOT:-}" "$cli" hub "$@"
 }
 
 # Why a hub call failed, in the inir command's own words, on stderr: "tries again once online" alone left a tester

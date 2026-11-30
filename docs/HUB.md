@@ -75,6 +75,10 @@ have it, its page says why and **Remove** takes it off. **Report** on any item's
 
 The official catalogue is always read. To add another, use **Sources** at the bottom of the Hub page and paste the address of an `index.json`, or a folder that has one. If two sources list the same item, the first one wins.
 
+On iNiR's `main` the Hub is the published catalogue. A checkout on `prerelease` also reads the hub's `prerelease`, so
+`inir update` brings the newest families, Designs and widgets with the newest base. Going back to `main` takes the
+published ones again.
+
 The catalogue refreshes about every six hours. Offline, the Hub shows the last list it got.
 
 ## Make something
