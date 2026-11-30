@@ -236,7 +236,7 @@ MouseArea { // Notification group area
         Image {
             id: notifBlurredWallpaper
             anchors.fill: parent
-            visible: root.popup && Appearance.auroraEverywhere && !Appearance.inirEverywhere
+            visible: root.popup && Appearance.auroraEverywhere && !Appearance.crystalEverywhere && !Appearance.inirEverywhere
             source: visible ? Wallpapers.effectiveWallpaperUrl : ""
             fillMode: Image.PreserveAspectCrop
             cache: true
@@ -244,7 +244,7 @@ MouseArea { // Notification group area
             sourceSize.height: 270
             asynchronous: true
 
-            layer.enabled: Appearance.effectsEnabled && Appearance.auroraEverywhere && !Appearance.inirEverywhere
+            layer.enabled: Appearance.effectsEnabled && visible
             layer.effect: MultiEffect {
                 source: notifBlurredWallpaper
                 anchors.fill: source
@@ -261,10 +261,21 @@ MouseArea { // Notification group area
             }
         }
 
+        Loader {
+            anchors.fill: parent
+            active: root.popup && Appearance.crystalEverywhere && Appearance.effectsEnabled
+            sourceComponent: GlassBackground {
+                radius: background.radius
+                followWindow: true
+                fallbackColor: "transparent"
+                auroraTransparency: Appearance.aurora.popupTransparentize
+            }
+        }
+
         // Glass tint overlay
         Rectangle {
             anchors.fill: parent
-            visible: root.popup && Appearance.auroraEverywhere && !Appearance.inirEverywhere
+            visible: root.popup && Appearance.auroraEverywhere && !Appearance.crystalEverywhere && !Appearance.inirEverywhere
             color: Appearance.angelEverywhere
                 ? ColorUtils.transparentize(Appearance.colors.colLayer0Base, Appearance.angel.overlayOpacity)
                 : ColorUtils.transparentize(Appearance.colors.colLayer0Base, Appearance.aurora.popupTransparentize)

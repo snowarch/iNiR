@@ -62,7 +62,11 @@ Singleton {
         : 0
 
     // Global style - centralized style detection (reactive bindings)
-    readonly property string globalStyle: root.styleConfig?.globalStyle ?? "material"
+    // The style as chosen, and the one surfaces are drawn as: Crystal is aurora cut from another glass, so everything
+    // that asks for aurora's layers gets them and only the glass itself asks for crystalEverywhere.
+    readonly property string styleId: root.styleConfig?.globalStyle ?? "material"
+    readonly property string globalStyle: root.styleId === "crystal" ? "aurora" : root.styleId
+    readonly property bool crystalEverywhere: root.styleId === "crystal"
     // Material's island skin (islands bar, island dock and sidebars, search, desktop plates): shared surfaces take it
     // from here, never from the config.
     readonly property var island: root.styleConfig?.island ?? null
@@ -158,6 +162,10 @@ Singleton {
             return "off"
         const performance = Config.options?.performance ?? ({})
         const override = performance.blurAreas?.[area] ?? "inherit"
+        // Only the wallpaper can be bent: Crystal refracts it, unless its recipe or the area asks for the compositor's blur.
+        const crystal = root.crystalEverywhere && area !== "islands"
+        if (crystal && override === "inherit" && performance.blurBackend !== "off")
+            return !CrystalStyle.refracts && compositorBlurActive && root.blurTopologyExact(topology) ? "compositor" : "wallpaper"
         const requested = override !== "inherit" ? override : (performance.blurBackend ?? "auto")
         const topologyExact = root.blurTopologyExact(topology)
         if (requested === "off" || requested === "wallpaper")
@@ -1040,7 +1048,13 @@ Singleton {
         // Transparency levels — read from Config with revision dependency for live reactivity
         // Config.revision forces re-evaluation when setNestedValue writes (JS bracket notation
         // on nested JsonObjects doesn't trigger QML property notifications)
-        readonly property var _cfg: { Config.revision; return root.styleConfig?.aurora?.transparency ?? null }
+        // Crystal's layers come from its own tint: the glass carries the panel, so what lies on it stays sheer.
+        readonly property var _crystal: {
+            const tint = CrystalStyle.tint
+            return { overlay: 1 - tint, subSurface: 0.5 + 0.4 * (1 - tint), popup: 1 - Math.min(0.92, tint + 0.08),
+                tooltip: 1 - Math.min(0.94, tint + 0.2), layer: 0.4 + 0.4 * (1 - tint) }
+        }
+        readonly property var _cfg: { Config.revision; return root.crystalEverywhere ? _crystal : (root.styleConfig?.aurora?.transparency ?? null) }
         readonly property real overlayTransparentize: (_cfg?.overlay ?? 0.30) * _lightFactor
         // Over Niri's own blur the tint is the one glass lays over its wallpaper copy, so both backends read alike.
         readonly property real compositorOverlayTransparentize: overlayTransparentize
@@ -1057,7 +1071,7 @@ Singleton {
         readonly property bool _tonedBackdrop: root.auroraEverywhere && root.effectsEnabled
         readonly property real backdropContrast: _tonedBackdrop ? (root._auroraLightMode ? -0.45 : -0.4) : 0
         readonly property real backdropBrightness: _tonedBackdrop ? (root._auroraLightMode ? 0.2 : -0.15) : 0
-        readonly property real wallpaperColor: { Config.revision; return Math.max(0, Math.min(1, root.styleConfig?.aurora?.wallpaperColor ?? 0.55)) }
+        readonly property real wallpaperColor: { Config.revision; return root.crystalEverywhere ? 0.85 : Math.max(0, Math.min(1, root.styleConfig?.aurora?.wallpaperColor ?? 0.55)) }
         readonly property real backdropSaturation: wallpaperColor / (1 + backdropContrast) - 1
         // The darkest the pressed backdrop gets (black under it).
         readonly property real backdropFloor: Math.max(0, -0.5 * backdropContrast + backdropBrightness)

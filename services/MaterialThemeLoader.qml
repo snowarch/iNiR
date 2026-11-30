@@ -401,7 +401,7 @@ Singleton {
     // wasted work — only the surface ramp the overlay writes has to catch up.
     Connections {
         target: Appearance
-        function onGlobalStyleChanged() {
+        function onStyleIdChanged() {
             root._log("[MaterialThemeLoader] globalStyle changed, re-applying external theming")
             root.requestExternalApply()
         }

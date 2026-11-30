@@ -92,7 +92,14 @@ Rectangle {
         ? Appearance.effectsEnabled
         : (Appearance.blurBackendFor("panels", Appearance.blurTopology.unsupported) === "wallpaper"
             && root.wallpaperBackdropEnabled))
-    readonly property bool backdropReady: !root.useWallpaperBackdrop
+    // Cut from crystal (CrystalGlass) instead of frosted: the Crystal style's every glass surface, or any one by choice.
+    // A whole screen softened is a scrim, not a slab.
+    property bool crystal: Appearance.crystalEverywhere && !root.forceNeutralMaterial
+        && !(root.width >= root.screenWidth && root.height >= root.screenHeight)
+    readonly property bool frosted: root.useWallpaperBackdrop && !root.crystal
+    // A leaning slab shows more of its lower wall: its face's middle stands this far above its own.
+    readonly property real faceLift: root.crystal ? Math.round(CrystalStyle.depthFor(root.width, root.height) * CrystalStyle.lean) : 0
+    readonly property bool backdropReady: !root.useWallpaperBackdrop || root.crystal
         || blurredWallpaper.status === Image.Ready
     
     // Never expose a raw transparent hole while the wallpaper is loading or
@@ -116,7 +123,7 @@ Rectangle {
     Item {
         id: backdrop
         anchors.fill: parent
-        layer.enabled: root.useWallpaperBackdrop && root.visible
+        layer.enabled: root.frosted && root.visible
         layer.effect: GE.OpacityMask {
             maskSource: Rectangle {
                 width: backdrop.width
@@ -134,8 +141,8 @@ Rectangle {
             y: -root.screenY
             width: root.screenWidth
             height: root.screenHeight
-            visible: root.useWallpaperBackdrop && status === Image.Ready
-            source: root.useWallpaperBackdrop ? root.wallpaperUrl : ""
+            visible: root.frosted && status === Image.Ready
+            source: root.frosted ? root.wallpaperUrl : ""
             fillMode: Image.PreserveAspectCrop
             // All GlassBackground instances share the same wallpaper URL and sourceSize,
             // so Qt's QPixmapCache serves a single decoded pixmap to all of them.
@@ -151,7 +158,7 @@ Rectangle {
 
             // CRITICAL: Only enable blur layer when VISIBLE AND enabled.
             // This releases the FBO when the panel is hidden, saving ~16 MiB per instance.
-            layer.enabled: Appearance.effectsEnabled && root.useWallpaperBackdrop && root.visible
+            layer.enabled: Appearance.effectsEnabled && root.frosted && root.visible
             layer.effect: MultiEffect {
                 source: blurredWallpaper
                 anchors.fill: source
@@ -168,7 +175,7 @@ Rectangle {
 
         Rectangle {
             anchors.fill: parent
-            visible: root.useWallpaperBackdrop || root.compositorBacked
+            visible: root.frosted || (root.compositorBacked && !root.crystal)
             color: root.angelEverywhere && !root.forceNeutralMaterial
                 ? ColorUtils.transparentize(Appearance.colors.colLayer0Base, Appearance.angel.overlayOpacity)
                 : ColorUtils.transparentize(root.overlayColor, root.auroraTransparency)
@@ -182,6 +189,25 @@ Rectangle {
             height: Appearance.angel.insetGlowHeight
             visible: root.angelEverywhere && !root.forceNeutralMaterial
             color: Appearance.angel.colInsetGlow
+        }
+    }
+
+    Loader {
+        anchors.fill: parent
+        active: root.crystal && (root.useWallpaperBackdrop || root.compositorBacked)
+        sourceComponent: CrystalGlass {
+            topLeftRadius: root.topLeftRadius
+            topRightRadius: root.topRightRadius
+            bottomRightRadius: root.bottomRightRadius
+            bottomLeftRadius: root.bottomLeftRadius
+            screenX: root.screenX
+            screenY: root.screenY
+            screenWidth: root.screenWidth
+            screenHeight: root.screenHeight
+            wallpaperUrl: root.wallpaperUrl
+            compositorBacked: root.compositorBacked
+            tint: root.overlayColor
+            tintOpacity: 1 - root.auroraTransparency
         }
     }
 

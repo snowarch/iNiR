@@ -189,7 +189,7 @@ Scope {
 
     function stylePresetMatches(id: string): bool {
         const preset = root.stylePresets.find(entry => entry.id === id)
-        return !!preset && Appearance.globalStyle === (preset.globalStyle ?? Appearance.globalStyle)
+        return !!preset && Appearance.styleId === (preset.globalStyle ?? Appearance.styleId)
             && root.valuesMatch(root.familyWelcome.styleValues(id, root.selectedProfile))
     }
 

@@ -23,6 +23,7 @@ FadeLoader 1.0 FadeLoader.qml
 Favicon 1.0 Favicon.qml
 FloatingActionButton 1.0 FloatingActionButton.qml
 FocusedScrollMouseArea 1.0 FocusedScrollMouseArea.qml
+CrystalGlass 1.0 CrystalGlass.qml
 GlassBackground 1.0 GlassBackground.qml
 Graph 1.0 Graph.qml
 GroupButton 1.0 GroupButton.qml

@@ -147,6 +147,7 @@ Singleton {
         switch (styleId) {
         case "cards": return styles?.cards ?? 3
         case "aurora": return styles?.aurora ?? 1
+        case "crystal": return styles?.crystal ?? 1
         case "inir": return styles?.inir ?? 1
         case "angel": return styles?.angel ?? 1
         case "regalia": return styles?.regalia ?? 1
@@ -178,10 +179,10 @@ Singleton {
         Config.setNestedValues(values)
     }
 
-    readonly property var globalStyles: ["material", "cards", "aurora", "inir", "angel", "regalia", "zzz", "cookie", "editorial"]
+    readonly property var globalStyles: ["material", "cards", "aurora", "crystal", "inir", "angel", "regalia", "zzz", "cookie", "editorial"]
 
-    /// The Global Style every Material surface and desktop widget follows: material, cards, aurora, inir, angel,
-    /// regalia, zzz, cookie or editorial.
+    /// The Global Style every Material surface and desktop widget follows: material, cards, aurora, crystal, inir,
+    /// angel, regalia, zzz, cookie or editorial.
     ///
     /// ```kdl
     /// Mod+Alt+S { spawn "inir" "globalStyle" "set" "aurora"; }
@@ -197,7 +198,7 @@ Singleton {
             return id
         }
         /// Return the active style
-        function get(): string { return Appearance.globalStyle }
+        function get(): string { return Appearance.styleId }
         /// List the styles
         function list(): string { return root.globalStyles.join(", ") }
     }
