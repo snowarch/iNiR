@@ -14,6 +14,8 @@ the same iNiR as on Arch: the same three families, the same Hub, the same Settin
   widget. The shell installs the families your config uses from [inir.space/hub](https://inir.space/hub) on its
   first start, and **Settings › Hub** adds more. You don't declare them in Nix, and switching family works the moment
   the shell is up.
+- **iNiR Files comes in the package.** On x86_64 it is the same build other distros get: start it from the launcher or
+  with `inir-files`.
 
 ## Start a new system from the template
 

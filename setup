@@ -2606,6 +2606,7 @@ run_update() {
             tui_info "The base comes with your package (${update_hint:-your package manager}); checking the hub"
             _update_hub_plugins || true
             _write_update_status "success"
+            _update_engines || true
             tui_success "iNiR is up to date with your package"
             return 0
         fi

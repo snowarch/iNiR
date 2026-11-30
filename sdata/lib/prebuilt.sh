@@ -318,9 +318,9 @@ shell_qs_own_qt() {
 # prebuilt_links / prebuilt_restore_links FILE: the current links, saved with a snapshot and put back with it
 prebuilt_links() {
     local dest
-    for dest in runtime accel; do
+    while read -r dest; do
         printf '%s %s\n' "$dest" "$(readlink "$(_prebuilt_home)/$dest/current" 2>/dev/null)"
-    done
+    done < <(jq -r '[.parts[].dest] | unique[]' "$(_prebuilt_pins)")
 }
 prebuilt_restore_links() {
     local dest target home
@@ -334,4 +334,5 @@ prebuilt_restore_links() {
         fi
     done <"$1"
     prebuilt_accel_hooks
+    prebuilt_files_hooks
 }
