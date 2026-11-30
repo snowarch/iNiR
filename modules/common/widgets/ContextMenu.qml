@@ -297,8 +297,7 @@ Loader {
                 ? (popupWindow.isLeftSide ? Item.Left : Item.Right)
                 : (root.popupAbove ? Item.Bottom : Item.Top)
 
-            // Rows stand on a crystal slab's face, not on its walls.
-            readonly property real rowInset: root.padding + (realContent.crystal ? CrystalStyle.depth : 0)
+            readonly property real rowInset: root.padding
             implicitWidth: menuColumn.implicitWidth + (realContent.rowInset * 2)
             implicitHeight: menuColumn.implicitHeight + (realContent.rowInset * 2)
 
@@ -335,7 +334,6 @@ Loader {
             ColumnLayout {
                 id: menuColumn
                 anchors.centerIn: parent
-                anchors.verticalCenterOffset: -realContent.faceLift
                 spacing: 0
 
                 Repeater {

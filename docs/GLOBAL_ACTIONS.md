@@ -55,7 +55,7 @@ Use the id in the first column with `inir globalActions run`.
 | `change-wallpaper` | Change Wallpaper (Grid) | Open the grid wallpaper picker |
 | `wallpaper-coverflow` | Change Wallpaper (Coverflow) | Open the coverflow wallpaper picker |
 | `random-wallpaper` | Random Wallpaper (Konachan) | Set a random wallpaper from Konachan |
-| `style-material` to `style-cookie` | Style: ... | Switch the Global Style: `material`, `cards`, `aurora`, `crystal`, `inir`, `angel`, `regalia`, `zzz`, `editorial` or `cookie` |
+| `style-material` to `style-cookie` | Style: ... | Switch the Global Style: `material`, `cards`, `aurora`, `liquid`, `inir`, `angel`, `regalia`, `zzz`, `editorial` or `cookie` |
 | `frame-music` | Frame Music | Toggle music on the iRiS frame (iRiS only) |
 | `edge-music` | Edge Music | Toggle the Organic Edge music wave (iRiS only) |
 

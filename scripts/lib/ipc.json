@@ -1195,7 +1195,7 @@
   {
    "name": "globalStyle",
    "family": "shared",
-   "description": "The Global Style every Material surface and desktop widget follows: material, cards, aurora, crystal, inir, angel, regalia, zzz, cookie or editorial.",
+   "description": "The Global Style every Material surface and desktop widget follows: material, cards, aurora, liquid, inir, angel, regalia, zzz, cookie or editorial.",
    "notes": "```kdl\nMod+Alt+S { spawn \"inir\" \"globalStyle\" \"set\" \"aurora\"; }\n```",
    "example": "Mod+Alt+S { spawn \"inir\" \"globalStyle\" \"set\" \"aurora\"; }",
    "functions": [

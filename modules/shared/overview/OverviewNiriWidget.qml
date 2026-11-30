@@ -564,8 +564,8 @@ Item {
 
     Rectangle {
         id: overviewBackground
-        readonly property bool crystal: Appearance.crystalEverywhere
-        property real padding: (root.orbitMode ? 16 : 10) + (overviewBackground.crystal ? CrystalStyle.depth : 0)
+        readonly property bool liquid: Appearance.liquidEverywhere
+        property real padding: root.orbitMode ? 16 : 10
         anchors.fill: parent
         anchors.margins: Appearance.sizes.elevationMargin
 
@@ -587,8 +587,8 @@ Item {
 
         Loader {
             anchors.fill: parent
-            active: overviewBackground.crystal && overviewBackground.visible
-            sourceComponent: CrystalGlass {
+            active: overviewBackground.liquid && overviewBackground.visible
+            sourceComponent: LiquidGlass {
                 radius: overviewBackground.radius
                 compositorBacked: true
                 tintOpacity: 0
