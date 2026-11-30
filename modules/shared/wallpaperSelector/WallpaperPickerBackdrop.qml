@@ -32,7 +32,7 @@ Item {
             Wallpapers.ensureVideoFirstFrame(p)
             return ""
         }
-        return ff.startsWith("file://") ? ff : "file://" + ff
+        return FileUtils.fileUrl(ff)
     }
 
     function showNow(): void {

@@ -610,7 +610,7 @@ Item {
                         source: {
                             if (!visible) return ""
                             const ff = Wallpapers.videoFirstFrames[thumb.filePath]
-                            return ff ? (ff.startsWith("file://") ? ff : "file://" + ff) : ""
+                            return ff ? FileUtils.fileUrl(ff) : ""
                         }
                     }
                 }

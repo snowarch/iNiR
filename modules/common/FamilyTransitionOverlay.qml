@@ -283,7 +283,7 @@ Scope {
                             // barely blurs it, and a stretched thumbnail read as pixelated.
                             if (/\.(mp4|webm|mkv|avi|mov)$/i.test(path))
                                 return Wallpapers.stillUrlFor(path)
-                            return path.startsWith("file://") ? path : "file://" + path
+                            return FileUtils.fileUrl(path)
                         }
                         fillMode: Image.PreserveAspectCrop
                         // Decoded at the output's size: a 4K frame never becomes a 4K texture.
