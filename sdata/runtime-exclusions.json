@@ -103,6 +103,8 @@
     "scripts/setup/README.md",
     "assets/graphify-out",
     "assets/images/mascot/frames",
+    "dots/sddm/pixel/shapes",
+    "dots/sddm/pixel/fonts",
     "scripts/zzz-audit.sh",
     "sdata/dist-arch/inir-audio/pkg",
     "sdata/dist-arch/inir-audio/src",

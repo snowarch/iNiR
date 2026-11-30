@@ -8,6 +8,7 @@ let
   common = import ./module-common.nix { inherit lib pkgs; };
   cfg = config.programs.inir;
   unit = common.service cfg;
+  below = p: lib.setPrio ((p.meta.priority or lib.meta.defaultPriority) + 10) p;
   value = v: if builtins.isBool v then lib.boolToString v else toString v;
 in
 {
@@ -22,11 +23,17 @@ in
   options.programs.inir.configSymlink.enable = lib.mkOption {
     type = lib.types.bool;
     default = false;
-    description = "Deprecated compatibility option (v3.1+ manages ~/.config/quickshell/inir via setup).";
+    description = "Does nothing since 3.1: the first `inir` writes ~/.config/quickshell/inir. Kept for older configs.";
   };
 
   config = lib.mkIf cfg.enable {
-    home.packages = [ cfg.package ] ++ cfg.extraPackages
+    warnings = lib.optional cfg.configSymlink.enable
+      "programs.inir.configSymlink.enable does nothing since iNiR 3.1; remove it.";
+
+    # iNiR's programs (icon themes, Qt plugins and apps included, which the wrapper's PATH cannot give) below the
+    # person's: where they install the same one, theirs wins instead of colliding. Each keeps its place among the
+    # others (coreutils leaves `kill` to procps).
+    home.packages = [ cfg.package ] ++ map below cfg.package.passthru.runtimeDependencies ++ cfg.extraPackages
       ++ lib.optionals cfg.fonts.enable cfg.package.passthru.deps.fonts;
     fonts.fontconfig.enable = lib.mkIf cfg.fonts.enable true;
 
