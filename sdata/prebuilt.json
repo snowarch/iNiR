@@ -12,9 +12,9 @@
     "qs-rs": {
       "repo": "qs-rs",
       "dest": "runtime",
-      "version": "0.1.13",
-      "file": "qs-rs-0.1.13-x86_64.tar.gz",
-      "sha256": "f6f959feea518ba1dfd40b5880c7063681a27c3092f578981223e139edbc7ec5"
+      "version": "0.1.14",
+      "file": "qs-rs-0.1.14-x86_64.tar.gz",
+      "sha256": "95997a260fb5a2ec3bd801a0dd6d95cfe3a4f92c68ba4be3cc84e11c3180673e"
     },
     "inir-accel": {
       "repo": "inir-accel",
@@ -34,9 +34,9 @@
     "inir-files": {
       "repo": "inir-files",
       "dest": "files",
-      "version": "0.2.0",
-      "file": "inir-files-0.2.0-x86_64.tar.gz",
-      "sha256": "6bdcc681aa812e63f87346ad03266e7478f41786af8b4325bf9e5a3674bbfcba"
+      "version": "0.2.1",
+      "file": "inir-files-0.2.1-x86_64.tar.gz",
+      "sha256": "6137ddd49292f67f2e3ddbe4a5186d2c07127f06087ed9276ebd8d02ed68f47b"
     },
     "qs-rs-webengine": {
       "repo": "qs-rs",
@@ -44,8 +44,8 @@
       "with": "qs-rs",
       "when": "material.sidebar.plugins.enable",
       "title": "Qt WebEngine for the Web Apps tab",
-      "file": "qs-rs-webengine-0.1.13-x86_64.tar.gz",
-      "sha256": "431152f5452b005a64322703849b7a6fa5a116edb3561e68e2b089a835532ba2"
+      "file": "qs-rs-webengine-0.1.14-x86_64.tar.gz",
+      "sha256": "47d6aa04b1cd27de04cdeecaa00733f6f56189e7889eaa4739f4343e91f798ef"
     }
   }
 }
