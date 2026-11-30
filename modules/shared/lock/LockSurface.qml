@@ -169,7 +169,7 @@ MouseArea {
         source: {
             if (!root.wallpaperIsVideo || root.useSafeBlurPipeline || !root._wallpaperSource) return "";
             const path = root._wallpaperSource;
-            return path.startsWith("file://") ? path : ("file://" + path);
+            return FileUtils.fileUrl(path);
         }
         fillMode: VideoOutput.PreserveAspectCrop
         loops: MediaPlayer.Infinite
@@ -231,7 +231,7 @@ MouseArea {
         source: {
             if (!root.useSafeBlurPipeline || !root.wallpaperIsVideo || !root._wallpaperSource) return "";
             const path = root._wallpaperSource;
-            return path.startsWith("file://") ? path : ("file://" + path);
+            return FileUtils.fileUrl(path);
         }
         fillMode: VideoOutput.PreserveAspectCrop
         loops: MediaPlayer.Infinite

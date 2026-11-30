@@ -637,7 +637,7 @@ Item {
                     source: {
                         if (!visible) return ""
                         const ff = Wallpapers.videoFirstFrames[delegateItem.filePath]
-                        return ff ? (ff.startsWith("file://") ? ff : "file://" + ff) : ""
+                        return ff ? FileUtils.fileUrl(ff) : ""
                     }
                     Component.onCompleted: {
                         if (delegateItem.mediaKind === "video")

@@ -359,7 +359,7 @@ Singleton {
         if (!clean) return ""
         if (!root.isVideoFile(clean)) return "file://" + clean
         const frame = root.videoFirstFrames[clean]
-        if (frame) return frame.startsWith("file://") ? frame : "file://" + frame
+        if (frame) return FileUtils.fileUrl(frame)
         // Caching writes videoFirstFrames, which the calling binding just read: deferred, or it loops.
         Qt.callLater(root.ensureVideoFirstFrame, clean)
         return ""

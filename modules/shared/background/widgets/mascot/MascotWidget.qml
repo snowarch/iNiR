@@ -269,8 +269,7 @@ AbstractBackgroundWidget {
                         anchors.fill: parent
                         anchors.margins: 3
                         source: root.customPath.length > 0
-                            ? (root.customPath.startsWith("file://")
-                                ? root.customPath : "file://" + root.customPath)
+                            ? FileUtils.fileUrl(root.customPath)
                             : root._poseSource(root._effectivePose)
                         fillMode: Image.PreserveAspectFit
                         asynchronous: true
@@ -587,7 +586,7 @@ AbstractBackgroundWidget {
         anchors.margins: Math.round(6 * root.scaleFactor)
         source: {
             if (root.customPath.length > 0)
-                return root.customPath.startsWith("file://") ? root.customPath : "file://" + root.customPath
+                return FileUtils.fileUrl(root.customPath)
             if (!MascotCatalog.ready) return ""
             const p = root._reactPose.length > 0 ? root._reactPose : root._effectivePose
             return MascotCatalog.sourceFor(p)

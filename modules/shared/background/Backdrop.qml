@@ -63,7 +63,7 @@ Variants {
         // A live wallpaper plays from the cached copy at the output's height, not a 4K original.
         readonly property string videoSource: {
             const path = wallpaperIsVideo ? Wallpapers.videoPlaybackPath(wallpaperPathRaw, Math.ceil((screen?.height ?? 1080) * backdropDecodeScale)) : ""
-            return !path ? "" : path.startsWith("file://") ? path : ("file://" + path)
+            return !path ? "" : CF.FileUtils.fileUrl(path)
         }
         readonly property int thumbnailBlurStrength: Config.options?.background?.effects?.thumbnailBlurStrength ?? 50
         readonly property bool enableAnimatedBlur: iiBackdrop.enableAnimatedBlur ?? false
@@ -136,7 +136,7 @@ Variants {
                 Qt.callLater(() => Wallpapers.ensureVideoFirstFrame(path))
                 return ""
             }
-            return frame.startsWith("file://") ? frame : ("file://" + frame)
+            return CF.FileUtils.fileUrl(frame)
         }
         readonly property bool useFrozenVideoFrame: frozenVideoFramePath.length > 0
 
@@ -153,9 +153,7 @@ Variants {
             id: backdropColorQuantizer
             source: (Appearance.auroraEverywhere || Appearance.angelEverywhere)
                 ? (backdropWindow.colorSourcePath
-                    ? (backdropWindow.colorSourcePath.startsWith("file://")
-                        ? backdropWindow.colorSourcePath
-                        : "file://" + backdropWindow.colorSourcePath)
+                    ? CF.FileUtils.fileUrl(backdropWindow.colorSourcePath)
                     : "")
                 : ""
             depth: 0
@@ -189,9 +187,7 @@ Variants {
                 fillMode: backdropWindow.imageFillMode
                 source: backdropWindow.effectiveWallpaperPath && !backdropWindow.wallpaperIsGif && !backdropWindow.wallpaperIsVideo
                         && !Wallpapers.isVideoFile(backdropWindow.effectiveWallpaperPath)
-                    ? (backdropWindow.effectiveWallpaperPath.startsWith("file://")
-                        ? backdropWindow.effectiveWallpaperPath
-                        : "file://" + backdropWindow.effectiveWallpaperPath)
+                    ? CF.FileUtils.fileUrl(backdropWindow.effectiveWallpaperPath)
                     : ""
                 visible: !backdropWindow.useAuroraStyle && !backdropWindow.wallpaperIsGif && !backdropWindow.wallpaperIsVideo
                 sourceSize: backdropWindow.backdropSourceSize
@@ -217,9 +213,7 @@ Variants {
                 anchors.margins: parent.mediaMargin
                 fillMode: backdropWindow.imageFillMode
                 source: backdropWindow.wallpaperIsGif && backdropWindow.wallpaperPathRaw
-                    ? (backdropWindow.wallpaperPathRaw.startsWith("file://")
-                        ? backdropWindow.wallpaperPathRaw
-                        : "file://" + backdropWindow.wallpaperPathRaw)
+                    ? CF.FileUtils.fileUrl(backdropWindow.wallpaperPathRaw)
                     : ""
                 asynchronous: true
                 cache: false
