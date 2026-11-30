@@ -267,6 +267,13 @@ Singleton {
         return active ? glassRim : color
     }
 
+    // State layers: ink over whatever a surface is. A hover with a body of its own (colLayer0Hover) is that surface's
+    // dark tone at full strength, which over glass is a black plate.
+    readonly property color colInkHover: editorialEverywhere ? editorial.controlHover : regaliaEverywhere ? regalia.hoverPlate
+        : ColorUtils.applyAlpha(colors.colOnLayer0, 0.10)
+    readonly property color colInkPressed: editorialEverywhere ? editorial.controlPressed : regaliaEverywhere ? regalia.pressPlate
+        : ColorUtils.applyAlpha(colors.colOnLayer0, 0.20)
+
     // Minimal mode: panels become transparent, no backgrounds, reduced visual weight
     // Components should check this to hide backgrounds/shadows during GameMode
     readonly property bool gameModeMinimal: _gameModeMinimalMode
