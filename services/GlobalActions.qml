@@ -369,6 +369,15 @@ Singleton {
             execute: () => { root.applyGlobalStyle("aurora") }
         },
         {
+            id: "style-crystal",
+            name: Translation.tr("Style: Crystal"),
+            description: Translation.tr("Switch to Crystal style"),
+            icon: "diamond",
+            category: "appearance",
+            keywords: ["style", "crystal", "theme", "glass", "refraction", "prism"],
+            execute: () => { root.applyGlobalStyle("crystal") }
+        },
+        {
             id: "style-inir",
             name: Translation.tr("Style: iNiR"),
             description: Translation.tr("Switch to iNiR style"),

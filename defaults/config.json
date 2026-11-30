@@ -65,6 +65,19 @@
         "colorInvert": false,
         "softenColors": true,
         "fakeScreenRounding": 0,
+        "crystal": {
+            "blur": 24,
+            "tint": 46,
+            "refraction": 100,
+            "dispersion": 80,
+            "light": 100,
+            "iridescence": 90,
+            "depth": 10,
+            "angle": 234,
+            "lean": 40,
+            "colours": "prism",
+            "behind": "wallpaper"
+        },
         "recentThemes": [],
         "favoriteThemes": [],
         "themeSchedule": {
@@ -3130,6 +3143,7 @@
                 "material": 1,
                 "cards": 3,
                 "aurora": 0,
+                "crystal": 1,
                 "inir": 1,
                 "angel": 1,
                 "regalia": 1,

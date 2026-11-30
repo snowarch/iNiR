@@ -112,7 +112,8 @@ Item {
     }
     Rectangle { // Background
         id: overviewBackground
-        property real padding: 10
+        readonly property bool crystal: Appearance.crystalEverywhere
+        property real padding: 10 + (overviewBackground.crystal ? CrystalStyle.depth : 0)
         anchors.fill: parent
         anchors.margins: Appearance.sizes.elevationMargin
 
@@ -128,6 +129,16 @@ Item {
                     : Appearance.inirEverywhere ? Appearance.inir.colBorder
                     : Appearance.auroraEverywhere ? ColorUtils.transparentize(Appearance.colors.colOutlineVariant, 0.72)
                     : ColorUtils.transparentize(Appearance.colors.colOutlineVariant, 0.68)
+
+        Loader {
+            anchors.fill: parent
+            active: overviewBackground.crystal && overviewBackground.visible
+            sourceComponent: CrystalGlass {
+                radius: overviewBackground.radius
+                compositorBacked: true
+                tintOpacity: 0
+            }
+        }
 
         Column { // Workspaces
             id: workspaceColumnLayout

@@ -214,6 +214,19 @@ JsonAdapter {
             property string m3onSuccessContainer: "#d5c4a1"
         }
         property int fakeScreenRounding: 2 // 0: None | 1: Always | 2: When not fullscreen
+        property JsonObject crystal: JsonObject { // the Crystal glass, in any family (CrystalStyle.qml)
+            property int blur: 24          // px, 0-64
+            property int tint: 46          // %, 0-95: the glass's own colour over what is behind
+            property int refraction: 100   // %, 0-200
+            property int dispersion: 80    // %, 0-100
+            property int light: 100        // %, 0-150
+            property int iridescence: 90   // %, 0-150
+            property int depth: 10         // px, 0-24: the wall's thickness
+            property int angle: 234        // degrees, 0-360: where the light stands
+            property int lean: 40          // %, 0-100: how far the slab is seen from above
+            property string colours: "prism" // prism | ice | emerald | ember | mono | accent | wallpaper
+            property string behind: "wallpaper" // wallpaper (refracted) | compositor (its blur, lit)
+        }
         property JsonObject wallpaperTheming: JsonObject {
             // Auto-pick the light/dark scheme from the wallpaper's brightness
             // on each wallpaper change, so UI text stays readable. Opt-in;

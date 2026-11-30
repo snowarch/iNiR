@@ -297,8 +297,10 @@ Loader {
                 ? (popupWindow.isLeftSide ? Item.Left : Item.Right)
                 : (root.popupAbove ? Item.Bottom : Item.Top)
 
-            implicitWidth: menuColumn.implicitWidth + (root.padding * 2)
-            implicitHeight: menuColumn.implicitHeight + (root.padding * 2)
+            // Rows stand on a crystal slab's face, not on its walls.
+            readonly property real rowInset: root.padding + (realContent.crystal ? CrystalStyle.depth : 0)
+            implicitWidth: menuColumn.implicitWidth + (realContent.rowInset * 2)
+            implicitHeight: menuColumn.implicitHeight + (realContent.rowInset * 2)
 
             Behavior on opacity {
                 enabled: Appearance.animationsEnabled
@@ -333,6 +335,7 @@ Loader {
             ColumnLayout {
                 id: menuColumn
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: -realContent.faceLift
                 spacing: 0
 
                 Repeater {
