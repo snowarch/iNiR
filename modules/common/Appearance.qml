@@ -260,7 +260,7 @@ Singleton {
     readonly property color glassRim: {
         if (editorialEverywhere || regaliaEverywhere || cookieEverywhere || zzzEverywhere || inirEverywhere)
             return colors.colLayer0Border
-        const strength = Math.max(0, Math.min(1, Number(Config.family?.glassEdge ?? 14) / 100))
+        const strength = Math.max(0, Math.min(1, Number(Config.family?.glassEdge ?? 8) / 100))
         return Qt.rgba(1, 1, 1, m3colors.darkmode ? strength : Math.min(1, strength * 4))
     }
     function glassBorder(color: color, active: bool): color {
