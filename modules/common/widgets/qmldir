@@ -165,4 +165,5 @@ ColorPickerDialog 1.0 ColorPickerDialog.qml
 ColorPickerSheet 1.0 ColorPickerSheet.qml
 ScreenColorPicker 1.0 ScreenColorPicker.qml
 SurfaceBlurRegion 1.0 SurfaceBlurRegion.qml
+SurfaceBlurRegions 1.0 SurfaceBlurRegions.qml
 CornerBlurRegion 1.0 CornerBlurRegion.qml

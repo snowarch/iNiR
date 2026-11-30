@@ -14,9 +14,11 @@ Region {
     property real plateRadius: plate?.radius ?? 0
     property real scaleFactor: plate?.scale ?? 1
 
+    // A plate flush with the screen or with a hug corner takes inset 0: an inset there is an unblurred seam. Its
+    // rounded corners still keep a pixel under the paint, through a wider radius instead of a smaller rectangle.
     function corner(value: real): int {
-        return Math.max(0, Math.floor((Math.min(value >= 0 ? value : plateRadius, (plate?.width ?? 0) / 2,
-            (plate?.height ?? 0) / 2) - inset) * scaleFactor))
+        const r = Math.min(value >= 0 ? value : plateRadius, (plate?.width ?? 0) / 2, (plate?.height ?? 0) / 2)
+        return r <= 0 ? 0 : Math.max(0, Math.floor((r - inset + Math.max(0, 1 - inset)) * scaleFactor))
     }
     property Item inner: Item {
         parent: root.plate

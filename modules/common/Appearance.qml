@@ -231,6 +231,10 @@ Singleton {
             && (root.globalStyle === "material" || root.globalStyle === "cards")
         if (materialGlass && nativeAvailable)
             return "compositor"
+        // A desktop widget shares the wallpaper's own surface, where a compositor has nothing to blur: each one that
+        // asks for it (its Blur switch) frosts that wallpaper itself.
+        if (materialGlass && area === "widgets")
+            return "wallpaper"
         const wantsGlass = area === "islands" || area === "waffle" || auroraEverywhere || angelEverywhere
             || (editorialEverywhere && editorial.glassActive)
             || (zzzEverywhere && (root.styleConfig?.zzz?.glass ?? true))
@@ -249,6 +253,18 @@ Singleton {
         if (!active) return color
         const percent = Number(opacityPercent ?? Config.family?.glassOpacity ?? 72)
         return ColorUtils.applyAlpha(color, Math.min(color.a, Math.max(0.15, Math.min(1, percent / 100))))
+    }
+
+    // The lit hairline of native glass. A compositor region is a binary mask: this antialiased line stands on the step,
+    // so it belongs on drawn edges only, never along the screen's. Styles with a rule of their own keep it.
+    readonly property color glassRim: {
+        if (editorialEverywhere || regaliaEverywhere || cookieEverywhere || zzzEverywhere || inirEverywhere)
+            return colors.colLayer0Border
+        const strength = Math.max(0, Math.min(1, Number(Config.family?.glassEdge ?? 14) / 100))
+        return Qt.rgba(1, 1, 1, m3colors.darkmode ? strength : Math.min(1, strength * 4))
+    }
+    function glassBorder(color: color, active: bool): color {
+        return active ? glassRim : color
     }
 
     // Minimal mode: panels become transparent, no backgrounds, reduced visual weight

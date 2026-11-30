@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Effects
+import Qt5Compat.GraphicalEffects as GE
 import qs.modules.common
 import qs.modules.common.functions
 
@@ -40,16 +41,43 @@ Item {
     // Qt's clampedRadius()), so with a wide blur the shadow corners turn squarer
     // than the target and poke out past its rounded corners. Compensate so the
     // shadow's rendered radius matches the panel outline.
-    RectangularShadow {
+    // Glass shows what lies under it, its own shadow first: there the shadow is drawn around the plate only.
+    readonly property bool hollow: Appearance.familyNativeGlass && !Appearance.angelEverywhere
+        && Number(root.target?.color?.a ?? 1) < 0.99
+    Item {
+        id: cast
+        readonly property real reach: Math.ceil(root.blur + root.spread + Math.max(Math.abs(root.offset.x), Math.abs(root.offset.y)))
         visible: !Appearance.angelEverywhere && !Appearance.zzzEverywhere
         anchors.fill: parent
-        radius: root.radius + root.blur * 0.75
-        blur: root.blur
-        offset: root.offset
-        spread: root.spread
-        color: Appearance.umbrielNativeGlass && Appearance.familyNativeGlass
-            ? Qt.alpha(root.color, Math.min(root.color.a, 0.06)) : root.color
-        cached: true
+        anchors.margins: root.hollow ? -cast.reach : 0
+        layer.enabled: root.hollow && root.visible
+        layer.effect: GE.OpacityMask {
+            invert: true
+            maskSource: Item {
+                width: cast.width
+                height: cast.height
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: cast.reach
+                    radius: root.radius
+                    topLeftRadius: root.target?.topLeftRadius ?? root.radius
+                    topRightRadius: root.target?.topRightRadius ?? root.radius
+                    bottomLeftRadius: root.target?.bottomLeftRadius ?? root.radius
+                    bottomRightRadius: root.target?.bottomRightRadius ?? root.radius
+                }
+            }
+        }
+        RectangularShadow {
+            anchors.fill: parent
+            anchors.margins: root.hollow ? cast.reach : 0
+            radius: root.radius + root.blur * 0.75
+            blur: root.blur
+            offset: root.offset
+            spread: root.spread
+            color: Appearance.umbrielNativeGlass && Appearance.familyNativeGlass
+                ? Qt.alpha(root.color, Math.min(root.color.a, 0.06)) : root.color
+            cached: true
+        }
     }
 
     // ─── ANGEL MODE: escalonado offset golden platform ───
