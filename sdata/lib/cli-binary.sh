@@ -4,7 +4,7 @@
 # ${XDG_DATA_HOME:-~/.local/share}/inir/cli/inir (INIR_CLI_DEST: another folder, as make install's PREFIX/lib/inir);
 # INIR_FETCH_CLI=0 skips that (a package ships it, INIR_CLI names it),
 # INIR_CLI_RELEASES points at another release directory (a mirror, or file:// in the bench). A failed or unverified
-# download keeps the old copy.
+# download keeps the old copy, and so does one newer than the pin: it runs an older base, an older one no newer base.
 
 # The binary that runs here, in the order the launcher looks for it.
 inir_cli_binary_path() {
@@ -15,6 +15,30 @@ inir_cli_binary_path() {
     "$cli" cli version >/dev/null 2>&1 && { printf '%s\n' "$cli"; return 0; }
   done
   return 1
+}
+
+_inir_cli_version() {
+  "$1" cli version 2>/dev/null | sed -n 's/^inir-cli \([0-9][0-9.]*\).*/\1/p'
+}
+
+# read without jq: a fresh system fetches this before any package is installed
+_inir_cli_pin() {
+  local pin version=""
+  for pin in "${REPO_ROOT:-.}/sdata/prebuilt.json" "$(dirname "${BASH_SOURCE[0]}")/../prebuilt.json"; do
+    [[ -n "$version" || ! -f "$pin" ]] && continue
+    version="$(sed -n '/"cli"/,/}/s/.*"version": *"\([^"]*\)".*/\1/p' "$pin" | head -n1)"
+  done
+  printf '%s\n' "$version"
+}
+
+_inir_cli_above() {
+  [[ -n "$1" && -n "$2" && "$1" != "$2" && "$(printf '%s\n' "$1" "$2" | sort -V | tail -n1)" == "$1" ]]
+}
+
+inir_cli_outdated() {
+  inir_cli_binary_path >/dev/null || return 0
+  [[ "${INIR_FETCH_CLI:-1}" == 1 ]] || return 1
+  _inir_cli_above "$(_inir_cli_pin)" "$(_inir_cli_version "${INIR_CLI_DEST:-${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli}/inir")"
 }
 
 # Fetches the pinned binary; true only when one that runs is here afterwards (the new one, or the copy a failed
@@ -37,14 +61,10 @@ install_inir_cli_binary() {
   esac
   # the tag this base was proved with, never "latest": a new cli reaches people with the base it was tested on
   local version base
-  # read without jq: a fresh system fetches this before any package is installed
-  local pin
-  for pin in "${REPO_ROOT:-.}/sdata/prebuilt.json" "$(dirname "${BASH_SOURCE[0]}")/../prebuilt.json"; do
-    [[ -n "$version" || ! -f "$pin" ]] && continue
-    version="$(sed -n '/"cli"/,/}/s/.*"version": *"\([^"]*\)".*/\1/p' "$pin" | head -n1)"
-  done
+  version="$(_inir_cli_pin)"
   base="${INIR_CLI_RELEASES:-https://github.com/snowarch/inir-cli/releases/download/v${version:-0.2.0}}"
   local dest="${INIR_CLI_DEST:-${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli}"
+  _inir_cli_above "$(_inir_cli_version "$dest/inir")" "$version" && return 0
   local name="inir_linux_${arch}.tar.gz" tmp out rc=1 why=""
   tmp="$(mktemp -d)" || return 1
   # each step says what failed, on stderr: a quiet failure surfaced later as "could not get your families".
