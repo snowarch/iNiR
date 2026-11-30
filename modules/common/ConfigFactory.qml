@@ -47,6 +47,26 @@ Singleton {
         if (Object.keys(updates).length > 0) Config.setNestedValues(updates)
     }
 
+    // What a list option holds of some items (one panel, one widget of a sidebar), as a setting: the rest of the list
+    // stays as it is. `factory` when the list is not the one a fresh install gets.
+    function member(path: string, items: var, factory: var): var {
+        const held = Array.from(factory ?? root.value(path) ?? [])
+        const strays = () => {
+            const now = Array.from(root.current(path) ?? held)
+            return items.filter(item => held.includes(item) !== now.includes(item))
+        }
+        return { modified: strays().length > 0, restore: () => {
+            const out = strays()
+            Config.setNestedValue(path, Array.from(root.current(path) ?? held).filter(item => !out.includes(item))
+                .concat(out.filter(item => held.includes(item))))
+        } }
+    }
+
+    // A value kept elsewhere (a compositor option, a widget's own), as a setting. Without a factory value it has no way back.
+    function kept(now: var, factory: var, put: var): var {
+        return { modified: now !== undefined && factory !== undefined && !root.same(now, factory), restore: () => put(factory) }
+    }
+
     // The same value, whatever holds it: a schema's list or object against a plain one. An object is the same when it
     // holds everything the factory one does.
     function same(now: var, factory: var): bool {
