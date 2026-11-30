@@ -36,6 +36,8 @@ Item {
             colBackgroundHover: Appearance.colors.colPrimaryContainer
             colRipple: Appearance.colors.colPrimaryContainerActive
             Accessible.name: tip.text
+            Keys.onReturnPressed: button.click()
+            Keys.onEnterPressed: button.click()
             onClicked: {
                 // The button goes away with the change: a keyboard stays on the row.
                 const next = button.visualFocus ? button.nextItemInFocusChain() : null
