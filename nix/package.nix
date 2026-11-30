@@ -34,8 +34,7 @@ let
   };
   path = [ quickshell ] ++ lib.remove pkgs.quickshell deps.packages;
 
-  # the parts by <dest>/<version>, the layout setup links into ~/.local/share/inir (INIR_PREBUILT_STORE)
-  parts = lib.filter (part: part != null) [ prebuilt.qs-rs prebuilt.inir-accel ];
+  # a part by <dest>/<version>, the layout setup links into ~/.local/share/inir (INIR_PREBUILT_STORE)
   linkPart = part: ''
     for dir in ${part}/*/*; do
       mkdir -p "$store/$(basename "$(dirname "$dir")")"
@@ -77,7 +76,8 @@ pkgs.stdenvNoCC.mkDerivation {
       packageManager: "nix", packageName: "inir", packageUpdateHint: $h
     }' > "$payload/version.json"
 
-    ${lib.concatMapStrings linkPart parts}
+    ${lib.concatMapStrings linkPart prebuilt.parts}
+    ${lib.optionalString (prebuilt.inir-files != null) ''ln -s ${prebuilt.inir-files}/*/*/bin/inir-files "$out/bin/"''}
 
     # gsettings finds no schema on NixOS outside GNOME, and the shell's dark mode, icons and fonts reach GTK apps
     # through it: gsettings-desktop-schemas goes last in XDG_DATA_DIRS, so a desktop's own schemas still win
