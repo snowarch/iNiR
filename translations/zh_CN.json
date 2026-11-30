@@ -4000,5 +4000,7 @@
   "Switch to Liquid style": "切换到液态样式",
   "Drop": "放下",
   "How soft what is behind looks": "背后内容的柔和程度",
-  "How far the edge bends the wallpaper behind it.": "边缘弯折其后壁纸的程度。"
+  "How far the edge bends the wallpaper behind it.": "边缘弯折其后壁纸的程度。",
+  "Reset to default": "恢复默认值",
+  "Reset to default: %1": "恢复默认值：%1"
 }

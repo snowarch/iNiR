@@ -4000,5 +4000,7 @@
   "Switch to Liquid style": "Zum Stil Flüssig wechseln",
   "Drop": "Ablegen",
   "How soft what is behind looks": "Wie weich das Dahinterliegende wirkt",
-  "How far the edge bends the wallpaper behind it.": "Wie stark die Kante das Hintergrundbild bricht."
+  "How far the edge bends the wallpaper behind it.": "Wie stark die Kante das Hintergrundbild bricht.",
+  "Reset to default": "Auf Standardwert zurücksetzen",
+  "Reset to default: %1": "Auf Standardwert zurücksetzen: %1"
 }

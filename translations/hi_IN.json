@@ -4000,5 +4000,7 @@
   "Switch to Liquid style": "तरल शैली पर जाएँ",
   "Drop": "छोड़ें",
   "How soft what is behind looks": "पीछे की चीज़ें कितनी धुंधली दिखें",
-  "How far the edge bends the wallpaper behind it.": "किनारा पीछे के वॉलपेपर को कितना मोड़े।"
+  "How far the edge bends the wallpaper behind it.": "किनारा पीछे के वॉलपेपर को कितना मोड़े।",
+  "Reset to default": "डिफ़ॉल्ट पर रीसेट करें",
+  "Reset to default: %1": "डिफ़ॉल्ट पर रीसेट करें: %1"
 }

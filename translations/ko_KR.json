@@ -4000,5 +4000,7 @@
   "Switch to Liquid style": "리퀴드 스타일로 전환",
   "Drop": "드롭",
   "How soft what is behind looks": "뒤쪽이 얼마나 부드럽게 보이는지",
-  "How far the edge bends the wallpaper behind it.": "가장자리가 뒤의 배경화면을 굴절시키는 정도."
+  "How far the edge bends the wallpaper behind it.": "가장자리가 뒤의 배경화면을 굴절시키는 정도.",
+  "Reset to default": "기본값으로 초기화",
+  "Reset to default: %1": "기본값으로 초기화: %1"
 }

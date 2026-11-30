@@ -4000,5 +4000,7 @@
   "Switch to Liquid style": "التبديل إلى النمط السائل",
   "Drop": "إسقاط",
   "How soft what is behind looks": "مدى نعومة ما في الخلف",
-  "How far the edge bends the wallpaper behind it.": "مدى ثني الحافة للخلفية وراءها."
+  "How far the edge bends the wallpaper behind it.": "مدى ثني الحافة للخلفية وراءها.",
+  "Reset to default": "إعادة الضبط إلى الافتراضي",
+  "Reset to default: %1": "إعادة الضبط إلى الافتراضي: %1"
 }

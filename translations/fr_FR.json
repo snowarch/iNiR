@@ -4000,5 +4000,7 @@
   "Switch to Liquid style": "Passer au style Liquide",
   "Drop": "Déposer",
   "How soft what is behind looks": "À quel point l’arrière-plan paraît doux",
-  "How far the edge bends the wallpaper behind it.": "De combien le bord courbe le fond d’écran derrière lui."
+  "How far the edge bends the wallpaper behind it.": "De combien le bord courbe le fond d’écran derrière lui.",
+  "Reset to default": "Rétablir la valeur par défaut",
+  "Reset to default: %1": "Rétablir la valeur par défaut : %1"
 }

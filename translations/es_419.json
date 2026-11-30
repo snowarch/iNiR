@@ -4000,5 +4000,7 @@
   "Switch to Liquid style": "Cambiar al estilo Líquido",
   "Drop": "Soltar",
   "How soft what is behind looks": "Qué tan suave se ve lo que hay detrás",
-  "How far the edge bends the wallpaper behind it.": "Cuánto curva el borde el fondo que tiene detrás."
+  "How far the edge bends the wallpaper behind it.": "Cuánto curva el borde el fondo que tiene detrás.",
+  "Reset to default": "Restablecer valor predeterminado",
+  "Reset to default: %1": "Restablecer valor predeterminado: %1"
 }
