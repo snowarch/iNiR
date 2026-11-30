@@ -176,7 +176,10 @@ Rectangle {
         Rectangle {
             anchors.fill: parent
             visible: root.frosted || (root.compositorBacked && !root.crystal)
-            color: root.angelEverywhere && !root.forceNeutralMaterial
+            color: root.compositorBacked && Config.family?.glassOpacity !== undefined
+                && (Appearance.globalStyle === "material" || Appearance.globalStyle === "cards")
+                ? Appearance.glassTint(root.fallbackColor, true)
+                : root.angelEverywhere && !root.forceNeutralMaterial
                 ? ColorUtils.transparentize(Appearance.colors.colLayer0Base, Appearance.angel.overlayOpacity)
                 : ColorUtils.transparentize(root.overlayColor, root.auroraTransparency)
         }
