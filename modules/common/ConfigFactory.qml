@@ -11,21 +11,21 @@ import qs.services
 Singleton {
     id: root
 
-    // Values asked for, by path. What they were read from is large and goes back once the asking stops.
-    property var _known: ({})
-    property var _file: null
-    property var _schemas: ({})
+    // Values asked for, by path. What they were read from (file, schemas) is large and goes back once the asking stops.
+    // Filled in place: a row's binding asks here, and must not depend on the reading its own question starts.
+    readonly property var _held: ({ known: {}, file: null, schemas: {} })
 
     // undefined: the option has no factory value (a Hub widget's own, a path no schema declares)
     function value(path: string): var {
-        if (!(path in root._known)) {
+        const known = root._held.known
+        if (!(path in known)) {
             const keys = path.split(".")
             let found = root._walk(root._fresh(), keys)
             if (found === undefined) found = root._declared(keys)
-            root._known[path] = found
+            known[path] = found
             letGo.restart()
         }
-        return root._known[path]
+        return known[path]
     }
 
     function current(path: string): var {
@@ -90,23 +90,24 @@ Singleton {
     }
 
     function _fresh(): var {
-        if (root._file === null) {
+        if (root._held.file === null) {
             freshConfig.reload()
-            try { root._file = JSON.parse(freshConfig.text() || "{}") }
-            catch (e) { console.warn("[ConfigFactory] defaults/config.json unreadable:", e.message); root._file = ({}) }
+            try { root._held.file = JSON.parse(freshConfig.text() || "{}") }
+            catch (e) { console.warn("[ConfigFactory] defaults/config.json unreadable:", e.message); root._held.file = {} }
         }
-        return root._file
+        return root._held.file
     }
 
     // A schema nobody loaded a file into holds what it declares.
     function _declared(keys: var): var {
         const owner = Object.keys(Plugins.manifests).find(id => Plugins.manifests[id].configKey === keys[0]) ?? ""
-        if (!(owner in root._schemas)) {
+        const schemas = root._held.schemas
+        if (!(owner in schemas)) {
             const component = Qt.createComponent(owner.length > 0 ? Plugins.part(owner, "config") : Qt.resolvedUrl("ConfigOptions.qml"),
                 Component.PreferSynchronous)
-            root._schemas[owner] = component.status === Component.Ready ? component.createObject(root) : null
+            schemas[owner] = component.status === Component.Ready ? component.createObject(root) : null
         }
-        const found = root._walk(root._schemas[owner], owner.length > 0 ? keys.slice(1) : keys)
+        const found = root._walk(schemas[owner], owner.length > 0 ? keys.slice(1) : keys)
         return found === undefined || Config._isQtObject(found) ? undefined : Config._plain(found)
     }
 
@@ -114,9 +115,9 @@ Singleton {
         id: letGo
         interval: 5000
         onTriggered: {
-            for (const owner of Object.keys(root._schemas)) root._schemas[owner]?.destroy()
-            root._schemas = ({})
-            root._file = null
+            for (const owner of Object.keys(root._held.schemas)) root._held.schemas[owner]?.destroy()
+            root._held.schemas = {}
+            root._held.file = null
         }
     }
 
