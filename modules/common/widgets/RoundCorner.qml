@@ -34,8 +34,7 @@ Item {
             left: root.isLeft ? parent.left : undefined
             right: root.isRight ? parent.right : undefined
         }
-        layer.enabled: true
-        layer.smooth: true
+        antialiasing: true
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {

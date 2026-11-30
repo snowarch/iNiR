@@ -106,36 +106,87 @@ Singleton {
     property bool effectsEnabled: !Config.options?.performance?.lowPower && !_gameModeDisablesEffects
     property bool animationsEnabled: !_gameModeDisablesAnimations && !(Config.options?.performance?.reduceAnimations ?? false)
     property bool _niriBlurSupported: false
-    readonly property bool nativeBlurSupported: (CompositorService?.isRin ?? false) || _niriBlurSupported
+    property bool _niriBlurEnabled: false
+    readonly property bool familyNativeGlass: Config.family?.glassOpacity !== undefined
+    property bool _umbrielManaged: false
+    property var _umbrielRuleAreas: []
+    readonly property bool umbrielNativeGlass: CompositorService.isUmbriel && familyNativeGlass
+        && _umbrielManaged && _umbrielRuleAreas.length > 0
+        && CompositorConfig.value({ comp: "glass", key: "enabled", fallback: true }) !== false
+    readonly property bool nativeBlurSupported: CompositorService.isRin || _niriBlurSupported
+        || (CompositorService.isUmbriel && familyNativeGlass && _umbrielManaged)
 
+    // Read the same version-matched config probe as iRiS. A disabled
+    // compositor must not leave a translucent tint over an unblurred desktop.
     Process {
-        id: nativeBlurVersionProbe
-        running: CompositorService?.niriNative ?? false
-        command: ["niri", "--version"]
+        id: nativeBlurProbe
+        running: CompositorService.niriNative
+        command: [Quickshell.shellPath("scripts/lib/accel-run"), "niri-config", "get-blur"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const match = text.match(/(\d+)\.(\d+)/)
-                if (!match) {
+                try {
+                    const state = JSON.parse(text)
+                    root._niriBlurSupported = state.available === true
+                    root._niriBlurEnabled = state.enabled === true
+                } catch (e) {
                     root._niriBlurSupported = false
-                    return
+                    root._niriBlurEnabled = false
                 }
-                const major = Number(match[1])
-                const minor = Number(match[2])
-                root._niriBlurSupported = major > 26 || (major === 26 && minor >= 4)
             }
         }
-        onExited: exitCode => {
-            if (exitCode !== 0)
+        onExited: code => {
+            if (code !== 0) {
                 root._niriBlurSupported = false
+                root._niriBlurEnabled = false
+            }
+        }
+    }
+    Connections {
+        target: NiriService
+        enabled: CompositorService.niriNative
+        function onConfigLoadFinished(ok: bool): void {
+            if (ok && !nativeBlurProbe.running) nativeBlurProbe.running = true
         }
     }
 
-    // Niri 26.04+ and Rin handle this request through ext-background-effect-v1. Only
-    // surfaces that publish a shape-accurate Region may use this global capability.
+    FileView {
+        id: umbrielConfig
+        path: CompositorService.isUmbriel && root.familyNativeGlass
+            ? Directories.configPath + "/umbriel/config.toml" : ""
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: {
+            root._umbrielManaged = /^# iNiR — Umbriel configuration/m.test(text())
+                && text().includes("umbriel-colors.toml")
+            if (root._umbrielManaged) CompositorConfig.ask()
+        }
+        onLoadFailed: root._umbrielManaged = false
+    }
+    function refreshNativeGlassRules(): void {
+        if (!root._umbrielManaged) return
+        umbrielGlassFile.reload()
+        CompositorConfig.readUmbriel()
+    }
+    FileView {
+        id: umbrielGlassFile
+        path: root._umbrielManaged ? Directories.stateUserPath + "/generated/umbriel-colors.toml" : ""
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: {
+            const match = /^# iNiR native glass areas: (.*)$/m.exec(text())
+            root._umbrielRuleAreas = match ? match[1].trim().split(",").filter(Boolean) : []
+        }
+        onLoadFailed: root._umbrielRuleAreas = []
+    }
+
+    // Region protocols and alpha-rule compositors have different ownership.
+    // Only a confirmed native backend enables the translucent face.
     readonly property bool compositorBlurActive: effectsEnabled
         && (Config.options?.performance?.compositorBlur ?? true)
-        && (CompositorService?.blurRegions ?? false)
-        && root.nativeBlurSupported
+        && ((CompositorService.blurRegions && (CompositorService.isRin
+            || (_niriBlurSupported && _niriBlurEnabled))) || umbrielNativeGlass)
 
     // A surface must name the topology it actually publishes to Niri. This is
     // stronger than a boolean claim: diagnostics can identify the geometry and
@@ -168,22 +219,24 @@ Singleton {
             return !CrystalStyle.refracts && compositorBlurActive && root.blurTopologyExact(topology) ? "compositor" : "wallpaper"
         const requested = override !== "inherit" ? override : (performance.blurBackend ?? "auto")
         const topologyExact = root.blurTopologyExact(topology)
+        const nativeAvailable = compositorBlurActive && topologyExact
+            && (!CompositorService.isUmbriel || root._umbrielRuleAreas.includes(area))
         if (requested === "off" || requested === "wallpaper")
             return requested
         if (requested === "compositor")
-            return compositorBlurActive && topologyExact ? "compositor" : "wallpaper"
+            return nativeAvailable ? "compositor" : "wallpaper"
         // Families can opt into native glass on their ordinary surfaces. Other
         // styles retain their own wallpaper material in Auto.
-        const materialGlass = Config.family?.glassOpacity !== undefined
+        const materialGlass = root.familyNativeGlass
             && (root.globalStyle === "material" || root.globalStyle === "cards")
-        if (materialGlass && compositorBlurActive && topologyExact)
+        if (materialGlass && nativeAvailable)
             return "compositor"
         const wantsGlass = area === "islands" || area === "waffle" || auroraEverywhere || angelEverywhere
             || (editorialEverywhere && editorial.glassActive)
             || (zzzEverywhere && (root.styleConfig?.zzz?.glass ?? true))
         if (!wantsGlass)
             return "off"
-        return (CompositorService?.isRin ?? false) && compositorBlurActive && topologyExact ? "compositor" : "wallpaper"
+        return (CompositorService?.isRin ?? false) && nativeAvailable ? "compositor" : "wallpaper"
     }
 
     function useCompositorBlur(area: string, topology): bool {

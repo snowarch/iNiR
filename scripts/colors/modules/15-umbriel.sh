@@ -11,16 +11,52 @@ COLORS_FILE="$STATE_DIR/user/generated/colors.json"
 OUT="$STATE_DIR/user/generated/umbriel-colors.toml"
 
 grep -qs '^# iNiR — Umbriel configuration' "$UMBRIEL_CONFIG" || exit 0
-[[ -f "$COLORS_FILE" ]] || exit 0
 command -v jq >/dev/null 2>&1 || exit 0
 
 glass="$(config_json '.iris.appearance.glass.mode // "wallpaper"' wallpaper)"
 family="$(config_json '.panelFamily // "ii"' ii)"
 
+# The same managed layer rules are refreshed when Effects changes, not only
+# after wallpaper theming. An explicit snapshot avoids racing Config's save.
+policy="${1:-}"
+if [[ -z "$policy" ]]; then
+    policy="$(config_json '
+        . as $c | ($c.material // {}) as $m |
+        (($m.framed == true) and ($m.bar.appearanceStyle == "m3") and ($m.bar.vertical != true)) as $framed |
+        { enabled: (($c.performance.compositorBlur != false) and ($c.performance.lowPower != true)),
+          style: ($m.style.globalStyle // "material"),
+          backend: ($c.performance.blurBackend // "auto"),
+          areas: ($c.performance.blurAreas // {}),
+          barArea: (if ($framed | not) and $m.bar.appearanceStyle == "islands" then "islands" else "bar" end),
+          dockArea: (if ($framed | not) and $m.dock.style == "island" then "islands" else "dock" end),
+          scrim: (($m.settingsUi.overlayAppearance.scrimDim // 35) / 200),
+          backdrop: (($m.settingsUi.overlayAppearance.backdropBlur // 0) > 0)
+        }' '{}')"
+fi
+if [[ "$family" != ii && ! -f "$COLORS_FILE" ]]; then exit 0; fi
+ensure_generated_dirs
+color_input="$COLORS_FILE"
+has_colors=true
+if [[ ! -f "$color_input" ]]; then color_input=/dev/null; has_colors=false; fi
+
 tmp="$(mktemp "$OUT.XXXXXX")"
-jq -r --arg glass "$glass" --arg family "$family" '
+jq -nr --arg glass "$glass" --arg family "$family" --argjson policy "$policy" \
+  --slurpfile colors "$color_input" --argjson has_colors "$has_colors" '
   def c($k; $a): ((.[$k] // "#808080") | ascii_upcase) + $a;
-  [
+  def wants($area):
+    ($policy.areas[$area] // "inherit") as $override |
+    (if $override == "inherit" then ($policy.backend // "auto") else $override end) as $backend |
+    ($policy.enabled == true) and ($backend == "compositor" or
+        ($backend == "auto" and ($policy.style == "material" or $policy.style == "cards")));
+  def rule($name; $area; $threshold):
+    (wants($area)) as $blur | (wants("panels")) as $popups |
+    if $blur or $popups then [
+      "", "[[layer_rule]]", "match.namespace = \"\($name)\"",
+      "blur = \($blur)", "blur_popups = \($popups)",
+      "blur_ignore_alpha = \($threshold)", "blur_optimized = false"
+    ] else [] end;
+  ($colors[0] // {}) |
+  (if $has_colors then [
     "# Written by iNiR from the theme on every colour change; edits here are lost. Your own: config.d/90-user-extra.toml.",
     "",
     "[colors]",
@@ -68,7 +104,7 @@ jq -r --arg glass "$glass" --arg family "$family" '
     "minimize = \"\(c("tertiary"; "FF"))\"",
     "minimize_glyph = \"\(c("on_tertiary"; "FF"))\"",
     "minimize_glyph_hover = \"\(c("on_tertiary"; "FF"))\""
-  ]
+  ] else ["# iNiR managed compositor glass; generated without theme colours."] end)
   + (if $family == "iris" and $glass == "compositor" then [
     "",
     "# iRiS asked for compositor glass. Umbriel has no blur region: it blurs every pixel of a matched surface above",
@@ -99,5 +135,21 @@ jq -r --arg glass "$glass" --arg family "$family" '
     "contrast = 1.0",
     "saturation = 1.5"
   ] else [] end)
-  | .[]' "$COLORS_FILE" > "$tmp"
+  + (if $family == "ii" then
+    (["bar","dock","panels","islands"] | map(select(wants(.)))) as $areas |
+    ["", "# iNiR native glass areas: \($areas | join(","))"]
+    + rule("^quickshell:bar$"; ($policy.barArea // "bar"); 0.1)
+    + rule("^(quickshell:(verticalBar|material-frame)|inir-pill)$"; "bar"; 0.1)
+    + rule("^quickshell:dock$"; ($policy.dockArea // "dock"); 0.1)
+    + rule("^(quickshell:(sidebarLeft|sidebarRight|controlPanel|dashboard|notificationPopup|onScreenDisplay|m3-popup|popup)|inir-pill-tray)$"; "panels"; 0.1)
+    + rule("^quickshell:settingsOverlay$"; "panels";
+        (if $policy.backdrop == true then 0.001 else
+            ([0,([1,($policy.scrim // 0.175)] | min)] | max) as $s |
+            ($s+(1-$s)*0.075) end))
+    + (if ($areas|length)>0 then [
+      "", "[appearance.blur]", "passes = 3", "radius = 3",
+      "brightness = 1.0", "contrast = 1.0", "saturation = 1.5"
+    ] else [] end)
+  else [] end)
+  | .[]' > "$tmp"
 if cmp -s "$tmp" "$OUT"; then rm -f "$tmp"; else mv -f "$tmp" "$OUT"; fi
