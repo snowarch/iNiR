@@ -26,6 +26,18 @@ check also posts "Hub updates ready" when there are new versions: run `inir upda
 
 If iNiR came from your distro's package manager, update the shell through that package manager instead.
 
+### Try what is coming next
+
+```bash
+inir channel
+```
+
+It asks between **stable**, the released version, and **prerelease**, where changes land first, and then updates to the
+one you pick. `inir channel prerelease` and `inir channel stable` go straight there. Your config stays, and
+`inir rollback` takes you back too. Edits you made to the checkout stop the switch, and it prints the command that puts
+them aside. Where `inir channel` does not exist yet, it is `git checkout prerelease` in the folder you cloned, then
+`inir update`.
+
 ### Coming from 2.33 without an update
 
 An install without `.git` (copied, not cloned), or one still on 2.33 after the first 3.x fix, gets a fresh clone and

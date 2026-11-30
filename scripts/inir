@@ -316,7 +316,7 @@ print_cli_context() {
         branch="$(git -C "$setup_dir" rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
         if [[ -n "$branch" ]]; then
             printf '  branch: %s\n' "$branch"
-            [[ "$branch" != "main" && "$branch" != "master" ]] && printf '  note: non-release branch\n'
+            [[ "$branch" != "main" && "$branch" != "master" && "$branch" != "prerelease" ]] && printf '  note: neither stable nor prerelease\n'
         fi
     fi
 
@@ -3456,8 +3456,8 @@ show_version() {
         printf 'repo: %s\n' "$live_repo"
         if [[ -n "$live_branch" ]]; then
             printf 'branch: %s\n' "$live_branch"
-            if [[ "$live_branch" != "main" && "$live_branch" != "master" ]]; then
-                printf 'note: non-release branch\n'
+            if [[ "$live_branch" != "main" && "$live_branch" != "master" && "$live_branch" != "prerelease" ]]; then
+                printf 'note: neither stable nor prerelease\n'
             fi
         fi
         _show_part_versions "$live_repo"
@@ -3486,8 +3486,8 @@ show_version() {
                 git_branch="$(git -C "$repo_dir" rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
                 if [[ -n "$git_branch" ]]; then
                     printf 'branch: %s\n' "$git_branch"
-                    if [[ "$git_branch" != "main" && "$git_branch" != "master" ]]; then
-                        printf 'note: non-release branch\n'
+                    if [[ "$git_branch" != "main" && "$git_branch" != "master" && "$git_branch" != "prerelease" ]]; then
+                        printf 'note: neither stable nor prerelease\n'
                     fi
                 fi
             fi
