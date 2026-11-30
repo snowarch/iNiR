@@ -47,7 +47,8 @@ Item {
         blur: root.blur
         offset: root.offset
         spread: root.spread
-        color: root.color
+        color: Appearance.umbrielNativeGlass && Appearance.familyNativeGlass
+            ? Qt.alpha(root.color, Math.min(root.color.a, 0.06)) : root.color
         cached: true
     }
 
