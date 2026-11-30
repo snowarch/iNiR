@@ -3989,5 +3989,15 @@
   "Preview: Done applies it": "معاينة: يُطبَّق عند الضغط على تم",
   "Edit Desktop": "تحرير سطح المكتب",
   "Style: Crystal": "النمط: بلورة",
-  "Switch to Crystal style": "قم بالتبديل إلى نمط بلورة"
+  "Switch to Crystal style": "قم بالتبديل إلى نمط بلورة",
+  "Frost": "صقيع",
+  "Clear glass": "زجاج شفاف",
+  "Edge light": "ضوء الحافة",
+  "Emerald": "زمرد",
+  "Wall thickness": "سماكة الجدار",
+  "Perspective": "المنظور",
+  "Refraction": "الانكسار",
+  "Dispersion": "التشتت",
+  "Iridescence": "التقزح",
+  "Light angle": "زاوية الضوء"
 }

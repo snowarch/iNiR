@@ -3989,5 +3989,15 @@
   "Preview: Done applies it": "Aperçu : Terminé l’applique",
   "Edit Desktop": "Modifier le bureau",
   "Style: Crystal": "Style : Cristal",
-  "Switch to Crystal style": "Passer au style Cristal"
+  "Switch to Crystal style": "Passer au style Cristal",
+  "Frost": "Givre",
+  "Clear glass": "Verre clair",
+  "Edge light": "Lumière du bord",
+  "Emerald": "Émeraude",
+  "Wall thickness": "Épaisseur du bord",
+  "Perspective": "Perspective",
+  "Refraction": "Réfraction",
+  "Dispersion": "Dispersion",
+  "Iridescence": "Iridescence",
+  "Light angle": "Angle de la lumière"
 }

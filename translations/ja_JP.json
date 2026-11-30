@@ -3989,5 +3989,15 @@
   "Preview: Done applies it": "プレビュー：完了で適用",
   "Edit Desktop": "デスクトップを編集",
   "Style: Crystal": "スタイル: クリスタル",
-  "Switch to Crystal style": "クリスタルスタイルに切り替える"
+  "Switch to Crystal style": "クリスタルスタイルに切り替える",
+  "Frost": "霜",
+  "Clear glass": "透明ガラス",
+  "Edge light": "縁の光",
+  "Emerald": "エメラルド",
+  "Wall thickness": "縁の厚み",
+  "Perspective": "遠近感",
+  "Refraction": "屈折",
+  "Dispersion": "分散",
+  "Iridescence": "虹彩",
+  "Light angle": "光の角度"
 }

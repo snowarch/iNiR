@@ -3989,5 +3989,15 @@
   "Preview: Done applies it": "미리 보기: 완료를 누르면 적용",
   "Edit Desktop": "데스크톱 편집",
   "Style: Crystal": "스타일: 크리스털",
-  "Switch to Crystal style": "크리스털 스타일로 전환"
+  "Switch to Crystal style": "크리스털 스타일로 전환",
+  "Frost": "서리",
+  "Clear glass": "투명 유리",
+  "Edge light": "가장자리 빛",
+  "Emerald": "에메랄드",
+  "Wall thickness": "벽 두께",
+  "Perspective": "원근감",
+  "Refraction": "굴절",
+  "Dispersion": "분산",
+  "Iridescence": "무지갯빛",
+  "Light angle": "빛의 각도"
 }
