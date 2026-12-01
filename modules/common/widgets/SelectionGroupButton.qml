@@ -171,7 +171,6 @@ GroupButton {
             implicitHeight: textMetrics.height // Force height to that of regular text
             opacity: root.buttonText?.length > 0 ? 1 : 0
             visible: opacity > 0
-            clip: true
 
             Behavior on implicitWidth {
                 enabled: Appearance.animationsEnabled
@@ -188,24 +187,31 @@ GroupButton {
                 text: "Abc"
             }
 
-            StyledText {
-                id: textItem
+            // Wider than the line it lays out: the metrics' height cuts descenders.
+            Item {
                 anchors.fill: parent
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                elide: Text.ElideRight
-                maximumLineCount: 1
-                color: root.toggled && root.colTextToggledOverride.a > 0 ? root.colTextToggledOverride
-                    : !root.toggled && root.colTextOverride.a > 0 ? root.colTextOverride
-                    : root.held ? Appearance.colors.colOnSurface
-                    : Appearance.regaliaEverywhere
-                    ? (root.toggled ? Appearance.regalia.primaryPlateInk : Appearance.regalia.onColor)
-                    : Appearance.zzzEverywhere
-                        ? (root.toggled ? Appearance.zzz.onSticker : Appearance.zzz.ink)
-                        : Appearance.editorialEverywhere
-                            ? (root.toggled ? Appearance.editorial.accentInk : Appearance.editorial.ink)
-                        : (root.toggled ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSurfaceVariant)
-                text: root.buttonText
+                anchors.topMargin: -4
+                anchors.bottomMargin: -4
+                clip: true
+                StyledText {
+                    id: textItem
+                    anchors.fill: parent
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    elide: Text.ElideRight
+                    maximumLineCount: 1
+                    color: root.toggled && root.colTextToggledOverride.a > 0 ? root.colTextToggledOverride
+                        : !root.toggled && root.colTextOverride.a > 0 ? root.colTextOverride
+                        : root.held ? Appearance.colors.colOnSurface
+                        : Appearance.regaliaEverywhere
+                        ? (root.toggled ? Appearance.regalia.primaryPlateInk : Appearance.regalia.onColor)
+                        : Appearance.zzzEverywhere
+                            ? (root.toggled ? Appearance.zzz.onSticker : Appearance.zzz.ink)
+                            : Appearance.editorialEverywhere
+                                ? (root.toggled ? Appearance.editorial.accentInk : Appearance.editorial.ink)
+                            : (root.toggled ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSurfaceVariant)
+                    text: root.buttonText
+                }
             }
         }
     }

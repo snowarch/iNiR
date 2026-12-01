@@ -53,6 +53,14 @@ Item {
         for (let i = 0; i < savedFolder.count; i++) out[savedFolder.get(i, "fileName")] = savedFolder.get(i, "fileModified").getTime()
         root.saved = out
         root.savedRead = true
+        seatTimer.restart()
+    }
+    function probeSaved(): void {
+        for (const key of root.keys) {
+            if (root.bare[key] !== undefined || root.probes.some(entry => entry.key === key)) continue
+            const url = root.url(key)
+            if (url.length > 0) root.probe(key, url)
+        }
     }
     // When the colours on show were made: a picture older than them is taken again.
     FolderListModel {
@@ -80,6 +88,9 @@ Item {
     property var failed: ({})
     // Keys whose picture has nothing in it (a visualizer with no sound): the card keeps its glyph.
     property var blank: ({})
+    // Keys drawn straight on the wallpaper, with no card of their own: their ink is made for it, so a shelf puts the
+    // wallpaper's colour behind their picture.
+    property var bare: ({})
     function setBlank(key: string, on: bool): void {
         if (Boolean(root.blank[key]) === on) return
         const next = Object.assign({}, root.blank)
@@ -123,7 +134,7 @@ Item {
         id: seatTimer
         interval: 40
         onTriggered: {
-            if (!root.running || root.wanted.length === 0) return
+            if (!root.running) return
             const stage = DesktopEditStage.stages[root.outputName]
             if (DesktopEditStage.stageMoving || !DesktopEditStage.prepared(root.outputName) || (DesktopEditStage.hosted(root.outputName) && (stage?.progress ?? 0) < 1)) {
                 seatTimer.interval = 160
@@ -131,6 +142,8 @@ Item {
                 return
             }
             seatTimer.interval = 40
+            root.probeSaved()
+            if (root.wanted.length === 0) return
             const queue = root.wanted.filter(key => !root.sitting[key])
             root.eachSeat(seat => {
                 if (seat.key.length === 0 && queue.length > 0) seat.sit(queue.shift())
@@ -266,6 +279,8 @@ Item {
             ctx.clearRect(0, 0, 8, 8)
             const empty = alpha < 64 * 6
             root.setBlank(canvas.entry.key, empty)
+            const bare = alpha < 64 * 255 * 0.5
+            if (root.bare[canvas.entry.key] !== bare) root.bare = Object.assign({}, root.bare, { [canvas.entry.key]: bare })
             if (empty) Quickshell.execDetached(["rm", "-f", decodeURIComponent(canvas.entry.url.replace(/^file:\/\//, "").replace(/\?.*$/, ""))])
             canvas.done()
         }
