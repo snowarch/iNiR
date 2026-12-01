@@ -4030,5 +4030,17 @@
   "Film": "فيلم",
   "Folio": "ورقة",
   "Sign out": "تسجيل الخروج",
-  "Link": "رابط"
+  "Link": "رابط",
+  "Native resolution": "الدقة الأصلية",
+  "Fastest refresh": "أعلى معدل تحديث",
+  "Not offered": "غير متاح",
+  "Supported": "مدعوم",
+  "On now": "يعمل الآن",
+  "Waiting for a game": "بانتظار لعبة",
+  "Up to %1 nits": "حتى %1 شمعة/م²",
+  "Up to %1 bit": "حتى %1 بت",
+  "If this screen has FreeSync or Adaptive-Sync, turn it on in its own menu.": "إذا كانت هذه الشاشة تدعم FreeSync أو Adaptive-Sync فشغّله من قائمتها.",
+  "The graphics driver blocks variable refresh on this HDMI connection; DisplayPort usually allows it.": "يحظر برنامج تشغيل الرسومات التحديث المتغير عبر اتصال HDMI هذا؛ وعادةً ما يسمح به DisplayPort.",
+  "The graphics driver blocks variable refresh on this connection.": "يحظر برنامج تشغيل الرسومات التحديث المتغير على هذا الاتصال.",
+  "Blocked": "محظور"
 }

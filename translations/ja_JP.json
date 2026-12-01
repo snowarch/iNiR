@@ -4030,5 +4030,17 @@
   "Film": "フィルム",
   "Folio": "紙面",
   "Sign out": "サインアウト",
-  "Link": "リンク"
+  "Link": "リンク",
+  "Native resolution": "ネイティブ解像度",
+  "Fastest refresh": "最大リフレッシュレート",
+  "Not offered": "非対応",
+  "Supported": "対応",
+  "On now": "現在オン",
+  "Waiting for a game": "ゲーム待ち",
+  "Up to %1 nits": "最大%1ニト",
+  "Up to %1 bit": "最大%1ビット",
+  "If this screen has FreeSync or Adaptive-Sync, turn it on in its own menu.": "このディスプレイにFreeSyncまたはAdaptive-Syncがある場合は、本体のメニューでオンにしてください。",
+  "The graphics driver blocks variable refresh on this HDMI connection; DisplayPort usually allows it.": "グラフィックスドライバーがこのHDMI接続で可変リフレッシュを制限しています。通常はDisplayPortで利用できます。",
+  "The graphics driver blocks variable refresh on this connection.": "グラフィックスドライバーがこの接続で可変リフレッシュを制限しています。",
+  "Blocked": "ブロック済み"
 }

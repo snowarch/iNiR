@@ -4030,5 +4030,17 @@
   "Film": "फ़िल्म",
   "Folio": "पन्ना",
   "Sign out": "साइन आउट करें",
-  "Link": "लिंक"
+  "Link": "लिंक",
+  "Native resolution": "मूल रिज़ॉल्यूशन",
+  "Fastest refresh": "अधिकतम रिफ़्रेश",
+  "Not offered": "उपलब्ध नहीं",
+  "Supported": "समर्थित",
+  "On now": "अभी चालू",
+  "Waiting for a game": "गेम की प्रतीक्षा",
+  "Up to %1 nits": "%1 निट्स तक",
+  "Up to %1 bit": "%1 बिट तक",
+  "If this screen has FreeSync or Adaptive-Sync, turn it on in its own menu.": "अगर इस स्क्रीन में FreeSync या Adaptive-Sync है, तो उसे स्क्रीन के अपने मेनू में चालू करें।",
+  "The graphics driver blocks variable refresh on this HDMI connection; DisplayPort usually allows it.": "ग्राफ़िक्स ड्राइवर इस HDMI कनेक्शन पर वैरिएबल रिफ़्रेश को रोकता है; DisplayPort आमतौर पर इसकी अनुमति देता है।",
+  "The graphics driver blocks variable refresh on this connection.": "ग्राफ़िक्स ड्राइवर इस कनेक्शन पर वैरिएबल रिफ़्रेश को रोकता है।",
+  "Blocked": "अवरुद्ध"
 }

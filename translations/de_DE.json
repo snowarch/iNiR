@@ -4030,5 +4030,17 @@
   "Film": "Film",
   "Folio": "Bogen",
   "Sign out": "Abmelden",
-  "Link": "Link"
+  "Link": "Link",
+  "Native resolution": "Native Auflösung",
+  "Fastest refresh": "Höchste Bildrate",
+  "Not offered": "Nicht vorhanden",
+  "Supported": "Unterstützt",
+  "On now": "Jetzt an",
+  "Waiting for a game": "Wartet auf ein Spiel",
+  "Up to %1 nits": "Bis zu %1 Nits",
+  "Up to %1 bit": "Bis zu %1 Bit",
+  "If this screen has FreeSync or Adaptive-Sync, turn it on in its own menu.": "Hat dieser Bildschirm FreeSync oder Adaptive-Sync, schalte es in seinem eigenen Menü ein.",
+  "The graphics driver blocks variable refresh on this HDMI connection; DisplayPort usually allows it.": "Der Grafiktreiber blockiert variable Bildraten an diesem HDMI-Anschluss; DisplayPort erlaubt sie meist.",
+  "The graphics driver blocks variable refresh on this connection.": "Der Grafiktreiber blockiert variable Bildraten an diesem Anschluss.",
+  "Blocked": "Blockiert"
 }

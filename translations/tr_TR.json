@@ -4030,5 +4030,17 @@
   "Film": "Film",
   "Folio": "Sayfa",
   "Sign out": "Çıkış yap",
-  "Link": "Bağlantı"
+  "Link": "Bağlantı",
+  "Native resolution": "Doğal çözünürlük",
+  "Fastest refresh": "En yüksek yenileme",
+  "Not offered": "Sunulmuyor",
+  "Supported": "Destekleniyor",
+  "On now": "Şu an açık",
+  "Waiting for a game": "Oyun bekliyor",
+  "Up to %1 nits": "%1 nit'e kadar",
+  "Up to %1 bit": "%1 bit'e kadar",
+  "If this screen has FreeSync or Adaptive-Sync, turn it on in its own menu.": "Bu ekranda FreeSync veya Adaptive-Sync varsa kendi menüsünden açın.",
+  "The graphics driver blocks variable refresh on this HDMI connection; DisplayPort usually allows it.": "Grafik sürücüsü bu HDMI bağlantısında değişken yenilemeyi engelliyor; DisplayPort genellikle izin verir.",
+  "The graphics driver blocks variable refresh on this connection.": "Grafik sürücüsü bu bağlantıda değişken yenilemeyi engelliyor.",
+  "Blocked": "Engellendi"
 }

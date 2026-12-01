@@ -4030,5 +4030,17 @@
   "Film": "필름",
   "Folio": "지면",
   "Sign out": "로그아웃",
-  "Link": "링크"
+  "Link": "링크",
+  "Native resolution": "기본 해상도",
+  "Fastest refresh": "최대 주사율",
+  "Not offered": "지원 안 함",
+  "Supported": "지원됨",
+  "On now": "지금 켜짐",
+  "Waiting for a game": "게임 대기 중",
+  "Up to %1 nits": "최대 %1니트",
+  "Up to %1 bit": "최대 %1비트",
+  "If this screen has FreeSync or Adaptive-Sync, turn it on in its own menu.": "이 화면에 FreeSync 또는 Adaptive-Sync가 있으면 화면 자체 메뉴에서 켜세요.",
+  "The graphics driver blocks variable refresh on this HDMI connection; DisplayPort usually allows it.": "그래픽 드라이버가 이 HDMI 연결에서 가변 주사율을 차단합니다. DisplayPort에서는 보통 가능합니다.",
+  "The graphics driver blocks variable refresh on this connection.": "그래픽 드라이버가 이 연결에서 가변 주사율을 차단합니다.",
+  "Blocked": "차단됨"
 }
