@@ -213,7 +213,7 @@ Scope {
     function applyProfile(profile: string): void {
         if (root.profileChoices.length === 0)
             return
-        Config.setNestedValues(Object.assign({}, root.familyWelcome.profileValues(profile), {
+        DesktopWidgetLayout.restoreSnapshot(Object.assign({}, root.familyWelcome.profileValues(profile), {
             "welcomeWizard.profile": profile
         }))
         root.profileCustomized = false
