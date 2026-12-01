@@ -9,7 +9,7 @@ import qs.modules.common
 Singleton {
     id: root
 
-    readonly property bool widgetOn: Config.options?.background?.widgets?.worldClock?.enable ?? false
+    readonly property bool widgetOn: DesktopWidgetLayout.effectiveEnabled("worldClock")
     // Zones another surface shows (an Island face, say), each with how many ask for it: kept fresh while asked, without
     // the widget's second clock. `want` on show, `release` on hide; `offsetOf` answers once the zone is read.
     property var _asked: ({})

@@ -26,7 +26,7 @@ Singleton {
         const widgets = Config.options?.background?.widgets ?? {}
         for (const key of Object.keys(widgets)) {
             const value = widgets[key]
-            if (value && typeof value === "object" && value.enable !== undefined)
+            if (key !== "powerSaving" && value && typeof value === "object" && value.enable !== undefined)
                 out.push("background.widgets." + key + ".enable")
         }
         for (const custom of (CustomWidgets.ready ? CustomWidgets.widgets : []))
@@ -46,7 +46,8 @@ Singleton {
         for (const path of root.trackedPaths())
             values[path] = root.plain(path === DesktopWidgetLayout.recordsPath ? DesktopWidgetLayout.records
                 : path === DesktopWidgetLayout.layerOrderPath ? DesktopWidgetLayout.layerOrder
-                : Config.getNestedValue(path, path.endsWith(".enable") ? false : path.startsWith("iris.") ? "" : []))
+                : DesktopWidgetLayout.switchOf(path) ? DesktopWidgetLayout.baseValue(DesktopWidgetLayout.switchOf(path), "enable", false)
+                : Config.getNestedValue(path, path.startsWith("iris.") ? "" : []))
         return values
     }
     function snapshot(): var {

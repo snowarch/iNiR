@@ -491,6 +491,9 @@ JsonAdapter {
             // keeps its own overlap order after edit mode closes/restarts.
             property list<string> layerOrder: []
             property list<var> familyLayerOrders: []
+            // Which widgets each family has out: [{ family, widgets: { key: bool } }], over every widget's own `enable`.
+            property list<var> familyEnables: []
+            property int familyDesktops: 0 // The last step of ConfigMigrations' family desktops this file took
             // iRiS widget stacks: [{ id, members: [widget keys], rotate, interval (seconds) }].
             // A stack's place and look live in outputOverrides under "stack:<id>".
             property list<var> stacks: []

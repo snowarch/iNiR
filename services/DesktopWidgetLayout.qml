@@ -16,11 +16,15 @@ Singleton {
     readonly property var familyLayerOrders: Config.options?.background?.widgets?.familyLayerOrders ?? []
     readonly property var layerOrder: Array.from(root.familyLayerOrders).find(entry => entry?.family === root.family)?.order
         ?? Config.options?.background?.widgets?.layerOrder ?? []
+    readonly property string familyEnablesPath: "background.widgets.familyEnables"
+    readonly property var familyEnables: Config.options?.background?.widgets?.familyEnables ?? []
+    // Which widgets the active family has out; one it never switched keeps the widget's own `enable`.
+    readonly property var enables: Array.from(root.familyEnables).find(entry => entry?.family === root.family)?.widgets ?? ({})
     readonly property string family: Config.options?.panelFamily ?? "ii"
     readonly property var storedRecords: Config.options?.background?.widgets?.outputOverrides ?? []
     readonly property var records: Array.from(root.storedRecords ?? [], record => root.readRecord(record))
-    readonly property var geometryKeys: ["x", "y", "placementStrategy", "sizeClass", "widgetScale", "freeWidth", "freeHeight", "locked"]
-    readonly property var outputKeys: ["layouts", "width", "height", "layoutVersion"]
+    readonly property var geometryKeys: ["x", "y", "placementStrategy", "sizeClass", "widgetScale", "freeWidth", "freeHeight", "locked", "enable"]
+    readonly property var outputKeys: ["layouts", "width", "height", "layoutVersion", "arranged"]
 
     function _clone(value): var {
         try {
@@ -37,16 +41,11 @@ Singleton {
         return result
     }
 
-    function layoutKeys(widgetKey): var {
-        // A widget with a family-owned config also keeps its per-output switch with that family's layout.
-        return root._basePath(widgetKey).startsWith("background.widgets.") ? root.geometryKeys : [...root.geometryKeys, "enable"]
-    }
-
     function geometry(record): var {
         const result = root.fields(record, root.outputKeys, true)
         result.widgets = ({})
         for (const key of Object.keys(record?.widgets ?? {})) {
-            const values = root.fields(record.widgets[key], root.layoutKeys(key), true)
+            const values = root.fields(record.widgets[key], root.geometryKeys, true)
             if (Object.keys(values).length) result.widgets[key] = values
         }
         return result
@@ -58,7 +57,7 @@ Singleton {
         result.widgets = ({})
         const widgets = record?.widgets ?? {}
         for (const key of new Set([...Object.keys(widgets), ...Object.keys(layout.widgets ?? {})])) {
-            const values = Object.assign(root.fields(widgets[key], root.layoutKeys(key), false), layout.widgets?.[key] ?? {})
+            const values = Object.assign(root.fields(widgets[key], root.geometryKeys, false), layout.widgets?.[key] ?? {})
             if (Object.keys(values).length) result.widgets[key] = values
         }
         return result
@@ -94,8 +93,26 @@ Singleton {
         return result
     }
 
+    // The widget whose switch a config path is, or "". A family-owned widget (waffle.clock) keeps its own path.
+    function switchOf(path): string {
+        return String(path).match(/^background\.widgets\.((?:custom\.|mascotInstances\.)?[^.]+)\.enable$/)?.[1] ?? ""
+    }
+
+    function _withEnables(enables): var {
+        const others = Array.from(root.familyEnables).filter(entry => entry?.family !== root.family)
+        return [...others, { family: root.family, widgets: Object.assign({}, root.enables, enables) }]
+    }
+
     function restoreSnapshot(snapshot): void {
         const updates = Object.assign({}, snapshot)
+        const enables = ({})
+        for (const path of Object.keys(updates)) {
+            const widget = root.switchOf(path)
+            if (!widget || widget === "powerSaving") continue
+            if (Boolean(root.baseValue(widget, "enable", false)) !== Boolean(updates[path])) enables[widget] = Boolean(updates[path])
+            delete updates[path]
+        }
+        if (Object.keys(enables).length) updates[root.familyEnablesPath] = root._withEnables(enables)
         if (root.recordsPath in updates) updates[root.recordsPath] = root.storeRecords(updates[root.recordsPath])
         if (!DesktopWidgetStacks.familySupportsStacks) delete updates["background.widgets.stacks"]
         if (root.layerOrderPath in updates) {
@@ -160,6 +177,11 @@ Singleton {
             && Math.round(Number(record.height ?? 0)) === Math.round(Number(height ?? 0))
     }
 
+    // The active family laid this output out itself: until then its faces may not fit the places another family left.
+    function arranged(outputName): bool {
+        return root.outputRecord(outputName)?.arranged === true
+    }
+
     function _geometryKey(width, height): string {
         return Math.round(Number(width) || 0) + "x" + Math.round(Number(height) || 0)
     }
@@ -215,6 +237,8 @@ Singleton {
         const valueKey = String(key ?? "")
         if (!path || !valueKey)
             return fallback
+        if (valueKey === "enable" && root.enables[root._widgetKey(widgetKey)] !== undefined)
+            return root.enables[root._widgetKey(widgetKey)]
         return Config.getNestedValue(path + "." + valueKey, fallback)
     }
 
@@ -414,6 +438,7 @@ Singleton {
         record.layoutVersion = root.layoutVersion
         record.width = outputWidth
         record.height = outputHeight
+        record.arranged = true
         root.writeRecords(list)
         return true
     }
@@ -472,7 +497,10 @@ Singleton {
             return false
         if (!enabled && DesktopWidgetStacks.familySupportsStacks)
             DesktopWidgetStacks.leave(root._widgetKey(widgetKey))
-        Config.setNestedValue(path + ".enable", Boolean(enabled))
+        if (path.startsWith("background.widgets."))
+            Config.setNestedValue(root.familyEnablesPath, root._withEnables({ [root._widgetKey(widgetKey)]: Boolean(enabled) }))
+        else
+            Config.setNestedValue(path + ".enable", Boolean(enabled))
         root.clearEnableOverrides(widgetKey)
         return true
     }
