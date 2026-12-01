@@ -4030,5 +4030,17 @@
   "Film": "Film",
   "Folio": "Lembar",
   "Sign out": "Keluar",
-  "Link": "Tautan"
+  "Link": "Tautan",
+  "Native resolution": "Resolusi asli",
+  "Fastest refresh": "Refresh tertinggi",
+  "Not offered": "Tidak tersedia",
+  "Supported": "Didukung",
+  "On now": "Aktif sekarang",
+  "Waiting for a game": "Menunggu game",
+  "Up to %1 nits": "Hingga %1 nit",
+  "Up to %1 bit": "Hingga %1 bit",
+  "If this screen has FreeSync or Adaptive-Sync, turn it on in its own menu.": "Jika layar ini punya FreeSync atau Adaptive-Sync, nyalakan di menunya sendiri.",
+  "The graphics driver blocks variable refresh on this HDMI connection; DisplayPort usually allows it.": "Driver grafis memblokir refresh variabel pada koneksi HDMI ini; DisplayPort biasanya mengizinkannya.",
+  "The graphics driver blocks variable refresh on this connection.": "Driver grafis memblokir refresh variabel pada koneksi ini.",
+  "Blocked": "Diblokir"
 }

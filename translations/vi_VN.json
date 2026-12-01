@@ -4030,5 +4030,17 @@
   "Film": "Phim",
   "Folio": "Tờ",
   "Sign out": "Đăng xuất",
-  "Link": "Liên kết"
+  "Link": "Liên kết",
+  "Native resolution": "Độ phân giải gốc",
+  "Fastest refresh": "Tần số quét cao nhất",
+  "Not offered": "Không có",
+  "Supported": "Được hỗ trợ",
+  "On now": "Đang bật",
+  "Waiting for a game": "Chờ trò chơi",
+  "Up to %1 nits": "Tối đa %1 nit",
+  "Up to %1 bit": "Tối đa %1 bit",
+  "If this screen has FreeSync or Adaptive-Sync, turn it on in its own menu.": "Nếu màn hình này có FreeSync hoặc Adaptive-Sync, hãy bật trong menu của màn hình.",
+  "The graphics driver blocks variable refresh on this HDMI connection; DisplayPort usually allows it.": "Trình điều khiển đồ họa chặn tần số quét thay đổi trên kết nối HDMI này; DisplayPort thường cho phép.",
+  "The graphics driver blocks variable refresh on this connection.": "Trình điều khiển đồ họa chặn tần số quét thay đổi trên kết nối này.",
+  "Blocked": "Đã chặn"
 }

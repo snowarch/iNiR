@@ -80,6 +80,7 @@ Slider {
         : (configuration === StyledSlider.Configuration.Wavy) ? 24 : Math.max(33, trackWidth + 9)
     property real handleWidth: root.pressed ? handlePressedWidth : handleDefaultWidth
     property real handleMargins: 4
+    readonly property real shortestFill: root.trackWidth < root.handleHeight / 2 ? root.handleHeight / 2 : root.trackRadius
     // The handle and the fills meet on whole pixels: a 3 px handle at half a pixel draws as a soft 4 px smear.
     readonly property real handleOffset: Math.round(root.visualPosition * root.effectiveDraggingWidth - root.handleWidth / 2)
     property real trackDotSize: 3
@@ -262,8 +263,7 @@ Slider {
             }
             width: Math.max(0, root.handleOffset)
             height: root.trackWidth
-            // a fill shorter than half the handle reads as a stray dash beside it (a song's first seconds on a 2 px wave)
-            visible: width >= Math.max(root.trackWidth, root.handleHeight / 2)
+            visible: width >= root.shortestFill
             active: !root.usesWaveTrack
             sourceComponent: Rectangle {
                 color: root.highlightColor
@@ -295,7 +295,7 @@ Slider {
             }
             width: Math.max(0, root.handleOffset)
             height: root.trackWidth * (1 + 2 * Math.max(0.5, Math.abs(root.waveAmplitudeMultiplier)))
-            visible: width >= Math.max(root.trackWidth, root.handleHeight / 2)
+            visible: width >= root.shortestFill
             active: root.usesWaveTrack
             sourceComponent: WavyLine {
                 anchors.fill: parent

@@ -4030,5 +4030,17 @@
   "Film": "Плівка",
   "Folio": "Аркуш",
   "Sign out": "Вийти",
-  "Link": "Посилання"
+  "Link": "Посилання",
+  "Native resolution": "Власна роздільність",
+  "Fastest refresh": "Найвища частота",
+  "Not offered": "Немає",
+  "Supported": "Підтримується",
+  "On now": "Увімкнено",
+  "Waiting for a game": "Чекає на гру",
+  "Up to %1 nits": "До %1 ніт",
+  "Up to %1 bit": "До %1 біт",
+  "If this screen has FreeSync or Adaptive-Sync, turn it on in its own menu.": "Якщо цей екран має FreeSync або Adaptive-Sync, увімкніть його в меню самого екрана.",
+  "The graphics driver blocks variable refresh on this HDMI connection; DisplayPort usually allows it.": "Графічний драйвер блокує змінну частоту на цьому з'єднанні HDMI; DisplayPort зазвичай її дозволяє.",
+  "The graphics driver blocks variable refresh on this connection.": "Графічний драйвер блокує змінну частоту на цьому з'єднанні.",
+  "Blocked": "Заблоковано"
 }

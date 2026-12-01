@@ -4030,5 +4030,17 @@
   "Film": "胶片",
   "Folio": "版面",
   "Sign out": "退出",
-  "Link": "链接"
+  "Link": "链接",
+  "Native resolution": "原生分辨率",
+  "Fastest refresh": "最高刷新率",
+  "Not offered": "不支持",
+  "Supported": "支持",
+  "On now": "已开启",
+  "Waiting for a game": "等待游戏",
+  "Up to %1 nits": "最高 %1 尼特",
+  "Up to %1 bit": "最高 %1 位",
+  "If this screen has FreeSync or Adaptive-Sync, turn it on in its own menu.": "如果此屏幕有 FreeSync 或 Adaptive-Sync，请在屏幕自带菜单中开启。",
+  "The graphics driver blocks variable refresh on this HDMI connection; DisplayPort usually allows it.": "显卡驱动在此 HDMI 连接上禁止可变刷新率；DisplayPort 通常允许。",
+  "The graphics driver blocks variable refresh on this connection.": "显卡驱动在此连接上禁止可变刷新率。",
+  "Blocked": "已阻止"
 }

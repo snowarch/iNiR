@@ -2,9 +2,11 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Io
 import qs.modules.common
+import "Edid.js" as Edid
 import "UmbrielToml.js" as Toml
 
 // What the running compositor can be told, by function, and the one place that tells it. Every family's Settings
@@ -505,11 +507,17 @@ Singleton {
         function onConfigLoadFinished(ok: bool): void {
             if (!ok) return
             for (const part of ["input", "layout", "animations", "window-rules", "outputs"]) root.stale[part] = true
+            if (root.niri && root.settingsAsked) staleSettle.restart()
         }
         function onOutputsChanged(): void {
             root.stale.outputs = true
-            if ((root.umbriel || root.rin) && root.settingsAsked) outputsSettle.restart()
+            if (root.settingsAsked) outputsSettle.restart()
         }
+    }
+    Timer {
+        id: staleSettle
+        interval: 250
+        onTriggered: root.reload(Object.keys(root.stale).filter(part => root.stale[part] && !(writer.running && writer.section === part) && root.queue.every(item => item.section !== part)))
     }
     function reload(parts: var): void {
         for (const part of parts) {
@@ -705,7 +713,6 @@ Singleton {
             const parsed = JSON.parse(text)
             if (parsed && parsed.error) { root.error = String(parsed.error); return false }
             onValue(parsed)
-            root.revision++
             return true
         } catch (e) {
             root.error = String(e)
@@ -717,6 +724,7 @@ Singleton {
         next[section] = value ?? {}
         root.data = next
         root.forget(section + ":")
+        root.revision++
     }
     function forget(prefix: string): void {
         const local = {}
@@ -834,6 +842,7 @@ Singleton {
         return ["sh", "-c", 'for f in "$@"; do printf "\\n#@@inir-file %s\\n" "$f"; cat -- "$f" 2>/dev/null; done', "sh"].concat(list)
     }
     function takeFiles(text: string): void {
+        if (ownSettle.running) { root.rereadFiles = true; return }
         const files = Object.assign({}, root.files)
         for (const chunk of text.split("\n#@@inir-file ").slice(1)) {
             const cut = chunk.indexOf("\n")
@@ -873,9 +882,28 @@ Singleton {
             if (JSON.stringify(healed.include?.files ?? []) !== JSON.stringify(root.own.include?.files ?? [])) root.writeOwn(healed)
         }
         root.umbrielRead = true
+        const followed = Object.keys(files).sort()
+        if (JSON.stringify(followed) !== JSON.stringify(root.followed)) root.followed = followed
         root.forget("")
         root.revision++
         root.syncRange()
+    }
+    property var followed: []
+    Variants {
+        model: root.umbriel && root.settingsAsked ? root.followed : []
+        FileView {
+            required property string modelData
+            path: modelData
+            preload: false
+            printErrors: false
+            watchChanges: true
+            onFileChanged: filesSettle.restart()
+        }
+    }
+    Timer {
+        id: filesSettle
+        interval: 250
+        onTriggered: if (ownSettle.running || fileReader.running) filesSettle.restart(); else root.readUmbriel()
     }
     // A key of Umbriel's [keybinds] in Settings' own file, which loads last: an action (or a table with its options),
     // "" to unbind a key the files below set, undefined to drop Settings' line. False until the files were read: a
@@ -993,6 +1021,107 @@ Singleton {
         }
     }
     Timer { id: outputsSettle; interval: 250; onTriggered: root.reload(["outputs"]) }
+    function takeOutputs(list: var): void {
+        if (JSON.stringify(list) === JSON.stringify(root.outputs)) return
+        root.outputs = list
+        root.revision++
+    }
+    readonly property int watchEvery: 2500
+    property bool watched: false
+    property var edids: ({})
+    function watchDisplays(): void {
+        root.watched = true
+        watchEnd.restart()
+        edidScan.item?.read()
+        for (const out of root.outputs) root.brightnessOf(out)?.refresh()
+        if (!root.pending && !applier.running && !persister.running && !ownSettle.running && !outputsSettle.running) root.reload(["outputs"])
+    }
+    Timer { id: watchEnd; interval: root.watchEvery * 2; onTriggered: root.watched = false }
+    Connections {
+        target: Quickshell
+        enabled: root.watched
+        function onScreensChanged(): void { root.watched = false }
+    }
+    LazyLoader {
+        id: edidScan
+        active: root.watched
+        Scope {
+            function read(): void { for (let at = 0; at < edidFiles.count; at++) edidFiles.objectAt(at)?.reload() }
+            FolderListModel {
+                id: connectors
+                folder: "file:///sys/class/drm"
+                showFiles: false
+                showDirs: true
+                showDotAndDotDot: false
+            }
+            Instantiator {
+                id: edidFiles
+                model: connectors
+                FileView {
+                    id: edidFile
+                    required property string fileName
+                    path: edidFile.fileName.includes("-") ? `/sys/class/drm/${edidFile.fileName}/edid` : ""
+                    printErrors: false
+                    onLoaded: root.takeEdid(edidFile.fileName.replace(/^card\d+-/, ""), edidFile.data())
+                }
+            }
+        }
+    }
+    function takeEdid(connector: string, bytes: var): void {
+        const said = Edid.parse(bytes)
+        if (JSON.stringify(said) === JSON.stringify(root.edids[connector] ?? null)) return
+        const all = Object.assign({}, root.edids)
+        if (said) all[connector] = said
+        else delete all[connector]
+        root.edids = all
+        root.revision++
+    }
+    function edidOf(out: var): var { return root.edids[String(out?.name ?? "")] ?? null }
+    function brightnessOf(out: var): var {
+        const monitor = Brightness.monitors.find(entry => entry.screen?.name === out?.name) ?? null
+        if (!monitor || !Number.isFinite(monitor.brightness)) return null
+        return monitor.isDdc || (Brightness.backlightDevice.length > 0 && root.builtIn(out)) ? monitor : null
+    }
+    function builtIn(out: var): bool { return /^(eDP|LVDS|DSI)/i.test(String(out?.name ?? "")) }
+    function vrrState(out: var): string {
+        if (!out) return ""
+        if (out.vrr_supported === true) return out.vrr_enabled === true ? "active" : String(out.vrr_mode ?? "off") === "on-demand" ? "waiting" : "off"
+        const edid = root.edidOf(out)
+        return edid?.vrr ? "refused" : edid ? "silent" : ""
+    }
+    function vrrRange(out: var): string {
+        const edid = root.edidOf(out)
+        const range = edid?.vrr ?? (out?.vrr_supported === true ? edid?.range : null)
+        if (!range || !(range.max > range.min)) return ""
+        return `${range.name} ${range.min}–${range.max} Hz`.trim()
+    }
+    function displayFacts(out: var): var {
+        root.revision
+        if (!out || out.enabled === false) return []
+        const facts = []
+        const add = (key, label, value, more) => facts.push(Object.assign({ key: key, label: label, value: value, state: "", status: "", note: "" }, more ?? {}))
+        const sizes = out.resolutions ?? []
+        const best = sizes.find(entry => entry.preferred) ?? sizes.slice().sort((a, b) => b.width * b.height - a.width * a.height)[0]
+        if (best) {
+            add("native", Translation.tr("Native resolution"), `${best.width} × ${best.height}`)
+            const fastest = (best.rates ?? []).reduce((most, entry) => Math.max(most, entry.rate), 0)
+            if (fastest > 0) add("rate", Translation.tr("Fastest refresh"), root.rateLabel(fastest))
+        }
+        const state = root.vrrState(out)
+        if (state === "silent") add("vrr", Translation.tr("Variable refresh"), Translation.tr("Not offered"), { state: state,
+            note: root.builtIn(out) ? "" : Translation.tr("If this screen has FreeSync or Adaptive-Sync, turn it on in its own menu.") })
+        else if (state.length > 0) add("vrr", Translation.tr("Variable refresh"), root.vrrRange(out) || Translation.tr("Supported"), { state: state,
+            status: state === "active" ? Translation.tr("On now") : state === "waiting" ? Translation.tr("Waiting for a game") : state === "off" ? Translation.tr("Off") : Translation.tr("Blocked"),
+            note: state !== "refused" ? "" : /^HDMI/i.test(String(out.name)) ? Translation.tr("The graphics driver blocks variable refresh on this HDMI connection; DisplayPort usually allows it.")
+                : Translation.tr("The graphics driver blocks variable refresh on this connection.") })
+        const edid = root.edidOf(out)
+        if (edid) {
+            add("hdr", Translation.tr("HDR"), !edid.hdr ? Translation.tr("Not offered") : edid.peak > 0 ? Translation.tr("Up to %1 nits").arg(edid.peak) : Translation.tr("Supported"),
+                out.hdr_active === true ? { state: "active", status: Translation.tr("On now") } : {})
+            add("depth", Translation.tr("Colour depth"), edid.depth > 8 ? Translation.tr("Up to %1 bit").arg(edid.depth) : "8 bit")
+        }
+        return facts
+    }
     Process {
         id: umbrielState
         command: ["sh", "-c", 'umbriel outputs --json; printf "\\n@@\\n"; umbriel color --json; printf "\\n@@\\n"; umbriel tearing --json; printf "\\n@@\\n"; umbriel effects --json']
@@ -1001,11 +1130,11 @@ Singleton {
                 try {
                     const parts = text.split("\n@@\n").map(part => JSON.parse(part))
                     const colour = parts[1]?.outputs ?? [], tearing = parts[2]?.outputs ?? []
-                    root.effects = parts[3] ?? { presets: [], pools: [] }
-                    root.outputs = (Array.isArray(parts[0]) ? parts[0] : []).filter(out => !root.hostOutput(out))
-                        .map(out => root.fromUmbriel(out, colour.find(entry => entry.name === out.name), tearing.find(entry => entry.name === out.name)))
+                    const effects = parts[3] ?? { presets: [], pools: [] }
+                    if (JSON.stringify(effects) !== JSON.stringify(root.effects)) { root.effects = effects; root.revision++ }
+                    root.takeOutputs((Array.isArray(parts[0]) ? parts[0] : []).filter(out => !root.hostOutput(out))
+                        .map(out => root.fromUmbriel(out, colour.find(entry => entry.name === out.name), tearing.find(entry => entry.name === out.name))))
                     root.stale.outputs = false
-                    root.revision++
                     root.syncRange()
                 } catch (e) { root.error = String(e) }
             }
@@ -1063,7 +1192,7 @@ Singleton {
     // Rin's outputs reply has Umbriel's shape; what only rin.displays says (VRR, HDR) is read from there.
     function takeRinOutputs(): void {
         const table = root.rinData["rin.displays"] ?? {}
-        root.outputs = root.rinHeads.map(out => {
+        root.takeOutputs(root.rinHeads.map(out => {
             const slug = root.rinSlug(out)
             const said = key => table[`${slug}-${key}`]
             return Object.assign(root.fromUmbriel(out, null, null), {
@@ -1075,9 +1204,8 @@ Singleton {
                 sdr_white: Number(said("sdr-brightness") ?? 203),
                 tearing: (root.rinData["rin.windows"]?.["allow-tearing"] ?? true) === true
             })
-        })
+        }))
         root.stale.outputs = false
-        root.revision++
     }
     // One of rin.displays' keys: shown at once, then written. A value equal to Rin's own leaves the file.
     function setRinDisplay(key: string, value: var): void {
@@ -1088,6 +1216,7 @@ Singleton {
         root.rinQueue = root.rinQueue.filter(item => !(item.domain === "rin.displays" && item.key === key))
             .concat([{ domain: "rin.displays", key: key, value: value, reset: asRin }])
         root.patchRinHead(key, value)
+        root.revision++
         root.takeRinOutputs()
         root.rinNext()
     }
@@ -1173,6 +1302,7 @@ Singleton {
         if (key === "arrange") return root.outputs.length > 1
         // A screen turned off has only its switch.
         if (!anyScreen && out.enabled === false && key !== "on" && key !== "screen") return false
+        if (key === "brightness") return root.brightnessOf(out) !== null
         if (key === "vrr") return out.vrr_supported === true || (root.rin && Boolean(out.configName))
         if (["screen", "resolution", "rate", "scale", "transform"].includes(key)) return true
         if (!root.umbriel && !root.rin) return false
@@ -1227,7 +1357,8 @@ Singleton {
         if (key === "rate") return out.current_rate_string
         if (key === "scale") return Number(out.scale)
         if (key === "transform") return root.transformOf(out)
-        if (key === "vrr") return root.umbriel || root.rin ? String(out.vrr_mode ?? "off") : out.vrr_enabled ? String(out.vrr_mode ?? "on") : "off"
+        if (key === "vrr") return String(out.vrr_mode ?? "off")
+        if (key === "brightness") return Math.round((root.brightnessOf(out)?.brightness ?? 0) * 100) / 100
         if (key === "place") return root.placeOf(out, root.neighbour(out))
         if (key === "on") return out.enabled !== false
         if (key === "hdr") return String(out.hdr_mode ?? "off")
@@ -1299,6 +1430,7 @@ Singleton {
         if (key === "screen") { root.selectedOutput = String(next); root.revision++; return }
         if (key === "place") { root.place(String(next)); return }
         const out = root.output
+        if (key === "brightness") { root.brightnessOf(out)?.setBrightness(Number(next)); return }
         if (!out || root.pending) return
         let setting = key
         let wanted = String(next)
@@ -1575,7 +1707,7 @@ Singleton {
         id: outputsReader
         command: [root.accelRun, "niri-config", "outputs"]
         stdout: StdioCollector {
-            onStreamFinished: if (!root.parse(text, value => { root.outputs = Array.isArray(value) ? value : [] })) root.stale.outputs = true
+            onStreamFinished: if (!root.parse(text, value => root.takeOutputs(Array.isArray(value) ? value : []))) root.stale.outputs = true
         }
     }
     Process {
@@ -1636,6 +1768,7 @@ Singleton {
                 root.rinData = root.takeRin(text, root.rinData)
                 root.forget("")
                 root.rinRead = true
+                root.revision++
                 root.takeRinOutputs()
             }
         }

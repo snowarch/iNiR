@@ -297,6 +297,8 @@ Singleton {
             onStreamFinished: {
                 try {
                     const outputsData = JSON.parse(fetchOutputsCollector.text)
+                    if (JSON.stringify(outputsData) === JSON.stringify(outputs))
+                        return
                     outputs = outputsData
                     console.info("NiriService: Loaded", Object.keys(outputsData).length, "outputs")
                     updateDisplayScales()
@@ -362,6 +364,19 @@ Singleton {
         repeat: false
         property int targetWsId: -1
         onTriggered: root._applySingleWindowPolicy(targetWsId)
+    }
+
+    Connections {
+        target: Quickshell
+        function onScreensChanged(): void { root.fetchOutputs() }
+    }
+    Variants {
+        model: CompositorService.niriNative ? Quickshell.screens : []
+        QtObject {
+            required property ShellScreen modelData
+            readonly property string shape: [modelData.x, modelData.y, modelData.width, modelData.height, modelData.devicePixelRatio].join(" ")
+            onShapeChanged: root.fetchOutputs()
+        }
     }
 
     function fetchOutputs() {
@@ -977,8 +992,10 @@ Singleton {
         configLoadFailed = !!failed
         configError = (failed && data && data.error) ? data.error : ""
 
-        if (!failed)
+        if (!failed) {
             refreshOverviewHotCorners()
+            fetchOutputs()
+        }
 
         configLoadFinished(!failed, configError)
     }

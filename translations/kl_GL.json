@@ -4030,5 +4030,17 @@
   "Film": "Filmi",
   "Folio": "Folio",
   "Sign out": "Logout",
-  "Link": "Attaveqaat"
+  "Link": "Attaveqaat",
+  "Native resolution": "Nativ opløsning",
+  "Fastest refresh": "Højeste opdatering",
+  "Not offered": "Ikke tilgængelig",
+  "Supported": "Understøttet",
+  "On now": "Til nu",
+  "Waiting for a game": "Venter på et spil",
+  "Up to %1 nits": "Op til %1 nits",
+  "Up to %1 bit": "Op til %1 bit",
+  "If this screen has FreeSync or Adaptive-Sync, turn it on in its own menu.": "Har denne skærm FreeSync eller Adaptive-Sync, så slå det til i dens egen menu.",
+  "The graphics driver blocks variable refresh on this HDMI connection; DisplayPort usually allows it.": "Grafikdriveren blokerer variabel opdatering på denne HDMI-forbindelse; DisplayPort tillader det som regel.",
+  "The graphics driver blocks variable refresh on this connection.": "Grafikdriveren blokerer variabel opdatering på denne forbindelse.",
+  "Blocked": "Blokeret"
 }

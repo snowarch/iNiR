@@ -472,8 +472,10 @@ Singleton {
                     if (Number.isFinite(resolved.rawMax))
                         monitor.rawMaxBrightness = resolved.rawMax
                     if (Number.isFinite(resolved.value)) {
-                        if (!resolved.restore)
+                        if (!resolved.restore) {
+                            monitor._wantedRaw = current
                             monitor._writtenRaw = current
+                        }
                         monitor.brightness = resolved.value
                         if (screenName && resolved.value >= 0.01)
                             root.lastValidBrightness[screenName] = resolved.value
@@ -575,8 +577,10 @@ Singleton {
                     monitor._writtenRaw = -1
                     if (++monitor._writeFailures <= 3)
                         ddcRetryTimer.restart()
-                    else
+                    else {
                         console.warn(`[Brightness] ${monitor.screen?.name ?? "?"}: could not set level ${monitor._writingRaw} (exit ${exitCode})`)
+                        monitor._wantedRaw = -1
+                    }
                     return
                 }
                 monitor._writeFailures = 0
@@ -597,7 +601,7 @@ Singleton {
         }
 
         function refresh(): void {
-            if (!monitor.ready || writeProc.running || monitor.writePending || readbackProc.running)
+            if (!monitor.ready || writeProc.running || monitor.writePending || readbackProc.running || readbackTimer.running)
                 return
             if (monitor.isDdc ? !busNum : root.backlightDevice.length === 0)
                 return

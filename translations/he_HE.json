@@ -4030,5 +4030,17 @@
   "Film": "פילם",
   "Folio": "גיליון",
   "Sign out": "צא",
-  "Link": "קישור"
+  "Link": "קישור",
+  "Native resolution": "רזולוציה טבעית",
+  "Fastest refresh": "קצב רענון מרבי",
+  "Not offered": "לא זמין",
+  "Supported": "נתמך",
+  "On now": "פעיל כעת",
+  "Waiting for a game": "ממתין למשחק",
+  "Up to %1 nits": "עד %1 ניט",
+  "Up to %1 bit": "עד %1 סיביות",
+  "If this screen has FreeSync or Adaptive-Sync, turn it on in its own menu.": "אם למסך זה יש FreeSync או Adaptive-Sync, הפעילו אותו בתפריט שלו.",
+  "The graphics driver blocks variable refresh on this HDMI connection; DisplayPort usually allows it.": "מנהל ההתקן הגרפי חוסם רענון משתנה בחיבור HDMI זה; בדרך כלל DisplayPort מאפשר אותו.",
+  "The graphics driver blocks variable refresh on this connection.": "מנהל ההתקן הגרפי חוסם רענון משתנה בחיבור זה.",
+  "Blocked": "חסום"
 }
