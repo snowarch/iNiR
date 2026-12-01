@@ -453,6 +453,42 @@ function _factoryPanels(obj) {
     return true;
 }
 
+// A family's desktop became its own: which widgets are out left the shared record for each family's layout, and a
+// layout the family never arranged itself is cleared of overlaps the first time it shows. Step 1 carries the per-screen
+// switches into the layouts already there and keeps the active family's desktop as it stands.
+const familyDesktops = 1;
+const layoutKeys = ["x", "y", "placementStrategy", "sizeClass", "widgetScale", "freeWidth", "freeHeight", "locked", "enable"];
+function _familyDesktops(obj) {
+    const widgets = _get(obj, "background.widgets");
+    if (!_isObject(widgets) || Number(widgets.familyDesktops ?? 0) >= familyDesktops) return false;
+    widgets.familyDesktops = familyDesktops;
+    const active = String(obj.panelFamily ?? "ii");
+    for (const record of Array.isArray(widgets.outputOverrides) ? widgets.outputOverrides : []) {
+        if (!_isObject(record) || !_isObject(record.widgets) || String(record.output ?? "").startsWith("lock:")) continue;
+        const seed = { widgets: {} };
+        for (const key of ["layouts", "width", "height", "layoutVersion"])
+            if (record[key] !== undefined) seed[key] = record[key];
+        for (const [widget, values] of Object.entries(record.widgets)) {
+            if (!_isObject(values)) continue;
+            const kept = {};
+            for (const key of layoutKeys) if (values[key] !== undefined) kept[key] = values[key];
+            if (Object.keys(kept).length) seed.widgets[widget] = kept;
+        }
+        const layouts = _isObject(record.familyLayouts) ? record.familyLayouts : {};
+        for (const layout of Object.values(layouts)) {
+            if (!_isObject(layout)) continue;
+            if (!_isObject(layout.widgets)) layout.widgets = {};
+            for (const [widget, kept] of Object.entries(seed.widgets))
+                if (kept.enable !== undefined)
+                    layout.widgets[widget] = Object.assign({ enable: kept.enable }, layout.widgets[widget]);
+        }
+        if (!_isObject(layouts[active])) layouts[active] = JSON.parse(JSON.stringify(seed));
+        layouts[active].arranged = true;
+        record.familyLayouts = layouts;
+    }
+    return true;
+}
+
 function migrate(obj) {
     if (!_isObject(obj)) return false;
     const fromV2 = Number(_get(obj, "iris.appearance.factoryLook") ?? 0) < 1;
@@ -465,6 +501,7 @@ function migrate(obj) {
     changed = _honestWidgets(obj) || changed;
     changed = _ownSounds(obj) || changed;
     changed = _factoryPanels(obj) || changed;
+    changed = _familyDesktops(obj) || changed;
     for (const [from, to] of moves) {
         const value = _get(obj, from);
         if (value === undefined) continue;

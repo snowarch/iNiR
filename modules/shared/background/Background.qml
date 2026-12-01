@@ -2689,7 +2689,9 @@ Scope {
                             break
                         }
                     }
-                    if (!geometryChanged && !missingGeometry)
+                    // Another family left these places: its faces have other sizes, so what overlaps here steps aside once.
+                    const settling = !geometryChanged && !DesktopWidgetLayout.arranged(outputName)
+                    if (!geometryChanged && !missingGeometry && !settling)
                         return
 
                     const previousGeometry = geometryChanged
@@ -2765,7 +2767,9 @@ Scope {
                         // Same screen: a widget with its own place keeps it and only the new one finds room. Placing
                         // everyone again moved the whole desktop each time one was added (10-23).
                         if (!geometryChanged && strategy === "free" && localX && localY
-                                && !DesktopWidgetStacks.isSplit(item.configEntryName)) {
+                                && !DesktopWidgetStacks.isSplit(item.configEntryName)
+                                && !(settling && !item.locked && !item.bare && !item.stacked
+                                    && !widgetCanvas._positionIsFree(item.x, item.y, item.width, item.height, placed, 0))) {
                             placed.push({ x: item.x, y: item.y, width: item.width, height: item.height })
                             continue
                         }
