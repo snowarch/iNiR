@@ -2,10 +2,10 @@
   "manifest": "https://inir.space/releases/manifest.json",
   "fallback": "https://github.com/snowarch/{repo}/releases/download/v{version}/{file}",
   "cli": {
-    "version": "0.2.20",
+    "version": "0.2.21",
     "sha256": {
-      "amd64": "3da5cca54de4d1990a560a4cb2ae679ac3a0bd3f4642e851737067ecc884a5e9",
-      "arm64": "46c4f671f01b178b1abe2f9aaa7df44ee533f36c70a34384e50a03cd61e0b159"
+      "amd64": "7c20392d725367facf3b673b80aca9a375291d2b13a06cbf2cc070e2b3b1d95f",
+      "arm64": "7368cb6a6d68b3491b66ddc4b024a2363afbcc9a93e739fdbd11f0de362750cb"
     }
   },
   "parts": {
