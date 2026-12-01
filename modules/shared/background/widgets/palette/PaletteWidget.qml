@@ -63,7 +63,7 @@ AbstractBackgroundWidget {
     // Five that stand apart: the most telling colour first, then each one farthest from those taken,
     // laid dark to light. A picture with fewer than five gives tints of what it has.
     function pickFive(list: var): var {
-        const pool = Array.from(list ?? []).map(entry => Qt.color(entry))
+        const pool = Array.from(list ?? []).map(entry => Qt.color(entry)).filter(entry => entry && entry.valid && Number.isFinite(entry.hslLightness))
         if (pool.length === 0) return []
         const hue = c => c.hslHue < 0 ? 0 : c.hslHue
         const gap = (a, b) => {
@@ -80,11 +80,13 @@ AbstractBackgroundWidget {
                 const near = Math.min(...taken.map(t => gap(c, t)))
                 if (near > farGap) { far = c; farGap = near }
             }
+            if (far === null) break
             taken.push(far)
         }
+        const originals = taken.slice()
         for (let i = 0; taken.length < 5; i++) {
-            const base = taken[i % taken.length]
-            taken.push(Qt.hsla(hue(base), base.hslSaturation, Math.min(0.9, base.hslLightness + 0.18 * (1 + Math.floor(i / taken.length))), 1))
+            const base = originals[i % originals.length]
+            taken.push(Qt.hsla(hue(base), base.hslSaturation, Math.min(0.9, base.hslLightness + 0.18 * (1 + Math.floor(i / originals.length))), 1))
         }
         return taken.sort((a, b) => a.hslLightness - b.hslLightness).map(c => root.hex(c))
     }
