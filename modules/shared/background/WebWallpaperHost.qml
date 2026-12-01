@@ -22,7 +22,7 @@ Window {
         if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(sourceArg))
             return sourceArg
         const localPath = sourceArg.endsWith("/") ? sourceArg + "index.html" : sourceArg
-        return localPath.startsWith("file://") ? localPath : "file://" + localPath
+        return localPath.startsWith("file://") ? localPath : "file://" + localPath.replace(/[%#?]/g, encodeURIComponent)
     }
 
     // A layer surface stays on the output it was created on, and Qt picks that output from where the window sits when
