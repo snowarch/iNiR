@@ -127,9 +127,6 @@ Item {
         screenWidth: root.Window.window?.width ?? 1920
         screenHeight: root.Window.window?.height ?? 1080
     }
-    function savedUrl(key: string): string {
-        return DesktopEditStage.pictures[key] ? "" : portraits.url(key)
-    }
 
     // ── Taking a widget out and putting it back ──
     function enabledOf(key: string): bool {
@@ -203,8 +200,8 @@ Item {
             return
         }
         const tile = root.carried
-        const w = tile.logicalWidth
-        const h = tile.logicalHeight
+        const w = ghost.logicalWidth
+        const h = ghost.logicalHeight
         const p = DesktopArrange.snap(root.outputName, root.outputName + "::" + tile.key, (root.carryAt.x - root.card.x) / root.card.s - w / 2,
             (root.carryAt.y - root.card.y) / root.card.s - h / 2, w, h, false, "")
         root.carryPlan = { x: p.x, y: p.y, width: w, height: h }
@@ -391,54 +388,17 @@ Item {
                     readonly property string key: tile.modelData.key
                     readonly property bool on: root.enabledOf(tile.key)
                     readonly property var live: DesktopEditStage.pictures[tile.key] ?? null
-                    readonly property bool pictured: (tile.live !== null || saved.status === Image.Ready) && !probe.blank
-                    readonly property real aspect: probe.blank ? 1 : tile.live && tile.live.height > 0 ? tile.live.width / tile.live.height
-                        : saved.status === Image.Ready && saved.sourceSize.height > 0 ? saved.sourceSize.width / saved.sourceSize.height : 1
-                    readonly property real logicalWidth: tile.live ? tile.live.width : saved.status === Image.Ready ? saved.sourceSize.width : Math.round(180 * root.d)
-                    readonly property real logicalHeight: tile.live ? tile.live.height : saved.status === Image.Ready ? saved.sourceSize.height : Math.round(180 * root.d)
-                    readonly property string pictureUrl: tile.live ? tile.live.url : saved.status === Image.Ready ? saved.source : ""
+                    readonly property string pictureUrl: portraits.url(tile.key)
+                    readonly property bool pictured: tile.pictureUrl.length > 0 && tilePicture.painted
+                    readonly property real aspect: !tile.pictured ? 1
+                        : tile.live && tile.live.height > 0 ? tile.live.width / tile.live.height
+                        : tilePicture.implicitHeight > 0 ? tilePicture.implicitWidth / tilePicture.implicitHeight : 1
                     readonly property Item picture: plate
                     readonly property bool highlighted: root.searching && root.highlight === tile.index
                     width: Math.max(plate.width, nameText.implicitWidth)
                     height: tileRow.height
                     opacity: root.carried === tile ? 0.35 : 1
                     onXChanged: publishTimer.restart()
-
-                    // A picture with nothing in it (a visualizer with no sound) is no picture: its glyph stands in. Read
-                    // at 8x8, then wiped, so it never shows.
-                    Canvas {
-                        id: probe
-                        z: -1
-                        width: 8
-                        height: 8
-                        property bool blank: false
-                        readonly property string url: tile.live ? tile.live.url : saved.status === Image.Ready ? saved.source.toString() : ""
-                        onUrlChanged: if (probe.url.length > 0) probe.loadImage(probe.url)
-                        onImageLoaded: probe.requestPaint()
-                        onPaint: {
-                            const ctx = probe.getContext("2d")
-                            if (probe.url.length === 0 || !probe.isImageLoaded(probe.url))
-                                return
-                            ctx.clearRect(0, 0, 8, 8)
-                            ctx.drawImage(probe.url, 0, 0, 8, 8)
-                            const data = ctx.getImageData(0, 0, 8, 8).data
-                            let alpha = 0
-                            for (let i = 3; i < data.length; i += 4)
-                                alpha += data[i]
-                            probe.blank = alpha < 64 * 6
-                            ctx.clearRect(0, 0, 8, 8)
-                            probe.unloadImage(probe.url)
-                        }
-                    }
-
-                    // The widget's last look on disk, read once; a live picture covers it while the widget is out.
-                    Image {
-                        id: saved
-                        visible: false
-                        asynchronous: true
-                        cache: false
-                        source: root.savedUrl(tile.key)
-                    }
 
                     Rectangle {
                         id: plate
@@ -454,16 +414,17 @@ Item {
                         Behavior on scale { NumberAnimation { duration: root.face.duration(tilePress.pressed ? 80 : 200); easing.type: root.face.feedbackEasing } }
                         Behavior on color { ColorAnimation { duration: root.face.duration(110); easing.type: root.face.feedbackEasing } }
 
-                        // Read straight at the size it shows: a smooth downscale keeps the widget's type sharp, where a
-                        // full-size picture through mipmaps came out blurred.
+                        // Read once, straight at the size it shows (a plate never holds it wider than 2.6 of its height): a
+                        // smooth downscale keeps the widget's type sharp, where mipmaps came out blurred.
                         Image {
                             id: tilePicture
                             readonly property real dpr: tilePicture.Window.window?.devicePixelRatio ?? 1
+                            readonly property int inset: Math.round(8 * root.d)
                             anchors.fill: parent
-                            anchors.margins: Math.round(8 * root.d)
+                            anchors.margins: tilePicture.inset
                             // Shown once decoded, and kept on screen while a retaken picture decodes (each entry retakes
                             // them): gated on status it went back to the glyph for a frame, a blink on every entry.
-                            visible: tile.pictured && tilePicture.painted
+                            visible: tile.pictured
                             retainWhileLoading: true
                             property bool painted: false
                             Component.onCompleted: tilePicture.painted = tilePicture.status === Image.Ready
@@ -472,9 +433,10 @@ Item {
                                 else if (tilePicture.status === Image.Null || tilePicture.status === Image.Error) tilePicture.painted = false
                             }
                             source: tile.pictureUrl
-                            sourceSize: Qt.size(Math.ceil(tilePicture.width * tilePicture.dpr), Math.ceil(tilePicture.height * tilePicture.dpr))
+                            sourceSize: Qt.size(Math.ceil((2.6 * root.pictureHeight - 2 * tilePicture.inset) * tilePicture.dpr),
+                                Math.ceil((root.pictureHeight - 2 * tilePicture.inset) * tilePicture.dpr))
                             fillMode: Image.PreserveAspectFit
-                            asynchronous: tile.live === null
+                            asynchronous: true
                             cache: false
                             smooth: true
                             opacity: tile.on ? 0.45 : 1
@@ -483,7 +445,7 @@ Item {
                         // Never seen yet: its glyph stands in.
                         MaterialSymbol {
                             anchors.centerIn: parent
-                            visible: !(tile.pictured && tilePicture.painted)
+                            visible: !tile.pictured
                             text: tile.modelData.glyph
                             iconSize: Math.round(40 * root.d)
                             fill: 1
@@ -605,11 +567,12 @@ Item {
         function place(x: real, y: real, w: real, h: real, home: bool): void {
             if (!home) {
                 const tile = root.carried
-                ghost.logicalWidth = tile.logicalWidth
-                ghost.logicalHeight = tile.logicalHeight
                 ghost.tileWidth = w
                 ghost.tileHeight = h
                 ghost.url = tile.pictured ? tile.pictureUrl : ""
+                // A picture on disk is as big as its widget.
+                ghost.logicalWidth = tile.live?.width ?? (ghostPicture.status === Image.Ready ? ghostPicture.implicitWidth : Math.round(180 * root.d))
+                ghost.logicalHeight = tile.live?.height ?? (ghostPicture.status === Image.Ready ? ghostPicture.implicitHeight : Math.round(180 * root.d))
                 ghost.glyph = tile.modelData.glyph
                 ghost.tint = tile.modelData.tint
                 ghost.x = x
@@ -649,9 +612,11 @@ Item {
         opacity: (root.overCard || ghost.homing || ghostFade.running ? 1 : 0.8) * ghost.fade
 
         Image {
+            id: ghostPicture
             anchors.fill: parent
             visible: ghost.url.length > 0
             source: ghost.url
+            cache: false
             fillMode: Image.PreserveAspectFit
             smooth: true
         }

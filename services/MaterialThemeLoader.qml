@@ -23,6 +23,7 @@ Singleton {
     property string filePath: Directories.generatedMaterialThemePath
     property bool ready: false
     signal aboutToApplyColors()
+    signal recoloured()
 
     // Set to true ONLY when a variant generation process exits successfully.
     // Consumed by the next applyColors call. Unlike the old _schemeVariantPending
@@ -222,14 +223,18 @@ Singleton {
     }
 
     function _commitColors(next, dark) {
+        let changed = false
         for (const key in next) {
             const now = Appearance.m3colors[key]
             const same = typeof now === "boolean" ? now === Boolean(next[key]) : Qt.colorEqual(now, next[key])
-            if (!same) Appearance.m3colors[key] = next[key]
+            if (same) continue
+            Appearance.m3colors[key] = next[key]
+            changed = true
         }
 
         if (Appearance.m3colors.darkmode !== dark) Appearance.m3colors.darkmode = dark
         root.ready = true
+        if (changed) root.recoloured()
         _log("[MaterialThemeLoader] Colors applied successfully, darkmode:", Appearance.m3colors.darkmode)
     }
 

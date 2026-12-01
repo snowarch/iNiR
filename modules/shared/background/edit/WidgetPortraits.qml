@@ -9,10 +9,10 @@ import qs.modules.common
 import qs.modules.shared.background.widgets
 
 // The picture of every widget a shelf offers, for any family. A widget on the desktop takes its own (WidgetShelfMotion)
-// and leaves it on disk; one never put out had none, and its card showed a bare glyph. Here each widget with no
-// picture for the look on show is made once, off screen, from the same file the desktop loads, photographed at its
-// own size, written beside the others and then let go: one at a time, after the shelf has opened, so the opening
-// stays smooth. The next arranging reads it from disk at once.
+// and leaves it on disk; one never put out has none, and its card shows a glyph. Here each widget with no picture for
+// the look on show sits off screen, made from the same file the desktop loads, photographed at its own size, written
+// beside the others and let go: a few at a time, once the stage is at rest, so the opening stays smooth. One taken in
+// other colours stays on its card and is taken again after those missing.
 Item {
     id: root
 
@@ -28,15 +28,16 @@ Item {
 
     // key -> url: the live picture, else the one on disk; "" while there is none yet.
     function url(key: string): string {
+        if (root.blank[key]) return ""
         const live = DesktopEditStage.pictures[key]
         if (live) return live.url
         const made = root.made[key + "@" + DesktopEditStage.pictureKey]
-        if (made) return made
+        if (made) return made.url
         const path = DesktopEditStage.savedPicture(key)
         return root.saved[path.slice(path.lastIndexOf("/") + 1)] ? "file://" + path : ""
     }
 
-    // The pictures on disk, read once per arranging and again when one is added.
+    // The pictures on disk (file name -> when it was taken), read once per arranging and again when one is added.
     FolderListModel {
         id: savedFolder
         folder: root.running ? "file://" + DesktopEditStage.pictureDir : ""
@@ -49,14 +50,42 @@ Item {
     property bool savedRead: false
     function readSaved(): void {
         const out = {}
-        for (let i = 0; i < savedFolder.count; i++) out[savedFolder.get(i, "fileName")] = true
+        for (let i = 0; i < savedFolder.count; i++) out[savedFolder.get(i, "fileName")] = savedFolder.get(i, "fileModified").getTime()
         root.saved = out
         root.savedRead = true
     }
-    // Pictures made this session (key@look -> url), so a card shows one before the folder notices the file.
+    // When the colours on show were made: a picture older than them is taken again.
+    FolderListModel {
+        id: coloursFolder
+        readonly property string path: Directories.generatedMaterialThemePath
+        folder: root.running ? "file://" + coloursFolder.path.slice(0, coloursFolder.path.lastIndexOf("/")) : ""
+        nameFilters: [coloursFolder.path.slice(coloursFolder.path.lastIndexOf("/") + 1)]
+        showDirs: false
+        onStatusChanged: coloursFolder.read()
+        onCountChanged: coloursFolder.read()
+        function read(): void {
+            if (coloursFolder.status === FolderListModel.Ready && coloursFolder.count > 0)
+                root.colouredAt = Math.max(root.colouredAt, coloursFolder.get(0, "fileModified").getTime())
+        }
+    }
+    property real colouredAt: 0
+    Connections {
+        target: MaterialThemeLoader
+        enabled: root.running
+        function onRecoloured(): void { root.colouredAt = Date.now() }
+    }
+    // Pictures made this session (key@look -> { url, at }), so a card shows one before the folder notices the file.
     property var made: ({})
-    // Keys that failed once this session: never tried again in a loop.
+    // Keys that gave no picture in this look and these colours: never tried again in a loop.
     property var failed: ({})
+    // Keys whose picture has nothing in it (a visualizer with no sound): the card keeps its glyph.
+    property var blank: ({})
+    function setBlank(key: string, on: bool): void {
+        if (Boolean(root.blank[key]) === on) return
+        const next = Object.assign({}, root.blank)
+        next[key] = on
+        root.blank = next
+    }
 
     function fileOf(key: string): string {
         if (key.startsWith("custom.")) return CustomWidgets.widgets.find(widget => "custom." + widget.id === key)?.qmlPath ?? ""
@@ -65,131 +94,180 @@ Item {
     function onDesktop(key: string): bool {
         return DesktopWidgetLayout.enabled(root.outputName, key, Config.getNestedValue("background.widgets." + key + ".enable", false))
     }
+    function takenAt(key: string): real {
+        const made = root.made[key + "@" + DesktopEditStage.pictureKey]
+        if (made) return made.at
+        const path = DesktopEditStage.savedPicture(key)
+        return root.saved[path.slice(path.lastIndexOf("/") + 1)] ?? 0
+    }
     readonly property var wanted: {
         if (!root.running || !root.savedRead) return []
         Config.revision
         DesktopEditStage.pictures
-        return root.keys.filter(key => root.url(key).length === 0 && !root.failed[key + "@" + DesktopEditStage.pictureKey]
+        const due = root.keys.filter(key => root.takenAt(key) < Math.max(1, root.colouredAt)
+            && root.failed[key + "@" + DesktopEditStage.pictureKey] !== root.colouredAt
             && !root.onDesktop(key) && root.fileOf(key).length > 0)
+        return [...due.filter(key => root.takenAt(key) === 0), ...due.filter(key => root.takenAt(key) > 0)]
     }
-    property string sitting: ""
-    onWantedChanged: if (root.sitting.length === 0 && root.wanted.length > 0) nextTimer.restart()
-    onRunningChanged: if (!root.running) root.release()
+    property var sitting: ({})
+    onWantedChanged: seatTimer.restart()
+    onRunningChanged: {
+        if (root.running) return
+        seatTimer.stop()
+        root.probes = []
+        root.eachSeat(seat => seat.release())
+    }
 
+    // Those waiting sit while the stage rests; until then the timer asks again.
     Timer {
-        id: nextTimer
-        // The first after the shelf has opened, the rest a beat apart.
-        interval: root.madeAny ? 120 : 900
+        id: seatTimer
+        interval: 40
         onTriggered: {
-            if (!root.running || root.sitting.length > 0) return
-            const key = root.wanted[0]
-            if (!key) return
-            root.sitting = key
+            if (!root.running || root.wanted.length === 0) return
+            const stage = DesktopEditStage.stages[root.outputName]
+            if (DesktopEditStage.stageMoving || !DesktopEditStage.prepared(root.outputName) || (DesktopEditStage.hosted(root.outputName) && (stage?.progress ?? 0) < 1)) {
+                seatTimer.interval = 160
+                seatTimer.restart()
+                return
+            }
+            seatTimer.interval = 40
+            const queue = root.wanted.filter(key => !root.sitting[key])
+            root.eachSeat(seat => {
+                if (seat.key.length === 0 && queue.length > 0) seat.sit(queue.shift())
+            })
+        }
+    }
+    function eachSeat(act: var): void {
+        for (let i = 0; i < seats.count; i++) act(seats.itemAt(i))
+    }
+
+    Repeater {
+        id: seats
+        model: root.running && root.wanted.length > 0 || Object.keys(root.sitting).length > 0 ? 4 : 0
+        delegate: Seat {}
+        onCountChanged: if (seats.count === 4) seatTimer.restart()
+    }
+
+    // Far off the window: drawn into its own picture, never seen, never under the pointer.
+    component Seat: Loader {
+        id: seat
+        property string key: ""
+        x: -100000
+        y: -100000
+        asynchronous: true
+        function sit(key: string): void {
+            seat.key = key
+            root.sitting = Object.assign({}, root.sitting, { [key]: true })
             watchdog.restart()
-            sitter.setSource(root.fileOf(key), {
+            seat.setSource(root.fileOf(key), {
                 screenWidth: root.screenWidth, screenHeight: root.screenHeight,
                 scaledScreenWidth: root.screenWidth, scaledScreenHeight: root.screenHeight
             })
         }
-    }
-    property bool madeAny: false
-
-    // A widget that draws nothing (hidden while it has nothing to show) is never painted, and its grab never answers.
-    Timer {
-        id: watchdog
-        interval: 3000
-        onTriggered: if (root.sitting.length > 0) root.giveUp(DesktopEditStage.pictureKey)
-    }
-    // Each sitting ends here and the next is asked for: the list of those still wanted changes while one sits (its
-    // picture lands, or it fails), and that change alone would leave the rest waiting.
-    function release(): void {
-        watchdog.stop()
-        settleTimer.stop()
-        nextTimer.stop()
-        sitter.source = ""
-        root.sitting = ""
-        if (root.running) nextTimer.restart()
-    }
-    // A widget that gave no picture for this look is not tried again in it.
-    function giveUp(look: string): void {
-        const next = Object.assign({}, root.failed)
-        next[root.sitting + "@" + look] = true
-        root.failed = next
-        root.release()
-    }
-
-    // Far off the window: drawn into its own picture, never seen, never under the pointer.
-    Loader {
-        id: sitter
-        x: -100000
-        y: -100000
-        asynchronous: true
-        onStatusChanged: {
-            if (sitter.status === Loader.Ready) settleTimer.restart()
-            else if (sitter.status === Loader.Error) root.giveUp(DesktopEditStage.pictureKey)
+        function release(): void {
+            if (seat.key.length === 0) return
+            watchdog.stop()
+            settle.stop()
+            seat.source = ""
+            const next = Object.assign({}, root.sitting)
+            delete next[seat.key]
+            seat.key = ""
+            root.sitting = next
+            seatTimer.restart()
         }
-    }
-    // Its face loads and its data lands a moment after it is made.
-    Timer {
-        id: settleTimer
-        interval: 650
-        onTriggered: {
-            const widget = sitter.item
-            const key = root.sitting
+        // A widget that gave no picture for this look is not tried again in it.
+        function giveUp(): void {
+            root.failed = Object.assign({}, root.failed, { [seat.key + "@" + DesktopEditStage.pictureKey]: root.colouredAt })
+            seat.release()
+        }
+        onStatusChanged: {
+            if (seat.status === Loader.Ready) settle.restart()
+            else if (seat.status === Loader.Error) seat.giveUp()
+        }
+        // A widget that draws nothing (hidden while it has nothing to show) is never painted, and its grab never answers.
+        Timer { id: watchdog; interval: 3000; onTriggered: seat.giveUp() }
+        // Its face loads and its data lands a moment after it is made.
+        Timer { id: settle; interval: 450; onTriggered: seat.take() }
+        function take(): void {
+            const key = seat.key
             const look = DesktopEditStage.pictureKey
-            const w = Math.round(widget?.width ?? 0)
-            const h = Math.round(widget?.height ?? 0)
-            if (!widget || w < 8 || h < 8 || !sitter.Window.window?.visible) {
-                root.giveUp(look)
+            const at = root.colouredAt
+            const w = Math.round(seat.item?.width ?? 0)
+            const h = Math.round(seat.item?.height ?? 0)
+            if (w < 8 || h < 8 || !seat.Window.window?.visible) {
+                seat.giveUp()
                 return
             }
-            const asked = widget.grabToImage(result => {
-                if (root.sitting !== key) return
-                // The look changed while it sat: this picture is of the old one, so none is kept and it sits again.
-                if (look !== DesktopEditStage.pictureKey) { root.release(); return }
+            const asked = seat.item.grabToImage(result => {
+                if (seat.key !== key) return
+                // The look or the colours changed while it sat: this picture is of the old one, and it sits again.
+                if (look !== DesktopEditStage.pictureKey || at !== root.colouredAt) { seat.release(); return }
                 const path = DesktopEditStage.savedPicture(key)
-                if (!result.saveToFile(path)) { root.giveUp(look); return }
-                probe.path = path
-                probe.look = look
-                probe.url = "file://" + path + "?" + Date.now()
-                probe.loadImage(probe.url)
+                if (!result.saveToFile(path)) { seat.giveUp(); return }
+                const now = Date.now()
+                root.made = Object.assign({}, root.made, { [key + "@" + look]: { url: "file://" + path + "?" + now, at: now } })
+                root.probe(key, "file://" + path + "?" + now)
+                seat.release()
             }, Qt.size(w, h))
-            if (!asked) root.giveUp(look)
+            if (!asked) seat.giveUp()
         }
     }
-    // A picture with nothing in it (a visualizer with no sound) is no picture: it goes, and the card keeps its glyph.
-    // Read back from disk at 8x8.
+
+    // A picture with nothing in it is no picture: read back at 8x8, one at a time, when it is taken.
+    property var probes: []
+    function probe(key: string, url: string): void {
+        root.probes = [...root.probes.filter(entry => entry.key !== key), { key: key, url: url }]
+        canvas.next()
+    }
+    property var livePictures: ({})
+    Connections {
+        target: DesktopEditStage
+        enabled: root.running
+        function onPicturesChanged(): void {
+            for (const key in DesktopEditStage.pictures) {
+                const url = DesktopEditStage.pictures[key].url
+                if (root.livePictures[key] !== url) root.probe(key, url)
+                root.livePictures[key] = url
+            }
+        }
+    }
     Canvas {
-        id: probe
+        id: canvas
         x: -100000
         width: 8
         height: 8
-        property string path: ""
-        property string look: ""
-        property string url: ""
-        onImageLoaded: probe.requestPaint()
+        property var entry: null
+        function next(): void {
+            if (canvas.entry || root.probes.length === 0) return
+            canvas.entry = root.probes[0]
+            root.probes = root.probes.slice(1)
+            canvas.loadImage(canvas.entry.url)
+            if (canvas.isImageLoaded(canvas.entry.url)) canvas.requestPaint()
+            else if (canvas.isImageError(canvas.entry.url)) canvas.done()
+        }
+        function done(): void {
+            canvas.unloadImage(canvas.entry.url)
+            canvas.entry = null
+            canvas.next()
+        }
+        onImageLoaded: {
+            if (!canvas.entry) return
+            if (canvas.isImageLoaded(canvas.entry.url)) canvas.requestPaint()
+            else if (canvas.isImageError(canvas.entry.url)) canvas.done()
+        }
         onPaint: {
-            if (probe.url.length === 0 || !probe.isImageLoaded(probe.url)) return
-            const ctx = probe.getContext("2d")
+            if (!canvas.entry || !canvas.isImageLoaded(canvas.entry.url)) return
+            const ctx = canvas.getContext("2d")
             ctx.clearRect(0, 0, 8, 8)
-            ctx.drawImage(probe.url, 0, 0, 8, 8)
+            ctx.drawImage(canvas.entry.url, 0, 0, 8, 8)
             const data = ctx.getImageData(0, 0, 8, 8).data
             let alpha = 0
             for (let i = 3; i < data.length; i += 4) alpha += data[i]
             ctx.clearRect(0, 0, 8, 8)
-            probe.unloadImage(probe.url)
-            const url = probe.url
-            probe.url = ""
-            if (alpha < 64) {
-                Quickshell.execDetached(["rm", "-f", probe.path])
-                root.giveUp(probe.look)
-                return
-            }
-            const next = Object.assign({}, root.made)
-            next[root.sitting + "@" + probe.look] = url
-            root.made = next
-            root.madeAny = true
-            root.release()
+            const empty = alpha < 64 * 6
+            root.setBlank(canvas.entry.key, empty)
+            if (empty) Quickshell.execDetached(["rm", "-f", decodeURIComponent(canvas.entry.url.replace(/^file:\/\//, "").replace(/\?.*$/, ""))])
+            canvas.done()
         }
     }
 }
