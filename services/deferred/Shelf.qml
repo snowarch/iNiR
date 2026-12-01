@@ -253,7 +253,7 @@ Singleton {
     function thumbOf(item): string {
         if (!item || item.kind !== "image") return ""
         if (item.entry.length > 0 && !root.decoded[String(item.clip)]) return ""
-        return "file://" + item.path
+        return FileUtils.fileUrl(item.path)
     }
     Process {
         id: decodeProc

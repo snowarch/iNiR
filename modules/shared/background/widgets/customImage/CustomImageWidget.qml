@@ -72,7 +72,7 @@ AbstractBackgroundWidget {
     function fileUrl(path: string): string {
         const value = String(path ?? "")
         if (!value) return ""
-        return value.startsWith("file:") ? value : "file://" + value
+        return FileUtils.fileUrl(value)
     }
 
     function activeSlotItem(): var {

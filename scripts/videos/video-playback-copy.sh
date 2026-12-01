@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
-# Usage: video-playback-copy.sh [--check] <source> <output> <height> [max-fps]
+# Usage: video-playback-copy.sh [--check|--again] <source> <output> <height> [max-fps]
 #
 # Writes <output>: <source> scaled down to <height> (and to max-fps) for playback, or a
 # symlink to <source> when it is already that small. --check only reports whether <output>
-# is current (exit 0) or needs building (exit 1).
+# is current (exit 0) or needs building (exit 1); --again builds it even if it looks current.
 set -uo pipefail
 
 check=0
-if [[ "${1:-}" == "--check" ]]; then check=1; shift; fi
+case "${1:-}" in
+    --check) check=1; shift ;;
+    --again) shift; rm -f "${2:-}" ;;
+esac
 src="${1:-}" out="${2:-}" height="${3:-0}" max_fps="${4:-0}"
 [[ -f "$src" && -n "$out" && "$height" -gt 0 ]] || exit 2
 
@@ -36,9 +39,9 @@ fi
 
 width=$(( (src_w * height / src_h + 1) / 2 * 2 ))
 qp=$(( height >= 720 ? 16 : 22 ))
-tmp="$out.part.mp4"
+tmp="$out.$$.part.mp4"
 trap 'rm -f "$tmp"' EXIT
-run() { nice -n 19 ionice -c 3 ffmpeg -hide_banner -loglevel error -y "$@"; }
+run() { timeout -k 5 1800 nice -n 19 ionice -c 3 ffmpeg -nostdin -hide_banner -loglevel error -y "$@"; }
 common=(-map 0:v:0 -an -sn -dn -fps_mode passthrough -g 60 -movflags +faststart)
 render="$(ls /dev/dri/renderD* 2>/dev/null | head -1)"
 
@@ -55,5 +58,6 @@ fi
 mv -f "$tmp" "$out"
 
 # Keep the newest copies only; each one is a few MB and gets rebuilt on demand.
-ls -1t "$dir" 2>/dev/null | tail -n +13 | while read -r stale; do rm -f "$dir/$stale"; done
+ls -1t "$dir" 2>/dev/null | grep -v '\.part\.mp4$' | tail -n +13 | while read -r stale; do rm -f "$dir/$stale"; done
+find "$dir" -maxdepth 1 -name '*.part.mp4' -mmin +60 -delete 2>/dev/null
 exit 0

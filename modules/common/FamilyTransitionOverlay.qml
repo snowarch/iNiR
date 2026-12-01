@@ -107,12 +107,6 @@ Scope {
     function _beginTransition(): void {
             watchdog.restart()
 
-            // Side effect kept out of the source binding: make sure the still
-            // for a video/GIF wallpaper exists before the overlay asks for it.
-            const wp = Config.options?.background?.wallpaperPath ?? ""
-            if (wp)
-                Wallpapers.ensureVideoFirstFrame(FileUtils.trimFileProtocol(wp))
-
             // Cancel any running exit
             fadeOut.stop()
             bgScaleOut.stop()
@@ -270,20 +264,8 @@ Scope {
                         anchors.fill: parent
                         source: {
                             const path = root._familyPart?.wallpaperPath ?? (Config.options?.background?.wallpaperPath ?? "")
-                            if (!path) return ""
-                            // Image cannot decode a video, so a video wallpaper
-                            // used to log "Formato de imagen no soportado" and
-                            // leave the overlay on its flat plate. Use the still
-                            // the thumbnail service already keeps for exactly
-                            // these files, and ask for it if it is not there yet.
-                            // Pure: generating the thumbnail from in here mutated
-                            // state this same binding reads and Qt flagged a
-                            // binding loop. _beginTransition() requests it.
-                            // The full-size first frame, not the 256 px thumbnail still: iRiS
-                            // barely blurs it, and a stretched thumbnail read as pixelated.
-                            if (/\.(mp4|webm|mkv|avi|mov)$/i.test(path))
-                                return Wallpapers.stillUrlFor(path)
-                            return FileUtils.fileUrl(path)
+                            // The full-size first frame of a video, not the 256 px thumbnail: iRiS barely blurs it.
+                            return Wallpapers.stillUrlFor(path)
                         }
                         fillMode: Image.PreserveAspectCrop
                         // Decoded at the output's size: a 4K frame never becomes a 4K texture.

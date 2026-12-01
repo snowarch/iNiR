@@ -26,7 +26,6 @@ Singleton {
     property bool _queuedApplyDarkMode: Appearance.m3colors.darkmode
     property bool _queuedApplyNoSwitch: false
     readonly property string backendProvider: "awww"
-    readonly property bool awwwBackendEnabled: true
 
     // Single gate for all animated wallpaper surfaces (background, backdrops, lock):
     // freeze video/GIF playback while discharging to save power.
@@ -77,7 +76,8 @@ Singleton {
     }
 
     // Restore whatever the config says without repainting through a different
-    // engine. Called from every launcher exit path that is not an apply.
+    // engine. Called from every picker exit path that is not an apply; applying
+    // ends the preview itself.
     function cancelWallpaperPreview(): void {
         root._clearInternalPreview()
         AwwwBackend.cancelPreview()
@@ -170,9 +170,14 @@ Singleton {
         return (backdrop?.enable ?? false) && (backdrop?.hideWallpaper ?? false)
     }
     function isBackdropTarget(target: string): bool { return target === "backdrop" || String(target).endsWith("-backdrop") }
-    // The target a plain pick lands on: the active family's own wallpaper while it keeps one apart from the main.
+    // The target a plain pick lands on is the picture on screen: the active family's own wallpaper while it keeps one
+    // apart from the main, its backdrop while that replaces the wallpaper with a picture of its own.
     function familyTarget(): string {
-        return root.activeOwnBackground && !(root.activeOwnBackground.useMainWallpaper ?? true) ? Plugins.active : "main"
+        const own = root.activeOwnBackground
+        const backdrop = (own ?? Config.options?.background)?.backdrop
+        if (root.useBackdropWallpaper && !(backdrop?.useMainWallpaper ?? true))
+            return own ? Plugins.active + "-backdrop" : "backdrop"
+        return own && !(own.useMainWallpaper ?? true) ? Plugins.active : "main"
     }
     readonly property bool backdropOnlyShadowOverrideWanted: Config.ready && CompositorService.isNiri && useBackdropWallpaper
     property bool _backdropShadowSyncQueued: false
@@ -227,13 +232,9 @@ Singleton {
         }
     }
 
-    // A wallpaper moved or deleted outside iNiR left every surface reading a missing file: no colours, hundreds of
-    // "Cannot open" warnings. The main path is checked when it changes; a missing one is replaced by the first image
-    // of the wallpapers folder (else a bundled one) and the person is told once.
     readonly property string _mainWallpaperPathSetting: Config.ready ? (Config.options?.background?.wallpaperPath ?? "") : ""
-    property string _missingWallpaperNotified: ""
     on_MainWallpaperPathSettingChanged: {
-        _missingWallpaperCheckTimer.restart()
+        root.clearWallpaperPreview()
         root._remember(root._mainWallpaperPathSetting)
     }
 
@@ -263,44 +264,138 @@ Singleton {
         onLoadFailed: { loadedOnce = true; Qt.callLater(() => _recentWallpapersFile.setText(JSON.stringify(root.recentWallpapers))) }
     }
 
+    // The files on screen now, watched by the desktop's own process: one that changes is read again, and one moved or
+    // deleted outside iNiR gives way (every surface read a missing file: no colours, hundreds of "Cannot open"
+    // warnings) to the main wallpaper, or the main one to the first picture of the wallpapers folder, else a bundled
+    // one, and the person is told once.
+    readonly property var shownPictures: {
+        if (!Config.ready || !AwwwBackend.started) return []
+        const own = root.activeOwnBackground
+        const backdrop = (own ?? Config.options?.background)?.backdrop
+        const paths = [root._mainWallpaperPathSetting]
+        for (const name of root._allMonitorNames()) {
+            paths.push(root.desktopWallpaperPath(name))
+            if (backdrop?.enable ?? false)
+                paths.push(root.currentWallpaperPathForTarget(own ? Plugins.active + "-backdrop" : "backdrop", name))
+        }
+        return Array.from(new Set(paths.map(path => FileUtils.trimFileProtocol(String(path ?? ""))).filter(path => path.startsWith("/"))))
+    }
+    onShownPicturesChanged: _pictureCheckTimer.restart()
+    property var _changedPictures: ({})
+    property var _goneTold: ({})
+    property double _watchingSince: 0
+
+    Variants {
+        model: root.shownPictures
+        FileView {
+            required property string modelData
+            path: modelData
+            preload: false
+            watchChanges: true
+            printErrors: false
+            onFileChanged: {
+                root._changedPictures[modelData] = true
+                _pictureCheckTimer.restart()
+            }
+        }
+    }
+
     Timer {
-        id: _missingWallpaperCheckTimer
-        interval: 400
+        id: _pictureCheckTimer
+        interval: 800
         onTriggered: {
-            const path = FileUtils.trimFileProtocol(root._mainWallpaperPathSetting)
-            if (path.length === 0 || _missingWallpaperProc.running)
+            if (root.shownPictures.length === 0) return
+            if (root._watchingSince === 0) root._watchingSince = Date.now()
+            if (_pictureCheckProc.running) {
+                restart()
                 return
-            _missingWallpaperProc.checkedPath = path
-            // exit 0: present; 1: missing, stdout = replacement (may be empty)
-            _missingWallpaperProc.exec(["sh", "-c",
-                '[ -e "$1" ] && exit 0; shift; for d do '
-                + 'find "$d" -maxdepth 1 -type f \\( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.webp" \\) '
-                + '2>/dev/null | sort | head -n 1 | grep . && exit 1; done; exit 1',
-                "sh", path, FileUtils.trimFileProtocol(Directories.wallpapersPath),
-                FileUtils.trimFileProtocol(Directories.assetsPath) + "/wallpapers"])
+            }
+            _pictureCheckProc.exec(["sh", "-c", 'for p; do [ -s "$p" ] || printf "%s\\n" "$p"; done', "sh"].concat(root.shownPictures))
         }
     }
 
     Process {
-        id: _missingWallpaperProc
-        property string checkedPath: ""
-        stdout: StdioCollector { id: _missingWallpaperOut }
-        onExited: (exitCode) => {
-            const current = FileUtils.trimFileProtocol(root._mainWallpaperPathSetting)
-            if (exitCode !== 1 || checkedPath !== current)
-                return
-            const replacement = (_missingWallpaperOut.text ?? "").trim()
-            console.warn(`[Wallpapers] wallpaper not found: ${checkedPath}` + (replacement ? `, using ${replacement}` : ""))
-            if (root._missingWallpaperNotified !== checkedPath) {
-                root._missingWallpaperNotified = checkedPath
-                Quickshell.execDetached(["notify-send", "-a", "iNiR", "-i", "image-missing",
-                    Translation.tr("Wallpaper not found"),
-                    Translation.tr("%1 was moved or deleted. Pick another one in the wallpaper selector.")
-                        .arg(FileUtils.fileNameForPath(checkedPath))])
-            }
-            if (replacement.length > 0)
-                root.select(replacement)
+        id: _pictureCheckProc
+        stdout: StdioCollector { id: _pictureCheckOut }
+        onExited: {
+            const gone = String(_pictureCheckOut.text ?? "").split("\n").filter(path => path.length > 0)
+            const changed = Object.keys(root._changedPictures).filter(path => !gone.includes(path))
+            root._changedPictures = ({})
+            changed.forEach(path => root.refreshFile(path))
+            if (gone.length === 0) return
+            // A drive can be mounted after the session starts.
+            if (Date.now() - root._watchingSince < 30000) _lateDrive.restart()
+            else gone.forEach(path => root._pictureGone(path))
         }
+    }
+    Timer {
+        id: _lateDrive
+        interval: 10000
+        onTriggered: _pictureCheckTimer.restart()
+    }
+
+    function _pictureGone(path: string): void {
+        const is = value => FileUtils.trimFileProtocol(String(value ?? "")) === path
+        const updates = {}
+        const follow = (key, part) => {
+            if (part && !(part.useMainWallpaper ?? true) && is(part.wallpaperPath)) updates[key + ".useMainWallpaper"] = true
+        }
+        const ownKey = Plugins.settingKey(Plugins.active, "wallpaper")
+        follow("background.backdrop", Config.options?.background?.backdrop)
+        if (ownKey.length > 0) {
+            follow(ownKey, root.activeOwnBackground)
+            follow(ownKey + ".backdrop", root.activeOwnBackground?.backdrop)
+        }
+        const entries = Config.options?.background?.wallpapersByMonitor ?? []
+        if (entries.some(entry => entry && (is(entry.path) || is(entry.backdropPath))))
+            updates["background.wallpapersByMonitor"] = entries.filter(entry => entry).map(entry => Object.assign({}, entry,
+                is(entry.path) ? { path: "" } : {}, is(entry.backdropPath) ? { backdropPath: "" } : {}))
+        Config.setNestedValues(updates)
+        console.warn("[Wallpapers] wallpaper not found: " + path)
+        if (!root._goneTold[path]) {
+            root._goneTold[path] = true
+            root._tell(Translation.tr("Wallpaper not found"),
+                Translation.tr("%1 was moved or deleted. Pick another one in the wallpaper selector.").arg(FileUtils.fileNameForPath(path)))
+        }
+        if (is(root._mainWallpaperPathSetting) && !_replacementProc.running) {
+            _replacementProc.path = path
+            _replacementProc.exec(["sh", "-c",
+                'for d; do find "$d" -maxdepth 1 -type f \\( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.webp" \\) '
+                + '2>/dev/null | sort | head -n 1 | grep . && exit 0; done; exit 1',
+                "sh", FileUtils.trimFileProtocol(Directories.wallpapersPath),
+                FileUtils.trimFileProtocol(Directories.assetsPath) + "/wallpapers"])
+        }
+    }
+    function _tell(title: string, text: string): void {
+        Quickshell.execDetached(["notify-send", "-a", "iNiR", "-i", "image-missing", title, text])
+    }
+
+    Process {
+        id: _replacementProc
+        property string path: ""
+        stdout: StdioCollector { id: _replacementOut }
+        onExited: {
+            const replacement = String(_replacementOut.text ?? "").trim()
+            if (replacement.length > 0 && FileUtils.trimFileProtocol(root._mainWallpaperPathSetting) === _replacementProc.path)
+                root.apply(replacement)
+        }
+    }
+
+    // What a picker aims at lasts while it is open: one left by a crash or by another family sent every later pick where
+    // nobody saw it.
+    function _forgetPickTarget(): void {
+        if (!AwwwBackend.started || !Config.ready) return
+        root.cancelWallpaperPreview()
+        GlobalStates.wallpaperSelectionTarget = "main"
+        Config.setNestedValue("wallpaperSelector.selectionTarget", "main")
+    }
+    Connections {
+        target: Plugins
+        function onActiveChanged(): void { root._forgetPickTarget() }
+    }
+    Connections {
+        target: AwwwBackend
+        function onStartedChanged(): void { root._forgetPickTarget() }
     }
 
     // Resolve the "main" wallpaper path — multi-monitor aware
@@ -355,14 +450,68 @@ Singleton {
     // An image-safe URL for a wallpaper: the file itself, or a video's cached still frame.
     // Empty until that frame exists, so Image consumers never request a missing file.
     function stillUrlFor(path: string): string {
+        const still = root.stillPathFor(path)
+        const revision = root.stillRevision(path)
+        return still.length > 0 && revision > 0 ? FileUtils.fileUrl(still) + "?" + revision : FileUtils.fileUrl(still)
+    }
+    function stillPathFor(path: string): string {
         const clean = FileUtils.trimFileProtocol(String(path ?? ""))
-        if (!clean) return ""
-        if (!root.isVideoFile(clean)) return "file://" + clean
+        if (!clean || !root.needsStill(clean)) return clean
         const frame = root.videoFirstFrames[clean]
-        if (frame) return FileUtils.fileUrl(frame)
+        if (frame) return frame
         // Caching writes videoFirstFrames, which the calling binding just read: deferred, or it loops.
         Qt.callLater(root.ensureVideoFirstFrame, clean)
         return ""
+    }
+    // Videos, the one picture format the runtime's Qt cannot read, and pictures it was asked to read and could not (an
+    // AVIF or HEIC saved as .jpg).
+    function needsStill(path: string): bool {
+        return root.isVideoFile(path) || /\.avif$/i.test(path) || root.unreadablePictures[path] === true
+    }
+    property var unreadablePictures: ({})
+    property var _stillsMadeAgain: ({})
+    function pictureUnreadable(path: string): void {
+        const clean = FileUtils.trimFileProtocol(String(path ?? ""))
+        if (!clean.startsWith("/")) return
+        const owner = Object.keys(root.videoFirstFrames).find(source => root.videoFirstFrames[source] === clean)
+        if (owner !== undefined) {
+            if (root._stillsMadeAgain[owner]) return
+            root._stillsMadeAgain[owner] = true
+            root.ensureVideoFirstFrame(owner, true)
+        } else if (!root.needsStill(clean)) {
+            const next = Object.assign({}, root.unreadablePictures)
+            next[clean] = true
+            root.unreadablePictures = next
+        }
+    }
+
+    // path -> how many times that file changed on disk since the shell started (or was picked again): the surfaces
+    // that show it load it again.
+    property var fileRevisions: ({})
+    property var stillRevisions: ({})
+    function stillRevision(path: string): int {
+        const clean = FileUtils.trimFileProtocol(String(path ?? ""))
+        return (root.needsStill(clean) ? root.stillRevisions : root.fileRevisions)[clean] ?? 0
+    }
+    function _countUp(revisions: var, path: string): var {
+        return Object.assign({}, revisions, { [path]: (revisions[path] ?? 0) + 1 })
+    }
+    function refreshFile(path: string): void {
+        const clean = FileUtils.trimFileProtocol(String(path ?? ""))
+        if (!clean) return
+        delete root._ffFailed[clean]
+        if (root.unreadablePictures[clean]) {
+            const readable = Object.assign({}, root.unreadablePictures)
+            delete readable[clean]
+            root.unreadablePictures = readable
+        }
+        if (root.needsStill(clean)) {
+            root.ensureVideoFirstFrame(clean, true)
+            const copies = Object.assign({}, root.videoPlaybackCopies)
+            Object.keys(copies).filter(key => key.startsWith(clean + "@")).forEach(key => delete copies[key])
+            root.videoPlaybackCopies = copies
+        }
+        root.fileRevisions = root._countUp(root.fileRevisions, clean)
     }
 
     onEffectiveWallpaperUrlChanged: {
@@ -421,18 +570,13 @@ Singleton {
     }
 
     function ensureVideoFirstFrame(videoPath: string, replace = false) {
-        if (!videoPath || !isVideoFile(videoPath)) return
-        if (root._ffPending[videoPath]) return
-        if (replace) {
-            const copy = Object.assign({}, root.videoFirstFrames)
-            delete copy[videoPath]
-            root.videoFirstFrames = copy
-        } else if (root.videoFirstFrames[videoPath]) {
+        if (!videoPath || !root.needsStill(videoPath)) return
+        if (root._ffPending[videoPath]) {
+            if (replace) root._ffPending[videoPath] = "again"
             return
         }
-
         // A video that would not give a frame is not asked again this session, unless replaced.
-        if (root._ffFailed[videoPath] && !replace) return
+        if (!replace && (root.videoFirstFrames[videoPath] || root._ffFailed[videoPath])) return
 
         root._ffPending[videoPath] = true
         root._ffQueue.push({ videoPath: videoPath, outputPath: root.videoFramePath(videoPath), replace: replace })
@@ -460,10 +604,14 @@ Singleton {
         // Wallpaper loops usually fade in from black, so frame 0 gives this file a nearly black
         // palette, and this frame is what theming quantizes: pick a representative one.
         _ffGenProc.command = ["sh", "-c",
-            '[ "$3" != 1 ] && [ -s "$2" ] && exit 0; mkdir -p "$(dirname "$2")" || exit 1; '
-            + 'ffmpeg -hide_banner -loglevel error -y -ss 1 -i "$1" -vf thumbnail=n=30 -frames:v 1 -update 1 -q:v 2 "$2" '
-            + '|| ffmpeg -hide_banner -loglevel error -y -i "$1" -vframes 1 -update 1 -q:v 2 "$2"',
-            "sh", item.videoPath, item.outputPath, item.replace ? "1" : "0"]
+            'src=$1 out=$2 tmp=$2.part.jpg; [ "$3" != 1 ] && [ -s "$out" ] && [ "$out" -nt "$src" ] && exit 0; '
+            + '[ -s "$src" ] || exit 2; mkdir -p "$(dirname "$out")" || exit 1; '
+            + 'if [ "$4" = 1 ]; then timeout 20 ffmpeg -nostdin -hide_banner -loglevel error -y -ss 1 -i "$src" -vf thumbnail=n=30 -frames:v 1 -update 1 -q:v 2 "$tmp"; '
+            + '[ -s "$tmp" ] || timeout 20 ffmpeg -nostdin -hide_banner -loglevel error -y -i "$src" -frames:v 1 -update 1 -q:v 2 "$tmp"; '
+            + 'else timeout 20 magick "$src[0]" -quality 95 "$tmp" 2>/dev/null; '
+            + '[ -s "$tmp" ] || timeout 20 ffmpeg -nostdin -hide_banner -loglevel error -y -i "$src" -frames:v 1 -update 1 -q:v 2 "$tmp"; fi; '
+            + '[ -s "$tmp" ] && mv -f "$tmp" "$out" && exit 0; rm -f "$tmp"; exit 1',
+            "sh", item.videoPath, item.outputPath, item.replace ? "1" : "0", root.isVideoFile(item.videoPath) ? "1" : "0"]
         _ffGenProc.running = true
     }
 
@@ -473,14 +621,23 @@ Singleton {
         property string _outputPath
         onExited: (exitCode) => {
             const videoPath = _ffGenProc._videoPath
+            const again = root._ffPending[videoPath] === "again"
             delete root._ffPending[videoPath]
-            if (exitCode === 0) {
+            if (again) {
+                root.ensureVideoFirstFrame(videoPath, true)
+            } else if (exitCode === 0) {
                 delete root._ffFailed[videoPath]
+                if (root.videoFirstFrames[videoPath])
+                    root.stillRevisions = root._countUp(root.stillRevisions, videoPath)
                 root._cacheFirstFrame(videoPath, _ffGenProc._outputPath)
                 root.rememberThumbnail(_ffGenProc._outputPath)
                 root.thumbnailGeneratedFile(videoPath)
             } else {
                 root._ffFailed[videoPath] = true
+                if (exitCode !== 2 && videoPath === FileUtils.trimFileProtocol(root.desktopWallpaperPath()))
+                    root._tell(Translation.tr("This wallpaper cannot be read"),
+                        Translation.tr("%1 is damaged or not a picture. Pick another one in the wallpaper selector.")
+                            .arg(FileUtils.fileNameForPath(videoPath)))
             }
             root._processNextFF()
         }
@@ -500,6 +657,7 @@ Singleton {
     // key -> "" while checking, "building" while the copy is made, the path to play, or "original"
     property var videoPlaybackCopies: ({})
     property var _videoPlaybackQueue: []
+    property var _videoCheckQueue: []
 
     function videoPlaybackPath(path: string, height: int, fps = 0): string {
         const clean = FileUtils.trimFileProtocol(String(path ?? ""))
@@ -525,39 +683,81 @@ Singleton {
         root.videoPlaybackCopies = copy
     }
 
+    function _videoPlaybackJob(path: string, tier: int, fps: int): var {
+        return { key: path + "@" + tier + "@" + fps, path: path, tier: tier, fps: fps,
+            output: root._videoPlaybackDir + "/" + MD5.hash(path) + "-" + tier + (fps > 0 ? "-" + fps : "") + ".mp4" }
+    }
+
     function _requestVideoPlaybackCopy(path: string, tier: int, fps: int): void {
-        const key = path + "@" + tier + "@" + fps
-        if (root.videoPlaybackCopies[key] !== undefined) return
-        root._setVideoPlaybackState(key, "")
-        root._videoPlaybackQueue.push({ key: key, path: path, tier: tier, fps: fps,
-            output: root._videoPlaybackDir + "/" + MD5.hash(path) + "-" + tier + (fps > 0 ? "-" + fps : "") + ".mp4", check: true })
+        const job = root._videoPlaybackJob(path, tier, fps)
+        if (root.videoPlaybackCopies[job.key] !== undefined) return
+        root._setVideoPlaybackState(job.key, "")
+        root._videoCheckQueue.push(job)
+        root._runVideoChecks()
+    }
+
+    // A player could not open the copy (removed, cut short): it is made again once, and the file itself plays meanwhile.
+    property var _videoPlaybackFailures: ({})
+    function videoPlaybackFailed(path: string, height: int, fps = 0): void {
+        const clean = FileUtils.trimFileProtocol(String(path ?? ""))
+        const tier = root._videoPlaybackHeights.find(h => h >= height) ?? 0
+        if (!clean || !tier) return
+        const job = root._videoPlaybackJob(clean, tier, fps > 0 ? fps : tier <= 540 ? 30 : 0)
+        const state = root.videoPlaybackCopies[job.key]
+        if (state === "building" || state === "original") return
+        if (root._videoPlaybackFailures[job.key]) {
+            root._setVideoPlaybackState(job.key, "original")
+            return
+        }
+        root._videoPlaybackFailures[job.key] = true
+        root._setVideoPlaybackState(job.key, "building")
+        root._videoPlaybackQueue.push(Object.assign(job, { again: true }))
         root._runVideoPlaybackQueue()
+    }
+
+    function _runVideoChecks(): void {
+        if (_videoCheckProc.running || root._videoCheckQueue.length === 0) return
+        const job = root._videoCheckQueue.shift()
+        _videoCheckProc.job = job
+        _videoCheckProc.command = [root._videoPlaybackScript, "--check", job.path, job.output, String(job.tier), String(job.fps)]
+        _videoCheckProc.running = true
     }
 
     function _runVideoPlaybackQueue(): void {
         if (_videoPlaybackProc.running || root._videoPlaybackQueue.length === 0) return
-        // Checks jump the queue: a cached copy should never wait behind a transcode.
-        const next = root._videoPlaybackQueue.findIndex(job => job.check)
-        const job = root._videoPlaybackQueue.splice(next >= 0 ? next : 0, 1)[0]
+        // The latest one asked for is the one on screen.
+        const job = root._videoPlaybackQueue.pop()
         _videoPlaybackProc.job = job
-        _videoPlaybackProc.command = [root._videoPlaybackScript].concat(job.check ? ["--check"] : [])
+        _videoPlaybackProc.command = [root._videoPlaybackScript].concat(job.again ? ["--again"] : [])
             .concat([job.path, job.output, String(job.tier), String(job.fps)])
         _videoPlaybackProc.running = true
     }
 
     readonly property string _videoPlaybackScript: `${FileUtils.trimFileProtocol(Directories.scriptPath)}/videos/video-playback-copy.sh`
 
+    // Looking for a copy never waits behind a copy being made: until it answers there is nothing to play.
+    Process {
+        id: _videoCheckProc
+        property var job: null
+        onExited: exitCode => {
+            const job = _videoCheckProc.job
+            if (exitCode === 1) {
+                root._setVideoPlaybackState(job.key, "building")
+                root._videoPlaybackQueue.push(job)
+                root._runVideoPlaybackQueue()
+            } else {
+                root._setVideoPlaybackState(job.key, exitCode === 0 ? job.output : "original")
+            }
+            root._runVideoChecks()
+        }
+    }
+
     Process {
         id: _videoPlaybackProc
         property var job: null
         onExited: exitCode => {
             const job = _videoPlaybackProc.job
-            if (job?.check && exitCode === 1) {
-                root._setVideoPlaybackState(job.key, "building")
-                root._videoPlaybackQueue.push(Object.assign({}, job, { check: false }))
-            } else if (job) {
-                root._setVideoPlaybackState(job.key, exitCode === 0 ? job.output : "original")
-            }
+            root._setVideoPlaybackState(job.key, exitCode === 0 ? job.output : "original")
             root._runVideoPlaybackQueue()
         }
     }
@@ -972,13 +1172,17 @@ Singleton {
 
         switch (normalizedTarget) {
         case "backdrop":
+            if (root.isCurrentWallpaperPath(normalizedPath, "backdrop", monitorName))
+                root.refreshFile(normalizedPath)
             Config.setNestedValue("background.backdrop.useMainWallpaper", false)
             Config.setNestedValue("background.backdrop.wallpaperPath", normalizedPath)
             Config.setNestedValue("background.backdrop.thumbnailPath", thumbnailPath)
+            root._landOnOutputs("backdropPath", normalizedPath, monitorName)
             if (needsThumbnail)
                 root.ensureThumbnailForPath(normalizedPath, "large")
-            if (Config.options?.appearance?.wallpaperTheming?.useBackdropForColors)
-                Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, "--noswitch"])
+            if (root.useBackdropWallpaper || root.useBackdropForColors)
+                root._queueWallpaperScript(normalizedPath, darkMode, true)
+            root.cancelWallpaperPreview()
             root.changed()
             return
         default: {
@@ -992,15 +1196,23 @@ Singleton {
             const adopted = !backdrop && shown ? root._adoptVisiblePreview(normalizedPath, monitorName) : false
             if (!backdrop && shown && !adopted)
                 root.requestWallpaperBlurTransition("")
+            if (root.isCurrentWallpaperPath(normalizedPath, normalizedTarget, monitorName))
+                root.refreshFile(normalizedPath)
+            if (!backdrop && shown)
+                root._leaveWebWallpaper()
             Config.setNestedValue(prefix + ".useMainWallpaper", false)
             Config.setNestedValue(prefix + ".wallpaperPath", normalizedPath)
             Config.setNestedValue(prefix + ".thumbnailPath", thumbnailPath)
-            if (adopted)
-                root._clearInternalPreview()
+            if (shown)
+                root._landOnOutputs(backdrop ? "backdropPath" : "path", normalizedPath, monitorName)
+            if (!backdrop && shown)
+                root.clearWallpaperPreview()
+            else
+                root.cancelWallpaperPreview()
             if (needsThumbnail)
                 root.ensureThumbnailForPath(normalizedPath, "large")
             // Colours follow the family's own picture while it is the one on screen.
-            if (shown && (!backdrop || (Config.options?.appearance?.wallpaperTheming?.useBackdropForColors ?? false))) {
+            if (shown && (!backdrop || root.useBackdropWallpaper || root.useBackdropForColors)) {
                 root._applyInProgress = true
                 _applySuppressTimer.restart()
                 root._queueWallpaperScript(normalizedPath, darkMode, true)
@@ -1019,13 +1231,16 @@ Singleton {
         const adoptedPreview = root._adoptVisiblePreview(normalizedPath, monitorName)
         if (!adoptedPreview)
             root.requestWallpaperBlurTransition(monitorName)
+        // Picked again, a file is read again: it may have changed on disk.
+        if (root.isCurrentWallpaperPath(normalizedPath, "main", monitorName))
+            root.refreshFile(normalizedPath)
+        root._leaveWebWallpaper()
 
         if (monitorName !== "") {
             // Per-monitor: update config directly in QML to avoid race condition
             // (switchwall.sh and QML both write config.json — the 50ms write timer causes data loss)
             updatePerMonitorConfig(normalizedPath, monitorName)
-            if (adoptedPreview)
-                root._clearInternalPreview()
+            root.clearWallpaperPreview()
             root.changed()
             return
         }
@@ -1034,23 +1249,30 @@ Singleton {
         root._applyInProgress = true
         _applySuppressTimer.restart()
 
-        if (root.awwwBackendEnabled && AwwwBackend.supportsMainWallpaper(normalizedPath)) {
-            Config.setNestedValue("background.wallpaperPath", normalizedPath)
-            Config.setNestedValue("background.thumbnailPath", "")
-            if (adoptedPreview)
-                root._clearInternalPreview()
-            root._queueWallpaperScript(normalizedPath, darkMode, false)
-            root.changed()
-            return
-        }
-
         // Always set wallpaper path from QML to avoid race condition with Config write timer
         Config.setNestedValue("background.wallpaperPath", normalizedPath)
         Config.setNestedValue("background.thumbnailPath", "")
-        if (adoptedPreview)
-            root._clearInternalPreview()
+        root._landOnOutputs("path", normalizedPath, "")
+        root.clearWallpaperPreview()
         root._queueWallpaperScript(normalizedPath, darkMode, false)
         root.changed()
+    }
+
+    // Outputs that keep a picture of their own show that one, so a pick for every output replaces it there too.
+    function _landOnOutputs(field: string, path: string, monitorName: string): void {
+        if (!WallpaperListener.multiMonitorEnabled)
+            return
+        const shown = monitorName ? [monitorName] : root._allMonitorNames()
+        const entries = Config.options?.background?.wallpapersByMonitor ?? []
+        if (entries.some(entry => entry && shown.includes(entry.monitor) && entry[field] && entry[field] !== path))
+            Config.setNestedValue("background.wallpapersByMonitor", entries.filter(entry => entry).map(entry =>
+                shown.includes(entry.monitor) && entry[field] ? Object.assign({}, entry, { [field]: path }) : entry))
+    }
+
+    // A picture picked while a web page is the wallpaper takes its place; the page stays written down.
+    function _leaveWebWallpaper(): void {
+        if (WebWallpaper.requested)
+            Config.setNestedValue("background.backend.provider", "awww")
     }
 
     // Apply only the color scheme from an image without changing the active wallpaper
@@ -1126,29 +1348,12 @@ Singleton {
     }
 
     Process {
-        id: selectProc
-        property string filePath: ""
-        property bool darkMode: Appearance.m3colors.darkmode
-        property string monitorName: ""
-        property string target: ""
-        function select(filePath, darkMode = Appearance.m3colors.darkmode, monitorName = "", target = "") {
-            selectProc.filePath = filePath
-            selectProc.darkMode = darkMode
-            selectProc.monitorName = monitorName
-            selectProc.target = target
-            selectProc.exec(["test", "-d", FileUtils.trimFileProtocol(filePath)])
-        }
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode === 0) {
-                setDirectory(selectProc.filePath)
-                return
-            }
-            const target = root.resolveSelectionTarget(selectProc.target, selectProc.monitorName)
-            if (target !== "main") {
-                root.applySelectionTarget(selectProc.filePath, target, selectProc.darkMode, selectProc.monitorName)
-                return
-            }
-            root.apply(selectProc.filePath, selectProc.darkMode, selectProc.monitorName)
+        id: folderProbe
+        property var pick: null
+        onExited: exitCode => {
+            const pick = folderProbe.pick
+            if (exitCode === 0) root.setDirectory(pick.path)
+            else root.applySelectionTarget(pick.path, pick.target, pick.darkMode, pick.monitorName)
         }
     }
 
@@ -1174,8 +1379,17 @@ Singleton {
     }
 
     function select(filePath, darkMode = Appearance.m3colors.darkmode, monitorName = "", target = "") {
+        const path = FileUtils.trimFileProtocol(String(filePath ?? ""))
+        if (!path) return
         const perMonitor = (Config.options?.background?.multiMonitor?.enable ?? false) ? monitorName : ""
-        selectProc.select(filePath, darkMode, perMonitor, target)
+        // Where it lands is what the picker aims at now: closing it forgets that.
+        const landing = root.resolveSelectionTarget(target, perMonitor)
+        if (root.extensions.includes(path.split(".").pop().toLowerCase())) {
+            root.applySelectionTarget(path, landing, darkMode, perMonitor)
+            return
+        }
+        folderProbe.pick = { path: path, target: landing, darkMode: darkMode, monitorName: perMonitor }
+        folderProbe.exec(["test", "-d", path])
     }
 
     function randomFromCurrentFolder(darkMode = Appearance.m3colors.darkmode, monitorName = "", target = "") {
@@ -1226,7 +1440,7 @@ Singleton {
         onExited: (exitCode, exitStatus) => {
             if (!validateDirProc._pendingFileCheck) {
                 if (exitCode === 0) {
-                    root._setFolderModelDirectory(Qt.resolvedUrl(validateDirProc.nicePath))
+                    root._setFolderModelDirectory(FileUtils.fileUrl(validateDirProc.nicePath))
                     return
                 }
                 validateDirProc._pendingFileCheck = true
@@ -1234,7 +1448,7 @@ Singleton {
                 return
             }
             if (exitCode === 0) {
-                root._setFolderModelDirectory(Qt.resolvedUrl(FileUtils.parentDirectory(validateDirProc.nicePath)))
+                root._setFolderModelDirectory(FileUtils.fileUrl(FileUtils.parentDirectory(validateDirProc.nicePath)))
             } else {
                 root._atStart = false
                 root._scheduleFolderModelTransitionEnd()
@@ -1466,7 +1680,7 @@ Singleton {
     // is ~/Pictures/Wallpapers after every start, and did nothing when that folder was missing or elsewhere.
     FolderListModel {
         id: shuffleModel
-        folder: Qt.resolvedUrl(root.shuffleFolder)
+        folder: FileUtils.fileUrl(root.shuffleFolder)
         nameFilters: root.extensions.map(ext => `*.${ext}`)
         caseSensitive: false
         showDirs: false
@@ -1479,15 +1693,24 @@ Singleton {
     }
 
     function nextWallpaper(darkMode = Appearance.m3colors.darkmode, monitorName = ""): string {
-        const filePath = root._pickShuffleFile()
-        if (!filePath) return ""
-        root.select(filePath, darkMode, monitorName)
-        return filePath
+        const outputs = root._shuffleOutputs(monitorName)
+        const files = outputs.map(name => root._pickShuffleFile(name)).filter(file => file)
+        if (files.length < outputs.length) return ""
+        const target = root.familyTarget()
+        outputs.forEach((name, index) => root.applySelectionTarget(files[index], target, darkMode, name))
+        return files.join("\n")
     }
 
-    function _pickShuffleFile(): string {
+    // Outputs with pictures of their own each draw one; otherwise one for all.
+    function _shuffleOutputs(monitorName: string): var {
+        if (!WallpaperListener.multiMonitorEnabled) return [""]
+        const names = monitorName ? [monitorName] : root._allMonitorNames()
+        return names.length > 0 ? names : [""]
+    }
+
+    function _pickShuffleFile(monitorName = ""): string {
         if (shuffleModel.count === 0) return ""
-        const currentPath = Config.options?.background?.wallpaperPath ?? ""
+        const currentPath = FileUtils.trimFileProtocol(root.desktopWallpaperPath(monitorName))
         let attempts = 0
         let filePath
         do {
@@ -1498,14 +1721,20 @@ Singleton {
     }
 
     function _pickRandomAndApply() {
-        const filePath = root._pickShuffleFile()
-        if (!filePath) return
-
         if (root.autoWallpaperGenerateColors) {
-            root.select(filePath, Appearance.m3colors.darkmode)
-        } else {
-            // Just change wallpaper path without running color generation
-            Config.setNestedValue("background.wallpaperPath", filePath)
+            root.nextWallpaper()
+            return
+        }
+        const target = root.familyTarget()
+        const family = target.replace(/-backdrop$/, "")
+        const key = target === "main" ? "background" : target === "backdrop" ? "background.backdrop"
+            : Plugins.settingKey(family, "wallpaper") + (family === target ? "" : ".backdrop")
+        const field = root.isBackdropTarget(target) ? "backdropPath" : "path"
+        for (const name of root._shuffleOutputs("")) {
+            const filePath = root._pickShuffleFile(name)
+            if (!filePath) return
+            Config.setNestedValue(key + ".wallpaperPath", filePath)
+            root._landOnOutputs(field, filePath, name)
         }
     }
     // ── End auto wallpaper cycling ──────────────────────────────────────

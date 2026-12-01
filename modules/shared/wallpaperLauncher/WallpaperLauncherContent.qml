@@ -86,18 +86,8 @@ FocusScope {
     function applyPath(path: string): void {
         if (!path) return
         root._committingSelection = true
-        const target = root.selectionTarget
         Wallpapers.applySelectionTarget(path, root.selectionTarget,
             Appearance.m3colors.darkmode, root.selectionMonitorName)
-        if (Wallpapers.isBackdropTarget(target)) {
-            // Backdrop selection previews against the visible desktop. Applying
-            // it must restore that desktop because its configured path did not change.
-            Wallpapers.cancelWallpaperPreview()
-        } else {
-            // Visible wallpaper targets adopt the preview in place; this only
-            // releases transient state and must not repaint the same image again.
-            Wallpapers.clearWallpaperPreview()
-        }
         GlobalStates.wallpaperLauncherOpen = false
         Qt.callLater(() => root._committingSelection = false)
     }

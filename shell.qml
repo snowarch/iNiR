@@ -206,7 +206,7 @@ ShellRoot {
             GlobalStates.shellEntryReady = true;
             // The wallpaper is the first thing anyone sees: its daemon starts with the first frame, not
             // when a late surface first asks for the backend (2.3 s later).
-            void AwwwBackend.enabled;
+            AwwwBackend.start();
             // The desktop arrives with its sound once a session, with the welcome; a lock up at start greets with its
             // own on unlock.
             if (!GlobalStates.bootChimed) {
