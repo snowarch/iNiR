@@ -179,9 +179,10 @@ RippleButton {
             root.suppressClick = false
             return
         }
-        GlobalStates.overviewOpen = false
-        if (root.entry && root.entry.execute)
-            root.entry.execute()
+        const execute = root.entry?.execute
+        GlobalStates.closeOverview()
+        if (typeof execute === "function")
+            execute()
     }
 
     Timer {
@@ -244,14 +245,14 @@ RippleButton {
             if (deleteAction && deleteAction.execute) {
                 deleteAction.execute()
             }
-        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
             root.keyboardDown = true
-            root.clicked()
+            if (!event.isAutoRepeat) root.clicked()
             event.accepted = true;
         }
     }
     Keys.onReleased: (event) => {
-        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
             root.keyboardDown = false
             event.accepted = true;
         }
