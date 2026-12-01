@@ -9,10 +9,10 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.shared.background.widgets
 
-// The shelf every family arranges the desktop with: each widget as its own picture, by aisle, found by name. Pulled onto
-// the card a widget is pulled onto the desktop's lines (DesktopArrange) and lands exactly where the desktop drew it; a
-// click puts it on a free spot. One already out is dimmed with a check: a click finds it, a pull slides it, a right click
-// puts it back. The pictures are the widgets' own (DesktopEditStage), the last look on disk for the ones not out.
+// The gallery a family arranges the desktop with: each widget as its own picture on a card, as many to a row as fit, by
+// aisle, found by name. Pulled onto the card a widget is pulled onto the desktop's lines (DesktopArrange) and lands
+// exactly where the desktop drew it; a click puts it on a free spot. One already out wears a check: a click finds it, a
+// pull slides it, a right click or its close key puts it back. The pictures are the widgets' own (DesktopEditStage), the last look on disk for the ones not out.
 // A family gives its face (colours, type, motion and its head: aisles, search, settings) and the entries it offers.
 Item {
     id: root
@@ -25,14 +25,17 @@ Item {
     readonly property real d: root.face.d
 
     readonly property real pad: Math.round(12 * root.d)
-    readonly property real headHeight: Math.round(32 * root.d)
-    readonly property real headGap: Math.round(10 * root.d)
-    readonly property real pictureHeight: Math.round(76 * root.d)
-    readonly property real nameGap: Math.round(5 * root.d)
-    readonly property real nameHeight: Math.round(15 * root.d)
-    readonly property real tileGap: Math.round(10 * root.d)
-    readonly property real fullHeight: root.pad + root.headHeight + root.headGap + root.pictureHeight + root.nameGap
-        + root.nameHeight + root.pad
+    readonly property real headHeight: headLoader.item?.implicitHeight ?? 0
+    readonly property real headGap: root.headHeight > 0 ? Math.round(10 * root.d) : 0
+    readonly property real pictureHeight: Math.round(78 * root.d)
+    readonly property real tilePad: Math.round(10 * root.d)
+    readonly property real nameHeight: Math.round(16 * root.d)
+    readonly property real tileHeight: root.tilePad + root.pictureHeight + Math.round(8 * root.d) + root.nameHeight + root.tilePad
+    readonly property real tileGap: Math.round(8 * root.d)
+    readonly property int columns: Math.max(1, Math.floor((tiles.width + root.tileGap) / (Math.round(140 * root.d) + root.tileGap)))
+    readonly property real tileWidth: Math.floor((tiles.width - (root.columns - 1) * root.tileGap) / root.columns)
+    // The head over one row: the least it needs to be read.
+    readonly property real fullHeight: root.pad + root.headHeight + root.headGap + root.tileHeight + root.pad
 
     readonly property var categoryNames: ({ all: Translation.tr("All"), today: Translation.tr("Today"), media: Translation.tr("Media"),
         system: Translation.tr("System"), notes: Translation.tr("Notes"), decor: Translation.tr("Decor") })
@@ -88,8 +91,8 @@ Item {
         return hits.map(hit => hit.entry)
     }
     property int highlight: 0
-    onQueryChanged: { root.highlight = 0; tiles.page = 0 }
-    onCategoryChanged: tiles.page = 0
+    onQueryChanged: { root.highlight = 0; tiles.contentY = 0 }
+    onCategoryChanged: tiles.contentY = 0
     function pick(category: string): void {
         GlobalStates.widgetSearchText = ""
         root.category = category
@@ -153,21 +156,22 @@ Item {
     }
 
     // Where each picture sits on screen, for a widget taken away from the desktop to shrink into. A picture scrolled
-    // out of view gives the nearest end of the row.
+    // out of view gives the nearest edge of the gallery.
     function publishTiles(): void {
-        const view = root.screenRect(tiles.view)
+        const view = root.screenRect(tiles)
         const out = {}
         for (const child of tileRow.children) {
             if (!child.key) continue
             const r = root.screenRect(child.picture)
-            out[child.key] = Qt.rect(Math.max(view.x, Math.min(view.x + view.width - r.width, r.x)), r.y, r.width, r.height)
+            out[child.key] = Qt.rect(r.x, Math.max(view.y, Math.min(view.y + view.height - r.height, r.y)), r.width, r.height)
         }
         DesktopEditStage.tiles = out
     }
     Timer { id: publishTimer; interval: 120; onTriggered: root.publishTiles() }
     onShownChanged: publishTimer.restart()
     onWidthChanged: publishTimer.restart()
-    onYChanged: publishTimer.restart()
+    onHeightChanged: publishTimer.restart()
+    onPageChanged: publishTimer.restart()
     Component.onDestruction: { DesktopEditStage.tiles = ({}); DesktopEditStage.carry = null }
 
     // ── Carrying a picture onto the card ──
@@ -249,136 +253,31 @@ Item {
     }
     Component.onCompleted: if (GlobalStates.widgetSearchOpen) Qt.callLater(root.openSearch)
 
-    // ── A row of plates turned a page at a time ──
-    // A page holds the plates that fit whole; the wheel, the keys at its ends and the search's arrows turn it. Nothing
-    // slides under the hand: dragging the row sideways lost the place.
-    readonly property real turnRoom: Math.round(34 * root.d)
-    component PagedRow: Item {
-        id: pager
-        required property Item row
-        default property alias plates: strip.flickableData
-        readonly property alias view: frame
-        readonly property alias contentX: strip.contentX
-        property int page: 0
-        // More than fits: the keys take room at both ends, never over a plate.
-        readonly property bool paged: pager.row.width > pager.width + 0.5
-        readonly property var starts: {
-            void pager.row.width
-            const out = [0]
-            const plates = Array.from(pager.row.children).filter(child => child.visible && child.width > 0).sort((a, b) => a.x - b.x)
-            for (const plate of plates) {
-                const start = out[out.length - 1]
-                if (plate.x > start + 0.5 && plate.x + plate.width > start + strip.width + 0.5)
-                    out.push(plate.x)
-            }
-            return out
-        }
-        // Where each page's last whole plate ends: the frame shows that much, so no plate is cut at its edge.
-        readonly property var spans: pager.starts.map(start => {
-            let end = start
-            for (const plate of pager.row.children)
-                if (plate.visible && plate.width > 0 && plate.x > start - 0.5 && plate.x + plate.width < start + strip.width + 0.5)
-                    end = Math.max(end, plate.x + plate.width)
-            return end - start
-        })
-        readonly property int pages: pager.starts.length
-        onPagesChanged: if (pager.page >= pager.pages) pager.page = Math.max(0, pager.pages - 1)
-        function turn(by: int): void { pager.page = Math.max(0, Math.min(pager.pages - 1, pager.page + by)) }
-        function reveal(plate: Item): void {
-            let at = 0
-            for (let i = 0; i < pager.starts.length; i++)
-                if (pager.starts[i] <= plate.x + 0.5) at = i
-            pager.page = at
-        }
-
-        Item {
-            id: frame
-            x: pager.paged ? root.turnRoom : 0
-            width: pager.paged ? (pager.spans[Math.min(pager.page, pager.pages - 1)] ?? strip.width) : strip.width
-            height: pager.height
-            clip: true
-            Behavior on width {
-                NumberAnimation { duration: root.face.duration(300); easing.type: Easing.BezierSpline; easing.bezierCurve: root.face.morphCurve }
-            }
-            Flickable {
-                id: strip
-                width: pager.width - (pager.paged ? 2 * root.turnRoom : 0)
-                height: pager.height
-                interactive: false
-                contentWidth: Math.max(pager.row.width, pager.starts[pager.starts.length - 1] + strip.width)
-                contentHeight: height
-                contentX: pager.starts[Math.min(pager.page, pager.pages - 1)] ?? 0
-                Behavior on contentX {
-                    NumberAnimation { duration: root.face.duration(300); easing.type: Easing.BezierSpline; easing.bezierCurve: root.face.morphCurve }
-                }
-            }
-        }
-        // One notch, or a touchpad's small steps adding up to one, turns one page.
-        property real wheelRest: 0
-        Timer { id: wheelQuiet; interval: 400; onTriggered: pager.wheelRest = 0 }
-        WheelHandler {
-            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-            onWheel: event => {
-                pager.wheelRest += Math.abs(event.angleDelta.x) > Math.abs(event.angleDelta.y) ? event.angleDelta.x : event.angleDelta.y
-                wheelQuiet.restart()
-                if (Math.abs(pager.wheelRest) < 120)
-                    return
-                pager.turn(pager.wheelRest < 0 ? 1 : -1)
-                pager.wheelRest = 0
-            }
-        }
-        Repeater {
-            model: pager.paged ? [-1, 1] : []
-            delegate: Rectangle {
-                id: turnKey
-                required property int modelData
-                readonly property bool can: turnKey.modelData < 0 ? pager.page > 0 : pager.page < pager.pages - 1
-                x: turnKey.modelData < 0 ? 0 : pager.width - width
-                y: Math.round((root.pictureHeight - height) / 2)
-                width: Math.round(28 * root.d)
-                height: width
-                radius: width / 2
-                color: turnArea.containsMouse && turnKey.can ? root.face.fillActive : root.face.fillQuiet
-                border.width: 1
-                border.color: root.face.hairline
-                opacity: turnKey.can ? 1 : 0.35
-                Behavior on opacity { NumberAnimation { duration: root.face.duration(160); easing.type: root.face.feedbackEasing } }
-                MaterialSymbol {
-                    anchors.centerIn: parent
-                    text: turnKey.modelData < 0 ? "chevron_left" : "chevron_right"
-                    iconSize: Math.round(18 * root.d)
-                    color: root.face.ink
-                }
-                MouseArea {
-                    id: turnArea
-                    anchors.fill: parent
-                    enabled: turnKey.can
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    Accessible.role: Accessible.Button
-                    Accessible.name: turnKey.modelData < 0 ? Translation.tr("Previous") : Translation.tr("Next")
-                    onClicked: pager.turn(turnKey.modelData)
-                }
-            }
-        }
-    }
-
-    // ── The row of pictures ──
-    PagedRow {
+    // ── The gallery ──
+    Flickable {
         id: tiles
-        row: tileRow
         visible: root.onWidgets
-        transform: Translate { x: root.onWidgets ? root.pageShift : 0 }
         x: root.pad
         y: root.pad + root.headHeight + root.headGap
         width: root.width - 2 * root.pad
-        height: root.pictureHeight + root.nameGap + root.nameHeight
-        onContentXChanged: publishTimer.restart()
+        height: Math.max(0, root.height - tiles.y)
+        contentWidth: width
+        contentHeight: tileRow.height + root.pad
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        transform: Translate { x: root.onWidgets ? root.pageShift : 0 }
+        onContentYChanged: publishTimer.restart()
+        function reveal(tile: Item): void {
+            const least = tile.y + tile.height + root.tileGap - tiles.height
+            tiles.contentY = Math.max(0, Math.max(least, Math.min(tiles.contentY, tile.y)))
+        }
 
-        Row {
+        Grid {
             id: tileRow
-            spacing: root.tileGap
-            height: tiles.height
+            width: tiles.width
+            columns: root.columns
+            columnSpacing: root.tileGap
+            rowSpacing: root.tileGap
             Repeater {
                 model: root.shown
                 delegate: Item {
@@ -390,102 +289,100 @@ Item {
                     readonly property var live: DesktopEditStage.pictures[tile.key] ?? null
                     readonly property string pictureUrl: portraits.url(tile.key)
                     readonly property bool pictured: tile.pictureUrl.length > 0 && tilePicture.painted
-                    readonly property real aspect: !tile.pictured ? 1
-                        : tile.live && tile.live.height > 0 ? tile.live.width / tile.live.height
-                        : tilePicture.implicitHeight > 0 ? tilePicture.implicitWidth / tilePicture.implicitHeight : 1
-                    readonly property Item picture: plate
+                    readonly property Item picture: tilePicture
                     readonly property bool highlighted: root.searching && root.highlight === tile.index
-                    width: Math.max(plate.width, nameText.implicitWidth)
-                    height: tileRow.height
+                    width: root.tileWidth
+                    height: root.tileHeight
                     opacity: root.carried === tile ? 0.35 : 1
                     onXChanged: publishTimer.restart()
 
                     Rectangle {
                         id: plate
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        width: Math.round(Math.max(0.72, Math.min(2.6, tile.aspect)) * root.pictureHeight)
-                        height: root.pictureHeight
+                        anchors.fill: parent
                         radius: root.face.plateRadius
                         color: tileHover.hovered || tile.highlighted ? root.face.fillActive : root.face.fillQuiet
-                        border.width: tile.highlighted ? 1 : 0
+                        border.width: tile.on ? Math.max(1, Math.round(1.5 * root.d)) : tile.highlighted ? 1 : 0
                         border.color: root.face.accent
                         scale: tilePress.pressed && !root.carrying ? root.face.pressScale(0.96) : 1
-                        Behavior on width { NumberAnimation { duration: root.face.duration(220); easing.type: Easing.BezierSpline; easing.bezierCurve: root.face.morphCurve } }
                         Behavior on scale { NumberAnimation { duration: root.face.duration(tilePress.pressed ? 80 : 200); easing.type: root.face.feedbackEasing } }
                         Behavior on color { ColorAnimation { duration: root.face.duration(110); easing.type: root.face.feedbackEasing } }
+                    }
 
-                        // Read once, straight at the size it shows (a plate never holds it wider than 2.6 of its height): a
-                        // smooth downscale keeps the widget's type sharp, where mipmaps came out blurred.
-                        Image {
-                            id: tilePicture
-                            readonly property real dpr: tilePicture.Window.window?.devicePixelRatio ?? 1
-                            readonly property int inset: Math.round(8 * root.d)
-                            anchors.fill: parent
-                            anchors.margins: tilePicture.inset
-                            // Shown once decoded, and kept on screen while a retaken picture decodes (each entry retakes
-                            // them): gated on status it went back to the glyph for a frame, a blink on every entry.
-                            visible: tile.pictured
-                            retainWhileLoading: true
-                            property bool painted: false
-                            Component.onCompleted: tilePicture.painted = tilePicture.status === Image.Ready
-                            onStatusChanged: {
-                                if (tilePicture.status === Image.Ready) tilePicture.painted = true
-                                else if (tilePicture.status === Image.Null || tilePicture.status === Image.Error) tilePicture.painted = false
-                            }
-                            source: tile.pictureUrl
-                            sourceSize: Qt.size(Math.ceil((2.6 * root.pictureHeight - 2 * tilePicture.inset) * tilePicture.dpr),
-                                Math.ceil((root.pictureHeight - 2 * tilePicture.inset) * tilePicture.dpr))
-                            fillMode: Image.PreserveAspectFit
-                            asynchronous: true
-                            cache: false
-                            smooth: true
-                            opacity: tile.on ? 0.45 : 1
-                            Behavior on opacity { NumberAnimation { duration: root.face.duration(160); easing.type: root.face.feedbackEasing } }
+                    Rectangle {
+                        anchors.fill: tilePicture
+                        anchors.margins: Math.round(-4 * root.d)
+                        visible: tile.pictured && (portraits.bare[tile.key] ?? false)
+                        radius: Math.max(2, root.face.plateRadius - root.tilePad + Math.round(4 * root.d))
+                        color: Appearance.wallpaperDominantColor
+                    }
+                    // Read once, straight at the size it shows: a smooth downscale keeps the widget's type sharp, where
+                    // mipmaps came out blurred.
+                    Image {
+                        id: tilePicture
+                        readonly property real dpr: tilePicture.Window.window?.devicePixelRatio ?? 1
+                        x: root.tilePad
+                        y: root.tilePad
+                        width: tile.width - 2 * root.tilePad
+                        height: root.pictureHeight
+                        // Shown once decoded, and kept on screen while a retaken picture decodes (each entry retakes
+                        // them): gated on status it went back to the glyph for a frame, a blink on every entry.
+                        visible: tile.pictured
+                        retainWhileLoading: true
+                        property bool painted: false
+                        Component.onCompleted: tilePicture.painted = tilePicture.status === Image.Ready
+                        onStatusChanged: {
+                            if (tilePicture.status === Image.Ready) tilePicture.painted = true
+                            else if (tilePicture.status === Image.Null || tilePicture.status === Image.Error) tilePicture.painted = false
                         }
-                        // Never seen yet: its glyph stands in.
-                        MaterialSymbol {
-                            anchors.centerIn: parent
-                            visible: !tile.pictured
-                            text: tile.modelData.glyph
-                            iconSize: Math.round(40 * root.d)
-                            fill: 1
-                            color: tile.modelData.tint
-                            opacity: tile.on ? 0.45 : 1
-                        }
-
-                        // Add, or already out.
-                        Rectangle {
-                            anchors.right: parent.right
-                            anchors.top: parent.top
-                            anchors.margins: Math.round(6 * root.d)
-                            width: Math.round(20 * root.d)
-                            height: width
-                            radius: width / 2
-                            color: tile.on ? root.face.raised : root.face.accent
-                            border.width: tile.on ? 1 : 0
-                            border.color: root.face.hairline
-                            Behavior on color { ColorAnimation { duration: root.face.duration(160); easing.type: root.face.feedbackEasing } }
-                            MaterialSymbol {
-                                anchors.centerIn: parent
-                                text: tile.on ? "check" : "add"
-                                iconSize: Math.round(14 * root.d)
-                                font.weight: Font.DemiBold
-                                color: tile.on ? root.face.ink : root.face.inkOnAccent
-                            }
-                        }
+                        source: tile.pictureUrl
+                        sourceSize: Qt.size(Math.ceil(tilePicture.width * tilePicture.dpr), Math.ceil(tilePicture.height * tilePicture.dpr))
+                        fillMode: Image.PreserveAspectFit
+                        asynchronous: true
+                        cache: false
+                        smooth: true
+                    }
+                    // Never seen yet: its glyph stands in.
+                    MaterialSymbol {
+                        anchors.centerIn: tilePicture
+                        visible: !tile.pictured
+                        text: tile.modelData.glyph
+                        iconSize: Math.round(40 * root.d)
+                        fill: 1
+                        color: tile.modelData.tint
                     }
 
                     StyledText {
-                        id: nameText
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        y: root.pictureHeight + root.nameGap
-                        // Never capped: the tile is as wide as its name (a 96 px cap cut "Tiempo en pantalla" in room for it).
-                        horizontalAlignment: Text.AlignHCenter
+                        anchors.left: parent.left
+                        anchors.leftMargin: root.tilePad
+                        anchors.right: badge.left
+                        anchors.rightMargin: Math.round(6 * root.d)
+                        anchors.verticalCenter: badge.verticalCenter
                         text: tile.modelData.name
-                        color: tile.on ? root.face.muted : root.face.subtext
+                        color: tile.on ? root.face.ink : root.face.subtext
                         font.family: root.face.fontMain
                         font.pixelSize: root.face.typeMeta
-                        font.weight: root.face.weight(Font.Medium)
+                        font.weight: root.face.weight(tile.on ? Font.DemiBold : Font.Medium)
+                        elide: Text.ElideRight
+                    }
+                    // Add, or already out.
+                    Rectangle {
+                        id: badge
+                        anchors.right: parent.right
+                        anchors.rightMargin: root.tilePad
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: root.tilePad - Math.round(2 * root.d)
+                        width: Math.round(20 * root.d)
+                        height: width
+                        radius: width / 2
+                        color: tile.on ? root.face.accent : root.face.raised
+                        Behavior on color { ColorAnimation { duration: root.face.duration(160); easing.type: root.face.feedbackEasing } }
+                        MaterialSymbol {
+                            anchors.centerIn: parent
+                            text: tile.on ? "check" : "add"
+                            iconSize: Math.round(14 * root.d)
+                            font.weight: Font.DemiBold
+                            color: tile.on ? root.face.inkOnAccent : root.face.ink
+                        }
                     }
 
                     HoverHandler { id: tileHover; cursorShape: root.carrying ? Qt.ClosedHandCursor : Qt.OpenHandCursor }
@@ -493,7 +390,7 @@ Item {
                         id: tilePress
                         anchors.fill: parent
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
-                        // Once a picture is lifted the row may not take the drag for a scroll.
+                        // Once a picture is lifted the gallery may not take the drag for a scroll.
                         preventStealing: root.carrying
                         property point pressAt: Qt.point(0, 0)
                         property bool lifted: false
@@ -506,7 +403,7 @@ Item {
                             if (!root.carrying && (mouse.buttons & Qt.LeftButton)) {
                                 const dx = mouse.x - tilePress.pressAt.x
                                 const dy = mouse.y - tilePress.pressAt.y
-                                if (Math.abs(dy) > 6 * root.d && Math.abs(dy) >= Math.abs(dx) * 0.6) {
+                                if (Math.abs(dx) > 6 * root.d && Math.abs(dx) >= Math.abs(dy) * 0.6) {
                                     tilePress.lifted = true
                                     root.lift(tile, at)
                                 }
@@ -521,12 +418,21 @@ Item {
                             else root.use(tile)
                         }
                     }
+                    CornerKey {
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.margins: Math.round(6 * root.d)
+                        visible: tile.on && (tileHover.hovered || hovered) && !root.carrying
+                        glyph: "close"
+                        name: Translation.tr("Remove %1").arg(tile.modelData.name)
+                        onActivated: root.putBack(tile)
+                    }
                 }
             }
         }
     }
 
-    // The family's own pages and the saved desktops, where the pictures were.
+    // The family's own pages and the saved desktops, in the gallery's place.
     Loader {
         id: pageLoader
         x: tiles.x
@@ -640,218 +546,229 @@ Item {
     // ── Saved desktops: save this one, wear one (Undo takes it back), rename or remove it in place. ──
     Component {
         id: presetsPage
-        PagedRow {
+        Flickable {
             id: presetRow
-            row: presetContent
-            readonly property real plateWidth: Math.round(root.pictureHeight * 16 / 9)
+            readonly property real plateHeight: Math.round(root.tileWidth * 9 / 16)
+            readonly property real nameGap: Math.round(6 * root.d)
+            readonly property real cellHeight: presetRow.plateHeight + presetRow.nameGap + root.nameHeight
             readonly property string worn: { Config.revision; return DesktopPresets.wornId() }
-            Row {
+            contentWidth: width
+            contentHeight: presetContent.height + root.pad
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            Column {
                 id: presetContent
-                spacing: root.tileGap
-                height: presetRow.height
+                width: presetRow.width
+                spacing: Math.round(12 * root.d)
 
-                // Save this desktop: a plate with nothing in it yet.
-                Item {
-                    width: presetRow.plateWidth
-                    height: presetRow.height
-                    Rectangle {
-                        id: savePlate
-                        width: parent.width
-                        height: root.pictureHeight
-                        radius: root.face.plateRadius
-                        color: saveArea.containsMouse ? root.face.fillActive : "transparent"
-                        border.width: 1
-                        border.color: root.face.hairlineStrong
-                        scale: saveArea.pressed ? root.face.pressScale(0.96) : 1
-                        Behavior on scale { NumberAnimation { duration: root.face.duration(saveArea.pressed ? 80 : 200); easing.type: root.face.feedbackEasing } }
-                        Behavior on color { ColorAnimation { duration: root.face.duration(110); easing.type: root.face.feedbackEasing } }
-                        MaterialSymbol {
-                            anchors.centerIn: parent
-                            text: "add"
-                            iconSize: Math.round(28 * root.d)
-                            color: root.face.ink
-                        }
-                        MouseArea {
-                            id: saveArea
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            Accessible.role: Accessible.Button
-                            Accessible.name: Translation.tr("Save this desktop")
-                            onClicked: root.naming = DesktopPresets.save("")
-                        }
-                    }
-                    StyledText {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        y: root.pictureHeight + root.nameGap
-                        text: Translation.tr("Save this desktop")
-                        color: root.face.subtext
-                        font.family: root.face.fontMain
-                        font.pixelSize: root.face.typeMeta
-                        font.weight: root.face.weight(Font.Medium)
-                    }
+                // Nothing saved yet: what this page is for, once.
+                StyledText {
+                    visible: DesktopPresets.presets.length === 0
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    text: Translation.tr("Save how this desktop looks and wear it again whenever you like.")
+                    color: root.face.subtext
+                    font.family: root.face.fontMain
+                    font.pixelSize: root.face.typeMeta
                 }
 
-                Repeater {
-                    // Factory desktops first (worn, never renamed or removed), then the ones the person saved.
-                    model: ScriptModel { values: DesktopPresets.factory.concat(DesktopPresets.presets); objectProp: "id" }
-                    delegate: Item {
-                        id: preset
-                        required property var modelData
-                        readonly property bool worn: presetRow.worn === preset.modelData.id
-                        readonly property bool factory: DesktopPresets.isFactory(preset.modelData.id)
-                        width: presetRow.plateWidth
-                        height: presetRow.height
+                Grid {
+                    columns: root.columns
+                    columnSpacing: root.tileGap
+                    rowSpacing: Math.round(12 * root.d)
 
+                    // Save this desktop: a plate with nothing in it yet.
+                    Item {
+                        width: root.tileWidth
+                        height: presetRow.cellHeight
                         Rectangle {
-                            id: presetPlate
+                            id: savePlate
                             width: parent.width
-                            height: root.pictureHeight
+                            height: presetRow.plateHeight
                             radius: root.face.plateRadius
-                            color: root.face.fillQuiet
-                            border.width: preset.worn ? Math.max(1, Math.round(1.5 * root.d)) : 0
-                            border.color: root.face.ink
-                            scale: wearArea.pressed ? root.face.pressScale(0.96) : 1
-                            Behavior on scale { NumberAnimation { duration: root.face.duration(wearArea.pressed ? 80 : 200); easing.type: root.face.feedbackEasing } }
-                            // The desktop it saves: this wallpaper under its widgets, where they stood.
-                            ClippingRectangle {
-                                anchors.fill: parent
-                                anchors.margins: Math.round(5 * root.d)
-                                radius: Math.max(0, presetPlate.radius - Math.round(5 * root.d))
-                                color: "transparent"
-                                Image {
-                                    anchors.fill: parent
-                                    source: Wallpapers.effectiveWallpaperUrl
-                                    sourceSize: Qt.size(Math.round(presetRow.plateWidth * 2), Math.round(root.pictureHeight * 2))
-                                    fillMode: Image.PreserveAspectCrop
-                                    asynchronous: true
-                                    opacity: wearArea.containsMouse || preset.worn ? 0.9 : 0.6
-                                    Behavior on opacity { NumberAnimation { duration: root.face.duration(160); easing.type: root.face.feedbackEasing } }
-                                }
-                                Repeater {
-                                    model: DesktopPresets.placesOn(preset.modelData.id, root.outputName)
-                                    Rectangle {
-                                        required property var modelData
-                                        x: Math.round(modelData.x * parent.width)
-                                        y: Math.round(modelData.y * parent.height)
-                                        readonly property real share: modelData.size === "small" ? 0.75 : modelData.size === "large" ? 1.4 : 1
-                                        width: Math.round(parent.width * 0.1 * share)
-                                        height: Math.round(parent.height * 0.14 * share)
-                                        radius: Math.round(3 * root.d)
-                                        color: Qt.rgba(1, 1, 1, 0.82)
-                                        border.width: 1
-                                        border.color: Qt.rgba(0, 0, 0, 0.25)
-                                    }
-                                }
+                            color: saveArea.containsMouse ? root.face.fillActive : "transparent"
+                            border.width: 1
+                            border.color: root.face.hairlineStrong
+                            scale: saveArea.pressed ? root.face.pressScale(0.96) : 1
+                            Behavior on scale { NumberAnimation { duration: root.face.duration(saveArea.pressed ? 80 : 200); easing.type: root.face.feedbackEasing } }
+                            Behavior on color { ColorAnimation { duration: root.face.duration(110); easing.type: root.face.feedbackEasing } }
+                            MaterialSymbol {
+                                anchors.centerIn: parent
+                                text: "add"
+                                iconSize: Math.round(28 * root.d)
+                                color: root.face.ink
                             }
                             MouseArea {
-                                id: wearArea
+                                id: saveArea
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
                                 Accessible.role: Accessible.Button
-                                Accessible.name: Translation.tr("Wear %1").arg(preset.modelData.name)
-                                onClicked: DesktopPresets.wear(preset.modelData.id)
-                            }
-                            // Worn: a check where a widget shows it is out.
-                            Rectangle {
-                                anchors.right: parent.right
-                                anchors.top: parent.top
-                                anchors.margins: Math.round(6 * root.d)
-                                width: Math.round(20 * root.d)
-                                height: width
-                                radius: width / 2
-                                color: root.face.accent
-                                scale: preset.worn && !keys.shown ? 1 : 0
-                                Behavior on scale { NumberAnimation { duration: root.face.duration(200); easing.type: root.face.feedbackEasing } }
-                                MaterialSymbol {
-                                    anchors.centerIn: parent
-                                    text: "check"
-                                    iconSize: Math.round(14 * root.d)
-                                    font.weight: Font.DemiBold
-                                    color: root.face.inkOnAccent
-                                }
-                            }
-                            // Rename and remove, at the corner while the pointer is over it; remove asks once.
-                            Row {
-                                id: keys
-                                readonly property bool shown: !preset.factory && (wearArea.containsMouse || renameKey.hovered || removeKey.hovered)
-                                anchors.right: parent.right
-                                anchors.top: parent.top
-                                anchors.margins: Math.round(6 * root.d)
-                                spacing: Math.round(4 * root.d)
-                                opacity: keys.shown ? 1 : 0
-                                visible: opacity > 0
-                                Behavior on opacity { NumberAnimation { duration: root.face.duration(140); easing.type: root.face.feedbackEasing } }
-                                CornerKey {
-                                    id: renameKey
-                                    glyph: "edit"
-                                    name: Translation.tr("Rename")
-                                    onActivated: root.naming = preset.modelData.id
-                                }
-                                CornerKey {
-                                    id: removeKey
-                                    glyph: "delete"
-                                    name: Translation.tr("Remove %1").arg(preset.modelData.name)
-                                    onActivated: DesktopPresets.remove(preset.modelData.id)
-                                }
+                                Accessible.name: Translation.tr("Save this desktop")
+                                onClicked: root.naming = DesktopPresets.save("")
                             }
                         }
-
                         StyledText {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            y: root.pictureHeight + root.nameGap
+                            y: presetRow.plateHeight + presetRow.nameGap
                             width: Math.min(implicitWidth, parent.width)
-                            visible: root.naming !== preset.modelData.id
-                            text: preset.modelData.name
-                            color: preset.worn ? root.face.ink : root.face.subtext
+                            text: Translation.tr("Save this desktop")
+                            color: root.face.subtext
                             font.family: root.face.fontMain
                             font.pixelSize: root.face.typeMeta
-                            font.weight: root.face.weight(preset.worn ? Font.DemiBold : Font.Medium)
+                            font.weight: root.face.weight(Font.Medium)
                             elide: Text.ElideRight
                         }
-                        TextInput {
-                            cursorDelegate: TextCursor {}
-                            id: nameInput
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            y: root.pictureHeight + root.nameGap
-                            width: parent.width
-                            visible: root.naming === preset.modelData.id
-                            horizontalAlignment: TextInput.AlignHCenter
-                            color: root.face.ink
-                            selectionColor: root.face.fillActive
-                            selectedTextColor: root.face.ink
-                            font.family: root.face.fontMain
-                            font.pixelSize: root.face.typeMeta
-                            font.weight: root.face.weight(Font.DemiBold)
-                            Accessible.name: Translation.tr("Name")
-                            onVisibleChanged: if (visible) { text = preset.modelData.name; forceActiveFocus(); selectAll() }
-                            onAccepted: { DesktopPresets.rename(preset.modelData.id, text); root.naming = "" }
-                            onActiveFocusChanged: if (!activeFocus && visible) { DesktopPresets.rename(preset.modelData.id, text); root.naming = "" }
-                            Keys.onEscapePressed: event => { root.naming = ""; event.accepted = true }
+                    }
+
+                    Repeater {
+                        // Factory desktops first (worn, never renamed or removed), then the ones the person saved.
+                        model: ScriptModel { values: DesktopPresets.factory.concat(DesktopPresets.presets); objectProp: "id" }
+                        delegate: Item {
+                            id: preset
+                            required property var modelData
+                            readonly property bool worn: presetRow.worn === preset.modelData.id
+                            readonly property bool factory: DesktopPresets.isFactory(preset.modelData.id)
+                            width: root.tileWidth
+                            height: presetRow.cellHeight
+
                             Rectangle {
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                anchors.top: parent.bottom
-                                anchors.topMargin: Math.round(2 * root.d)
-                                height: 1
-                                color: root.face.accent
+                                id: presetPlate
+                                width: parent.width
+                                height: presetRow.plateHeight
+                                radius: root.face.plateRadius
+                                color: root.face.fillQuiet
+                                border.width: preset.worn ? Math.max(1, Math.round(1.5 * root.d)) : 0
+                                border.color: root.face.ink
+                                scale: wearArea.pressed ? root.face.pressScale(0.96) : 1
+                                Behavior on scale { NumberAnimation { duration: root.face.duration(wearArea.pressed ? 80 : 200); easing.type: root.face.feedbackEasing } }
+                                // The desktop it saves: this wallpaper under its widgets, where they stood.
+                                ClippingRectangle {
+                                    anchors.fill: parent
+                                    anchors.margins: Math.round(5 * root.d)
+                                    radius: Math.max(0, presetPlate.radius - Math.round(5 * root.d))
+                                    color: "transparent"
+                                    Image {
+                                        anchors.fill: parent
+                                        source: Wallpapers.effectiveWallpaperUrl
+                                        sourceSize: Qt.size(Math.round(root.tileWidth * 2), Math.round(presetRow.plateHeight * 2))
+                                        fillMode: Image.PreserveAspectCrop
+                                        asynchronous: true
+                                        opacity: wearArea.containsMouse || preset.worn ? 0.9 : 0.6
+                                        Behavior on opacity { NumberAnimation { duration: root.face.duration(160); easing.type: root.face.feedbackEasing } }
+                                    }
+                                    Repeater {
+                                        model: DesktopPresets.placesOn(preset.modelData.id, root.outputName)
+                                        Rectangle {
+                                            required property var modelData
+                                            x: Math.round(modelData.x * parent.width)
+                                            y: Math.round(modelData.y * parent.height)
+                                            readonly property real share: modelData.size === "small" ? 0.75 : modelData.size === "large" ? 1.4 : 1
+                                            width: Math.round(parent.width * 0.1 * share)
+                                            height: Math.round(parent.height * 0.14 * share)
+                                            radius: Math.round(3 * root.d)
+                                            color: Qt.rgba(1, 1, 1, 0.82)
+                                            border.width: 1
+                                            border.color: Qt.rgba(0, 0, 0, 0.25)
+                                        }
+                                    }
+                                }
+                                MouseArea {
+                                    id: wearArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: Translation.tr("Wear %1").arg(preset.modelData.name)
+                                    onClicked: DesktopPresets.wear(preset.modelData.id)
+                                }
+                                // Worn: a check where a widget shows it is out.
+                                Rectangle {
+                                    anchors.right: parent.right
+                                    anchors.top: parent.top
+                                    anchors.margins: Math.round(6 * root.d)
+                                    width: Math.round(20 * root.d)
+                                    height: width
+                                    radius: width / 2
+                                    color: root.face.accent
+                                    scale: preset.worn && !keys.shown ? 1 : 0
+                                    Behavior on scale { NumberAnimation { duration: root.face.duration(200); easing.type: root.face.feedbackEasing } }
+                                    MaterialSymbol {
+                                        anchors.centerIn: parent
+                                        text: "check"
+                                        iconSize: Math.round(14 * root.d)
+                                        font.weight: Font.DemiBold
+                                        color: root.face.inkOnAccent
+                                    }
+                                }
+                                // Rename and remove, at the corner while the pointer is over it; remove asks once.
+                                Row {
+                                    id: keys
+                                    readonly property bool shown: !preset.factory && (wearArea.containsMouse || renameKey.hovered || removeKey.hovered)
+                                    anchors.right: parent.right
+                                    anchors.top: parent.top
+                                    anchors.margins: Math.round(6 * root.d)
+                                    spacing: Math.round(4 * root.d)
+                                    opacity: keys.shown ? 1 : 0
+                                    visible: opacity > 0
+                                    Behavior on opacity { NumberAnimation { duration: root.face.duration(140); easing.type: root.face.feedbackEasing } }
+                                    CornerKey {
+                                        id: renameKey
+                                        glyph: "edit"
+                                        name: Translation.tr("Rename")
+                                        onActivated: root.naming = preset.modelData.id
+                                    }
+                                    CornerKey {
+                                        id: removeKey
+                                        glyph: "delete"
+                                        name: Translation.tr("Remove %1").arg(preset.modelData.name)
+                                        onActivated: DesktopPresets.remove(preset.modelData.id)
+                                    }
+                                }
+                            }
+
+                            StyledText {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                y: presetRow.plateHeight + presetRow.nameGap
+                                width: Math.min(implicitWidth, parent.width)
+                                visible: root.naming !== preset.modelData.id
+                                text: preset.modelData.name
+                                color: preset.worn ? root.face.ink : root.face.subtext
+                                font.family: root.face.fontMain
+                                font.pixelSize: root.face.typeMeta
+                                font.weight: root.face.weight(preset.worn ? Font.DemiBold : Font.Medium)
+                                elide: Text.ElideRight
+                            }
+                            TextInput {
+                                cursorDelegate: TextCursor {}
+                                id: nameInput
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                y: presetRow.plateHeight + presetRow.nameGap
+                                width: parent.width
+                                visible: root.naming === preset.modelData.id
+                                horizontalAlignment: TextInput.AlignHCenter
+                                color: root.face.ink
+                                selectionColor: root.face.fillActive
+                                selectedTextColor: root.face.ink
+                                font.family: root.face.fontMain
+                                font.pixelSize: root.face.typeMeta
+                                font.weight: root.face.weight(Font.DemiBold)
+                                Accessible.name: Translation.tr("Name")
+                                onVisibleChanged: if (visible) { text = preset.modelData.name; forceActiveFocus(); selectAll() }
+                                onAccepted: { DesktopPresets.rename(preset.modelData.id, text); root.naming = "" }
+                                onActiveFocusChanged: if (!activeFocus && visible) { DesktopPresets.rename(preset.modelData.id, text); root.naming = "" }
+                                Keys.onEscapePressed: event => { root.naming = ""; event.accepted = true }
+                                Rectangle {
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.top: parent.bottom
+                                    anchors.topMargin: Math.round(2 * root.d)
+                                    height: 1
+                                    color: root.face.accent
+                                }
                             }
                         }
                     }
-                }
-
-                // Nothing saved yet: what this row is for, once.
-                StyledText {
-                    visible: DesktopPresets.presets.length === 0
-                    height: root.pictureHeight
-                    verticalAlignment: Text.AlignVCenter
-                    width: Math.min(implicitWidth, Math.round(360 * root.d))
-                    wrapMode: Text.WordWrap
-                    text: Translation.tr("Save how this desktop looks and wear it again whenever you like.")
-                    color: root.face.muted
-                    font.family: root.face.fontMain
-                    font.pixelSize: root.face.typeBody
                 }
             }
         }
