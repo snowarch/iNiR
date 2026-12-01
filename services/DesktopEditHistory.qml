@@ -123,8 +123,6 @@ Singleton {
         const target = Wallpapers.resolveSelectionTarget("", output)
         if (target === "main") Wallpapers.apply(path, Appearance.m3colors.darkmode, output)
         else Wallpapers.applySelectionTarget(path, target, Appearance.m3colors.darkmode, output)
-        if (Wallpapers.isBackdropTarget(target)) Wallpapers.cancelWallpaperPreview()
-        else Wallpapers.clearWallpaperPreview()
     }
     // A fullscreen window coming up while arranging (a game) ends it, as Escape does: the desktop sits under it. Only
     // the change counts: opening the mode moves to an empty workspace, so a fullscreen window already up stays behind.

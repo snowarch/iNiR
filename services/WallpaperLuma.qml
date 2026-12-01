@@ -27,8 +27,7 @@ Singleton {
     }
 
     function imagePath(wallpaper: string): string {
-        const still = Wallpapers.stillUrlFor(wallpaper)
-        return FileUtils.trimFileProtocol(still)
+        return Wallpapers.stillPathFor(wallpaper)
     }
 
     function has(path: string, width: int, height: int, mode = "fill"): bool {
