@@ -23,6 +23,14 @@ Item {
     property string source: ""
     // Left for a picture, its last frame stays on top this long, for the picture to arrive underneath, then fades.
     property int linger: 0
+    property bool fastPreview: false
+    property bool releaseOnCover: false
+    property bool coverReady: false
+    property string _previewMedia: ""
+    onCoverReadyChanged: if (root.releaseOnCover && root.coverReady && !root.source && lingering.running) {
+        lingering.stop()
+        released.restart()
+    }
     property string _last: ""
     property string _left: ""
     readonly property string media: root.source || root._left
@@ -38,8 +46,10 @@ Item {
     property bool reportFrames: false
     signal frameShown()
     // An auto-sized player waits for its size instead of opening the full file first.
-    readonly property string playbackSource: !root.media || (root.decodeHeight < 0 && root.height <= 0) ? ""
+    readonly property string optimizedSource: !root.media || (root.fastPreview && root._previewMedia === root.media) || (root.decodeHeight < 0 && root.height <= 0) ? ""
         : Wallpapers.videoPlaybackPath(root.media, root._decodeHeight, root.decodeFps)
+    readonly property string playbackSource: root._previewMedia === root.media && root.media.length > 0
+        ? (root.optimizedSource || root.media) : root.optimizedSource
     property int fillMode: VideoOutput.PreserveAspectCrop
     property bool shouldPlay: true
     property bool enableTransitions: true
@@ -90,6 +100,7 @@ Item {
     onSourceChanged: {
         root._loopCut = false
         if (root.source) {
+            root._previewMedia = root.fastPreview ? root.source : ""
             lingering.stop()
             released.stop()
             root._left = ""
@@ -105,7 +116,7 @@ Item {
 
     Timer {
         id: lingering
-        interval: root.linger
+        interval: root.releaseOnCover ? Math.max(root.linger, 1800) : root.linger
         onTriggered: released.restart()
     }
     Timer {
@@ -323,6 +334,7 @@ Item {
     VideoOutput {
         id: outputA
         anchors.fill: parent
+        endOfStreamPolicy: root.releaseOnCover ? VideoOutput.KeepLastFrame : VideoOutput.ClearOutput
         fillMode: root.fillMode
         visible: opacity > 0
         opacity: !root._slotAHasFrame ? 0 : root.activeSlot === 0 ? (root._paced ? root._blend : 1) : (root._paced ? 1 - root._blend : 0)
@@ -339,6 +351,7 @@ Item {
     VideoOutput {
         id: outputB
         anchors.fill: parent
+        endOfStreamPolicy: root.releaseOnCover ? VideoOutput.KeepLastFrame : VideoOutput.ClearOutput
         fillMode: root.fillMode
         visible: opacity > 0
         opacity: !root._slotBHasFrame ? 0 : root.activeSlot === 1 ? (root._paced ? root._blend : 1) : (root._paced ? 1 - root._blend : 0)
