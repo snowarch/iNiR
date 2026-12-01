@@ -72,7 +72,19 @@ the release pins, and nothing compiles on your machine. On ARM the shell runs on
 inir doctor
 ```
 
-Checks the install and fixes what it can: missing folders, script permissions, YT Music's yt-dlp and Deno, and version tracking.
+Checks the install and fixes what it can. With a word it looks at that alone: `inir doctor wallpaper`, `inir doctor sound`,
+`inir doctor keys`. `inir doctor --check` changes nothing.
+
+- **The shell**: one that gave up or never started comes back, or the doctor says what it printed.
+- **Wallpaper**: a picture that is gone, a wallpaper daemon that stopped answering or shows another picture, and programs
+  that draw a wallpaper of their own (swaybg, swww, hyprpaper, mpvpaper…). It names the settings that hide a new one.
+- **Settings**: a broken settings file is repaired in place, or the newest good copy returns; the broken one stays beside it.
+- **Other programs**: shells, bars and notification daemons that run beside iNiR stop, and their start at login turns off
+  (Niri's `/-` in front of the line, with a copy of the file beside it).
+- **Session**: sound, file pickers, screen sharing and Bluetooth that failed or are off.
+- **Files**: the shell's files that became root's, a full disk, Niri files that are gone, missing folders, script
+  permissions, YT Music's yt-dlp and Deno, and version tracking.
+
 It also checks that qs-rs starts on its own Qt (if it doesn't, the shell moves to Quickshell until the next update),
 that password prompts get answered (by the shell, or by your own agent), and that inir-accel's helpers match what is installed.
 It checks plasma-integration, a colour emoji font, `niri-session` (not on Void), a power profiles daemon and the fonts
