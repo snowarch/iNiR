@@ -23,6 +23,12 @@ Item {
     // { key, glyph, name, english, tint, words, category }, in the family's order.
     property var entries: []
     readonly property real d: root.face.d
+    // What lies behind a widget drawn straight on the desktop: the wallpaper's own colour, the one being tried on too.
+    readonly property color wallpaperColor: {
+        void Lume.revision
+        const screen = Lume.screenNamed(root.outputName)
+        return (screen ? Lume.read(root.outputName, 0, 0, screen.width, screen.height)?.color : undefined) ?? Appearance.wallpaperDominantColor
+    }
 
     readonly property real pad: Math.round(12 * root.d)
     readonly property real headHeight: headLoader.item?.implicitHeight ?? 0
@@ -313,7 +319,7 @@ Item {
                         anchors.margins: Math.round(-4 * root.d)
                         visible: tile.pictured && (portraits.bare[tile.key] ?? false)
                         radius: Math.max(2, root.face.plateRadius - root.tilePad + Math.round(4 * root.d))
-                        color: Appearance.wallpaperDominantColor
+                        color: root.wallpaperColor
                     }
                     // Read once, straight at the size it shows: a smooth downscale keeps the widget's type sharp, where
                     // mipmaps came out blurred.
@@ -650,7 +656,7 @@ Item {
                                     color: "transparent"
                                     Image {
                                         anchors.fill: parent
-                                        source: Wallpapers.effectiveWallpaperUrl
+                                        source: Wallpapers.shownWallpaperUrl
                                         sourceSize: Qt.size(Math.round(root.tileWidth * 2), Math.round(presetRow.plateHeight * 2))
                                         fillMode: Image.PreserveAspectCrop
                                         asynchronous: true

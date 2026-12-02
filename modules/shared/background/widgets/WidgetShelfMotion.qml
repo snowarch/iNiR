@@ -43,10 +43,7 @@ Item {
     Connections {
         target: DesktopEditStage
         function onPictureKeyChanged(): void { root.retake() }
-    }
-    Connections {
-        target: MaterialThemeLoader
-        function onRecoloured(): void { root.retake() }
+        function onRepainted(): void { root.retake() }
     }
     // takePicture wrote it to disk when it took it; only a write that failed is tried again on the way out (one PNG
     // encode per widget there stalled leaving the mode).
