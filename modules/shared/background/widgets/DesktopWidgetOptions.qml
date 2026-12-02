@@ -210,9 +210,9 @@ QtObject {
         return DesktopWidgetLook.look.plateByDefault({ bare: DesktopWidgetRegistry.byKey[widget]?.bare ?? false, familyFaced: root.face(widget) })
     }
     // Every widget at once, from its own row (so the plate still comes on with a visible strength). The state reads the
-    // widgets on the desktop: one shared value, or "mixed". Background and outline mean one thing on every design.
+    // widgets on the desktop: one shared value, or "mixed". Background, outline and the lock mean one thing on every design.
     function _everyRows(key: string): var {
-        const shared = ["showBackground", "showBorder"].includes(key)
+        const shared = ["showBackground", "showBorder", "borderOpacity", "borderWidth", "locked"].includes(key)
         return root.widgetRows.concat(root.customRows).filter(spec => spec.key === key && spec.widget
             && (shared || !root.resolved(spec.widget).face) && spec.showIf() && !root._bare(spec.widget, key))
     }
