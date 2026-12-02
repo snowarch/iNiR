@@ -76,7 +76,9 @@ Singleton {
     property int _attempts: 0
     property bool _verify: false
     property bool _stopped: false
-    property bool _presented: false
+    // What awww last showed on each output. The same picture painted again (a screen back from a game's mode, a daemon
+    // started again) is put back at once: only a new one arrives with the transition.
+    property var _shown: ({})
 
     // A picker shows a picture without writing Config: it stands over the configured one on its outputs. Adopted, it
     // stays until the configuration says the same.
@@ -308,9 +310,11 @@ Singleton {
     }
 
     // Arguments: paint LIMIT [OUTPUTS FILE]... -- [awww img arguments], or stop.
-    // A daemon that does not answer for this display is killed and started again: every later picture would wait
+    // A daemon is this session's by its display and its runtime dir, which its socket lives in: two sessions can both
+    // be wayland-1. One that does not answer is killed and started again: every later picture would wait
     // behind it for ever. It starts without its cache: restoring the last picture raced the one being painted.
-    // Answers `pid N`, `ok OUTPUTS` or `fail OUTPUTS reason`, and what the daemon shows.
+    // Answers `pid N`, `ok OUTPUTS file` (the one a link leads to, as awww names it) or `fail OUTPUTS reason`, and what the
+    // daemon shows.
     readonly property string _workerScript: `
         export LC_ALL=C
         alive() { timeout -k 1 2 awww query >/dev/null 2>&1; }
@@ -318,7 +322,8 @@ Singleton {
             local pid
             for pid in $(pgrep -u "$(id -u)" '^\\.?awww-daemon'); do
                 grep -qzE '^(-n|--namespace)' "/proc/$pid/cmdline" 2>/dev/null && continue
-                grep -qzFx "WAYLAND_DISPLAY=$WAYLAND_DISPLAY" "/proc/$pid/environ" 2>/dev/null && echo "$pid"
+                grep -qzFx "WAYLAND_DISPLAY=$WAYLAND_DISPLAY" "/proc/$pid/environ" 2>/dev/null &&
+                    grep -qzFx "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" "/proc/$pid/environ" 2>/dev/null && echo "$pid"
             done
         }
         slay() { local pids; pids=$(daemons); [ -z "$pids" ] || kill -9 $pids 2>/dev/null; }
@@ -341,7 +346,7 @@ Singleton {
         shift
         for ((i = 0; i < \${#jobs[@]}; i += 2)); do
             if said=$(timeout -k 1 "$limit" awww img --outputs "\${jobs[i]}" "$@" -- "\${jobs[i+1]}" 2>&1 >/dev/null </dev/null); then
-                printf 'ok %s\\n' "\${jobs[i]}"
+                printf 'ok %s %s\\n' "\${jobs[i]}" "$(readlink -f -- "\${jobs[i+1]}")"
             else
                 printf 'fail %s %s\\n' "\${jobs[i]}" "$(printf %s "$said" | tr '\\n' ' ')"
             fi
@@ -388,7 +393,8 @@ Singleton {
         jobs.forEach(name => worker.jobs[name] = root.wanted[name])
         worker.command = ["bash", "-c", root._workerScript, "awww", "paint", String(limit)]
             .concat(...Object.keys(files).map(file => [files[file].join(","), file]))
-            .concat(["--"], root._imgArguments(!root._presented))
+            .concat(["--"], root._imgArguments(jobs.every(name =>
+                (root._shown[name] ?? root.wanted[name].key) === root.wanted[name].key)))
         patience.interval = 15000 + Object.keys(files).length * (limit + 1) * 1000
         worker.running = true
     }
@@ -397,14 +403,15 @@ Singleton {
         const jobs = worker.jobs
         const shown = {}
         const refused = {}
+        const files = {}
         let pid = 0
         for (const line of output.split("\n")) {
-            const answer = /^(pid|fail) (\S+) ?(.*)$/.exec(line)
+            const answer = /^(pid|ok|fail) (\S+) ?(.*)$/.exec(line)
             const shows = /^(?:\S*: )?([^:\s]+): \d+x\d+, .*currently displaying: (?:image: )?(.*)$/.exec(line)
             if (answer && answer[1] === "pid")
                 pid = Number(answer[2])
             else if (answer)
-                answer[2].split(",").forEach(name => refused[name] = answer[3])
+                answer[2].split(",").forEach(name => (answer[1] === "ok" ? files : refused)[name] = answer[3])
             else if (shows)
                 shown[shows[1]] = shows[2]
         }
@@ -413,7 +420,7 @@ Singleton {
         for (const name in root.wanted) {
             const want = root.wanted[name]
             const job = jobs[name]
-            if (job && refused[name] === undefined && shown[name] === job.file)
+            if (job && refused[name] === undefined && (shown[name] === job.file || shown[name] === files[name]))
                 painted[name] = job.key
             else if (job) {
                 failed[name] = job.key
@@ -426,7 +433,7 @@ Singleton {
         }
         root.painted = painted
         root.failed = failed
-        root._presented = root._presented || Object.keys(painted).length > 0
+        root._shown = Object.assign({}, root._shown, painted)
         if (pid > 0 && pid !== watch.pid) {
             watch.running = false
             watch.pid = pid
@@ -472,7 +479,7 @@ Singleton {
             if (worker.running || Object.keys(root.wanted).length > 0)
                 return
             root._stopped = true
-            root._presented = false
+            root._shown = ({})
             root.painted = ({})
             worker.jobs = ({})
             worker.command = ["bash", "-c", root._workerScript, "awww", "stop"]
@@ -487,7 +494,7 @@ Singleton {
             watch.pid = 0
             if (root._stopped)
                 return
-            root._presented = false
+            root._shown = ({})
             root.painted = ({})
             root.scheduleSync()
         }

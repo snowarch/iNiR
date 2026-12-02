@@ -50,32 +50,45 @@ Singleton {
         return hasFullscreenOnOutput("")
     }
     
-    // Outputs a fullscreen window has covered for a beat. What unmaps under a fullscreen window (the wallpaper) waits
-    // for it, so the window grows to fullscreen with the desktop still around it; it comes back the moment it leaves.
+    // Outputs whose desktop rests under a fullscreen window: its surface stays mapped with its last frame and draws
+    // nothing. It rests the moment the window covers it, so nothing Game mode turns off shows while the window grows,
+    // and draws again a beat after it leaves, once what Game mode turned off is back: the first picture seen on the
+    // way out is the last one seen on the way in.
     readonly property string _coveredNow: {
         if (!CompositorService.isNiri) return ""
         return Object.keys(NiriService.outputs ?? {}).filter(name => root.hasFullscreenOnOutput(name)).sort().join("\n")
     }
-    property var _settled: ({})
+    property var _resting: ({})
+    property bool _desktopDrawn: false
+    function _restCovered(): void {
+        const next = {}
+        for (const name of (root._coveredNow.length > 0 && root._desktopDrawn ? root._coveredNow.split("\n") : [])) next[name] = true
+        root._resting = next
+    }
     on_CoveredNowChanged: {
         const now = root._coveredNow.length > 0 ? root._coveredNow.split("\n") : []
-        const kept = {}
-        for (const name of now) if (root._settled[name]) kept[name] = true
-        if (Object.keys(kept).length !== Object.keys(root._settled).length) root._settled = kept
-        if (now.some(name => !kept[name])) settleTimer.restart()
-        else settleTimer.stop()
-    }
-    Timer {
-        id: settleTimer
-        interval: 900
-        onTriggered: {
-            const next = {}
-            for (const name of (root._coveredNow.length > 0 ? root._coveredNow.split("\n") : [])) next[name] = true
-            root._settled = next
+        if (Object.keys(root._resting).some(name => !now.includes(name))) wakeTimer.restart()
+        if (root._desktopDrawn && now.some(name => !root._resting[name])) {
+            const next = Object.assign({}, root._resting)
+            now.forEach(name => next[name] = true)
+            root._resting = next
         }
     }
-    function fullscreenSettledOn(outputName: string): bool {
-        return Boolean(root._settled[outputName])
+    Timer {
+        id: wakeTimer
+        interval: 300
+        onTriggered: root._restCovered()
+    }
+    Timer {
+        interval: 4000
+        running: true
+        onTriggered: {
+            root._desktopDrawn = true
+            root._restCovered()
+        }
+    }
+    function desktopRestsOn(outputName: string): bool {
+        return Boolean(root._resting[outputName])
     }
 
     // Suppress niri reload toast briefly after GameMode changes
