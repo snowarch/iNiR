@@ -68,7 +68,7 @@ Singleton {
         return destinations.find(entry => entry.id === destination) ?? null
     }
 
-    function closeAll(): void {
+    function closeSurfaces(): void {
         GlobalStates.sidebarLeftOpen = false
         GlobalStates.sidebarRightOpen = false
         GlobalStates.controlPanelOpen = false
@@ -82,10 +82,14 @@ Singleton {
         GlobalStates.coverflowSelectorOpen = false
         GlobalStates.tilingOverlayPickerOpen = false
         GlobalStates.tilingOverlayOsdOpen = false
-        GlobalStates.settingsOverlayOpen = false
         GlobalStates.searchOpen = false
         const familyClose = GlobalStates.familyVerb("dev", "close")
         if (familyClose) familyClose()
+    }
+
+    function closeAll(): void {
+        root.closeSurfaces()
+        GlobalStates.settingsOverlayOpen = false
         GlobalStates.sidebarRightRequestedWidget = ""
         requestedView = ""
         LauncherSearch.query = ""

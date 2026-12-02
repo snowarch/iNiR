@@ -1300,6 +1300,7 @@ ShellRoot {
         if (GlobalStates.widgetEditMode) GlobalStates.setWidgetEditMode(false)
         const leave = GlobalStates.familyVerb("family", "leave")
         if (leave) leave()
+        DevNavigation.closeSurfaces()
 
         // Qt 6.11 can segfault during layer-shell teardown; restart the supervised shell.
         const qt611LayerShellRisk = Quickshell.hasQtVersion(6, 11)

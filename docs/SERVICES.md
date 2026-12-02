@@ -149,7 +149,7 @@ IpcHandler {
 | `Updates` | Package updates: `checkupdates` on Arch, `xbps-install -nu` on Void, `moss pkg list --sync` on AerynOS | |
 | `ShellUpdates` | iNiR updates from git: commits behind the remote | `shellUpdate` |
 | `Translation` | Strings from the 18 catalogues in `translations/`, plus each installed plugin's own | |
-| `DevNavigation` | Development navigation: loads lazy surfaces and Settings pages by name | `dev` |
+| `DevNavigation` | Development navigation: loads lazy surfaces and Settings pages by name; closes every open surface before the rest screen and a family switch | `dev` |
 
 ## Contributor rules
 
