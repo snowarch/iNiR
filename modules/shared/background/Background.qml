@@ -579,21 +579,13 @@ Scope {
                 : bgRoot.previewBrisk && Wallpapers.internalPreviewActive ? Math.min(base, 340) : base
         }
 
-        // Hide when fullscreen: once the window has settled there (GameMode), so it grows over the wallpaper, not over
-        // the compositor's empty backdrop; shown again the moment it leaves.
+        // Under a fullscreen window the desktop keeps its last frame and draws nothing (GameMode.desktopRestsOn). It is
+        // never unmapped for it: mapped again as the window left, its blur and its widgets came in after the wallpaper.
         property list<HyprlandWorkspace> workspacesForMonitor: CompositorService.isHyprland ? Hyprland.workspaces.values.filter(workspace => workspace.monitor && workspace.monitor.name == monitor.name) : []
         property var activeWorkspaceWithFullscreen: workspacesForMonitor.filter(workspace => ((workspace.toplevels.values.filter(window => window.wayland?.fullscreen)[0] != undefined) && workspace.active))[0]
-        property bool hasFullscreenWindow: {
-            if (CompositorService.isHyprland) {
-                return activeWorkspaceWithFullscreen != undefined
-            }
-            if (CompositorService.isNiri) {
-                return GameMode.fullscreenSettledOn(modelData?.name ?? "")
-            }
-            return false
-        }
-        visible: GlobalStates.screenLocked
-            || !hasFullscreenWindow
+        readonly property bool covered: CompositorService.isHyprland ? activeWorkspaceWithFullscreen != undefined
+            : GameMode.desktopRestsOn(modelData?.name ?? "")
+        updatesEnabled: GlobalStates.screenLocked || !bgRoot.covered
             || !(Config.options?.background?.hideWhenFullscreen ?? false)
 
         // Workspaces
