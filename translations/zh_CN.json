@@ -4169,5 +4169,7 @@
   "Up for %1": "已运行 %1",
   "Window title": "窗口标题",
   "Work": "工作",
-  "Unknown title": "未知标题"
+  "Unknown title": "未知标题",
+  "Cycles": "周期",
+  "No app is playing sound.": "没有应用在播放声音。"
 }

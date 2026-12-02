@@ -4169,5 +4169,7 @@
   "Up for %1": "起動から %1",
   "Window title": "ウィンドウのタイトル",
   "Work": "仕事",
-  "Unknown title": "不明なタイトル"
+  "Unknown title": "不明なタイトル",
+  "Cycles": "サイクル",
+  "No app is playing sound.": "音を鳴らしているアプリはありません。"
 }

@@ -4169,5 +4169,7 @@
   "Up for %1": "%1 süredir açık",
   "Window title": "Pencere başlığı",
   "Work": "İş",
-  "Unknown title": "Bilinmeyen başlık"
+  "Unknown title": "Bilinmeyen başlık",
+  "Cycles": "Döngüler",
+  "No app is playing sound.": "Hiçbir uygulama ses çalmıyor."
 }

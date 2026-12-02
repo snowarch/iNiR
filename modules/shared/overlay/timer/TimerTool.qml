@@ -115,13 +115,15 @@ StyledOverlayWidget {
                     colSecondary: OverlayLook.colRecessed
                 }
 
-                // Idle, the wheel sets the timer a minute at a time.
+                // Idle, the wheel sets the timer or the Pomodoro lap a minute at a time.
                 WheelHandler {
-                    enabled: root.mode === 0 && !TimerService.countdownRunning
+                    enabled: root.mode === 0 ? !TimerService.countdownRunning : root.mode === 2 && !TimerService.pomodoroRunning
                     acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                     onWheel: event => {
                         const steps = Math.round(event.angleDelta.y / 120)
-                        if (steps !== 0) TimerService.adjustCountdownDuration(steps * 60)
+                        if (steps === 0) return
+                        if (root.mode === 2) TimerService.adjustPomodoroLap(steps * 60)
+                        else TimerService.adjustCountdownDuration(steps * 60)
                     }
                 }
 

@@ -4169,5 +4169,7 @@
   "Up for %1": "Працює %1",
   "Window title": "Заголовок вікна",
   "Work": "Робота",
-  "Unknown title": "Невідома назва"
+  "Unknown title": "Невідома назва",
+  "Cycles": "Цикли",
+  "No app is playing sound.": "Жоден застосунок не відтворює звук."
 }

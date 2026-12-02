@@ -4169,5 +4169,7 @@
   "Up for %1": "يعمل منذ %1",
   "Window title": "عنوان النافذة",
   "Work": "العمل",
-  "Unknown title": "عنوان غير معروف"
+  "Unknown title": "عنوان غير معروف",
+  "Cycles": "دورات",
+  "No app is playing sound.": "لا يوجد تطبيق يشغّل صوتًا."
 }

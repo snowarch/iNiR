@@ -4169,5 +4169,7 @@
   "Up for %1": "Acceso da %1",
   "Window title": "Titolo della finestra",
   "Work": "Lavoro",
-  "Unknown title": "Titolo sconosciuto"
+  "Unknown title": "Titolo sconosciuto",
+  "Cycles": "Cicli",
+  "No app is playing sound.": "Nessuna app sta riproducendo audio."
 }

@@ -225,6 +225,16 @@ Singleton {
         refreshPomodoro();
     }
 
+    function adjustPomodoroLap(deltaSeconds: int): void {
+        if (root.pomodoroRunning || deltaSeconds === 0)
+            return;
+        const key = root.pomodoroLongBreak ? "longBreak" : root.pomodoroBreak ? "breakTime" : "focus";
+        const most = root.pomodoroLongBreak ? 3600 : root.pomodoroBreak ? 1800 : 7200;
+        const next = Math.max(60, Math.min(most, root.pomodoroLapDuration + deltaSeconds));
+        if (next !== root.pomodoroLapDuration)
+            Config.setNestedValue("time.pomodoro." + key, next);
+    }
+
     // Stopwatch
     function refreshStopwatch() {  // Stopwatch stores time in 10ms
         stopwatchTime = getCurrentTimeIn10ms() - stopwatchStart;

@@ -4169,5 +4169,7 @@
   "Up for %1": "Allumé depuis %1",
   "Window title": "Titre de la fenêtre",
   "Work": "Travail",
-  "Unknown title": "Titre inconnu"
+  "Unknown title": "Titre inconnu",
+  "Cycles": "Cycles",
+  "No app is playing sound.": "Aucune app ne joue de son."
 }
