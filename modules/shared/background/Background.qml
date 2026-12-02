@@ -541,7 +541,7 @@ Scope {
         // wallpaper came through unblurred. Then there is no layer and the glass reads the picture itself.
         // The glyph wallpaper is what is seen whenever it is on: the glass copies it, never the picture under it.
         readonly property Item wallpaperLayer: glyphsLoader.item
-            ?? (bgRoot.externalMainWallpaperActive ? null : textureLoader.item ?? wallpaperContainer)
+            ?? (bgRoot.externalMainWallpaperActive && !bgRoot.editStaged ? null : textureLoader.item ?? wallpaperContainer)
         // Bumped whenever what the wallpaper layer shows can change (picture, parallax, Afterglow arriving): iRiS glass
         // copies the layer only after a bump instead of every frame the desktop redraws.
         property int wallpaperLayerRevision: 0
