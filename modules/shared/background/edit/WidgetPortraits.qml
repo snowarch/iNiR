@@ -62,7 +62,7 @@ Item {
             if (url.length > 0) root.probe(key, url)
         }
     }
-    // When the colours on show were made: a picture older than them is taken again.
+    // When the colours on show were made, or the wallpaper last changed: a picture older than them is taken again.
     FolderListModel {
         id: coloursFolder
         readonly property string path: Directories.generatedMaterialThemePath
@@ -78,9 +78,9 @@ Item {
     }
     property real colouredAt: 0
     Connections {
-        target: MaterialThemeLoader
+        target: DesktopEditStage
         enabled: root.running
-        function onRecoloured(): void { root.colouredAt = Date.now() }
+        function onRepainted(): void { root.colouredAt = Date.now() }
     }
     // Pictures made this session (key@look -> { url, at }), so a card shows one before the folder notices the file.
     property var made: ({})

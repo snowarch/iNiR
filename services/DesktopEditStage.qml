@@ -185,6 +185,24 @@ Singleton {
         root._pictureQueue = []
         pictureBeat.stop()
     }
+    // The colours or the wallpaper the widgets wear changed: every picture is of the old ones. A wallpaper being tried
+    // on counts once it rests, so going through a row of them takes the pictures once.
+    signal repainted()
+    Connections {
+        target: MaterialThemeLoader
+        enabled: GlobalStates.widgetEditMode
+        function onRecoloured(): void { root.repainted() }
+    }
+    Connections {
+        target: Wallpapers
+        enabled: GlobalStates.widgetEditMode
+        function onShownWallpaperUrlChanged(): void { wallpaperRest.restart() }
+    }
+    Timer {
+        id: wallpaperRest
+        interval: 900
+        onTriggered: if (GlobalStates.widgetEditMode) root.repainted()
+    }
     readonly property string pictureDir: (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/inir/widget-pictures"
     // An empty url drops the live picture (its grab is gone); the shelf falls back to the one on disk.
     function setPicture(key: string, url: string, width: real, height: real): void {

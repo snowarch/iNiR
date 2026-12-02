@@ -444,6 +444,9 @@ Singleton {
     }
 
     readonly property string effectiveWallpaperUrl: root.stillUrlFor(root.effectiveWallpaperPath)
+    // The picture on show: the one a picker is trying on, until it is kept or put back.
+    readonly property string shownWallpaperUrl: root.internalPreviewActive && !root.useBackdropWallpaper && !root.useBackdropForColors
+        ? root.stillUrlFor(root.internalPreviewPath) : root.effectiveWallpaperUrl
     // The wallpaper is drawn as glyphs: the shell draws the picture itself, since the effect reads it.
     readonly property bool glyphs: Config.options?.background?.effects?.glyphs?.enable ?? false
 
