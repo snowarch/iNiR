@@ -17,6 +17,7 @@ RowLayout {
     property bool animateWidth: false
     property alias searchInput: searchInput
     property string searchingText
+    property var activateExactComponent: null
 
     function forceFocus() {
         searchInput.forceActiveFocus();
@@ -90,6 +91,11 @@ RowLayout {
         onTextChanged: root.searchingText = text
 
         Keys.onPressed: (event) => {
+            if (event.key === Qt.Key_Space && event.modifiers === Qt.NoModifier
+                    && !event.isAutoRepeat && root.activateExactComponent?.()) {
+                event.accepted = true
+                return
+            }
             if (actionModeView?.visible) {
                 if (event.key === Qt.Key_Tab) {
                     actionModeView.selectedCategoryIndex = (actionModeView.selectedCategoryIndex + 1) % actionModeView.categoryList.length

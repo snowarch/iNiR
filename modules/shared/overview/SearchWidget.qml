@@ -86,22 +86,26 @@ Item { // Wrapper
     function executeAppResultCurrentOrFirst() {
         if (!appResults.visible || appResults.count <= 0)
             return
-
         const targetIndex = appResults.currentIndex >= 0 ? Math.min(appResults.currentIndex, appResults.count - 1) : 0
-        appResults.currentIndex = targetIndex
-        Audio.playEvent("select")
-
-        const item = appResults.itemAtIndex(targetIndex)
-        if (item && item.clicked) {
-            item.clicked()
+        const result = root.cachedResults[targetIndex]
+        if (!result || typeof result.execute !== "function")
             return
-        }
+        const execute = result.execute
+        Audio.playEvent("select")
+        GlobalStates.closeOverview()
+        execute()
+    }
 
-        Qt.callLater(() => {
-            const delayedItem = appResults.itemAtIndex(targetIndex)
-            if (delayedItem && delayedItem.clicked)
-                delayedItem.clicked()
-        })
+    function activateExactComponent(): bool {
+        if (!appResults.visible || appResults.count <= 0)
+            return false
+        const result = root.cachedResults[Math.max(0, appResults.currentIndex)]
+        const query = StringUtils.cleanPrefix(root.searchingText, root.prefixApp).trim().toLowerCase()
+        // Space remains text in ordinary queries; an exact installed component name is a launch shortcut.
+        if (!result?.componentId || query !== String(result.name).trim().toLowerCase())
+            return false
+        root.executeAppResultCurrentOrFirst()
+        return true
     }
 
     function focusFirstItem() {
@@ -223,15 +227,19 @@ Item { // Wrapper
             if (seenAppNames.has(nameKey)) continue
             seenAppNames.add(nameKey)
 
+            const desktopId = String(entry.id ?? "").trim().replace(/\.desktop$/i, "")
+            const componentId = desktopId.startsWith("inir-plugin-") ? desktopId.slice("inir-plugin-".length) : ""
+            const component = componentId && Plugins.components.includes(componentId) && Plugins.wornWith(componentId, Plugins.active)
             appResultObjects.push({
                 key: `app_${entry.name}`,
-                desktopEntryId: String(entry.id ?? "").trim().replace(/\.desktop$/i, ""),
+                desktopEntryId: desktopId,
+                componentId: component ? componentId : "",
                 name: entry.name,
                 clickActionName: Translation.tr("Launch"),
                 type: Translation.tr("App"),
                 comment: entry.comment ?? "",
                 icon: entry.icon,
-                execute: entry.execute,
+                execute: component ? () => ShellExec.ipc(componentId, "toggle") : () => AppSearch.launchEntry(entry),
             })
         }
 
@@ -562,6 +570,7 @@ Item { // Wrapper
                 Layout.topMargin: root.zzzEverywhere ? 10 : verticalPadding
                 Layout.bottomMargin: root.zzzEverywhere ? 10 : verticalPadding
                 searchingText: root.searchingText
+                activateExactComponent: () => root.activateExactComponent()
                 onSearchingTextChanged: if (searchingText !== root.searchingText) root.searchingText = searchingText
             }
 
@@ -622,7 +631,7 @@ Item { // Wrapper
                     if (event.key === Qt.Key_Down) {
                         stepSelection(1)
                         event.accepted = true
-                    } else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && currentIndex >= 0) {
+                    } else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) && currentIndex >= 0) {
                         activateCurrentOrFirst()
                         event.accepted = true
                     } else if (event.key === Qt.Key_Up) {

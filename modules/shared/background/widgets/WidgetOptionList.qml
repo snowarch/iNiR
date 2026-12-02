@@ -24,15 +24,39 @@ ColumnLayout {
     spacing: 10
 
     Repeater {
-        model: ScriptModel { objectProp: "path"; values: root.specs.filter(spec => ["switch", "choice", "range", "text", "action"].includes(spec.kind)) }
+        model: ScriptModel { objectProp: "path"; values: root.specs.filter(spec => (["switch", "choice", "range", "text", "action"].includes(spec.kind) || (spec.kind === "pieces" && Plugins.part(Plugins.active, "control.pieces").length > 0))) }
         delegate: Loader {
             id: row
             required property var modelData
             Layout.fillWidth: true
             sourceComponent: row.modelData.kind === "switch" ? switchRow
                 : row.modelData.kind === "choice" ? choiceRow
-                : row.modelData.kind === "range" ? rangeRow : row.modelData.kind === "action" ? actionRow : textRow
+                : row.modelData.kind === "range" ? rangeRow : row.modelData.kind === "action" ? actionRow
+                : row.modelData.kind === "pieces" ? piecesRow : textRow
             onLoaded: row.item.spec = row.modelData
+        }
+    }
+
+    Component {
+        id: piecesRow
+        WidgetQuickSection {
+            id: pieces
+            property var spec: ({})
+            title: root.label(pieces.spec.label)
+            FamilyPart {
+                id: editor
+                Layout.fillWidth: true
+                part: "control.pieces"
+                props: ({
+                    options: DesktopWidgetOptions.choicesFor(String(pieces.spec.choicesFrom ?? "")),
+                    selected: Array.from(root.valueOf(pieces.spec) ?? []),
+                    limit: WorldClock.maxTimezones
+                })
+                Connections {
+                    target: editor.item
+                    function onChangedSelection(value: var): void { DesktopWidgetOptions.write(pieces.spec, value) }
+                }
+            }
         }
     }
 

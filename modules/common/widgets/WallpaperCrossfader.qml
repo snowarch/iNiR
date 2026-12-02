@@ -47,6 +47,7 @@ Item {
     // Nothing waits to load or to arrive: the picture asked for shows, or never will (it failed).
     readonly property bool settled: internal.pendingSource === "" && internal.loadingSource === "" && !root._transitioning
     readonly property alias activeIndex: internal.activeIndex
+    readonly property bool showingRequested: root.ready && root._wanted.length > 0 && internal.displayedSource === root._wanted && root.settled
 
     // Transition signals for external consumers (e.g. defer magick identify)
     signal transitionStarted()
