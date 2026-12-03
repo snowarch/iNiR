@@ -4174,5 +4174,10 @@
   "No app is playing sound.": "Aucune app ne joue de son.",
   "Tinted": "Teinté",
   "Widgets with a look of their own": "Widgets avec un look à eux",
-  "Match": "Harmoniser"
+  "Match": "Harmoniser",
+  "Unpin this folder": "Désépingler ce dossier",
+  "Pin this folder": "Épingler ce dossier",
+  "Search in %1, or type a path": "Rechercher dans %1, ou saisir un chemin",
+  "Press Enter to open %1": "Appuyez sur Entrée pour ouvrir %1",
+  "Places": "Emplacements"
 }

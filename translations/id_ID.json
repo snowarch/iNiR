@@ -4174,5 +4174,10 @@
   "No app is playing sound.": "Tidak ada aplikasi yang memutar suara.",
   "Tinted": "Berona",
   "Widgets with a look of their own": "Widget dengan tampilan sendiri",
-  "Match": "Samakan"
+  "Match": "Samakan",
+  "Unpin this folder": "Lepas sematan folder ini",
+  "Pin this folder": "Sematkan folder ini",
+  "Search in %1, or type a path": "Cari di %1, atau ketik jalur",
+  "Press Enter to open %1": "Tekan Enter untuk membuka %1",
+  "Places": "Tempat"
 }

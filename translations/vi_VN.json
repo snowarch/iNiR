@@ -4174,5 +4174,10 @@
   "No app is playing sound.": "Không có ứng dụng nào đang phát âm thanh.",
   "Tinted": "Nhuộm màu",
   "Widgets with a look of their own": "Widget có diện mạo riêng",
-  "Match": "Đồng bộ"
+  "Match": "Đồng bộ",
+  "Unpin this folder": "Bỏ ghim thư mục này",
+  "Pin this folder": "Ghim thư mục này",
+  "Search in %1, or type a path": "Tìm trong %1, hoặc nhập đường dẫn",
+  "Press Enter to open %1": "Nhấn Enter để mở %1",
+  "Places": "Vị trí"
 }

@@ -2331,6 +2331,7 @@ JsonAdapter {
         property string targetMonitor: ""
         property string style: "grid" // "grid" | "coverflow" | "launcher"
         property string coverflowView: "gallery" // "gallery" | "skew"
+        property list<string> pinnedFolders: []
     }
 
     property JsonObject screenRecord: JsonObject {

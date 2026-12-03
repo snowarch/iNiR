@@ -4174,5 +4174,10 @@
   "No app is playing sound.": "Ни одно приложение не воспроизводит звук.",
   "Tinted": "Тонированный",
   "Widgets with a look of their own": "Виджеты со своим видом",
-  "Match": "Выровнять"
+  "Match": "Выровнять",
+  "Unpin this folder": "Открепить эту папку",
+  "Pin this folder": "Закрепить эту папку",
+  "Search in %1, or type a path": "Поиск в %1 или введите путь",
+  "Press Enter to open %1": "Нажмите Enter, чтобы открыть %1",
+  "Places": "Разделы"
 }

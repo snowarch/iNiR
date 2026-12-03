@@ -4174,5 +4174,10 @@
   "No app is playing sound.": "Ninguna app está reproduciendo sonido.",
   "Tinted": "Teñido",
   "Widgets with a look of their own": "Widgets con un aspecto propio",
-  "Match": "Igualar"
+  "Match": "Igualar",
+  "Unpin this folder": "Desfijar esta carpeta",
+  "Pin this folder": "Fijar esta carpeta",
+  "Search in %1, or type a path": "Buscar en %1, o escribe una ruta",
+  "Press Enter to open %1": "Presiona Enter para abrir %1",
+  "Places": "Lugares"
 }

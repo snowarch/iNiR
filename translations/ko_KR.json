@@ -4174,5 +4174,10 @@
   "No app is playing sound.": "소리를 내는 앱이 없습니다.",
   "Tinted": "착색",
   "Widgets with a look of their own": "자체 모양을 쓰는 위젯",
-  "Match": "맞추기"
+  "Match": "맞추기",
+  "Unpin this folder": "이 폴더 고정 해제",
+  "Pin this folder": "이 폴더 고정",
+  "Search in %1, or type a path": "%1에서 검색하거나 경로 입력",
+  "Press Enter to open %1": "Enter를 눌러 %1 열기",
+  "Places": "위치"
 }

@@ -1472,7 +1472,7 @@
         "coverflowView": "gallery",
         "targetMonitor": "",
         "useSystemFileDialog": false,
-        "animatePreview": false
+        "pinnedFolders": []
     },
     "screenRecord": {
         "recordingOsd": {

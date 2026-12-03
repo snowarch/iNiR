@@ -4174,5 +4174,10 @@
   "No app is playing sound.": "Nenhum app está tocando som.",
   "Tinted": "Tingido",
   "Widgets with a look of their own": "Widgets com visual próprio",
-  "Match": "Igualar"
+  "Match": "Igualar",
+  "Unpin this folder": "Desafixar esta pasta",
+  "Pin this folder": "Fixar esta pasta",
+  "Search in %1, or type a path": "Buscar em %1, ou digitar um caminho",
+  "Press Enter to open %1": "Pressione Enter para abrir %1",
+  "Places": "Lugares"
 }

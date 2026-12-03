@@ -4174,5 +4174,10 @@
   "No app is playing sound.": "音を鳴らしているアプリはありません。",
   "Tinted": "着色",
   "Widgets with a look of their own": "独自の見た目のウィジェット",
-  "Match": "そろえる"
+  "Match": "そろえる",
+  "Unpin this folder": "このフォルダーの固定を解除",
+  "Pin this folder": "このフォルダーを固定",
+  "Search in %1, or type a path": "%1 内を検索、またはパスを入力",
+  "Press Enter to open %1": "Enter で %1 を開く",
+  "Places": "場所"
 }

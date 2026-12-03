@@ -4174,5 +4174,10 @@
   "No app is playing sound.": "कोई ऐप आवाज़ नहीं चला रहा।",
   "Tinted": "रंगा हुआ",
   "Widgets with a look of their own": "अपने रूप वाले विजेट",
-  "Match": "एक जैसे करें"
+  "Match": "एक जैसे करें",
+  "Unpin this folder": "इस फ़ोल्डर को अनपिन करें",
+  "Pin this folder": "इस फ़ोल्डर को पिन करें",
+  "Search in %1, or type a path": "%1 में खोजें, या पाथ लिखें",
+  "Press Enter to open %1": "%1 खोलने के लिए Enter दबाएँ",
+  "Places": "स्थान"
 }

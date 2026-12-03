@@ -4174,5 +4174,10 @@
   "No app is playing sound.": "אף אפליקציה לא משמיעה צליל.",
   "Tinted": "צבוע",
   "Widgets with a look of their own": "ווידג׳טים עם מראה משלהם",
-  "Match": "התאמה"
+  "Match": "התאמה",
+  "Unpin this folder": "ביטול הצמדת התיקייה",
+  "Pin this folder": "הצמדת התיקייה",
+  "Search in %1, or type a path": "חיפוש ב־%1, או הקלדת נתיב",
+  "Press Enter to open %1": "הקש Enter כדי לפתוח את %1",
+  "Places": "מקומות"
 }

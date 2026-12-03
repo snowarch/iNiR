@@ -50,6 +50,7 @@ const moves = [
     ["material.sidebar.cornerOpen", "cornerOpen"],
     // Intensity moves every colour, not the widgets' alone, so it lives with the accent.
     ["iris.widgets.vibrance", "iris.appearance.intensity"],
+    ["iris.wallpaper.pinned", "wallpaperSelector.pinnedFolders"],
 ];
 
 // [from, [to...]]: a look two families shared becomes one value each, both starting from the shared one.

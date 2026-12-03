@@ -815,6 +815,7 @@ Singleton {
     property string searchQuery: ""
     readonly property list<string> extensions: ["jpg", "jpeg", "png", "webp", "avif", "bmp", "svg", "gif", "mp4", "webm", "mkv", "avi", "mov"]
     property list<string> wallpapers: []
+    property list<string> folders: []
     property int _wallpaperCacheIndex: 0
     readonly property bool thumbnailGenerationRunning: thumbgenProc.running
     property real thumbnailGenerationProgress: 0
@@ -950,17 +951,27 @@ Singleton {
 
     function rebuildWallpapersCache(): void {
         root.wallpapers = []
+        root.folders = []
         root._wallpaperCacheIndex = 0
         wallpaperCacheTimer.restart()
     }
 
     function appendWallpapersCacheBatch(): void {
         const nextBatch = root.wallpapers.slice()
+        const nextFolders = root.folders.slice()
         const batchEnd = Math.min(folderModel.count, root._wallpaperCacheIndex + 64)
         for (let i = root._wallpaperCacheIndex; i < batchEnd; i++) {
             const path = folderModel.get(i, "filePath") || FileUtils.trimFileProtocol(folderModel.get(i, "fileURL"))
-            if (path && path.length)
+            if (!path || !path.length)
+                continue
+            if (folderModel.get(i, "fileIsDir"))
+                nextFolders.push(path)
+            else
                 nextBatch.push(path)
+        }
+        if (nextFolders.length !== root.folders.length) {
+            nextFolders.sort((a, b) => FileUtils.fileNameForPath(a).toLowerCase().localeCompare(FileUtils.fileNameForPath(b).toLowerCase()))
+            root.folders = nextFolders
         }
         root.wallpapers = nextBatch
         root._wallpaperCacheIndex = batchEnd
@@ -1478,6 +1489,75 @@ Singleton {
         folderModel.navigateForward()
         root._scheduleFolderModelTransitionEnd()
     }
+    readonly property bool canGoBack: folderModel.currentFolderHistoryIndex > 0
+    readonly property bool canGoForward: folderModel.currentFolderHistoryIndex < folderModel.folderHistory.length - 1
+
+    readonly property string wallpapersHome: FileUtils.trimFileProtocol(String(root.defaultFolder ?? "")).replace(/\/+$/, "")
+    readonly property var pinnedFolders: Array.from(Config.options?.wallpaperSelector?.pinnedFolders ?? []).map(path => String(path))
+    function folderPinned(path: string): bool {
+        return root.pinnedFolders.includes(path)
+    }
+    function togglePinnedFolder(path: string): void {
+        if (!path)
+            return
+        Config.setNestedValue("wallpaperSelector.pinnedFolders", root.folderPinned(path)
+            ? root.pinnedFolders.filter(entry => entry !== path)
+            : root.pinnedFolders.concat([path]))
+    }
+    readonly property var _placeCandidates: [
+        { path: root.wallpapersHome, label: Translation.tr("Wallpapers"), glyph: "wallpaper", pinned: false },
+        { path: Directories.picturesPath.replace(/\/+$/, ""), label: Translation.tr("Pictures"), glyph: "image", pinned: false },
+        { path: Directories.videosPath.replace(/\/+$/, ""), label: Translation.tr("Videos"), glyph: "movie", pinned: false },
+        { path: Directories.downloadsPath.replace(/\/+$/, ""), label: Translation.tr("Downloads"), glyph: "download", pinned: false },
+        { path: Directories.homePath.replace(/\/+$/, ""), label: Translation.tr("Home"), glyph: "home", pinned: false }
+    ].concat(root.pinnedFolders.map(path => ({ path: path, label: FileUtils.fileNameForPath(path) || path, glyph: "push_pin", pinned: true })))
+    property var _existingPlaces: []
+    property bool _placesAsked: false
+    readonly property var places: root._placeCandidates.filter((place, i) => place.path.length > 0
+        && root._existingPlaces.includes(place.path)
+        && root._placeCandidates.findIndex(other => other.path === place.path) === i)
+    function checkPlaces(): void {
+        root._placesAsked = true
+        placeCheck.running = false
+        placeCheck.command = ["bash", "-c", 'for p; do [ -d "$p" ] && printf "%s\\n" "$p"; done', "_"].concat(root._placeCandidates.map(place => place.path))
+        placeCheck.running = true
+    }
+    on_PlaceCandidatesChanged: if (root._placesAsked) root.checkPlaces()
+    Process {
+        id: placeCheck
+        stdout: StdioCollector { onStreamFinished: root._existingPlaces = text.split("\n").filter(line => line.length > 0) }
+    }
+
+    property var folderInfo: ({})
+    function scanFolders(): void {
+        folderScanDelay.restart()
+    }
+    onDirectoryChanged: root.folderInfo = ({})
+    Timer {
+        id: folderScanDelay
+        interval: 120
+        onTriggered: {
+            folderScan.running = false
+            folderScan.running = true
+        }
+    }
+    Process {
+        id: folderScan
+        command: ["bash", "-c", 'find "$1" -mindepth 1 -maxdepth 1 -type d ! -name ".*" -print0 2>/dev/null | while IFS= read -r -d "" d; do '
+            + 'files=$(find "$d" -maxdepth 1 -type f \\( ' + root.extensions.map(ext => "-iname '*." + ext + "'").join(" -o ") + ' \\) ! -name ".*" 2>/dev/null | sort); '
+            + 'n=$(printf "%s" "$files" | grep -c .); printf "%s\\t%s\\t%s\\n" "$d" "$n" "$(printf "%s" "$files" | head -n1)"; done', "_", root.effectiveDirectory.replace(/\/+$/, "") || "/"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const info = {}
+                for (const line of text.split("\n")) {
+                    const [path, count, cover] = line.split("\t")
+                    if (path)
+                        info[path] = { count: Number(count) || 0, cover: cover ?? "" }
+                }
+                root.folderInfo = info
+            }
+        }
+    }
 
     FolderListModelWithHistory {
         id: folderModel
@@ -1539,6 +1619,11 @@ Singleton {
         root._pendingThumbnailSize = size
         root._pendingThumbnailDir = FileUtils.trimFileProtocol(root.directory)
         thumbgenDebounce.restart()
+    }
+
+    function thumbnailBatchCovers(filePath: string, size: string): bool {
+        return thumbgenProc.running && thumbgenProc._size === size
+            && FileUtils.parentDirectory(String(filePath ?? "")) === FileUtils.trimFileProtocol(thumbgenProc.directory).replace(/\/+$/, "")
     }
 
     function ensureThumbnailForPath(filePath: string, size = "large", replace = false) {

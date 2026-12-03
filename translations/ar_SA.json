@@ -4174,5 +4174,10 @@
   "No app is playing sound.": "لا يوجد تطبيق يشغّل صوتًا.",
   "Tinted": "ملوّن",
   "Widgets with a look of their own": "أدوات بمظهر خاص",
-  "Match": "توحيد"
+  "Match": "توحيد",
+  "Unpin this folder": "إلغاء تثبيت هذا المجلد",
+  "Pin this folder": "تثبيت هذا المجلد",
+  "Search in %1, or type a path": "ابحث في %1، أو اكتب مسارًا",
+  "Press Enter to open %1": "اضغط Enter لفتح %1",
+  "Places": "الأماكن"
 }

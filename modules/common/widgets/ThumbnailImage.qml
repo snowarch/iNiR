@@ -65,9 +65,8 @@ StyledImage {
     function _ensureThumbnail() {
         if (!root.generateThumbnail) return
         if (!root.sourcePath || root.sourcePath.length === 0) return
-        // Batch generator already running — it will emit thumbnailGeneratedFile
         if (root._ownsStill) { Wallpapers.ensureVideoFirstFrame(FileUtils.trimFileProtocol(root.sourcePath)); return }
-        if (Wallpapers.thumbnailGenerationRunning) return
+        if (Wallpapers.thumbnailBatchCovers(root.sourcePath, root.thumbnailSizeName)) return
         Wallpapers.ensureThumbnailForPath(root.sourcePath, root.thumbnailSizeName)
     }
 

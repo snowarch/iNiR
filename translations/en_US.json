@@ -4174,5 +4174,10 @@
   "No app is playing sound.": "No app is playing sound.",
   "Tinted": "Tinted",
   "Widgets with a look of their own": "Widgets with a look of their own",
-  "Match": "Match"
+  "Match": "Match",
+  "Unpin this folder": "Unpin this folder",
+  "Pin this folder": "Pin this folder",
+  "Search in %1, or type a path": "Search in %1, or type a path",
+  "Press Enter to open %1": "Press Enter to open %1",
+  "Places": "Places"
 }

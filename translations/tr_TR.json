@@ -4174,5 +4174,10 @@
   "No app is playing sound.": "Hiçbir uygulama ses çalmıyor.",
   "Tinted": "Renkli",
   "Widgets with a look of their own": "Kendi görünümü olan widget'lar",
-  "Match": "Eşitle"
+  "Match": "Eşitle",
+  "Unpin this folder": "Bu klasörün sabitlemesini kaldır",
+  "Pin this folder": "Bu klasörü sabitle",
+  "Search in %1, or type a path": "%1 içinde ara ya da bir yol yazın",
+  "Press Enter to open %1": "%1 açmak için Enter'a basın",
+  "Places": "Yerler"
 }

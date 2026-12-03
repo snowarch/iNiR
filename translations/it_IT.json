@@ -4174,5 +4174,10 @@
   "No app is playing sound.": "Nessuna app sta riproducendo audio.",
   "Tinted": "Colorato",
   "Widgets with a look of their own": "Widget con un look proprio",
-  "Match": "Uniforma"
+  "Match": "Uniforma",
+  "Unpin this folder": "Sblocca questa cartella",
+  "Pin this folder": "Fissa questa cartella",
+  "Search in %1, or type a path": "Cerca in %1, o scrivi un percorso",
+  "Press Enter to open %1": "Premi Invio per aprire %1",
+  "Places": "Posizioni"
 }

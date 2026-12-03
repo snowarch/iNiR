@@ -4174,5 +4174,10 @@
   "No app is playing sound.": "Жоден застосунок не відтворює звук.",
   "Tinted": "Тонований",
   "Widgets with a look of their own": "Віджети з власним виглядом",
-  "Match": "Вирівняти"
+  "Match": "Вирівняти",
+  "Unpin this folder": "Відкріпити цю теку",
+  "Pin this folder": "Закріпити цю теку",
+  "Search in %1, or type a path": "Пошук у %1 або введіть шлях",
+  "Press Enter to open %1": "Натисніть Enter, щоб відкрити %1",
+  "Places": "Розділи"
 }
