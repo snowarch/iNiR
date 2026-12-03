@@ -111,6 +111,7 @@ Canvas {
             // The path is drawn in polygon space, so the transform would scale the
             // pen too. Divide it back out to keep the ring an even device width.
             ctx.strokeStyle = root.strokeColor
+            ctx.lineJoin = "round"
             ctx.lineWidth = root.strokeWidth / Math.max(0.0001, (scaleX + scaleY) / 2)
             ctx.stroke()
         }
