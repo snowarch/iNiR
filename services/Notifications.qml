@@ -38,7 +38,7 @@ Singleton {
         })) ?? []
         property bool popup: false
         property bool isTransient: notification?.hints.transient ?? false
-        property string appIcon: notification?.appIcon ?? ""
+        property string appIcon: root.appIconOf(notification)
         property string appName: notification?.appName ?? ""
         // The sender's desktop entry (the protocol's desktop-entry hint), when it gives one: the app's identity.
         property string desktopEntry: notification?.desktopEntry ?? ""
@@ -290,6 +290,17 @@ Singleton {
         const name = String(source?.appName ?? "")
         const found = name.length > 0 ? DesktopEntries.heuristicLookup(name) : null
         return root._normalizeAppKey(found?.id ?? (name.length > 0 ? name : source?.appIcon))
+    }
+
+    function appIconOf(source): string {
+        const own = String(source?.appIcon ?? "")
+        if (own.length > 0)
+            return own
+        const hinted = String(source?.desktopEntry ?? "").replace(/\.desktop$/, "")
+        const name = String(source?.appName ?? "")
+        const entry = (hinted.length > 0 ? DesktopEntries.byId(hinted) : null)
+            ?? (name.length > 0 ? AppSearch.lookupDesktopEntry(name) : null)
+        return String(entry?.icon ?? "")
     }
 
     // Delivered quietly (Apple's term): into the history, with no banner, sound, unread mark or reaction.
@@ -616,7 +627,7 @@ Singleton {
         const back = root.lastCleared.map(n => notifComponent.createObject(root, {
             "notificationId": n.notificationId,
             "actions": [],
-            "appIcon": n.appIcon,
+            "appIcon": root.appIconOf(n),
             "appName": n.appName,
             "desktopEntry": n.desktopEntry ?? "",
             "body": n.body,
@@ -840,7 +851,7 @@ Singleton {
                 return notifComponent.createObject(root, {
                     "notificationId": notif.notificationId,
                     "actions": [], // Notification actions are meaningless if they're not tracked by the server or the sender is dead
-                    "appIcon": notif.appIcon,
+                    "appIcon": root.appIconOf(notif),
                     "appName": notif.appName,
                     "desktopEntry": notif.desktopEntry ?? "",
                     "body": notif.body,
