@@ -251,7 +251,24 @@ prebuilt_files_hooks() {
     fi
     [[ -f "$base/share/applications/inir-files.desktop" ]] &&
         install -Dm644 "$base/share/applications/inir-files.desktop" "$desktop"
+    prebuilt_files_legacy_service
     return 0
+}
+
+# prebuilt_files_legacy_service: D-Bus looks a session service up by its file name, so the file releases up to 0.2.0
+# wrote (inir-files.FileManager1.service) takes the bus name, org.freedesktop.FileManager1.service; a person's own
+# file of that name stays
+prebuilt_files_legacy_service() {
+    local dbus legacy named
+    dbus="${XDG_DATA_HOME:-$HOME/.local/share}/dbus-1/services"
+    legacy="$dbus/inir-files.FileManager1.service"
+    named="$dbus/org.freedesktop.FileManager1.service"
+    [[ -f "$legacy" ]] && grep -q '^Exec=.*inir-files' "$legacy" || return 0
+    if [[ -e "$named" ]]; then
+        rm -f "$legacy"
+    else
+        mv -f "$legacy" "$named"
+    fi
 }
 
 # prebuilt_runtime_off: the shell back on Quickshell when qs-rs did not load (the launcher takes runtime/current

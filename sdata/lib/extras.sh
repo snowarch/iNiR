@@ -648,8 +648,9 @@ extras_install_inir_files() {
     [[ -x "$bin" ]] || bin="$(_prebuilt_home)/files/current/bin/inir-files"
     mkdir -p "${data_home}/dbus-1/services"
     printf '[D-BUS Service]\nName=org.freedesktop.FileManager1\nExec=%s --service\n' "$bin" \
-      > "${data_home}/dbus-1/services/inir-files.FileManager1.service"
-    chmod 644 "${data_home}/dbus-1/services/inir-files.FileManager1.service"
+      > "${data_home}/dbus-1/services/org.freedesktop.FileManager1.service"
+    chmod 644 "${data_home}/dbus-1/services/org.freedesktop.FileManager1.service"
+    prebuilt_files_legacy_service
     if command -v xdg-mime >/dev/null 2>&1; then
       mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}"
       xdg-mime default inir-files.desktop inode/directory || true
