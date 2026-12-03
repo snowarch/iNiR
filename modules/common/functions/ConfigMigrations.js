@@ -297,20 +297,32 @@ function _factoryLook(obj) {
     return true;
 }
 
-// Material's factory values that moved, on iRiS's terms above: the old factory value alone changes, once.
-const materialFactoryLook = 1;
-const materialFactoryValues = [
-    // The left sidebar's widgets sat 8 px apart and read cramped (his 11-12).
-    [1, "material.sidebar.widgets.spacing", 8, 24],
-];
-function _materialFactoryLook(obj) {
-    if (!_isObject(_get(obj, "material"))) return false;
-    const at = Number(_get(obj, "material.factoryLook") ?? 0);
-    if (at >= materialFactoryLook) return false;
-    for (const [since, path, before, after] of materialFactoryValues)
-        if (since > at && _get(obj, path) === before) _set(obj, path, after);
-    _set(obj, "material.factoryLook", materialFactoryLook);
-    return true;
+// Material's and NiHiL's factory values that moved, on iRiS's terms above: the old factory value alone changes, once.
+// Each slot's schema declares its `factoryLook` at the last step, so a fresh file never takes one.
+const slotFactoryValues = {
+    "material": [
+        // The left sidebar's widgets sat 8 px apart and read cramped (his 11-12).
+        [1, "material.sidebar.widgets.spacing", 8, 24],
+    ],
+    "nihil": [
+        // The wheel over an app in the dock or the dash walks through its windows (his 12-03); it switched workspaces.
+        [1, "nihil.dash.scroll", "workspace", "cycleWindowsAll"],
+    ],
+};
+function _slotFactoryLook(obj) {
+    let changed = false;
+    for (const slot in slotFactoryValues) {
+        if (!_isObject(_get(obj, slot))) continue;
+        const steps = slotFactoryValues[slot];
+        const last = steps.reduce((most, step) => Math.max(most, step[0]), 0);
+        const at = Number(_get(obj, slot + ".factoryLook") ?? 0);
+        if (at >= last) continue;
+        for (const [since, path, before, after] of steps)
+            if (since > at && _get(obj, path) === before) _set(obj, path, after);
+        _set(obj, slot + ".factoryLook", last);
+        changed = true;
+    }
+    return changed;
 }
 
 // The person's place has one switch, weather.hideLocation. The weather widget kept a second one that hid the city in
@@ -496,7 +508,7 @@ function migrate(obj) {
     if (!_isObject(obj)) return false;
     const fromV2 = Number(_get(obj, "iris.appearance.factoryLook") ?? 0) < 1;
     let changed = _factoryLook(obj);
-    changed = _materialFactoryLook(obj) || changed;
+    changed = _slotFactoryLook(obj) || changed;
     changed = _widgetSizes(obj, fromV2) || changed;
     changed = _onePlace(obj) || changed;
     changed = _withdrawn(obj) || changed;
