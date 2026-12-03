@@ -761,6 +761,7 @@ AbstractWidget {
     readonly property real _brightLeave: 0.36
     property bool backdropIsLight: false
     property bool backdropIsBright: false
+    property string _polarityFrom: ""
     function _applyBackdropSample(): void {
         const sample = root._backdropSample
         if (!sample) {
@@ -770,21 +771,26 @@ AbstractWidget {
                 root.regionLuminance = -1
                 root.backdropIsLight = false
                 root.backdropIsBright = false
+                root._polarityFrom = ""
             }
             return
         }
+        const fresh = root._polarityFrom !== root._lumaPath
+        root._polarityFrom = root._lumaPath
         root.regionBrightness = sample.level
         root.regionBrightnessSpread = sample.spread
         const lum = sample.luminance
-        const light = Lume.lightAfter(lum, root.backdropIsLight, root._lightEnter, root._lightLeave)
+        const light = Lume.lightAfter(lum, fresh ? lum > (root._lightEnter + root._lightLeave) / 2 : root.backdropIsLight,
+            root._lightEnter, root._lightLeave)
         // The colour other choices are measured against moves only on a visible change, so the
         // accent picked from it does not hop while the widget slides over similar pixels.
-        if (root.regionLuminance < 0 || light !== root.backdropIsLight
+        if (fresh || root.regionLuminance < 0 || light !== root.backdropIsLight
                 || Math.abs(lum - root.regionLuminance) > 0.05)
             root.dominantColor = sample.color
         root.regionLuminance = lum
         root.backdropIsLight = light
-        root.backdropIsBright = Lume.lightAfter(lum, root.backdropIsBright, root._brightEnter, root._brightLeave)
+        root.backdropIsBright = Lume.lightAfter(lum, fresh ? lum > (root._brightEnter + root._brightLeave) / 2 : root.backdropIsBright,
+            root._brightEnter, root._brightLeave)
     }
 
     readonly property color _regionBg: root._hasBrightness ? root.dominantColor : Appearance.colors.colLayer0
