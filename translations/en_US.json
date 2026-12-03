@@ -1990,7 +1990,6 @@
   "No more results for this search.": "No more results for this search.",
   "No wallpapers found for these tags and filters.": "No wallpapers found for these tags and filters.",
   "Wallhaven rate limit reached. Wait a moment and try again.": "Wallhaven rate limit reached. Wait a moment and try again.",
-  "Wallhaven request failed (HTTP %1).": "Wallhaven request failed (HTTP %1).",
   "Repair & Update": "Repair & Update",
   "Repository history changed upstream": "Repository history changed upstream",
   "Your checkout has commits from the old remote history. Repair & Update preserves ambiguous/local work and automatically realigns only when Git proves this is a clean upstream force-push case.": "Your checkout has commits from the old remote history. Repair & Update preserves ambiguous/local work and automatically realigns only when Git proves this is a clean upstream force-push case.",

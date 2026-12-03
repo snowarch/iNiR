@@ -1990,7 +1990,6 @@
   "No more results for this search.": "Không còn kết quả nào cho tìm kiếm này.",
   "No wallpapers found for these tags and filters.": "Không tìm thấy hình nền phù hợp với các thẻ và bộ lọc này.",
   "Wallhaven rate limit reached. Wait a moment and try again.": "Đã đạt giới hạn tần suất của Wallhaven. Hãy chờ một lát rồi thử lại.",
-  "Wallhaven request failed (HTTP %1).": "Yêu cầu Wallhaven thất bại (HTTP %1).",
   "Repair & Update": "Sửa chữa & Cập nhật",
   "Repository history changed upstream": "Lịch sử repository trên upstream đã thay đổi",
   "Your checkout has commits from the old remote history. Repair & Update preserves ambiguous/local work and automatically realigns only when Git proves this is a clean upstream force-push case.": "Checkout của bạn có các commit từ lịch sử remote cũ. Sửa chữa & Cập nhật sẽ giữ lại phần việc cục bộ hoặc chưa rõ nguồn gốc, và chỉ tự động căn chỉnh lại khi Git xác nhận đây là trường hợp upstream force-push thuần túy.",

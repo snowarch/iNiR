@@ -1990,7 +1990,6 @@
   "No more results for this search.": "이 검색에 대한 결과가 더 없습니다.",
   "No wallpapers found for these tags and filters.": "이 태그와 필터에 맞는 배경화면이 없습니다.",
   "Wallhaven rate limit reached. Wait a moment and try again.": "Wallhaven 요청 한도에 도달했습니다. 잠시 후 다시 시도하세요.",
-  "Wallhaven request failed (HTTP %1).": "Wallhaven 요청 실패(HTTP %1).",
   "Repair & Update": "복구 및 업데이트",
   "Repository history changed upstream": "upstream의 repository 기록이 변경됨",
   "Your checkout has commits from the old remote history. Repair & Update preserves ambiguous/local work and automatically realigns only when Git proves this is a clean upstream force-push case.": "현재 checkout에 이전 remote 기록의 commit이 있습니다. 복구 및 업데이트는 모호하거나 로컬에서 수행한 작업을 보존하며, Git이 깨끗한 upstream force-push 상황임을 입증한 경우에만 자동으로 기록을 다시 맞춥니다.",

@@ -10,6 +10,7 @@ QtObject {
     property var page
     property var images
     property string message
+    property bool failed: false
     property int lastPage: 0
     property int total: 0
 }

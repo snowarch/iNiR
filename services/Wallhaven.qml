@@ -703,6 +703,7 @@ QtObject {
     }
 
     readonly property string motionBgsBase: "https://motionbgs.com"
+    property var _motionBgsTagOf: ({})
 
     function _buildMotionBgsUrl(tags, page) {
         const words = (tags || []).map(tag => String(tag).trim()).filter(tag => tag.length > 0)
@@ -714,6 +715,9 @@ QtObject {
         const query = words.join(" ")
         if (query.length === 0)
             return root.motionBgsBase + "/tag:anime/" + (pageNumber > 1 ? pageNumber + "/" : "")
+        const tag = root._motionBgsTagOf[query.toLowerCase()]
+        if (tag)
+            return root.motionBgsBase + "/tag:" + tag + "/" + (pageNumber > 1 ? pageNumber + "/" : "")
         return root.motionBgsBase + "/search?q=" + encodeURIComponent(query) + (pageNumber > 1 ? "&page=" + pageNumber : "")
     }
 
@@ -861,7 +865,10 @@ QtObject {
         runningRequests += 1
 
         const command = root._curlGetArgs(20)
-        command.push("-w", "\n__HTTP__%{http_code}")
+        if (requestedProvider === "motionbgs")
+            command.push("-L", "-w", "\n__URL__%{url_effective}\n__HTTP__%{http_code}")
+        else
+            command.push("-w", "\n__HTTP__%{http_code}")
         if (requestedProvider === "wallhaven" || requestedProvider === "motionbgs")
             command.push("-H", "User-Agent: " + defaultUserAgent)
         else if (requestedProvider === "waifu.im")
@@ -911,6 +918,7 @@ QtObject {
         if (!text || text.length === 0) {
             _log("[Wallhaven] Request failed: empty response")
             newResponse.message = root.unreachableMessage(root._currentSearchProvider)
+            newResponse.failed = true
             root._appendResponse(newResponse)
             root.responseFinished()
             if (root._currentSearchResponse === newResponse)
@@ -933,12 +941,23 @@ QtObject {
                 httpStatus = parseInt(text.substring(altIdx + 8), 10) || 0
             }
         }
-        if (root._currentSearchProvider !== "motionbgs")
+        if (root._currentSearchProvider !== "motionbgs") {
             body = root._extractJsonPayload(body)
+        } else {
+            const urlIdx = body.lastIndexOf("\n__URL__")
+            if (urlIdx >= 0) {
+                const landed = /\/tag:([^\/?#]+)\//.exec(body.substring(urlIdx + 8))
+                const asked = (newResponse.tags ?? []).map(tag => String(tag).trim()).filter(tag => tag.length > 0).join(" ").toLowerCase()
+                if (landed && asked.length > 0 && !asked.startsWith("tag:"))
+                    root._motionBgsTagOf[asked] = landed[1]
+                body = body.substring(0, urlIdx)
+            }
+        }
 
         if (httpStatus === 429) {
             root.rateLimitedUntilMs = Date.now() + 30000
             newResponse.message = Translation.tr("Wallhaven rate limit reached. Wait a moment and try again.")
+            newResponse.failed = true
             root._appendResponse(newResponse)
             root.responseFinished()
             root._currentSearchResponse = null
@@ -955,13 +974,15 @@ QtObject {
         }
         if (httpStatus > 0 && httpStatus !== 200) {
             _log("[Wallhaven] HTTP", httpStatus)
+            newResponse.failed = true
             if (httpStatus === 401)
                 newResponse.message = Translation.tr("Wallhaven rejected your API key. Check the key in settings and that your account allows NSFW.")
             else if ([502, 503, 504].includes(httpStatus))
                 newResponse.message = Translation.tr("%1 is temporarily unavailable (HTTP %2).")
-                    .arg("Wallhaven").arg(httpStatus)
+                    .arg(root.providerName(root._currentSearchProvider)).arg(httpStatus)
             else
-                newResponse.message = Translation.tr("Wallhaven request failed (HTTP %1).").arg(httpStatus)
+                newResponse.message = Translation.tr("%1 request failed (HTTP %2).")
+                    .arg(root.providerName(root._currentSearchProvider)).arg(httpStatus)
             root._appendResponse(newResponse)
             root.responseFinished()
             root._currentSearchResponse = null
@@ -978,6 +999,7 @@ QtObject {
                     newResponse.message = apiError.toLowerCase().includes("unauthor")
                         ? Translation.tr("Wallhaven rejected your API key. Check the key in settings and that your account allows NSFW.")
                         : Translation.tr("Wallhaven API error: %1").arg(apiError)
+                    newResponse.failed = true
                     console.log("[Wallhaven] API error:", apiError)
                     root._appendResponse(newResponse)
                     root.responseFinished()
@@ -1108,6 +1130,7 @@ QtObject {
         } catch (e) {
             console.log("[Wallhaven] Failed to parse response:", e)
             newResponse.message = failMessage
+            newResponse.failed = true
         }
 
         root._appendResponse(newResponse)

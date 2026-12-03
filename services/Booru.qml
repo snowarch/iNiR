@@ -484,6 +484,7 @@ Singleton {
                 } catch (e) {
                     console.log("[Booru] Failed to parse response: " + e)
                     newResponse.message = root.failMessage
+                    newResponse.failed = true
                 } finally {
                     root.runningRequests--;
                     root._appendResponse(newResponse)
@@ -497,6 +498,7 @@ Singleton {
                     : [502, 503, 504].includes(xhr.status)
                         ? Translation.tr("%1 is temporarily unavailable (HTTP %2).").arg(sourceName).arg(xhr.status)
                         : Translation.tr("%1 request failed (HTTP %2).").arg(sourceName).arg(xhr.status)
+                newResponse.failed = true
                 root.runningRequests--;
                 root._appendResponse(newResponse)
             }

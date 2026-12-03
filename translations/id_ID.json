@@ -1990,7 +1990,6 @@
   "No more results for this search.": "Tidak ada hasil lagi untuk pencarian ini.",
   "No wallpapers found for these tags and filters.": "Tidak ada wallpaper yang ditemukan untuk tag dan filter ini.",
   "Wallhaven rate limit reached. Wait a moment and try again.": "Batas kecepatan Wallhaven tercapai. Tunggu sebentar dan coba lagi.",
-  "Wallhaven request failed (HTTP %1).": "Permintaan Wallhaven gagal (HTTP %1).",
   "Repair & Update": "Perbaiki & Perbarui",
   "Repository history changed upstream": "Riwayat repositori berubah di upstream",
   "Your checkout has commits from the old remote history. Repair & Update preserves ambiguous/local work and automatically realigns only when Git proves this is a clean upstream force-push case.": "Checkout Anda memiliki commit dari riwayat remote lama. Perbaiki & Perbarui menyimpan pekerjaan lokal atau yang ambigu, dan hanya menyelaraskan ulang otomatis jika Git membuktikan ini kasus force-push upstream yang bersih.",

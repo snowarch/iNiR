@@ -1990,7 +1990,6 @@
   "No more results for this search.": "Search-imut result-eqanngilaq.",
   "No wallpapers found for these tags and filters.": "Tag/filter taakkununnga wallpaper nassaarineqanngilaq.",
   "Wallhaven rate limit reached. Wait a moment and try again.": "Wallhaven rate limit anguneqarpoq. Sivikitsumik utaqqigit misileqqillutillu.",
-  "Wallhaven request failed (HTTP %1).": "Wallhaven request iluatsinngilaq (HTTP %1).",
   "Repair & Update": "Repair & Update-guk",
   "Repository history changed upstream": "Repository history upstream-imi allanngorpoq",
   "Your checkout has commits from the old remote history. Repair & Update preserves ambiguous/local work and automatically realigns only when Git proves this is a clean upstream force-push case.": "Checkout-it old remote history-mit commit-eqarpoq. Repair & Update ambiguous/local work preserve-gissavaa, clean upstream force-push case Git uppernarsarpagu aatsaat auto-realign-garluni.",

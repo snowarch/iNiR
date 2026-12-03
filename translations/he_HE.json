@@ -1990,7 +1990,6 @@
   "No more results for this search.": "אין תוצאות נוספות לחיפוש הזה.",
   "No wallpapers found for these tags and filters.": "לא נמצאו טפטים לתגיות ולמסננים האלה.",
   "Wallhaven rate limit reached. Wait a moment and try again.": "הגעתם למגבלת הבקשות של Wallhaven. המתינו רגע ונסו שוב.",
-  "Wallhaven request failed (HTTP %1).": "הבקשה אל Wallhaven נכשלה (HTTP %1).",
   "Repair & Update": "תיקון ועדכון",
   "Repository history changed upstream": "היסטוריית ה־repository השתנתה ב־upstream",
   "Your checkout has commits from the old remote history. Repair & Update preserves ambiguous/local work and automatically realigns only when Git proves this is a clean upstream force-push case.": "ב-checkout שלך יש commits מההיסטוריה של ה-remote הישן. תיקון ועדכון שומרים עבודה מקומית או לא חד-משמעית, ומיישרים מחדש אוטומטית רק כאשר Git מוכיח שזהו מקרה נקי של force-push ל-upstream.",

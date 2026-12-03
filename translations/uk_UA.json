@@ -1990,7 +1990,6 @@
   "No more results for this search.": "Інших результатів для цього пошуку немає.",
   "No wallpapers found for these tags and filters.": "Для цих тегів і фільтрів шпалер не знайдено.",
   "Wallhaven rate limit reached. Wait a moment and try again.": "Досягнуто обмеження частоти запитів Wallhaven. Зачекайте трохи й повторіть спробу.",
-  "Wallhaven request failed (HTTP %1).": "Не вдалося виконати запит Wallhaven (HTTP %1).",
   "Repair & Update": "Відновлення й оновлення",
   "Repository history changed upstream": "Історію репозиторію змінено в upstream",
   "Your checkout has commits from the old remote history. Repair & Update preserves ambiguous/local work and automatically realigns only when Git proves this is a clean upstream force-push case.": "Ваш checkout містить коміти зі старої історії віддаленого репозиторію. «Відновити й оновити» зберігає неоднозначні або локальні зміни й автоматично вирівнює історію лише тоді, коли Git підтверджує, що це випадок чистого force-push в upstream.",
