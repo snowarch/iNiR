@@ -964,7 +964,6 @@
   "Show Niri overview while switching": "切り替え中に Niri の概要を表示する",
   "Show a curated set of essential settings and hide the more advanced pages and sections. You can switch back to Advanced anytime from the title bar.": "厳選された重要な設定セットを表示し、より高度なページとセクションを非表示にします。タイトル バーからいつでも [詳細設定] に戻すことができます。",
   "Show a popup when Caps Lock, Num Lock, or the keyboard layout changes": "Caps Lock、Num Lock、またはキーボード レイアウトが変更されたときにポップアップを表示する",
-  "Show all": "すべて表示",
   "Show all shortcuts": "すべてのショートカットを表示",
   "Show background": "背景を表示",
   "Show date": "上映日",
