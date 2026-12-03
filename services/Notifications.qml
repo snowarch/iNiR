@@ -294,7 +294,7 @@ Singleton {
 
     function appIconOf(source): string {
         const own = String(source?.appIcon ?? "")
-        if (own.length > 0)
+        if (own.length > 0 || String(source?.image ?? "").startsWith("image://icon/"))
             return own
         const hinted = String(source?.desktopEntry ?? "").replace(/\.desktop$/, "")
         const name = String(source?.appName ?? "")
