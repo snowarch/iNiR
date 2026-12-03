@@ -151,7 +151,7 @@ Singleton {
     // brighter for light ink. Warm hues lean toward red as they deepen, where darkening alone turns them brown.
     function mark(seed: color, level: real, spread: real, darkInk: bool, contrast: real): color {
         const c = Qt.color(seed)
-        if (level < 0 || c.hslSaturation < 0.08) return c
+        if (level < 0) return c
         const worst = Math.pow(darkInk ? Math.max(0, level - spread) : Math.min(1, level + spread), 2.2)
         const hue = Math.max(0, c.hslHue)
         let l = c.hslLightness
@@ -161,7 +161,7 @@ Singleton {
             out = Qt.hsla(hue - (hue - 0.04) * lean, c.hslSaturation, l, 1)
             const own = ColorUtils.relativeLuminance(out)
             const ratio = darkInk ? (worst + 0.05) / (own + 0.05) : (own + 0.05) / (worst + 0.05)
-            if (ratio >= contrast || l <= 0.08 || l >= 0.94) break
+            if (ratio >= contrast || (darkInk ? l <= 0.08 : l >= 0.94)) break
             l += darkInk ? -0.02 : 0.02
         }
         return out
