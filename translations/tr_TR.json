@@ -4179,5 +4179,12 @@
   "Pin this folder": "Bu klasörü sabitle",
   "Search in %1, or type a path": "%1 içinde ara ya da bir yol yazın",
   "Press Enter to open %1": "%1 açmak için Enter'a basın",
-  "Places": "Yerler"
+  "Places": "Yerler",
+  "Search live wallpapers": "Canlı duvar kağıtlarında ara",
+  "Looking for wallpapers…": "Duvar kağıtları aranıyor…",
+  "Downloading… %1%": "İndiriliyor… %%1",
+  "Search %1": "%1 ara",
+  "Couldn't reach it": "Ulaşılamadı",
+  "Apply saves it and plays it on your desktop": "Uygula onu kaydeder ve masaüstünüzde oynatır",
+  "Apply saves it to your wallpapers": "Uygula onu duvar kağıtlarınıza kaydeder"
 }

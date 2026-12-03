@@ -4179,5 +4179,12 @@
   "Pin this folder": "固定此文件夹",
   "Search in %1, or type a path": "在 %1 中搜索，或输入路径",
   "Press Enter to open %1": "按 Enter 打开 %1",
-  "Places": "位置"
+  "Places": "位置",
+  "Search live wallpapers": "搜索动态壁纸",
+  "Looking for wallpapers…": "正在寻找壁纸…",
+  "Downloading… %1%": "正在下载… %1%",
+  "Search %1": "搜索 %1",
+  "Couldn't reach it": "无法连接",
+  "Apply saves it and plays it on your desktop": "应用时保存并在桌面上播放",
+  "Apply saves it to your wallpapers": "应用时保存到你的壁纸"
 }

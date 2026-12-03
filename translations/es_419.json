@@ -4179,5 +4179,12 @@
   "Pin this folder": "Fijar esta carpeta",
   "Search in %1, or type a path": "Buscar en %1, o escribe una ruta",
   "Press Enter to open %1": "Presiona Enter para abrir %1",
-  "Places": "Lugares"
+  "Places": "Lugares",
+  "Search live wallpapers": "Buscar fondos animados",
+  "Looking for wallpapers…": "Buscando fondos…",
+  "Downloading… %1%": "Descargando… %1%",
+  "Search %1": "Buscar %1",
+  "Couldn't reach it": "No se pudo conectar",
+  "Apply saves it and plays it on your desktop": "Aplicar lo guarda y lo reproduce en tu escritorio",
+  "Apply saves it to your wallpapers": "Aplicar lo guarda en tus fondos de pantalla"
 }

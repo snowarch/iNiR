@@ -4179,5 +4179,12 @@
   "Pin this folder": "इस फ़ोल्डर को पिन करें",
   "Search in %1, or type a path": "%1 में खोजें, या पाथ लिखें",
   "Press Enter to open %1": "%1 खोलने के लिए Enter दबाएँ",
-  "Places": "स्थान"
+  "Places": "स्थान",
+  "Search live wallpapers": "लाइव वॉलपेपर खोजें",
+  "Looking for wallpapers…": "वॉलपेपर खोजे जा रहे हैं…",
+  "Downloading… %1%": "डाउनलोड हो रहा है… %1%",
+  "Search %1": "%1 खोजें",
+  "Couldn't reach it": "पहुँच नहीं सके",
+  "Apply saves it and plays it on your desktop": "लागू करने पर यह सहेजा जाता है और आपके डेस्कटॉप पर चलता है",
+  "Apply saves it to your wallpapers": "लागू करने पर यह आपके वॉलपेपर में सहेजा जाता है"
 }

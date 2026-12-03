@@ -4179,5 +4179,12 @@
   "Pin this folder": "Diesen Ordner anheften",
   "Search in %1, or type a path": "In %1 suchen oder einen Pfad eingeben",
   "Press Enter to open %1": "Enter drücken, um %1 zu öffnen",
-  "Places": "Orte"
+  "Places": "Orte",
+  "Search live wallpapers": "Live-Hintergrundbilder durchsuchen",
+  "Looking for wallpapers…": "Hintergrundbilder werden gesucht…",
+  "Downloading… %1%": "Wird heruntergeladen… %1%",
+  "Search %1": "%1 durchsuchen",
+  "Couldn't reach it": "Nicht erreichbar",
+  "Apply saves it and plays it on your desktop": "Anwenden speichert es und spielt es auf deinem Desktop ab",
+  "Apply saves it to your wallpapers": "Anwenden speichert es in deinen Hintergrundbildern"
 }

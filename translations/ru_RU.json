@@ -4179,5 +4179,12 @@
   "Pin this folder": "Закрепить эту папку",
   "Search in %1, or type a path": "Поиск в %1 или введите путь",
   "Press Enter to open %1": "Нажмите Enter, чтобы открыть %1",
-  "Places": "Разделы"
+  "Places": "Разделы",
+  "Search live wallpapers": "Поиск живых обоев",
+  "Looking for wallpapers…": "Ищем обои…",
+  "Downloading… %1%": "Загрузка… %1%",
+  "Search %1": "Искать %1",
+  "Couldn't reach it": "Не удалось подключиться",
+  "Apply saves it and plays it on your desktop": "При применении сохраняется и играет на рабочем столе",
+  "Apply saves it to your wallpapers": "При применении сохраняется в ваши обои"
 }

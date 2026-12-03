@@ -4179,5 +4179,12 @@
   "Pin this folder": "Épingler ce dossier",
   "Search in %1, or type a path": "Rechercher dans %1, ou saisir un chemin",
   "Press Enter to open %1": "Appuyez sur Entrée pour ouvrir %1",
-  "Places": "Emplacements"
+  "Places": "Emplacements",
+  "Search live wallpapers": "Rechercher des fonds d'écran animés",
+  "Looking for wallpapers…": "Recherche de fonds d'écran…",
+  "Downloading… %1%": "Téléchargement… %1%",
+  "Search %1": "Rechercher %1",
+  "Couldn't reach it": "Injoignable",
+  "Apply saves it and plays it on your desktop": "Appliquer l'enregistre et le lit sur votre bureau",
+  "Apply saves it to your wallpapers": "Appliquer l'enregistre dans vos fonds d'écran"
 }

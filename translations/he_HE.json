@@ -4179,5 +4179,12 @@
   "Pin this folder": "הצמדת התיקייה",
   "Search in %1, or type a path": "חיפוש ב־%1, או הקלדת נתיב",
   "Press Enter to open %1": "הקש Enter כדי לפתוח את %1",
-  "Places": "מקומות"
+  "Places": "מקומות",
+  "Search live wallpapers": "חיפוש טפטים חיים",
+  "Looking for wallpapers…": "מחפש טפטים…",
+  "Downloading… %1%": "מוריד… %1%",
+  "Search %1": "חיפוש %1",
+  "Couldn't reach it": "לא ניתן להגיע אליו",
+  "Apply saves it and plays it on your desktop": "החלה שומרת אותו ומנגנת אותו בשולחן העבודה",
+  "Apply saves it to your wallpapers": "החלה שומרת אותו בטפטים שלכם"
 }

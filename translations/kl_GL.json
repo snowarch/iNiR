@@ -4179,5 +4179,12 @@
   "Pin this folder": "Folderi una pinnersaatitaaruk",
   "Search in %1, or type a path": "%1-mi ujarlerit, imaluunniit aqqut allaguk",
   "Press Enter to open %1": "%1 ammarniarlugu Enter tooruk",
-  "Places": "Sumiiffiit"
+  "Places": "Sumiiffiit",
+  "Search live wallpapers": "Tunuliaqutini uumasuni ujarlerit",
+  "Looking for wallpapers…": "Tunuliaqutit ujarlerneqarput…",
+  "Downloading… %1%": "Aallerneqarpoq… %1%",
+  "Search %1": "%1 ujarlerit",
+  "Couldn't reach it": "Anguneqarsinnaanngilaq",
+  "Apply saves it and plays it on your desktop": "Apply-ip toqqortarpaa desktop-innilu aallartittarlugu",
+  "Apply saves it to your wallpapers": "Apply-ip tunuliaqutinnut toqqortarpaa"
 }

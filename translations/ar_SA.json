@@ -4179,5 +4179,12 @@
   "Pin this folder": "تثبيت هذا المجلد",
   "Search in %1, or type a path": "ابحث في %1، أو اكتب مسارًا",
   "Press Enter to open %1": "اضغط Enter لفتح %1",
-  "Places": "الأماكن"
+  "Places": "الأماكن",
+  "Search live wallpapers": "البحث في الخلفيات الحية",
+  "Looking for wallpapers…": "البحث عن خلفيات…",
+  "Downloading… %1%": "جارٍ التنزيل… %1%",
+  "Search %1": "بحث %1",
+  "Couldn't reach it": "تعذّر الوصول إليه",
+  "Apply saves it and plays it on your desktop": "التطبيق يحفظها ويشغّلها على سطح مكتبك",
+  "Apply saves it to your wallpapers": "التطبيق يحفظها في خلفياتك"
 }

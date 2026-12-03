@@ -4179,5 +4179,12 @@
   "Pin this folder": "このフォルダーを固定",
   "Search in %1, or type a path": "%1 内を検索、またはパスを入力",
   "Press Enter to open %1": "Enter で %1 を開く",
-  "Places": "場所"
+  "Places": "場所",
+  "Search live wallpapers": "ライブ壁紙を検索",
+  "Looking for wallpapers…": "壁紙を探しています…",
+  "Downloading… %1%": "ダウンロード中… %1%",
+  "Search %1": "%1 を検索",
+  "Couldn't reach it": "接続できません",
+  "Apply saves it and plays it on your desktop": "適用すると保存してデスクトップで再生します",
+  "Apply saves it to your wallpapers": "適用すると壁紙に保存します"
 }
