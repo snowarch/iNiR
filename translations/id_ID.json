@@ -4183,5 +4183,12 @@
   "Search %1": "Cari %1",
   "Couldn't reach it": "Tidak bisa dijangkau",
   "Apply saves it and plays it on your desktop": "Terapkan akan menyimpan dan memutarnya di desktop Anda",
-  "Apply saves it to your wallpapers": "Terapkan akan menyimpannya ke wallpaper Anda"
+  "Apply saves it to your wallpapers": "Terapkan akan menyimpannya ke wallpaper Anda",
+  "%1 does not parse: Rin keeps the keys it had.": "%1 tidak dapat diurai: Rin tetap memakai pintasan sebelumnya.",
+  "%1 is damaged or not a picture. Pick another one in the wallpaper selector.": "%1 rusak atau bukan gambar. Pilih yang lain di pemilih wallpaper.",
+  ". Notes for Zerochan:\n- You must enter a color\n- Set your zerochan username in `booru.zerochan.username` config option. You [might be banned for not doing so](https://www.zerochan.net/api#:~:text=The%20request%20may%20still%20be%20completed%20successfully%20without%20this%20custom%20header%2C%20but%20your%20project%20may%20be%20banned%20for%20being%20anonymous.)!": ". Catatan untuk Zerochan:\n- Anda harus memasukkan warna\n- Atur nama pengguna zerochan Anda di opsi konfigurasi `booru.zerochan.username`. Jika tidak, [Anda bisa diblokir](https://www.zerochan.net/api#:~:text=The%20request%20may%20still%20be%20completed%20successfully%20without%20this%20custom%20header%2C%20but%20your%20project%20may%20be%20banned%20for%20being%20anonymous.)!",
+  "Could not save Rin's keys.": "Tidak dapat menyimpan pintasan Rin.",
+  "Niri did not accept the rule.": "Niri tidak menerima aturan itu.",
+  "Rin's files are still being read": "File Rin masih dibaca",
+  "This wallpaper cannot be read": "Wallpaper ini tidak dapat dibaca"
 }

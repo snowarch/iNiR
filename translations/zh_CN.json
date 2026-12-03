@@ -4183,5 +4183,12 @@
   "Search %1": "搜索 %1",
   "Couldn't reach it": "无法连接",
   "Apply saves it and plays it on your desktop": "应用时保存并在桌面上播放",
-  "Apply saves it to your wallpapers": "应用时保存到你的壁纸"
+  "Apply saves it to your wallpapers": "应用时保存到你的壁纸",
+  "%1 does not parse: Rin keeps the keys it had.": "无法解析 %1：Rin 保留原有的快捷键。",
+  "%1 is damaged or not a picture. Pick another one in the wallpaper selector.": "%1 已损坏或不是图片。请在壁纸选择器中另选一张。",
+  ". Notes for Zerochan:\n- You must enter a color\n- Set your zerochan username in `booru.zerochan.username` config option. You [might be banned for not doing so](https://www.zerochan.net/api#:~:text=The%20request%20may%20still%20be%20completed%20successfully%20without%20this%20custom%20header%2C%20but%20your%20project%20may%20be%20banned%20for%20being%20anonymous.)!": "。Zerochan 注意事项：\n- 必须输入颜色\n- 请在配置项 `booru.zerochan.username` 中设置你的 zerochan 用户名。否则[可能会被封禁](https://www.zerochan.net/api#:~:text=The%20request%20may%20still%20be%20completed%20successfully%20without%20this%20custom%20header%2C%20but%20your%20project%20may%20be%20banned%20for%20being%20anonymous.)！",
+  "Could not save Rin's keys.": "无法保存 Rin 的快捷键。",
+  "Niri did not accept the rule.": "Niri 未接受该规则。",
+  "Rin's files are still being read": "仍在读取 Rin 的文件",
+  "This wallpaper cannot be read": "无法读取此壁纸"
 }

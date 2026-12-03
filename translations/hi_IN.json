@@ -4183,5 +4183,12 @@
   "Search %1": "%1 खोजें",
   "Couldn't reach it": "पहुँच नहीं सके",
   "Apply saves it and plays it on your desktop": "लागू करने पर यह सहेजा जाता है और आपके डेस्कटॉप पर चलता है",
-  "Apply saves it to your wallpapers": "लागू करने पर यह आपके वॉलपेपर में सहेजा जाता है"
+  "Apply saves it to your wallpapers": "लागू करने पर यह आपके वॉलपेपर में सहेजा जाता है",
+  "%1 does not parse: Rin keeps the keys it had.": "%1 पढ़ा नहीं जा सका: Rin अपनी पिछली कुंजियाँ रखता है।",
+  "%1 is damaged or not a picture. Pick another one in the wallpaper selector.": "%1 खराब है या चित्र नहीं है। वॉलपेपर चयनकर्ता में कोई दूसरा चुनें।",
+  ". Notes for Zerochan:\n- You must enter a color\n- Set your zerochan username in `booru.zerochan.username` config option. You [might be banned for not doing so](https://www.zerochan.net/api#:~:text=The%20request%20may%20still%20be%20completed%20successfully%20without%20this%20custom%20header%2C%20but%20your%20project%20may%20be%20banned%20for%20being%20anonymous.)!": ". Zerochan के लिए नोट:\n- आपको एक रंग दर्ज करना होगा\n- `booru.zerochan.username` कॉन्फ़िग विकल्प में अपना zerochan उपयोगकर्ता नाम सेट करें। ऐसा न करने पर [आप पर प्रतिबंध लग सकता है](https://www.zerochan.net/api#:~:text=The%20request%20may%20still%20be%20completed%20successfully%20without%20this%20custom%20header%2C%20but%20your%20project%20may%20be%20banned%20for%20being%20anonymous.)!",
+  "Could not save Rin's keys.": "Rin की कुंजियाँ सहेजी नहीं जा सकीं।",
+  "Niri did not accept the rule.": "Niri ने नियम स्वीकार नहीं किया।",
+  "Rin's files are still being read": "Rin की फ़ाइलें अभी पढ़ी जा रही हैं",
+  "This wallpaper cannot be read": "यह वॉलपेपर पढ़ा नहीं जा सकता"
 }

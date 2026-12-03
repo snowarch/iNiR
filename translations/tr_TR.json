@@ -4183,5 +4183,12 @@
   "Search %1": "%1 ara",
   "Couldn't reach it": "Ulaşılamadı",
   "Apply saves it and plays it on your desktop": "Uygula onu kaydeder ve masaüstünüzde oynatır",
-  "Apply saves it to your wallpapers": "Uygula onu duvar kağıtlarınıza kaydeder"
+  "Apply saves it to your wallpapers": "Uygula onu duvar kağıtlarınıza kaydeder",
+  "%1 does not parse: Rin keeps the keys it had.": "%1 ayrıştırılamadı: Rin önceki kısayollarını koruyor.",
+  "%1 is damaged or not a picture. Pick another one in the wallpaper selector.": "%1 bozuk ya da bir resim değil. Duvar kâğıdı seçicisinden başka birini seçin.",
+  ". Notes for Zerochan:\n- You must enter a color\n- Set your zerochan username in `booru.zerochan.username` config option. You [might be banned for not doing so](https://www.zerochan.net/api#:~:text=The%20request%20may%20still%20be%20completed%20successfully%20without%20this%20custom%20header%2C%20but%20your%20project%20may%20be%20banned%20for%20being%20anonymous.)!": ". Zerochan için notlar:\n- Bir renk girmelisiniz\n- zerochan kullanıcı adınızı `booru.zerochan.username` yapılandırma seçeneğinde ayarlayın. Aksi hâlde [engellenebilirsiniz](https://www.zerochan.net/api#:~:text=The%20request%20may%20still%20be%20completed%20successfully%20without%20this%20custom%20header%2C%20but%20your%20project%20may%20be%20banned%20for%20being%20anonymous.)!",
+  "Could not save Rin's keys.": "Rin'in kısayolları kaydedilemedi.",
+  "Niri did not accept the rule.": "Niri kuralı kabul etmedi.",
+  "Rin's files are still being read": "Rin'in dosyaları hâlâ okunuyor",
+  "This wallpaper cannot be read": "Bu duvar kâğıdı okunamıyor"
 }

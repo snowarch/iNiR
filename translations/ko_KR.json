@@ -4183,5 +4183,12 @@
   "Search %1": "%1 검색",
   "Couldn't reach it": "연결할 수 없음",
   "Apply saves it and plays it on your desktop": "적용하면 저장하고 데스크톱에서 재생합니다",
-  "Apply saves it to your wallpapers": "적용하면 배경화면에 저장합니다"
+  "Apply saves it to your wallpapers": "적용하면 배경화면에 저장합니다",
+  "%1 does not parse: Rin keeps the keys it had.": "%1을(를) 해석할 수 없습니다. Rin은 이전 단축키를 유지합니다.",
+  "%1 is damaged or not a picture. Pick another one in the wallpaper selector.": "%1이(가) 손상되었거나 이미지가 아닙니다. 배경화면 선택기에서 다른 것을 고르세요.",
+  ". Notes for Zerochan:\n- You must enter a color\n- Set your zerochan username in `booru.zerochan.username` config option. You [might be banned for not doing so](https://www.zerochan.net/api#:~:text=The%20request%20may%20still%20be%20completed%20successfully%20without%20this%20custom%20header%2C%20but%20your%20project%20may%20be%20banned%20for%20being%20anonymous.)!": ". Zerochan 참고 사항:\n- 색상을 입력해야 합니다\n- 설정 옵션 `booru.zerochan.username`에 zerochan 사용자 이름을 지정하세요. 그렇지 않으면 [차단될 수 있습니다](https://www.zerochan.net/api#:~:text=The%20request%20may%20still%20be%20completed%20successfully%20without%20this%20custom%20header%2C%20but%20your%20project%20may%20be%20banned%20for%20being%20anonymous.)!",
+  "Could not save Rin's keys.": "Rin의 단축키를 저장할 수 없습니다.",
+  "Niri did not accept the rule.": "Niri가 규칙을 받아들이지 않았습니다.",
+  "Rin's files are still being read": "Rin의 파일을 아직 읽는 중입니다",
+  "This wallpaper cannot be read": "이 배경화면을 읽을 수 없습니다"
 }

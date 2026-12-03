@@ -4183,5 +4183,12 @@
   "Search %1": "Шукати %1",
   "Couldn't reach it": "Не вдалося під'єднатися",
   "Apply saves it and plays it on your desktop": "Застосування зберігає і відтворює на робочому столі",
-  "Apply saves it to your wallpapers": "Застосування зберігає у ваші шпалери"
+  "Apply saves it to your wallpapers": "Застосування зберігає у ваші шпалери",
+  "%1 does not parse: Rin keeps the keys it had.": "Не вдалося розібрати %1: Rin зберігає попередні сполучення клавіш.",
+  "%1 is damaged or not a picture. Pick another one in the wallpaper selector.": "%1 пошкоджено або це не зображення. Виберіть інше у виборі шпалер.",
+  ". Notes for Zerochan:\n- You must enter a color\n- Set your zerochan username in `booru.zerochan.username` config option. You [might be banned for not doing so](https://www.zerochan.net/api#:~:text=The%20request%20may%20still%20be%20completed%20successfully%20without%20this%20custom%20header%2C%20but%20your%20project%20may%20be%20banned%20for%20being%20anonymous.)!": ". Примітки для Zerochan:\n- Потрібно вказати колір\n- Вкажіть своє ім'я користувача zerochan у параметрі `booru.zerochan.username`. Інакше [вас можуть заблокувати](https://www.zerochan.net/api#:~:text=The%20request%20may%20still%20be%20completed%20successfully%20without%20this%20custom%20header%2C%20but%20your%20project%20may%20be%20banned%20for%20being%20anonymous.)!",
+  "Could not save Rin's keys.": "Не вдалося зберегти сполучення клавіш Rin.",
+  "Niri did not accept the rule.": "Niri не прийняв правило.",
+  "Rin's files are still being read": "Файли Rin ще читаються",
+  "This wallpaper cannot be read": "Не вдається прочитати ці шпалери"
 }

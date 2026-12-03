@@ -4183,5 +4183,12 @@
   "Search %1": "Tìm %1",
   "Couldn't reach it": "Không kết nối được",
   "Apply saves it and plays it on your desktop": "Áp dụng sẽ lưu và phát trên màn hình nền của bạn",
-  "Apply saves it to your wallpapers": "Áp dụng sẽ lưu vào hình nền của bạn"
+  "Apply saves it to your wallpapers": "Áp dụng sẽ lưu vào hình nền của bạn",
+  "%1 does not parse: Rin keeps the keys it had.": "Không thể phân tích %1: Rin giữ nguyên các phím tắt cũ.",
+  "%1 is damaged or not a picture. Pick another one in the wallpaper selector.": "%1 bị hỏng hoặc không phải là ảnh. Hãy chọn ảnh khác trong trình chọn hình nền.",
+  ". Notes for Zerochan:\n- You must enter a color\n- Set your zerochan username in `booru.zerochan.username` config option. You [might be banned for not doing so](https://www.zerochan.net/api#:~:text=The%20request%20may%20still%20be%20completed%20successfully%20without%20this%20custom%20header%2C%20but%20your%20project%20may%20be%20banned%20for%20being%20anonymous.)!": ". Lưu ý cho Zerochan:\n- Bạn phải nhập một màu\n- Đặt tên người dùng zerochan của bạn trong tùy chọn `booru.zerochan.username`. Nếu không, [bạn có thể bị cấm](https://www.zerochan.net/api#:~:text=The%20request%20may%20still%20be%20completed%20successfully%20without%20this%20custom%20header%2C%20but%20your%20project%20may%20be%20banned%20for%20being%20anonymous.)!",
+  "Could not save Rin's keys.": "Không thể lưu phím tắt của Rin.",
+  "Niri did not accept the rule.": "Niri không chấp nhận quy tắc.",
+  "Rin's files are still being read": "Vẫn đang đọc các tệp của Rin",
+  "This wallpaper cannot be read": "Không thể đọc hình nền này"
 }

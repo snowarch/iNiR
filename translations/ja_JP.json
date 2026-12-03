@@ -4183,5 +4183,12 @@
   "Search %1": "%1 を検索",
   "Couldn't reach it": "接続できません",
   "Apply saves it and plays it on your desktop": "適用すると保存してデスクトップで再生します",
-  "Apply saves it to your wallpapers": "適用すると壁紙に保存します"
+  "Apply saves it to your wallpapers": "適用すると壁紙に保存します",
+  "%1 does not parse: Rin keeps the keys it had.": "%1 を解析できません。Rin は以前のキー割り当てを保持します。",
+  "%1 is damaged or not a picture. Pick another one in the wallpaper selector.": "%1 は破損しているか画像ではありません。壁紙セレクターで別のものを選んでください。",
+  ". Notes for Zerochan:\n- You must enter a color\n- Set your zerochan username in `booru.zerochan.username` config option. You [might be banned for not doing so](https://www.zerochan.net/api#:~:text=The%20request%20may%20still%20be%20completed%20successfully%20without%20this%20custom%20header%2C%20but%20your%20project%20may%20be%20banned%20for%20being%20anonymous.)!": "。Zerochan についての注意:\n- 色を指定する必要があります\n- 設定オプション `booru.zerochan.username` に zerochan のユーザー名を設定してください。設定しないと[アクセスを禁止される可能性があります](https://www.zerochan.net/api#:~:text=The%20request%20may%20still%20be%20completed%20successfully%20without%20this%20custom%20header%2C%20but%20your%20project%20may%20be%20banned%20for%20being%20anonymous.)！",
+  "Could not save Rin's keys.": "Rin のキー割り当てを保存できませんでした。",
+  "Niri did not accept the rule.": "Niri はこのルールを受け付けませんでした。",
+  "Rin's files are still being read": "Rin のファイルをまだ読み込み中です",
+  "This wallpaper cannot be read": "この壁紙を読み込めません"
 }

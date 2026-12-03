@@ -4183,5 +4183,12 @@
   "Search %1": "Buscar %1",
   "Couldn't reach it": "No se pudo conectar",
   "Apply saves it and plays it on your desktop": "Aplicar lo guarda y lo reproduce en tu escritorio",
-  "Apply saves it to your wallpapers": "Aplicar lo guarda en tus fondos de pantalla"
+  "Apply saves it to your wallpapers": "Aplicar lo guarda en tus fondos de pantalla",
+  "%1 does not parse: Rin keeps the keys it had.": "%1 no se puede leer: Rin conserva los atajos que tenía.",
+  "%1 is damaged or not a picture. Pick another one in the wallpaper selector.": "%1 está dañado o no es una imagen. Elige otro en el selector de fondos de pantalla.",
+  ". Notes for Zerochan:\n- You must enter a color\n- Set your zerochan username in `booru.zerochan.username` config option. You [might be banned for not doing so](https://www.zerochan.net/api#:~:text=The%20request%20may%20still%20be%20completed%20successfully%20without%20this%20custom%20header%2C%20but%20your%20project%20may%20be%20banned%20for%20being%20anonymous.)!": ". Notas para Zerochan:\n- Debes indicar un color\n- Define tu usuario de zerochan en la opción `booru.zerochan.username`. ¡Si no lo haces, [podrían bloquearte](https://www.zerochan.net/api#:~:text=The%20request%20may%20still%20be%20completed%20successfully%20without%20this%20custom%20header%2C%20but%20your%20project%20may%20be%20banned%20for%20being%20anonymous.)!",
+  "Could not save Rin's keys.": "No se pudieron guardar los atajos de Rin.",
+  "Niri did not accept the rule.": "Niri no aceptó la regla.",
+  "Rin's files are still being read": "Todavía se están leyendo los archivos de Rin",
+  "This wallpaper cannot be read": "No se puede leer este fondo de pantalla"
 }

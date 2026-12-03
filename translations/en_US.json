@@ -4183,5 +4183,12 @@
   "Search %1": "Search %1",
   "Couldn't reach it": "Couldn't reach it",
   "Apply saves it and plays it on your desktop": "Apply saves it and plays it on your desktop",
-  "Apply saves it to your wallpapers": "Apply saves it to your wallpapers"
+  "Apply saves it to your wallpapers": "Apply saves it to your wallpapers",
+  "%1 does not parse: Rin keeps the keys it had.": "%1 does not parse: Rin keeps the keys it had.",
+  "%1 is damaged or not a picture. Pick another one in the wallpaper selector.": "%1 is damaged or not a picture. Pick another one in the wallpaper selector.",
+  ". Notes for Zerochan:\n- You must enter a color\n- Set your zerochan username in `booru.zerochan.username` config option. You [might be banned for not doing so](https://www.zerochan.net/api#:~:text=The%20request%20may%20still%20be%20completed%20successfully%20without%20this%20custom%20header%2C%20but%20your%20project%20may%20be%20banned%20for%20being%20anonymous.)!": ". Notes for Zerochan:\n- You must enter a color\n- Set your zerochan username in `booru.zerochan.username` config option. You [might be banned for not doing so](https://www.zerochan.net/api#:~:text=The%20request%20may%20still%20be%20completed%20successfully%20without%20this%20custom%20header%2C%20but%20your%20project%20may%20be%20banned%20for%20being%20anonymous.)!",
+  "Could not save Rin's keys.": "Could not save Rin's keys.",
+  "Niri did not accept the rule.": "Niri did not accept the rule.",
+  "Rin's files are still being read": "Rin's files are still being read",
+  "This wallpaper cannot be read": "This wallpaper cannot be read"
 }
