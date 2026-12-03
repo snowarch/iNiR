@@ -23,7 +23,6 @@ Singleton {
     readonly property string transitionType: Config.options?.background?.transition?.type ?? "crossfade"
     readonly property string transitionDirection: Config.options?.background?.transition?.direction ?? "right"
     readonly property bool internalShaderTransitionActive: transitionsEnabled
-        && Appearance.animationsEnabled
         && root.isInternalShaderTransitionType(transitionType)
     readonly property string fillMode: Config.options?.background?.fillMode ?? "fill"
     readonly property bool animationEnabled: Config.options?.background?.enableAnimation ?? true
