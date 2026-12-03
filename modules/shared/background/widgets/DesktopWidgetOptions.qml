@@ -186,8 +186,8 @@ QtObject {
             root.row(widget, "colorMode", "Ink", "choice", "auto", { page: "look", tune: true, when: () => root.plain(widget),
                 choices: root.choices([["auto", "Auto"], ["light", "Light ink"], ["dark", "Dark ink"]]), keywords: ["ink", "text", "colour", "color", "contrast"] }),
             root.row(widget, "widgetScale", "Scale", "range", 100, { page: "arrange", min: 50, max: 200, step: 10, unit: " %", keywords: ["size", "scale", "zoom", "tamaño"] }),
-            root.row(widget, "widgetOpacity", "Opacity", "range", 100, { page: "look", min: 10, max: 100, step: 5, unit: " %", when: () => root.plain(widget) }),
-            root.row(widget, "dim", "Dimming", "range", 0, { page: "look", min: 0, max: 100, step: 5, unit: " %", zeroLabel: "Off", when: () => root.plain(widget) }),
+            root.row(widget, "widgetOpacity", "Opacity", "range", 100, { page: "look", min: 10, max: 100, step: 5, unit: " %", when: () => root.on(widget) }),
+            root.row(widget, "dim", "Dimming", "range", 0, { page: "look", min: 0, max: 100, step: 5, unit: " %", zeroLabel: "Off", when: () => root.on(widget) }),
             root.row(widget, "placementStrategy", "Position", "choice", "free", { page: "arrange", tune: true,
                 choices: root.choices([["free", "Free position"], ["leastBusy", "Quietest spot"], ["mostBusy", "Busiest spot"]]),
                 keywords: ["position", "place", "auto", "quiet", "busy", "posición"] }),
@@ -210,9 +210,10 @@ QtObject {
         return DesktopWidgetLook.look.plateByDefault({ bare: DesktopWidgetRegistry.byKey[widget]?.bare ?? false, familyFaced: root.face(widget) })
     }
     // Every widget at once, from its own row (so the plate still comes on with a visible strength). The state reads the
-    // widgets on the desktop: one shared value, or "mixed". Background, outline and the lock mean one thing on every design.
+    // widgets on the desktop: one shared value, or "mixed". Background, outline, opacity, dimming and the lock mean one
+    // thing on every design.
     function _everyRows(key: string): var {
-        const shared = ["showBackground", "showBorder", "borderOpacity", "borderWidth", "locked"].includes(key)
+        const shared = ["showBackground", "showBorder", "borderOpacity", "borderWidth", "widgetOpacity", "dim", "locked"].includes(key)
         return root.widgetRows.concat(root.customRows).filter(spec => spec.key === key && spec.widget
             && (shared || !root.resolved(spec.widget).face) && spec.showIf() && !root._bare(spec.widget, key))
     }
