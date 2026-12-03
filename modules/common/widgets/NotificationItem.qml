@@ -29,13 +29,7 @@ Item { // Notification item area
     property var dragIndexDiff: Math.abs(parentDragIndex - index)
     property real xOffset: dragIndexDiff == 0 ? parentDragDistance : 0
 
-    readonly property bool notificationCritical: {
-        const value = root.notificationObject?.urgency
-        if (value === undefined || value === null)
-            return false
-        return value === NotificationUrgency.Critical
-            || String(value).toLowerCase() === "critical"
-    }
+    readonly property bool notificationCritical: root.notificationObject?.urgency === NotificationUrgency.Critical
 
     readonly property string notificationSummaryText: String(root.notificationObject?.summary ?? "")
     readonly property var notificationActions: (root.notificationObject?.actions ?? []).filter(action => action.identifier !== "default")

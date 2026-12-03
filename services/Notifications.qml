@@ -49,7 +49,7 @@ Singleton {
         readonly property bool canReply: notification?.hasInlineReply ?? false
         readonly property string replyHint: notification?.inlineReplyPlaceholder ?? ""
         property double time
-        property string urgency: notification?.urgency.toString() ?? "normal"
+        property int urgency: notification?.urgency ?? NotificationUrgency.Normal
         property Timer timer
 
         onNotificationChanged: {
@@ -264,8 +264,7 @@ Singleton {
             }
             groups[appName].notifications.push(notif)
             groups[appName].time = root.latestTimeForApp[appName] || notif.time
-            // Check critical urgency
-            if (notif.urgency === "Critical") {
+            if (notif.urgency === NotificationUrgency.Critical) {
                 groups[appName].hasCritical = true
             }
         }
@@ -826,6 +825,12 @@ Singleton {
         silent = Config.options?.notifications?.silent ?? false
     }
 
+    function _urgencyOf(value): int {
+        const said = String(value ?? "").toLowerCase()
+        const at = Math.max(["0", "1", "2"].indexOf(said), ["low", "normal", "critical"].indexOf(said))
+        return at >= 0 ? at : NotificationUrgency.Normal
+    }
+
     FileView {
         id: notifFileView
         path: Qt.resolvedUrl(filePath)
@@ -842,7 +847,7 @@ Singleton {
                     "image": notif.image,
                     "summary": notif.summary,
                     "time": notif.time,
-                    "urgency": notif.urgency,
+                    "urgency": root._urgencyOf(notif.urgency),
                 });
             }).filter(notif => notif !== null);
             // Find largest notificationId
