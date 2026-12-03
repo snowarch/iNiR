@@ -34,8 +34,7 @@ Singleton {
         property Notification notification
         property list<var> actions: notification?.actions.map((action) => ({
             "identifier": action.identifier,
-            "text": action.identifier === "default" && String(action.text ?? "").trim().length === 0
-                ? Translation.tr("Open") : action.text,
+            "text": action.text,
         })) ?? []
         property bool popup: false
         property bool isTransient: notification?.hints.transient ?? false
@@ -564,6 +563,7 @@ Singleton {
         root._discardingIds.add(id);
 
         root._log("[Notifications] Discarding notification with ID: " + id);
+        const sender = root._sender(id);
         const index = root.list.findIndex((notif) => notif.notificationId === id);
         if (index !== -1) {
             const notif = root.list[index];
@@ -579,10 +579,7 @@ Singleton {
             // Destroy the Notif QML object to prevent memory leak
             notif.destroy();
         }
-        const notifServerIndex = (root.notifServer?.trackedNotifications.values ?? []).findIndex((notif) => notif.id + root.idOffset === id);
-        if (notifServerIndex !== -1) {
-            (root.notifServer?.trackedNotifications.values ?? [])[notifServerIndex].dismiss()
-        }
+        sender?.dismiss();
         root.discard(id); // Emit signal
 
         // Remove from re-entrancy guard after dismiss chain completes
@@ -606,9 +603,7 @@ Singleton {
         for (const notif of doomed) {
             const id = notif.notificationId
             root._discardingIds.add(id);
-            const tracked = (root.notifServer?.trackedNotifications.values ?? []).find(server => server.id + root.idOffset === id)
-            if (tracked)
-                tracked.dismiss()
+            notif.notification?.dismiss();
             root.discard(id);
             notif.destroy();
             Qt.callLater(() => root._discardingIds.delete(id));
@@ -651,9 +646,7 @@ Singleton {
         root.list = []
         triggerListChange()
         notifFileView.setText(stringifyList(root.list));
-        (root.notifServer?.trackedNotifications.values ?? []).forEach((notif) => {
-            notif.dismiss()
-        })
+        Array.from(root.notifServer?.trackedNotifications.values ?? []).forEach(notif => notif.dismiss())
         root.discardAll();
     }
 
@@ -693,7 +686,7 @@ Singleton {
     }
 
     function _sender(id) {
-        return (root.notifServer?.trackedNotifications.values ?? []).find(notif => notif.id + root.idOffset === id) ?? null
+        return root.list.find(notif => notif.notificationId === id)?.notification ?? null
     }
 
     function _focusSender(sender, launch: bool): void {

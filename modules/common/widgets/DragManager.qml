@@ -21,6 +21,7 @@ MouseArea {
     property real startX: 0
     property real startY: 0
     property bool dragging: false
+    property bool moved: false
     property real _dragDiffX: 0
     property real _dragDiffY: 0
 
@@ -39,6 +40,7 @@ MouseArea {
         if (mouse.button === Qt.LeftButton) {
             startX = mouse.x
             startY = mouse.y
+            moved = false
         }
     }
     onReleased: (mouse) => {
@@ -58,7 +60,8 @@ MouseArea {
         if (mouse.buttons & Qt.LeftButton) {
             root._dragDiffX = mouse.x - startX
             root._dragDiffY = mouse.y - startY
-            const dist = Math.sqrt(root._dragDiffX * root._dragDiffX + root._dragDiffY * root._dragDiffY);
+            if (Math.hypot(root._dragDiffX, root._dragDiffY) >= Application.styleHints.startDragDistance)
+                root.moved = true;
             root.dragPressed(_dragDiffX, _dragDiffY);
             root.dragging = true;
         }

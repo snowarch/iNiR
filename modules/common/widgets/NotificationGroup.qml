@@ -112,8 +112,9 @@ MouseArea { // Notification group area
         }
 
         onClicked: (mouse) => {
-            if (mouse.button === Qt.LeftButton && !dragging) {
-                root.toggleExpanded();
+            if (mouse.button === Qt.LeftButton && !moved) {
+                const point = mapToItem(notificationsColumn.contentItem, mouse.x, mouse.y);
+                (notificationsColumn.itemAt(point.x, point.y) ?? notificationsColumn.itemAtIndex(0))?.open();
             } else if (mouse.button === Qt.MiddleButton) {
                 root.destroyWithAnimation();
             }
