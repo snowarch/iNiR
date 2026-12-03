@@ -39,7 +39,7 @@ AbstractBackgroundWidget {
     readonly property bool coverRead: root.colourSource === "music" && artwork.displaySource.length > 0
     readonly property string from: root.colourSource === "random" ? "random" : root.coverRead ? "music" : "wallpaper"
     readonly property var screen: Quickshell.screens.find(entry => entry.name === root.outputName) ?? null
-    readonly property string wallpaperStill: Wallpapers.stillUrlFor(WallpaperListener.wallpaperUrlForScreen(root.screen))
+    readonly property string wallpaperStill: WallpaperListener.wallpaperUrlForScreen(root.screen)
 
     MediaArtworkResolver {
         id: artwork
