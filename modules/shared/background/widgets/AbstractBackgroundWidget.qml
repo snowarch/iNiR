@@ -888,8 +888,10 @@ AbstractWidget {
     property string facePart: DesktopWidgetRegistry.entry(root.configEntryName)?.face ?? ""
     property string printPart: ""
     property string printKey: ""
-    readonly property string familyFaceUrl: root.facePart.length > 0 ? Plugins.part(Plugins.active, "widgetFace." + root.facePart)
-        : root.printPart.length > 0 && FamilyStyle.facePrints[root.printKey] ? Plugins.part(Plugins.active, "designFace")
+    readonly property string ownFaceUrl: root.facePart.length > 0 ? Plugins.part(Plugins.active, "widgetFace." + root.facePart) : ""
+    readonly property bool printFaced: root.ownFaceUrl.length === 0 && root.printPart.length > 0 && Boolean(FamilyStyle.facePrints[root.printKey])
+    readonly property string familyFaceUrl: root.ownFaceUrl.length > 0 ? root.ownFaceUrl
+        : root.printFaced ? Plugins.part(Plugins.active, "designFace")
         : DesktopWidgetRegistry.customFace(root.configEntryName, DesktopWidgetDesign.faceDesign)
     readonly property bool hasFamilyFace: root.familyFaceUrl.length > 0
     // Which of the family's face designs draws it (its own, or one of `faces`: Prism in iRiS), and that design's face.
@@ -1144,7 +1146,7 @@ AbstractWidget {
             }
             faceLoader.named = root.faceUrl
             if (root.faceUrl.length > 0)
-                setSource(root.faceUrl, root.printPart.length > 0 ? { widget: root, part: root.printPart } : { widget: root })
+                setSource(root.faceUrl, root.printFaced && root.wornFaceUrl.length === 0 ? { widget: root, part: root.printPart } : { widget: root })
         }
         Component.onCompleted: loadNamed()
         // On the next turn of the event loop: the url and the family move on one change of design, and the first notice

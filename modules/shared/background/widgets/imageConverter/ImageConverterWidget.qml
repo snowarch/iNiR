@@ -121,6 +121,22 @@ AbstractBackgroundWidget {
         root.processNext()
     }
 
+    function hoverDrop(over: bool): void {
+        if (over && root.conversionState !== "converting")
+            root.conversionState = "hover"
+        else if (!over && root.conversionState === "hover")
+            root.conversionState = "idle"
+    }
+
+    function takeDrop(drop): void {
+        if (root.conversionState === "converting")
+            return
+        if (drop.hasUrls && drop.urls.length > 0)
+            root.enqueueFiles(drop.urls)
+        else
+            root.fail(Translation.tr("Could not read the dropped file"))
+    }
+
     Process {
         id: converter
         property string inputPath: ""
@@ -176,143 +192,138 @@ AbstractBackgroundWidget {
         return Qt.rgba(c.r, c.g, c.b, 1)
     }
 
-    WidgetSurface {
-        widget: root
+    Loader {
         anchors.fill: parent
-        surfaceColor: root.widgetInk
-        shown: root.backgroundOpacity > 0 || root.borderWidth > 0 || root.effectiveBlur
-    }
-
-    // Plate off, it still stands on one opaque body: a place to drop things can't float loose on a wallpaper.
-    Rectangle {
-        anchors.fill: parent
-        visible: !root.widgetHasSurface
-        radius: root.widgetCardRadius
-        color: root.bodyColor
-    }
-
-    ColumnLayout {
-        anchors.fill: parent
-        anchors.margins: Math.round(12 * root.scaleFactor)
-        spacing: Math.round(8 * root.scaleFactor)
-
-        Rectangle {
-            id: dropZone
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            radius: Math.max(8, root.widgetCardRadius - Math.round(12 * root.scaleFactor))
-            color: {
-                switch (root.conversionState) {
-                case "hover": return ColorUtils.applyAlpha(root.widgetAccent, 0.24)
-                case "converting": return ColorUtils.applyAlpha(root.widgetAccent2, 0.2)
-                case "done": return ColorUtils.applyAlpha(root.widgetAccent3, 0.2)
-                case "error": return ColorUtils.applyAlpha(root.widgetSignal, 0.18)
-                default: return ColorUtils.applyAlpha(root.bodyInk, 0.06)
-                }
+        active: !root.familyFaced
+        sourceComponent: Item {
+            WidgetSurface {
+                widget: root
+                anchors.fill: parent
+                surfaceColor: root.widgetInk
+                shown: root.backgroundOpacity > 0 || root.borderWidth > 0 || root.effectiveBlur
             }
 
-            Behavior on color {
-                enabled: Appearance.animationsEnabled
-                ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
+            // Plate off, it still stands on one opaque body: a place to drop things can't float loose on a wallpaper.
+            Rectangle {
+                anchors.fill: parent
+                visible: !root.widgetHasSurface
+                radius: root.widgetCardRadius
+                color: root.bodyColor
             }
 
             ColumnLayout {
-                anchors.centerIn: parent
-                width: parent.width - Math.round(24 * root.scaleFactor)
-                spacing: Math.round(6 * root.scaleFactor)
+                anchors.fill: parent
+                anchors.margins: Math.round(12 * root.scaleFactor)
+                spacing: Math.round(8 * root.scaleFactor)
 
-                Item {
-                    Layout.alignment: Qt.AlignHCenter
-                    implicitWidth: Math.round(36 * root.scaleFactor)
-                    implicitHeight: implicitWidth
-
-                    MaterialLoadingIndicator {
-                        anchors.centerIn: parent
-                        visible: root.conversionState === "converting"
-                        loading: visible
-                        implicitSize: parent.width
+                Rectangle {
+                    id: dropZone
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    radius: Math.max(8, root.widgetCardRadius - Math.round(12 * root.scaleFactor))
+                    color: {
+                        switch (root.conversionState) {
+                        case "hover": return ColorUtils.applyAlpha(root.widgetAccent, 0.24)
+                        case "converting": return ColorUtils.applyAlpha(root.widgetAccent2, 0.2)
+                        case "done": return ColorUtils.applyAlpha(root.widgetAccent3, 0.2)
+                        case "error": return ColorUtils.applyAlpha(root.widgetSignal, 0.18)
+                        default: return ColorUtils.applyAlpha(root.bodyInk, 0.06)
+                        }
                     }
 
-                    MaterialSymbol {
+                    Behavior on color {
+                        enabled: Appearance.animationsEnabled
+                        ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
+                    }
+
+                    ColumnLayout {
                         anchors.centerIn: parent
-                        visible: root.conversionState !== "converting"
-                        text: {
-                            switch (root.conversionState) {
-                            case "hover": return "download"
-                            case "done": return "check_circle"
-                            case "error": return "error"
-                            default: return root.selectedFormat === "pdf" ? "picture_as_pdf" : "image"
+                        width: parent.width - Math.round(24 * root.scaleFactor)
+                        spacing: Math.round(6 * root.scaleFactor)
+
+                        Item {
+                            Layout.alignment: Qt.AlignHCenter
+                            implicitWidth: Math.round(36 * root.scaleFactor)
+                            implicitHeight: implicitWidth
+
+                            MaterialLoadingIndicator {
+                                anchors.centerIn: parent
+                                visible: root.conversionState === "converting"
+                                loading: visible
+                                implicitSize: parent.width
+                            }
+
+                            MaterialSymbol {
+                                anchors.centerIn: parent
+                                visible: root.conversionState !== "converting"
+                                text: {
+                                    switch (root.conversionState) {
+                                    case "hover": return "download"
+                                    case "done": return "check_circle"
+                                    case "error": return "error"
+                                    default: return root.selectedFormat === "pdf" ? "picture_as_pdf" : "image"
+                                    }
+                                }
+                                fill: root.conversionState === "done" ? 1 : 0
+                                iconSize: Math.round(32 * root.scaleFactor)
+                                // The zone's fill is translucent: contrast is read on the body under it.
+                                color: root.widgetSemanticForeground(root.conversionState === "error"
+                                    ? root.widgetSignalRole : root.widgetPrimaryRole, root.bodyColor)
                             }
                         }
-                        fill: root.conversionState === "done" ? 1 : 0
-                        iconSize: Math.round(32 * root.scaleFactor)
-                        // The zone's fill is translucent: contrast is read on the body under it.
-                        color: root.widgetSemanticForeground(root.conversionState === "error"
-                            ? root.widgetSignalRole : root.widgetPrimaryRole, root.bodyColor)
-                    }
-                }
 
-                StyledText {
-                    Layout.fillWidth: true
-                    horizontalAlignment: Text.AlignHCenter
-                    wrapMode: Text.WrapAtWordBoundaryOrAnywhere
-                    color: root.conversionState === "error"
-                        ? root.widgetSemanticForeground(root.widgetSignalRole, root.bodyColor, 4.5) : root.bodyInk
-                    font.pixelSize: Math.round(Appearance.font.pixelSize.small * root.scaleFactor)
-                    text: {
-                        switch (root.conversionState) {
-                        case "idle": return Translation.tr("Drop images here to convert to %1").arg(root.selectedFormat.toUpperCase())
-                        case "hover": return Translation.tr("Release to convert to %1").arg(root.selectedFormat.toUpperCase())
-                        default: return root.statusMessage
+                        StyledText {
+                            Layout.fillWidth: true
+                            horizontalAlignment: Text.AlignHCenter
+                            wrapMode: Text.WrapAtWordBoundaryOrAnywhere
+                            color: root.conversionState === "error"
+                                ? root.widgetSemanticForeground(root.widgetSignalRole, root.bodyColor, 4.5) : root.bodyInk
+                            font.pixelSize: Math.round(Appearance.font.pixelSize.small * root.scaleFactor)
+                            text: {
+                                switch (root.conversionState) {
+                                case "idle": return Translation.tr("Drop images here to convert to %1").arg(root.selectedFormat.toUpperCase())
+                                case "hover": return Translation.tr("Release to convert to %1").arg(root.selectedFormat.toUpperCase())
+                                default: return root.statusMessage
+                                }
+                            }
                         }
                     }
-                }
-            }
 
-            DropArea {
-                anchors.fill: parent
-                keys: ["text/uri-list"]
-                onEntered: drag => {
-                    drag.accept(Qt.CopyAction)
-                    if (root.conversionState !== "converting")
-                        root.conversionState = "hover"
+                    DropArea {
+                        anchors.fill: parent
+                        keys: ["text/uri-list"]
+                        onEntered: drag => {
+                            drag.accept(Qt.CopyAction)
+                            root.hoverDrop(true)
+                        }
+                        onExited: root.hoverDrop(false)
+                        onDropped: drop => root.takeDrop(drop)
+                    }
                 }
-                onExited: {
-                    if (root.conversionState === "hover")
-                        root.conversionState = "idle"
-                }
-                onDropped: drop => {
-                    if (root.conversionState === "converting")
-                        return
-                    if (drop.hasUrls && drop.urls.length > 0)
-                        root.enqueueFiles(drop.urls)
-                    else
-                        root.fail(Translation.tr("Could not read the dropped file"))
-                }
-            }
-        }
 
-        // Every format a key: one press picks it, seven presses of one button only went round them.
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.fillHeight: false
-            spacing: Math.round(2 * root.scaleFactor)
-
-            Repeater {
-                model: root.formats
-
-                WidgetChoiceButton {
-                    required property string modelData
-                    required property int index
+                // Every format a key: one press picks it, seven presses of one button only went round them.
+                RowLayout {
                     Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                    Layout.minimumWidth: 0
-                    horizontalPadding: 2
-                    leftmost: index === 0
-                    rightmost: index === root.formats.length - 1
-                    toggled: root.selectedFormat === modelData
-                    buttonText: modelData.toUpperCase()
-                    onClicked: root.setFormat(modelData)
+                    Layout.fillHeight: false
+                    spacing: Math.round(2 * root.scaleFactor)
+
+                    Repeater {
+                        model: root.formats
+
+                        WidgetChoiceButton {
+                            required property string modelData
+                            required property int index
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                            Layout.minimumWidth: 0
+                            horizontalPadding: 2
+                            leftmost: index === 0
+                            rightmost: index === root.formats.length - 1
+                            toggled: root.selectedFormat === modelData
+                            buttonText: modelData.toUpperCase()
+                            onClicked: root.setFormat(modelData)
+                        }
+                    }
                 }
             }
         }

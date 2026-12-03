@@ -9,6 +9,7 @@
   "sizes": ["large", "medium"],
   "freeShape": true,
   "palette": true,
+  "face": "editorial",
   "defaultConfig": {
     "placementStrategy": "free",
     "title": "Make room for wonder.",

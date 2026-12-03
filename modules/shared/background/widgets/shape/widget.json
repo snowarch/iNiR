@@ -9,6 +9,7 @@
   "sizes": ["small", "medium", "large"],
   "freeShape": true,
   "palette": true,
+  "face": "shape",
   "defaultConfig": {
     "placementStrategy": "free",
     "shape": "Flower",

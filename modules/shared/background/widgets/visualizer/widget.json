@@ -9,6 +9,7 @@
   "sizes": ["medium", "small", "large"],
   "freeShape": true,
   "palette": true,
+  "face": "visualizer",
   "defaultConfig": {
     "placementStrategy": "free",
     "preset": "default",

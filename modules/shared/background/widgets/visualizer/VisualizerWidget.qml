@@ -4,11 +4,9 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Mpris
-import Quickshell.Widgets
 import qs
 import qs.services
 import qs.modules.common
-import qs.modules.common.functions
 import qs.modules.common.models
 import qs.modules.common.widgets
 import qs.modules.shared.background.widgets
@@ -24,6 +22,10 @@ AbstractBackgroundWidget {
     // What a print reads: the spectrum, whether it is moving, and its ceiling.
     readonly property var printPoints: cavaProcess.points
     readonly property bool printLive: root._active && cavaProcess.audioSignalActive
+    readonly property real printCeiling: cavaProcess.normalizationCeiling
+    // What its field (VisualizerField, on its card or in a family's face) draws, and while it moves.
+    readonly property bool fieldLive: root.vizType === "organic" ? root.organicPresent : root.printLive
+    readonly property var fieldPoints: root.vizType === "organic" && !root.printLive ? root._organicSilentPoints : cavaProcess.points
 
     visibleWhenLocked: false
     needsColText: true
@@ -103,14 +105,14 @@ AbstractBackgroundWidget {
     readonly property bool _active: root.visible
         && root.motionActive && MprisController.isPlaying
     readonly property MprisPlayer _activePlayer: MprisController.activePlayer
-    readonly property bool _organicPresent: root.visible && root.powerActive
+    readonly property bool organicPresent: root.visible && root.powerActive
         && root.vizType === "organic" && root._activePlayer !== null
     readonly property string _activeArt: organicArtworkResolver.displaySource
-    property string _organicDisplayedArt: ""
+    property string organicArt: ""
     property string _organicDisplayedArtIdentity: ""
     property string _organicPendingArt: ""
     property string _organicPendingArtIdentity: ""
-    property real _organicReveal: 1
+    property real organicReveal: 1
     readonly property var _organicSilentPoints: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 
     function _organicArtIdentity(source: string): string {
@@ -120,19 +122,6 @@ AbstractBackgroundWidget {
             marker = value.indexOf("&inir_art=")
         return marker >= 0 ? value.slice(0, marker) : value
     }
-    readonly property color _organicPrimary: {
-        const palette = root.spectrumPalette ?? []
-        return palette.length > 0 ? palette[0] : root.widgetAccentVisible
-    }
-    readonly property color _organicSecondary: {
-        const palette = root.spectrumPalette ?? []
-        if (palette.length > 2)
-            return palette[Math.floor((palette.length - 1) / 2)]
-        if (palette.length > 1)
-            return palette[1]
-        return root._organicPrimary
-    }
-
     MediaArtworkResolver {
         id: organicArtworkResolver
         sourceUrl: (root.vizType === "organic" || root.paletteMode === "album")
@@ -154,13 +143,13 @@ AbstractBackgroundWidget {
         if (next.length === 0)
             return
         const identity = root._organicArtIdentity(next)
-        if (root._organicDisplayedArt.length === 0) {
-            root._organicDisplayedArt = next
+        if (root.organicArt.length === 0) {
+            root.organicArt = next
             root._organicDisplayedArtIdentity = identity
             return
         }
         if (identity === root._organicDisplayedArtIdentity) {
-            root._organicDisplayedArt = next
+            root.organicArt = next
             return
         }
         if (organicArtTransition.running
@@ -177,20 +166,20 @@ AbstractBackgroundWidget {
         id: organicArtTransition
         NumberAnimation {
             target: root
-            property: "_organicReveal"
+            property: "organicReveal"
             to: 0
             duration: Appearance.calcEffectiveDuration(170)
             easing.type: Easing.InCubic
         }
         ScriptAction {
             script: {
-                root._organicDisplayedArt = root._organicPendingArt
+                root.organicArt = root._organicPendingArt
                 root._organicDisplayedArtIdentity = root._organicPendingArtIdentity
             }
         }
         NumberAnimation {
             target: root
-            property: "_organicReveal"
+            property: "organicReveal"
             to: 1
             duration: Appearance.calcEffectiveDuration(300)
             easing.type: Easing.OutBack
@@ -228,11 +217,8 @@ AbstractBackgroundWidget {
         active: !root.familyFaced
         sourceComponent: Item {
             LiveLayer {
-                visible: !root.familyFaced
                 anchors.fill: parent
-                live: root.motionActive && (root.vizType === "organic"
-                    ? root._organicPresent
-                    : root._active && cavaProcess.audioSignalActive)
+                live: root.motionActive && root.fieldLive
                 content: vizContent
             }
         }
@@ -240,108 +226,10 @@ AbstractBackgroundWidget {
 
     Component {
         id: vizContent
-        Item {
-            id: vizDrawn
-            property bool drawing: false
-
-            AudioVisualizerLayer {
-                id: visualizerLayer
-                anchors.fill: parent
-                anchors.margins: root.look.clipInset
-                points: root.vizType === "organic"
-                    ? (root._active && cavaProcess.audioSignalActive
-                        ? cavaProcess.points : root._organicSilentPoints)
-                    : cavaProcess.points
-                active: root.vizType === "organic"
-                    ? root._organicPresent
-                    : root._active && cavaProcess.audioSignalActive
-                animate: root.motionActive && vizDrawn.drawing
-                visualizerType: root.vizType
-                normalizationCeiling: cavaProcess.normalizationCeiling
-                spectrumColors: root.spectrumPalette
-                spectrumColor: root.widgetAccentVisible
-                spectrumOpacity: (root.vizType === "wave"
-                    ? (root.waveOpacity >= 0 ? root.waveOpacity
-                        : (Config.options?.appearance?.cava?.waveOpacity ?? 30))
-                    : Config.getNestedValue("background.widgets.visualizer.barOpacity", 100)) / 100
-                fillRatio: root.vizType === "organic" ? root.organicRange
-                    : Config.getNestedValue("background.widgets.visualizer.fillRatio", 90) / 100
-                barCount: Config.getNestedValue("background.widgets.visualizer.barCount", 48)
-                // A visible plate rounds the box, so bars and waves take its corners; bare, they keep the full
-                // rect, and organic keeps its halo overscan either way.
-                readonly property real plateRadius: cardBg.shown && root.vizType !== "organic"
-                    ? Math.max(0, cardBg.surfaceRadius - anchors.margins) : -1
-                topLeftRadius: plateRadius
-                topRightRadius: plateRadius
-                bottomLeftRadius: plateRadius
-                bottomRightRadius: plateRadius
-                barSpacing: Config.getNestedValue("background.widgets.visualizer.barSpacing", 2)
-                barMinHeight: Config.getNestedValue("background.widgets.visualizer.barMinHeight", 1)
-                barRadius: Config.getNestedValue("background.widgets.visualizer.barRadius", 2)
-                barsOrigin: Config.getNestedValue("background.widgets.visualizer.barsOrigin", "bottom")
-                smoothing: root.smoothing
-                waveMode: Config.getNestedValue("background.widgets.visualizer.waveMode", "fill")
-                lineWidth: Config.getNestedValue("background.widgets.visualizer.lineWidth", 2)
-                edgeInset: Config.getNestedValue("background.widgets.visualizer.edgeInset", 0)
-                edgeSoftness: Config.getNestedValue("background.widgets.visualizer.edgeSoftness", 28) / 100
-                frequencyProfile: root.frequencyProfile
-                accentStrength: root.accentStrength
-                organicSensitivity: root.organicSensitivity
-                organicPulse: root.organicPulse
-                organicCompression: root.organicCompression
-                organicMotionSpeed: root.organicMotionSpeed
-                organicIdleMotion: root.organicIdleMotion
-                organicOpacity: root.organicOpacity
-                organicGlow: root.organicGlow
-                organicOverscan: root.organicRenderOverscan
-                organicBaseRadius: root.organicBaseRadius
-                organicHollowAmount: root.organicHollowAmount
-            }
-
-            Item {
-                id: organicCluster
-                anchors.fill: parent
-                anchors.margins: Math.round(4 * root.scaleFactor)
-                visible: root.vizType === "organic"
-
-                ClippingRectangle {
-                    id: organicArtwork
-                    readonly property real span: Math.min(organicCluster.width, organicCluster.height)
-
-                    width: Math.round(span * root.organicCoverSize)
-                    height: width
-                    anchors.centerIn: parent
-                    visible: root._organicPresent
-                    scale: 0.70 + root._organicReveal * 0.30
-                    opacity: 0.18 + root._organicReveal * 0.82
-                    radius: width * 0.36
-                    color: root.widgetSemanticContainer(root.widgetSurfaceRole)
-                    border.width: Math.max(1, Math.round(root.scaleFactor))
-                    border.color: ColorUtils.applyAlpha(root._organicPrimary, 0.34)
-
-                    StyledImage {
-                        anchors.fill: parent
-                        source: root._organicDisplayedArt
-                        sourceSize: Qt.size(Math.max(128, Math.ceil(width * 2)),
-                            Math.max(128, Math.ceil(height * 2)))
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                        retainWhileLoading: true
-                        cache: true
-                        smooth: true
-                        mipmap: true
-                    }
-
-                    MaterialSymbol {
-                        anchors.centerIn: parent
-                        visible: root._organicDisplayedArt.length === 0
-                        text: "music_note"
-                        fill: 1
-                        iconSize: Math.round(organicArtwork.width * 0.34)
-                        color: root.widgetSemanticOnContainer(root.widgetSurfaceRole)
-                    }
-                }
-            }
+        VisualizerField {
+            widget: root
+            // A visible plate rounds the box, so bars and waves take its corners; bare, they keep the full rect.
+            plateRadius: cardBg.shown ? Math.max(0, cardBg.surfaceRadius - root.look.clipInset) : -1
         }
     }
 }

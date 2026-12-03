@@ -9,6 +9,7 @@
   "sizes": ["large", "medium"],
   "freeShape": true,
   "palette": true,
+  "face": "imageConverter",
   "defaultConfig": {
     "enable": false,
     "locked": false,
