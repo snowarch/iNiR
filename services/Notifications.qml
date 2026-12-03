@@ -696,33 +696,26 @@ Singleton {
         return (root.notifServer?.trackedNotifications.values ?? []).find(notif => notif.id + root.idOffset === id) ?? null
     }
 
-    // The window of whoever sent a notification, brought forward; with `launch`, its app started when none is open.
     function _focusSender(sender, launch: bool): void {
-        if (!sender) return
-        const patterns = [sender.desktopEntry, sender.appIcon, sender.appName, sender.summary]
-            .map(text => String(text ?? "").toLowerCase()).filter(text => text.length > 0)
-        const fits = (appId, title) => patterns.some(pattern => String(appId ?? "").toLowerCase().includes(pattern)
-            || String(title ?? "").toLowerCase().includes(pattern))
-        if (CompositorService.isNiri) {
-            const window = (NiriService.windows ?? []).find(w => fits(w.app_id, w.title))
-            if (window) {
-                NiriService.focusWindow(window.id)
-                return
-            }
-        }
-        const toplevel = (ToplevelManager.toplevels?.values ?? []).find(tl => fits(tl.appId, tl.title))
-        if (toplevel) {
-            toplevel.activate()
+        if (!sender || sender.appName === "iNiR") return
+        const lower = text => String(text ?? "").toLowerCase()
+        const keys = [sender.desktopEntry, sender.appIcon, sender.appName].map(lower)
+            .filter(key => key.length > 0 && !key.includes("/"))
+        const name = lower(sender.appName)
+        const windows = CompositorService.isNiri
+            ? (NiriService.windows ?? []).map(w => ({ appId: w.app_id, title: w.title, raise: () => NiriService.focusWindow(w.id) }))
+            : (ToplevelManager.toplevels?.values ?? []).map(tl => ({ appId: tl.appId, title: tl.title, raise: () => tl.activate() }))
+        const window = windows.find(w => keys.some(key => lower(w.appId).includes(key)))
+            ?? (name.length > 0 ? windows.find(w => lower(w.title).includes(name)) : undefined)
+        if (window) {
+            window.raise()
             return
         }
         if (!launch) return
-        const entry = [sender.desktopEntry, sender.appIcon, sender.appName].map(key => String(key ?? ""))
-            .filter(key => key.length > 0).map(key => AppSearch.lookupDesktopEntry(key)).find(found => !!found)
+        const entry = keys.map(key => AppSearch.lookupDesktopEntry(key)).find(found => !!found)
         if (entry) AppSearch.launchEntry(entry)
     }
 
-    // A click on a notification: the action its sender marks as the default, or else the sender's window brought
-    // forward or its app started; the popup goes away and the notice stays in the list.
     function open(id): void {
         const sender = root._sender(id)
         if ((sender?.actions ?? []).some(action => action.identifier === "default")) {
@@ -749,7 +742,7 @@ Singleton {
         if (action) {
             action.invoke()
             const viewing = root._isViewLikeAction(action.text)
-            if (sender.appName !== "iNiR" && (viewing || action.identifier === "default"))
+            if (viewing || action.identifier === "default")
                 root._focusSender(sender, viewing)
         } else if (sender) {
             console.warn("[Notifications] " + (sender.appName || "A sender") + " offers no action " + notifIdentifier)
