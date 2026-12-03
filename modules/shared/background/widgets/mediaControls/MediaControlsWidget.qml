@@ -183,12 +183,12 @@ AbstractBackgroundWidget {
         return [primary, secondary, tertiary]
     }
 
-    // What plays is kept so the widget at rest shows the song that played last (the iRiS face keeps it itself).
+    // What plays is kept so the widget at rest shows the song that played last, in every face of it.
     PlayerBase {
         id: rememberBase
-        player: root.familyFaced ? null : root.meaningfulPlayer
+        player: root.meaningfulPlayer
         positionUpdatesActive: false
-        readonly property string key: root.familyFaced || !rememberBase.effectiveIsPlaying ? ""
+        readonly property string key: !rememberBase.effectiveIsPlaying ? ""
             : [rememberBase.effectiveTitle, rememberBase.effectiveArtist, rememberBase.displayedArtFilePath].join("\u0001")
         onKeyChanged: {
             if (rememberBase.key.length === 0 || rememberBase.effectiveTitle.length === 0) return
@@ -201,7 +201,7 @@ AbstractBackgroundWidget {
             last.entry = String(root.meaningfulPlayer?.desktopEntry ?? "")
             last.at = Date.now()
         }
-        onEffectiveIsPlayingChanged: if (!root.familyFaced && !rememberBase.effectiveIsPlaying
+        onEffectiveIsPlayingChanged: if (!rememberBase.effectiveIsPlaying
                 && Persistent.states.lastPlayed.title === rememberBase.effectiveTitle) Persistent.states.lastPlayed.at = Date.now()
     }
     readonly property MprisPlayer meaningfulPlayer: MprisController.activePlayer
