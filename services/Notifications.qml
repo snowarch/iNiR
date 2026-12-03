@@ -692,82 +692,67 @@ Singleton {
                t.includes("abrir") || t.includes("ver") || t.includes("mostrar");
     }
 
-    function _focusOrLaunchFromNotifServerNotif(notifServerNotif): void {
-        if (!notifServerNotif) return;
+    function _sender(id) {
+        return (root.notifServer?.trackedNotifications.values ?? []).find(notif => notif.id + root.idOffset === id) ?? null
+    }
 
-        const appName = String(notifServerNotif.appName ?? "");
-        const appIcon = String(notifServerNotif.appIcon ?? "");
-        const summary = String(notifServerNotif.summary ?? "");
-
-        const patterns = [appIcon, appName, summary]
-            .filter(s => s && s.length > 0)
-            .map(s => s.toLowerCase());
-
+    // The window of whoever sent a notification, brought forward; with `launch`, its app started when none is open.
+    function _focusSender(sender, launch: bool): void {
+        if (!sender) return
+        const patterns = [sender.desktopEntry, sender.appIcon, sender.appName, sender.summary]
+            .map(text => String(text ?? "").toLowerCase()).filter(text => text.length > 0)
+        const fits = (appId, title) => patterns.some(pattern => String(appId ?? "").toLowerCase().includes(pattern)
+            || String(title ?? "").toLowerCase().includes(pattern))
         if (CompositorService.isNiri) {
-            for (const w of (NiriService.windows ?? [])) {
-                const wAppId = String(w.app_id ?? "").toLowerCase();
-                const wTitle = String(w.title ?? "").toLowerCase();
-                if (patterns.some(p => wAppId.includes(p) || wTitle.includes(p))) {
-                    NiriService.focusWindow(w.id);
-                    return;
-                }
+            const window = (NiriService.windows ?? []).find(w => fits(w.app_id, w.title))
+            if (window) {
+                NiriService.focusWindow(window.id)
+                return
             }
         }
-
-        for (const tl of (ToplevelManager.toplevels?.values ?? [])) {
-            const tlAppId = String(tl.appId ?? "").toLowerCase();
-            const tlTitle = String(tl.title ?? "").toLowerCase();
-            if (patterns.some(p => tlAppId.includes(p) || tlTitle.includes(p))) {
-                if (tl.activate) tl.activate();
-                return;
-            }
+        const toplevel = (ToplevelManager.toplevels?.values ?? []).find(tl => fits(tl.appId, tl.title))
+        if (toplevel) {
+            toplevel.activate()
+            return
         }
+        if (!launch) return
+        const entry = [sender.desktopEntry, sender.appIcon, sender.appName].map(key => String(key ?? ""))
+            .filter(key => key.length > 0).map(key => AppSearch.lookupDesktopEntry(key)).find(found => !!found)
+        if (entry) AppSearch.launchEntry(entry)
+    }
 
-        const lookupKeys = [appIcon, appName]
-            .filter(s => s && s.length > 0);
-        for (const key of lookupKeys) {
-            const de = DesktopEntries.heuristicLookup(key);
-            if (de) {
-                AppSearch.launchEntry(de);
-                return;
-            }
+    // A click on a notification: the action its sender marks as the default, or else the sender's window brought
+    // forward or its app started; the popup goes away and the notice stays in the list.
+    function open(id): void {
+        const sender = root._sender(id)
+        if ((sender?.actions ?? []).some(action => action.identifier === "default")) {
+            root.attemptInvokeAction(id, "default")
+            return
         }
-
-        if (appIcon && appIcon.length > 0) {
-            const cmd = "gtk-launch \"" + appIcon + "\" || \"" + appIcon + "\"";
-            ShellExec.execCmd(cmd);
-        }
+        root._focusSender(sender ?? root.list.find(notif => notif.notificationId === id), true)
+        root.timeoutNotification(id)
     }
 
     // A typed answer to a notification that takes one; the sender closes it or sends a new one.
     function replyTo(id, text) {
         const reply = String(text ?? "").trim()
         if (reply.length === 0) return false
-        const notif = (root.notifServer?.trackedNotifications.values ?? []).find((n) => n.id + root.idOffset === id)
+        const notif = root._sender(id)
         if (!notif?.hasInlineReply) return false
         notif.sendInlineReply(reply)
         return true
     }
 
     function attemptInvokeAction(id, notifIdentifier) {
-        _log("[Notifications] Attempting to invoke action with identifier: " + notifIdentifier + " for notification ID: " + id);
-        const notifServerIndex = (root.notifServer?.trackedNotifications.values ?? []).findIndex((notif) => notif.id + root.idOffset === id);
-        _log("Notification server index: " + notifServerIndex);
-        if (notifServerIndex !== -1) {
-            const notifServerNotif = (root.notifServer?.trackedNotifications.values ?? [])[notifServerIndex];
-            const action = notifServerNotif?.actions?.find((action) => action.identifier === notifIdentifier);
-
-            if (action) {
-                action.invoke()
-                if (notifServerNotif.appName !== "iNiR" && root._isViewLikeAction(action.text)) {
-                    root._focusOrLaunchFromNotifServerNotif(notifServerNotif)
-                }
-            } else {
-                console.warn("[Notifications] Action not found: " + notifIdentifier)
-            }
-        }
-        else {
-            _log("Notification not found in server: " + id)
+        const sender = root._sender(id)
+        const action = sender?.actions?.find(action => action.identifier === notifIdentifier)
+        if (action) {
+            action.invoke()
+            const viewing = root._isViewLikeAction(action.text)
+            if (sender.appName !== "iNiR" && (viewing || action.identifier === "default"))
+                root._focusSender(sender, viewing)
+        } else if (sender) {
+            console.warn("[Notifications] " + (sender.appName || "A sender") + " offers no action " + notifIdentifier)
         }
         root.discardNotification(id);
     }
