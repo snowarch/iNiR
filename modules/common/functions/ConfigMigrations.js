@@ -130,6 +130,8 @@ function _place(obj, path, value) {
     const existing = _get(obj, path);
     if (existing === undefined) _set(obj, path, value);
     else if (_isObject(existing) && _isObject(value)) _merge(existing, value);
+    else if (Array.isArray(existing) && Array.isArray(value))
+        _set(obj, path, existing.concat(value.filter(item => !existing.some(have => JSON.stringify(have) === JSON.stringify(item)))));
 }
 
 function _remove(obj, path) {
