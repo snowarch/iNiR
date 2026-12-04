@@ -2059,6 +2059,13 @@
                 "sound",
                 "controls"
             ],
+            "custom": {
+                "start": [],
+                "center": [],
+                "end": []
+            },
+            "plates": "zones",
+            "tonal": false,
             "pieces": [],
             "hoverExpand": true,
             "hoverDelay": 300,
