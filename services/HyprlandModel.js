@@ -214,6 +214,25 @@ function workspaces(ids, list, monitors, windowList) {
     })
 }
 
+function bindsFrom(binds) {
+    const modifiers = ["Shift", "Caps", "Ctrl", "Alt", "Mod2", "Mod3", "Super", "Mod5"]
+    const groups = new Map()
+    for (const bind of binds) {
+        let key = bind.key || (bind.keycode > 0 ? `code:${bind.keycode}` : "")
+        if (!key) continue
+        if (/^[a-z]$/.test(key) || /^(space|slash|comma|period|home|end|escape|return|tab|print)$/i.test(key))
+            key = key[0].toUpperCase() + key.slice(1)
+        const desc = String(bind.description ?? "").trim()
+        const split = desc.indexOf(": ")
+        const name = bind.submap || (split > 0 ? desc.slice(0, split) : "Other")
+        const comment = split > 0 ? desc.slice(split + 2) : desc
+        if (!groups.has(name)) groups.set(name, { name: name, children: [{ keybinds: [] }] })
+        const mods = modifiers.filter((_, i) => bind.modmask & (1 << i))
+        groups.get(name).children[0].keybinds.push({ mods: mods, key: key, comment: comment })
+    }
+    return Array.from(groups.values())
+}
+
 function layoutCatalog(text) {
     const result = {}
     let section = ""
@@ -266,6 +285,10 @@ function _t(fields) {
 
 function _d(call) {
     return "eval hl.dispatch(" + call + ")"
+}
+
+function cursorZoom(factor) {
+    return "eval hl.config({ cursor = { zoom_factor = " + Math.max(1, Number(factor) || 1).toFixed(2) + " } })"
 }
 
 function _width(change) {

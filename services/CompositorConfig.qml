@@ -15,6 +15,7 @@ import "UmbrielToml.js" as Toml
 //   Niri     its own config through inir-accel niri-config (it reloads the file itself).
 //   Umbriel  one file Settings owns, config.d/95-settings.toml, included last; Umbriel applies it on save.
 //   Rin      its settings service, through `rin msg settings`; Rin applies each write at once and keeps it.
+//   Hyprland one file Settings owns, config.d/95-settings.lua, loaded last; `hyprctl reload` applies it.
 Singleton {
     id: root
 
@@ -22,10 +23,11 @@ Singleton {
     readonly property bool niri: CompositorService.niriNative
     readonly property bool umbriel: CompositorService.isUmbriel
     readonly property bool rin: CompositorService.isRin
-    readonly property bool available: root.niri || root.umbriel || root.rin
-    readonly property string compositorName: root.niri ? "Niri" : root.umbriel ? "Umbriel" : root.rin ? "Rin" : ""
+    readonly property bool hyprland: CompositorService.isHyprland
+    readonly property bool available: root.niri || root.umbriel || root.rin || root.hyprland
+    readonly property string compositorName: root.niri ? "Niri" : root.umbriel ? "Umbriel" : root.rin ? "Rin" : root.hyprland ? "Hyprland" : ""
     // The arrangements the compositor in use offers, in the shell's words.
-    readonly property var layoutModes: root.rin ? ["scrolling", "dwindle", "stacking"] : ["scrolling", "dwindle", "master", "stacking"]
+    readonly property var layoutModes: root.rin ? ["scrolling", "dwindle", "stacking"] : root.hyprland ? ["dwindle", "master", "scrolling", "monocle"] : ["scrolling", "dwindle", "master", "stacking"]
     // A fullscreen window stays above the Top layer at rest on both; in the overview both draw Top above it (Niri
     // since 25.05), so a surface there never needs Overlay to be seen. The keyboard differs: Niri gives a Top surface
     // the keys in the overview, Umbriel refuses Top the keys while its output has a fullscreen window, overview or not.
@@ -459,8 +461,10 @@ Singleton {
         root.asked = true
         if (root.umbriel && !root.umbrielRead) root.readUmbriel()
         if (root.rin && !root.rinBindsRead) root.readRinBinds()
+        if (root.hyprland && !root.hypr.read) root.hypr.load()
     }
     onUmbrielChanged: if (root.asked) root.ask()
+    onHyprlandChanged: if (root.asked) root.ask()
     onRinChanged: if (root.asked) root.ask()
 
     function entryOf(section: string, key: string): var {
@@ -471,6 +475,10 @@ Singleton {
     function has(section: string, key: string): bool {
         if (!root.available) return false
         if (section === "display") return root.displayHas(key, false)
+        if (root.hyprland) {
+            root.revision
+            return root.hypr.has(section, key)
+        }
         if (root.rin) {
             root.revision
             const rinEntry = root.rinKeys[section + ":" + key]
@@ -493,6 +501,7 @@ Singleton {
         if (!devices.running) devices.running = true
         if (!cursorReader.running) cursorReader.running = true
         if (root.rin) { root.readRin(); root.readRinBinds(); root.reload(["outputs"]); return }
+        if (root.hyprland) { root.hypr.load(); root.reload(["outputs"]); return }
         if (root.niri) { root.reload(Object.keys(root.stale).filter(part => root.stale[part])); return }
         if (!schemaReader.running && Object.keys(root.schema).length === 0) {
             schemaReader.running = true
@@ -525,6 +534,11 @@ Singleton {
                 if (part === "outputs" && !rinOutputsReader.running) rinOutputsReader.running = true
                 continue
             }
+            if (root.hyprland) {
+                if (part === "outputs" && !hyprOutputsReader.running) hyprOutputsReader.running = true
+                else if (part !== "outputs") root.hypr.load()
+                continue
+            }
             if (root.umbriel) {
                 if (part === "outputs" && !umbrielState.running) umbrielState.running = true
                 else if (part !== "outputs") root.readUmbriel()
@@ -554,6 +568,7 @@ Singleton {
         if (spec.comp === "display") return root.displayValue(spec.key)
         const id = spec.comp + ":" + spec.key
         if (id in root.local) return root.local[id]
+        if (root.hyprland) return root.hypr.value(spec)
         if (root.rin) {
             const entry = root.rinKeys[id]
             if (entry?.corner) return root.rinCorners[entry.corner] ?? spec.fallback
@@ -571,6 +586,7 @@ Singleton {
     function factory(spec: var): var {
         root.revision
         if (spec.comp === "display") return undefined
+        if (root.hyprland) return root.hypr.factory(spec)
         if (root.rin) {
             const entry = root.rinKeys[spec.comp + ":" + spec.key]
             if (entry?.corner) return root.rinBindsRead ? root.rinCornersBelow[entry.corner] ?? "" : undefined
@@ -611,6 +627,7 @@ Singleton {
         local[spec.comp + ":" + spec.key] = next
         root.local = local
         root.revision++
+        if (root.hyprland) { root.hypr.set(spec, next); return }
         if (root.rin) {
             const entry = root.rinKeys[spec.comp + ":" + spec.key]
             if (!entry) return
@@ -733,6 +750,7 @@ Singleton {
     }
     // The limits the compositor itself gives a range, when it says them.
     function limits(spec: var): var {
+        if (root.hyprland) return root.hypr.limits(spec)
         if (root.rin) {
             const rinEntry = root.rinKeys[spec.comp + ":" + spec.key]
             return rinEntry ? root.rinLimits[rinEntry.domain + "/" + (rinEntry.limits ?? rinEntry.key)] ?? null : null
@@ -774,7 +792,7 @@ Singleton {
     }
     function choicesFor(spec: var): var {
         root.revision
-        const entry = root.entryOf(spec.comp, spec.key)
+        const entry = root.hyprland ? root.hypr.entry(spec.comp, spec.key) : root.entryOf(spec.comp, spec.key)
         if (entry?.effect) {
             const effects = root.effectChoices(entry.effect, entry.slot ?? "")
             if (entry.style) return (root.schemaValues[entry.style] ?? []).map(style => ({ label: root.styleWords[style]?.label ?? style, value: "style:" + style, glyph: root.styleWords[style]?.glyph ?? "animation" })).concat(effects)
@@ -944,6 +962,7 @@ Singleton {
     ].join("\n")
     // Adds Settings' file to the person's config.toml, the one line it needs. Asked for by a click, never done alone.
     function link(): void {
+        if (root.hyprland) { root.hypr.link(); return }
         if (root.linked || !root.umbriel) return
         linker.command = ["sh", "-c", root.linkScript, "sh", root.umbrielMain]
         linker.running = true
@@ -951,6 +970,7 @@ Singleton {
     FileView { id: ownFile; path: root.umbrielOwn; printErrors: false; watchChanges: false }
     // Each app's own rule (where and how its windows open): CompositorRules.qml.
     readonly property CompositorRules appRules: CompositorRules { config: root }
+    readonly property CompositorHyprland hypr: CompositorHyprland { config: root }
     Process {
         id: linker
         onExited: (code) => {
@@ -1305,10 +1325,11 @@ Singleton {
         if (key === "brightness") return root.brightnessOf(out) !== null
         if (key === "vrr") return out.vrr_supported === true || (root.rin && Boolean(out.configName))
         if (["screen", "resolution", "rate", "scale", "transform"].includes(key)) return true
-        if (!root.umbriel && !root.rin) return false
+        if (!root.umbriel && !root.rin && !root.hyprland) return false
         // The last screen on has no switch: nothing would be left to turn it on from.
         if (key === "on") return root.outputs.length > 1 && (out.enabled === false || root.activeOutputs.length > 1)
         if (key === "hdr" || key === "sdr-white") return out.hdr_supported === true
+        if (root.hyprland) return false
         // Rin sets a screen's mode, scale, turn, place, switch, VRR, HDR and fullscreen tearing; the rest is Umbriel's.
         if (root.rin) return key === "tearing"
         if (key === "bit-depth") return out.deep_colour === true
@@ -1483,6 +1504,18 @@ Singleton {
             root.setRinDisplay(rinKey, written)
             return
         }
+        if (root.hyprland) {
+            if (setting === "on" && wanted === "false" && root.activeOutputs.length < 2) return
+            const before = root.hypr.display(out, setting, wanted)
+            if (before === null) return
+            if (setting === "vrr") root.outputs = root.outputs.map(entry => entry.name === out.name ? Object.assign({}, entry, { vrr_mode: wanted }) : entry)
+            if (["mode", "scale", "transform", "on"].includes(setting)) {
+                root.pending = { output: out.name, key: setting, value: wanted, previous: previous, before: before }
+                root.secondsLeft = root.revertAfter
+                countdown.restart()
+            }
+            return
+        }
         if (root.umbriel) {
             const names = ({ on: "enabled", vrr: "vrr", hdr: "hdr", "sdr-white": "sdr_white", "bit-depth": "bit_depth", main: "focus_at_startup", "workspace-axis": "workspace_axis",
                 workspaces: "workspaces", "min-workspaces": "min_workspaces", cyclic: "cyclic_workspaces", "direct-scanout": "direct_scanout", "sdr-transfer": "sdr_transfer" })
@@ -1590,6 +1623,7 @@ Singleton {
         if (Object.keys(layout).length === 0) return
         root.outputs = root.outputs.map(out => layout[out.name] ? Object.assign({}, out, { position: layout[out.name] }) : out)
         root.revision++
+        if (root.hyprland) { root.hypr.arrange(layout, root.outputs); return }
         if (root.rin) {
             for (const out of root.outputs) if (layout[out.name] && out.configName)
                 root.setRinDisplay(`${out.configName}-position`, `${Math.round(layout[out.name].x)},${Math.round(layout[out.name].y)}`)
@@ -1618,7 +1652,7 @@ Singleton {
         if (!change) return
         countdown.stop()
         root.pending = null
-        if (root.rin) return
+        if (root.rin || root.hyprland) return
         if (root.umbriel) { root.tidyLater(change.path); return }
         persister.command = [root.accelRun, "niri-config", "persist-output", change.output, `${change.key}=${change.value}`]
         persister.running = true
@@ -1629,6 +1663,7 @@ Singleton {
         countdown.stop()
         root.pending = null
         if (root.rin) { root.setRinDisplay(change.rinKey, change.back); return }
+        if (root.hyprland) { root.hypr.restore(change.output, change.before); return }
         if (root.umbriel) {
             // Umbriel keeps a screen as it is when its line goes: the old value is written so the screen returns, and
             // a line that was not there before leaves once the screen is back.
@@ -1751,6 +1786,13 @@ Singleton {
     Process {
         id: applier
         onExited: root.reload(["outputs"])
+    }
+    Process {
+        id: hyprOutputsReader
+        command: ["hyprctl", "-j", "monitors", "all"]
+        stdout: StdioCollector {
+            onStreamFinished: root.parse(text, value => root.takeOutputs(root.hypr.outputs(value)))
+        }
     }
     // Whoever changes Rin's settings, its event says which domains: read them again, so no row shows a stale value.
     Connections {

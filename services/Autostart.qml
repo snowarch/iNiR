@@ -11,7 +11,10 @@ import Quickshell.Io
  * Autostart manager for niri (and Umbriel, whose `[general] autostart` array in
  * ~/.config/umbriel/config.d/50-startup.toml holds the same managed section, one
  * quoted command per line: Umbriel replaces an array a later include sets, so
- * the section lives inside the one array, never in a file of its own).
+ * the section lives inside the one array, never in a file of its own), and for
+ * Hyprland, whose ~/.config/hypr/config.d/50-startup.lua holds it inside the
+ * `hl.on("hyprland.start", …)` handler, one `hl.exec_cmd("…")` per line: Lua at
+ * the top level of a config file runs again on every reload.
  *
  * On Rin, whose session starts xdg-desktop-autostart.target, each managed entry is a desktop file in
  * ~/.config/autostart (see the Rin section below).
@@ -59,15 +62,16 @@ Singleton {
     readonly property bool isNiri: root.supported
     // Umbriel's TOML: entries are array strings, comments start with #.
     readonly property bool toml: CompositorService.isUmbriel
-    readonly property string _comment: toml ? "#" : "//"
+    readonly property bool lua: CompositorService.isHyprland
+    readonly property string _comment: toml ? "#" : lua ? "--" : "//"
 
     readonly property string startupDir: {
         if (root.rin) return `${Directories.configPath}/autostart`
         const home = Directories.homePath ?? ""
-        return home.length === 0 ? "" : `${home}/.config/${root.toml ? "umbriel" : "niri"}/config.d`
+        return home.length === 0 ? "" : `${home}/.config/${root.toml ? "umbriel" : root.lua ? "hypr" : "niri"}/config.d`
     }
     readonly property string startupFilePath: root.rin ? root.startupDir : startupDir.length === 0 ? ""
-        : `${startupDir}/50-startup.${root.toml ? "toml" : "kdl"}`
+        : `${startupDir}/50-startup.${root.toml ? "toml" : root.lua ? "lua" : "kdl"}`
 
     readonly property string beginMarker: `${_comment} >>> inir-managed-autostart >>>`
     readonly property string endMarker: `${_comment} <<< inir-managed-autostart <<<`
@@ -154,9 +158,23 @@ Singleton {
         return tokens.length > 0 ? { tokens: tokens, enabled: enabled, raw: String(rawLine ?? "").trim() } : null
     }
 
+    function _luaTokens(rawLine): var {
+        let line = String(rawLine ?? "").trim()
+        let enabled = true
+        if (line.startsWith("--")) {
+            enabled = false
+            line = line.replace(/^--/, "").trim()
+        }
+        const m = line.match(/^hl\.exec_cmd\("((?:[^"\\]|\\.)*)"\)\s*$/)
+        if (!m) return null
+        const tokens = _unescape(m[1]).split(/\s+/).filter(t => t.length > 0)
+        return tokens.length > 0 ? { tokens: tokens, enabled: enabled, raw: String(rawLine ?? "").trim() } : null
+    }
+
     // Extract the quoted tokens of a spawn line. Returns [] if not a spawn line.
     function _spawnTokens(rawLine): var {
         if (root.toml) return _tomlTokens(rawLine)
+        if (root.lua) return _luaTokens(rawLine)
         let line = String(rawLine ?? "").trim()
         if (line.length === 0) return null
         let enabled = true
@@ -222,6 +240,17 @@ Singleton {
                 tail = lines.slice(close).join("\n")
             }
             managedText = ""
+        } else if (root.lua) {
+            const open = lines.findIndex(l => /^\s*hl\.on\(\s*"hyprland\.start"/.test(l))
+            const close = open < 0 ? -1 : lines.findIndex((l, i) => i > open && /^end\)\s*$/.test(l))
+            if (close < 0) {
+                head = (content ?? "") + "\nhl.on(\"hyprland.start\", function()"
+                tail = "end)\n"
+            } else {
+                head = lines.slice(0, close).join("\n")
+                tail = lines.slice(close).join("\n")
+            }
+            managedText = ""
         } else {
             // First run: no markers. Head = whole file, markers appended on write.
             head = content ?? ""
@@ -236,8 +265,10 @@ Singleton {
         const entries = []
         const mlines = managedText.split("\n")
         const appRe = root.toml ? /^"gtk-launch\s+((?:[^"\\\s]|\\.)+)"\s*,?\s*$/
+                    : root.lua ? /^hl\.exec_cmd\("gtk-launch\s+((?:[^"\\\s]|\\.)+)"\)\s*$/
                                 : /^spawn-at-startup\s+"gtk-launch"\s+"((?:[^"\\]|\\.)*)"\s*$/
         const cmdRe = root.toml ? /^"((?:[^"\\]|\\.)*)"\s*,?\s*$/
+                    : root.lua ? /^hl\.exec_cmd\("((?:[^"\\]|\\.)*)"\)\s*$/
                                 : /^spawn-sh-at-startup\s+"((?:[^"\\]|\\.)*)"\s*$/
         for (let i = 0; i < mlines.length; i++) {
             let line = mlines[i].trim()
@@ -281,7 +312,7 @@ Singleton {
 
     function _serialize(): string {
         const lines = []
-        const indent = root.toml ? "  " : ""
+        const indent = root.toml ? "  " : root.lua ? "    " : ""
         lines.push(indent + beginMarker)
         lines.push(indent + sectionHeader)
         for (let i = 0; i < root.entries.length; i++) {
@@ -291,6 +322,9 @@ Singleton {
                 // Umbriel runs each with /bin/sh -c.
                 const command = e.type === "app" ? `gtk-launch ${e.desktopId ?? ""}` : (e.command ?? "")
                 lines.push(`  ${prefix}"${_escape(command)}",`)
+            } else if (root.lua) {
+                const command = e.type === "app" ? `gtk-launch ${e.desktopId ?? ""}` : (e.command ?? "")
+                lines.push(`    ${prefix}hl.exec_cmd("${_escape(command)}")`)
             } else if (e.type === "app") {
                 const id = _escape(e.desktopId ?? "")
                 lines.push(`${prefix}spawn-at-startup "gtk-launch" "${id}"`)
@@ -307,7 +341,7 @@ Singleton {
         out += section + "\n"
         // Tail: ensure it starts on its own line and ends with a newline.
         if (root._tail.length > 0) {
-            if (!root._tail.startsWith("\n") && !root.toml) out += "\n"
+            if (!root._tail.startsWith("\n") && !root.toml && !root.lua) out += "\n"
             out += root._tail
             if (!out.endsWith("\n")) out += "\n"
         }
@@ -441,7 +475,8 @@ Singleton {
 
     // ── IPC (scripts / keybinds) ────────────────────────────────
 
-    /// Login autostart manager. On Rin each entry is a desktop file in `~/.config/autostart`; on Niri: Reads and writes the managed section of `~/.config/niri/config.d/50-startup.kdl`
+    /// Login autostart manager. On Rin each entry is a desktop file in `~/.config/autostart`; on Umbriel and Hyprland the
+    /// managed section sits in their `config.d/50-startup` file; on Niri: Reads and writes the managed section of `~/.config/niri/config.d/50-startup.kdl`
     /// (delimited by `// >>> inir-managed-autostart >>>` / `// <<< inir-managed-autostart <<<`). Base iNiR lines and
     /// any hand-written `spawn-at-startup` lines outside the markers are preserved verbatim; toggling an entry
     /// comments the line out instead of deleting it. Safe no-op on non-Niri compositors (the page shows a guard
@@ -452,7 +487,7 @@ Singleton {
     /// and shown as "External" (read-only) in the list.
     IpcHandler {
         target: "autostart"
-        /// Return `<compositor>|<path>|<managedCount>|<externalCount>|<state>` (compositor: niri, umbriel or other)
+        /// Return `<compositor>|<path>|<managedCount>|<externalCount>|<state>` (compositor: niri, umbriel, hyprland, rin or other)
         function status(): string {
             return `${root.isNiri ? CompositorService.compositor : "other"}|${root.startupFilePath}|${root.entries.length}|${root.externalLines.length}|${root.status}`
         }
@@ -586,11 +621,7 @@ Singleton {
             _log("[Autostart] file changed externally, reloading")
             startupFileView.reload()
         }
-        onLoadedChanged: {
-            if (startupFileView.loaded) {
-                root._applyParsed(startupFileView.text())
-            }
-        }
+        onLoaded: root._applyParsed(startupFileView.text())
         onLoadFailed: {
             root.ready = true
             root.status = "missing"

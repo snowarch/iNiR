@@ -13,7 +13,6 @@ import QtMultimedia
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import Quickshell.Hyprland
 
 import qs.modules.shared.livePins
 import qs.modules.shared.background.widgets
@@ -581,18 +580,12 @@ Scope {
 
         // Under a fullscreen window the desktop keeps its last frame and draws nothing (GameMode.desktopRestsOn). It is
         // never unmapped for it: mapped again as the window left, its blur and its widgets came in after the wallpaper.
-        property list<HyprlandWorkspace> workspacesForMonitor: CompositorService.isHyprland ? Hyprland.workspaces.values.filter(workspace => workspace.monitor && workspace.monitor.name == monitor.name) : []
-        property var activeWorkspaceWithFullscreen: workspacesForMonitor.filter(workspace => ((workspace.toplevels.values.filter(window => window.wayland?.fullscreen)[0] != undefined) && workspace.active))[0]
-        readonly property bool covered: CompositorService.isHyprland ? activeWorkspaceWithFullscreen != undefined
-            : GameMode.desktopRestsOn(modelData?.name ?? "")
+        readonly property bool covered: GameMode.desktopRestsOn(modelData?.name ?? "")
         updatesEnabled: GlobalStates.screenLocked || !bgRoot.covered
             || !(Config.options?.background?.hideWhenFullscreen ?? false)
 
-        // Workspaces
-        property HyprlandMonitor monitor: CompositorService.isHyprland ? Hyprland.monitorFor(modelData) : null
-        property list<var> relevantWindows: CompositorService.isHyprland ? HyprlandData.windowList.filter(win => win.monitor == monitor?.id && win.workspace.id >= 0).sort((a, b) => a.workspace.id - b.workspace.id) : []
-        property int firstWorkspaceId: relevantWindows[0]?.workspace.id || 1
-        property int lastWorkspaceId: relevantWindows[relevantWindows.length - 1]?.workspace.id || 10
+        readonly property int firstWorkspaceId: 1
+        readonly property int lastWorkspaceId: 10
         readonly property string screenName: screen?.name ?? ""
         readonly property var backgroundOptions: Config.options?.background ?? {}
         readonly property var parallaxOptions: backgroundOptions.parallax ?? {}
@@ -774,14 +767,7 @@ Scope {
         // When disabled, use direct config path to preserve QML reactive bindings
         // that Aurora glass/blur depends on.
         readonly property bool _multiMonEnabled: WallpaperListener.multiMonitorEnabled
-        readonly property string monitorName: {
-            if (CompositorService.isNiri) {
-                return modelData.name ?? ""
-            } else if (CompositorService.isHyprland && bgRoot.monitor) {
-                return bgRoot.monitor.name ?? ""
-            }
-            return modelData.name ?? ""
-        }
+        readonly property string monitorName: modelData.name ?? ""
         readonly property var wallpaperData: _multiMonEnabled
             ? (WallpaperListener.effectivePerMonitor[monitorName] ?? { path: "" })
             : ({ path: "" })
@@ -1067,11 +1053,7 @@ Scope {
                     if (!currentWs) return false;
                     return NiriService.windows.some(w => w.workspace_id === currentWs.id);
                 }
-                if (CompositorService.isHyprland && monitor && monitor.activeWorkspace) {
-                    const wsId = monitor.activeWorkspace.id;
-                    return relevantWindows.some(w => w.workspace.id === wsId);
-                }
-                return relevantWindows.length > 0;
+                return false;
             } catch (e) { return false; }
         }
 
@@ -1673,7 +1655,7 @@ Scope {
                     bgRoot.effectiveWorkspaceLast :
                     (Math.ceil(bgRoot.lastWorkspaceId / chunkSize) * chunkSize)
                 property int range: Math.max(1, upper - lower)
-                property int currentWorkspaceId: CompositorService.isNiri ? (NiriService.focusedWorkspaceIndex ?? 1) : (bgRoot.monitor?.activeWorkspace?.id ?? 1)
+                property int currentWorkspaceId: CompositorService.isNiri ? (NiriService.focusedWorkspaceIndex ?? 1) : 1
                 property real workspaceProgress: ParallaxMath.normalizedWorkspaceProgress(currentWorkspaceId, lower, upper)
                 property real valueX: ParallaxMath.axisValue(
                     "horizontal",

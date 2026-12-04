@@ -101,27 +101,12 @@ PanelWindow {
     property color onBorderColor: root.useIris ? FamilyStyle.onMedia
         : Appearance.inirEverywhere ? Appearance.inir.colText
         : Appearance.auroraEverywhere ? Appearance.colors.colOnLayer0 : Appearance.colors.colScrim
-    readonly property var windows: useNiri
-        ? (NiriService.windows || [])
-        : [...HyprlandData.windowList].sort((a, b) => {
-            // Sort floating=true windows before others
-            if (a.floating === b.floating) return 0;
-            return a.floating ? -1 : 1;
-        })
-    readonly property var layers: useNiri ? ({}) : HyprlandData.layers
+    readonly property var windows: useNiri ? (NiriService.windows || []) : []
     readonly property real falsePositivePreventionRatio: 0.5
 
-    readonly property var hyprlandMonitor: CompositorService.isHyprland ? null : null // Disabled for Niri
-    readonly property real monitorScale: root.useNiri
-        ? ((NiriService.displayScales && NiriService.displayScales[screen.name] !== undefined)
-            ? NiriService.displayScales[screen.name]
-            : 1)
-        : (hyprlandMonitor ? hyprlandMonitor.scale : 1)
-    readonly property real monitorOffsetX: root.useNiri ? 0 : (hyprlandMonitor ? hyprlandMonitor.x : 0)
-    readonly property real monitorOffsetY: root.useNiri ? 0 : (hyprlandMonitor ? hyprlandMonitor.y : 0)
-    property int activeWorkspaceId: root.useNiri 
-        ? (NiriService.focusedWorkspaceIndex ?? 0)
-        : (hyprlandMonitor && hyprlandMonitor.activeWorkspace ? hyprlandMonitor.activeWorkspace.id : 0)
+    readonly property real monitorScale: root.useNiri && NiriService.displayScales?.[screen.name] !== undefined
+        ? NiriService.displayScales[screen.name]
+        : 1
     property string screenshotPath: `${root.screenshotDir}/image-${screen.name}`
     readonly property var shotWindow: GlobalStates.regionSelectorWholeScreen ? GlobalStates.regionSelectorWindow : null
     property bool screenshotReady: false
@@ -164,43 +149,9 @@ PanelWindow {
             return regions
         }
 
-        return RegionFunctions.filterWindowRegionsByLayers(
-            root.windows.filter(w => w.workspace.id === root.activeWorkspaceId),
-            root.layerRegions
-        ).map(window => {
-            return {
-                at: [window.at[0] - root.monitorOffsetX, window.at[1] - root.monitorOffsetY],
-                size: [window.size[0], window.size[1]],
-                class: window.class,
-                title: window.title,
-            }
-        })
+        return []
     }
-    readonly property list<var> layerRegions: {
-        if (root.useNiri)
-            return [];
-
-        const layersOfThisMonitor = root.layers[root.hyprlandMonitor.name]
-        const topLayers = layersOfThisMonitor?.levels["2"]
-        if (!topLayers) return [];
-        const nonBarTopLayers = topLayers
-            .filter(layer => !(layer.namespace.includes(":bar") || layer.namespace.includes(":verticalBar") || layer.namespace.includes(":dock")))
-            .map(layer => {
-            return {
-                at: [layer.x, layer.y],
-                size: [layer.w, layer.h],
-                namespace: layer.namespace,
-            }
-        })
-        const offsetAdjustedLayers = nonBarTopLayers.map(layer => {
-            return {
-                at: [layer.at[0] - root.monitorOffsetX, layer.at[1] - root.monitorOffsetY],
-                size: layer.size,
-                namespace: layer.namespace,
-            }
-        });
-        return offsetAdjustedLayers;
-    }
+    readonly property list<var> layerRegions: []
 
     property bool isCircleSelection: (root.selectionMode === RegionSelection.SelectionMode.Circle)
     property bool enableWindowRegions: (Config.options?.regionSelector?.targetRegions?.windows ?? true) && !isCircleSelection
@@ -399,8 +350,8 @@ PanelWindow {
         // wf-recorder takes slurp's geometry: logical units in the global layout, not this
         // output's physical pixels (#304: off on a second monitor or at any scale but 1).
         const outputLogical = root.useNiri ? NiriService.outputs?.[root.screen.name]?.logical : null
-        const recordX = Math.round(root.regionX + (outputLogical?.x ?? root.monitorOffsetX))
-        const recordY = Math.round(root.regionY + (outputLogical?.y ?? root.monitorOffsetY))
+        const recordX = Math.round(root.regionX + (outputLogical?.x ?? 0))
+        const recordY = Math.round(root.regionY + (outputLogical?.y ?? 0))
         const slurpRegion = `${recordX},${recordY} ${Math.round(root.regionWidth)}x${Math.round(root.regionHeight)}`
         const screenshotSaveDir = StringUtils.shellSingleQuoteEscape(Directories.screenshotsPath)
         const annotationCommand = `${(Config.options?.regionSelector?.annotation?.useSatty ?? false) ? "satty" : "swappy"} -f -`;

@@ -1,7 +1,7 @@
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 80 — Layer rules (iNiR's surfaces)
 -- ─────────────────────────────────────────────────────────────────────────────
--- Docs: https://wiki.hypr.land/Configuring/Basics/Layer-Rules/
+-- Docs: https://wiki.hypr.land/configuring/core/rules/layer-rules/
 -- `hyprctl layers` lists every surface and its namespace.
 --
 -- iNiR draws its own blur regions (glass set to Blur), so no layer gets a

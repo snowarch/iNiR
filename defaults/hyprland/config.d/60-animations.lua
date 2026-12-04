@@ -1,7 +1,7 @@
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 60 — Animations
 -- ─────────────────────────────────────────────────────────────────────────────
--- Docs: https://wiki.hypr.land/Configuring/Advanced-and-Cool/Animations/
+-- Docs: https://wiki.hypr.land/configuring/core/animations/
 --
 -- Movement uses springs (critically damped: fast, no overshoot), opening and
 -- closing Material's emphasized curves, as iNiR's Niri config does.
@@ -25,5 +25,5 @@ hl.animation({ leaf = "fadeSwitch", enabled = true, speed = 2, bezier = "inirDec
 hl.animation({ leaf = "fadeDim", enabled = true, speed = 2, bezier = "inirDecel" })
 hl.animation({ leaf = "border", enabled = true, speed = 2, bezier = "inirDecel" })
 hl.animation({ leaf = "layers", enabled = true, speed = 2.2, bezier = "inirDecel", style = "fade" })
-hl.animation({ leaf = "workspaces", enabled = true, speed = 3, spring = "inirSwitch", style = "slidevert" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 3, spring = "inirSwitch", style = "slide" })
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 2.5, bezier = "inirDecel", style = "slidefadevert 20%" })

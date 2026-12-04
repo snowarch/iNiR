@@ -7,7 +7,6 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 
 Scope {
     id: screenCorners
@@ -264,25 +263,8 @@ Scope {
         Scope {
             id: monitorScope
             required property var modelData
-            property HyprlandMonitor monitor: CompositorService.isHyprland ? Hyprland.monitorFor(modelData) : null
-
-            // Hide when fullscreen
-            property list<HyprlandWorkspace> workspacesForMonitor: CompositorService.isHyprland
-                ? Hyprland.workspaces.values.filter(workspace => workspace.monitor && workspace.monitor.name == monitor.name)
-                : []
-            property var activeWorkspaceWithFullscreen: workspacesForMonitor.filter(workspace => ((workspace.toplevels.values.filter(window => window.wayland?.fullscreen)[0] != undefined) && workspace.active))[0]
-            property bool fullscreen: {
-                if (CompositorService.isHyprland) {
-                    return activeWorkspaceWithFullscreen != undefined;
-                }
-                // Corners only stop being painted; they never unmap a surface
-                // or change the exclusive zone, so they can safely follow
-                // automatic fullscreen detection.
-                if (CompositorService.isNiri)
-                    return !NiriService.inOverview
-                        && GameMode.hasFullscreenOnOutput(modelData?.name ?? "")
-                return false;
-            }
+            readonly property bool fullscreen: CompositorService.isNiri && !NiriService.inOverview
+                && GameMode.hasFullscreenOnOutput(modelData?.name ?? "")
 
             CornerPanelWindow {
                 screen: modelData

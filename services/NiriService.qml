@@ -352,6 +352,10 @@ Singleton {
         onLoadFailed: root._hyprLayoutNames = ({})
     }
 
+    function readHyprlandBinds(answer): bool {
+        return root._hyprSend("j/binds", answer)
+    }
+
     function _hyprSend(text: string, answer): bool {
         if (!root.hyprland || !eventStreamSocket.isConnected || text.length === 0)
             return false
@@ -1475,6 +1479,24 @@ Singleton {
                             }
                         }
                     })
+    }
+
+    function setCursorZoom(factor: real): bool {
+        if (!root.hyprland)
+            return false
+        root._hyprChecked(HyprlandModel.cursorZoom(factor))
+        return true
+    }
+
+    function reloadCompositorConfig(): bool {
+        if (root.hyprland) {
+            root._hyprChecked("reload")
+            return true
+        }
+        if (!CompositorService.niriNative)
+            return false
+        Quickshell.execDetached(["niri", "msg", "action", "load-config-file"])
+        return true
     }
 
     // ========== WORKSPACE NAVIGATION ==========

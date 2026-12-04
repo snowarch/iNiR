@@ -2,7 +2,6 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 
 import qs.modules.common
 import qs.modules.common.functions
@@ -83,12 +82,7 @@ Singleton {
 
     // Get focused monitor name from compositor
     function getFocusedMonitor(): string {
-        if (CompositorService.isNiri) {
-            return NiriService.currentOutput ?? ""
-        } else if (CompositorService.isHyprland) {
-            return Hyprland.focusedMonitor?.name ?? ""
-        }
-        return ""
+        return CompositorService.isNiri ? NiriService.currentOutput : ""
     }
 
     // Refresh the effective per-monitor map
@@ -149,16 +143,7 @@ Singleton {
 
     // Get monitor name for a screen (compositor-agnostic)
     function getMonitorName(screen: ShellScreen): string {
-        if (!screen) return ""
-
-        if (CompositorService.isNiri) {
-            return screen.name ?? ""
-        } else if (CompositorService.isHyprland) {
-            const monitor = Hyprland.monitorFor(screen)
-            return monitor?.name ?? screen.name ?? ""
-        }
-
-        return screen.name ?? ""
+        return screen?.name ?? ""
     }
 
     Component.onCompleted: {

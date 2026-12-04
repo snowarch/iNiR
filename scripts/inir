@@ -2247,7 +2247,8 @@ is_inir_service_enabled() {
     # systemd knows: without this, a call while the shell is down starts one the service doesn't own
     local wanted_by
     wanted_by=" $(systemctl --user show -p WantedBy --value inir.service 2>/dev/null) "
-    [[ "$wanted_by" == *" niri.service "* || "$wanted_by" == *" umbriel.service "* || "$wanted_by" == *" rin-session.target "* ]]
+    [[ "$wanted_by" == *" niri.service "* || "$wanted_by" == *" umbriel.service "* || "$wanted_by" == *" rin-session.target "* \
+        || "$wanted_by" == *" hyprland-session.target "* ]]
 }
 
 detect_compositor_service() {
@@ -3006,22 +3007,23 @@ run_compositor_command() {
     case "$action" in
         status|"")
             resolve_config_dir
-            local running unit name state wired
+            local running unit name bin state wired
             running="$(compositor_name)"
-            printf 'Running now: %s\n' "${running:-none iNiR drives (start Niri or Umbriel)}"
+            printf 'Running now: %s\n' "${running:-none iNiR drives (start Niri, Umbriel or Hyprland)}"
             case "$(compositor_choice)" in
                 niri) echo "Your pick: Niri alone; Umbriel is left as it is ('inir compositor add umbriel' changes it)" ;;
                 umbriel|both) echo "Your pick: Niri and Umbriel" ;;
                 *) echo "Your pick: none yet; iNiR sets itself up on Umbriel the first time you log into it" ;;
             esac
-            for name in niri umbriel; do
-                unit="$name.service"
-                if ! command -v "$name" >/dev/null 2>&1; then
+            for name in niri umbriel hyprland; do
+                unit="$name.service" bin="$name"
+                [[ "$name" == hyprland ]] && unit="hyprland-session.target" bin="Hyprland"
+                if ! command -v "$bin" >/dev/null 2>&1; then
                     state="not installed"
-                elif ! "$name" --version >/dev/null 2>&1; then
+                elif ! "$bin" --version >/dev/null 2>&1; then
                     state="installed but broken (reinstall the package)"
                 else
-                    state="installed, $("$name" --version 2>/dev/null | head -1)"
+                    state="installed, $("$bin" --version 2>/dev/null | head -1 | sed 's/ built from .*//')"
                 fi
                 wired="no"
                 [[ -e "$systemd_user_dir/$unit.wants/inir.service" || -L "$systemd_user_dir/$unit.wants/inir.service" ]] && wired="yes"
@@ -3034,15 +3036,38 @@ run_compositor_command() {
                 none) command -v umbriel >/dev/null 2>&1 && compositor_umbriel_wanted \
                     && echo "Umbriel config: none yet; iNiR's goes in at your first Umbriel login" ;;
             esac
+            if [[ -f "$(compositor_hyprland_off_file)" ]]; then
+                command -v Hyprland >/dev/null 2>&1 && echo "Hyprland config: left as it is ('inir compositor add hyprland' changes it)"
+            else
+                case "$(compositor_hyprland_config_state)" in
+                    inir) echo "Hyprland config: iNiR's, in ~/.config/hypr" ;;
+                    old) echo "Hyprland config: the one Hyprland generated: replaced at your next Hyprland login, or now with 'inir compositor add hyprland'" ;;
+                    foreign) command -v Hyprland >/dev/null 2>&1 \
+                        && echo "Hyprland config: your own, kept; 'inir compositor add hyprland' moves it aside and puts iNiR's in" ;;
+                    none) command -v Hyprland >/dev/null 2>&1 \
+                        && echo "Hyprland config: none yet; iNiR's goes in at your first Hyprland login" ;;
+                esac
+            fi
             ;;
         sync)
-            # Niri's keys and keyboard to Umbriel again, after changing them in Niri.
-            if [[ "$(compositor_umbriel_config_state)" != inir ]]; then
-                echo "Umbriel does not run iNiR's config here: run 'inir compositor add umbriel' first." >&2
+            local synced=0
+            if [[ "$(compositor_umbriel_config_state)" == inir ]] && compositor_umbriel_wanted; then
+                compositor_sync_umbriel_from_niri || { echo "ERROR: could not read your Niri config (needs inir-accel and jq)" >&2; return 1; }
+                echo "Your Niri keys and keyboard layout are on Umbriel (config.d/60-from-niri.toml); Umbriel reloads it by itself."
+                synced=1
+            fi
+            if [[ "$(compositor_hyprland_config_state)" == inir ]] && compositor_hyprland_wanted; then
+                local hypr_from="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/config.d/60-from-niri.lua" hypr_new=""
+                [[ -f "$hypr_from" ]] || hypr_new=1
+                compositor_sync_hyprland_from_niri || { echo "ERROR: could not read your Niri config (needs inir-accel and jq)" >&2; return 1; }
+                [[ -n "$hypr_new" && -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && hyprctl reload >/dev/null 2>&1
+                echo "Your Niri keys and keyboard layout are on Hyprland (config.d/60-from-niri.lua); Hyprland reloads it by itself."
+                synced=1
+            fi
+            if (( ! synced )); then
+                echo "Neither Umbriel nor Hyprland runs iNiR's config here: run 'inir compositor add umbriel' or 'inir compositor add hyprland' first." >&2
                 return 1
             fi
-            compositor_sync_umbriel_from_niri || { echo "ERROR: could not read your Niri config (needs inir-accel and jq)" >&2; return 1; }
-            echo "Your Niri keys and keyboard layout are on Umbriel (config.d/60-from-niri.toml); Umbriel reloads it by itself."
             ;;
         add)
             local which="${1:-}"
@@ -3066,6 +3091,31 @@ run_compositor_command() {
                     [[ "$COMPOSITOR_CONFIG_RESULT" != foreign ]] && compositor_sync_umbriel_from_niri \
                         && echo "Your Niri keys and keyboard layout are on Umbriel too (config.d/60-from-niri.toml)"
                     ;;
+                hyprland)
+                    if ! command -v Hyprland >/dev/null 2>&1; then
+                        echo "Hyprland is not installed: install it (0.55 or newer) from your distribution, then run this again." >&2
+                        return 1
+                    fi
+                    rm -f "$(compositor_hyprland_off_file)"
+                    resolve_config_dir
+                    if ! compositor_install_hyprland_config "$config_dir/defaults/hyprland" "" take; then
+                        echo "ERROR: could not write ~/.config/hypr" >&2
+                        return 1
+                    fi
+                    case "$COMPOSITOR_CONFIG_RESULT" in
+                        installed) echo "Hyprland config installed in ~/.config/hypr" ;;
+                        replaced) echo "Hyprland config installed; yours is in ${COMPOSITOR_CONFIG_BACKUP/#$HOME/\~}" ;;
+                        updated) echo "Hyprland config refreshed in ~/.config/hypr" ;;
+                        current) echo "Hyprland config already current" ;;
+                    esac
+                    local hypr_old="${COMPOSITOR_CONFIG_BACKUP%/hyprland.lua.inir-old-*}/config.d.inir-old-${COMPOSITOR_CONFIG_BACKUP##*.inir-old-}"
+                    [[ -n "$COMPOSITOR_CONFIG_BACKUP" && -d "$hypr_old" ]] && echo "Your config.d is in ${hypr_old/#$HOME/\~}"
+                    [[ -n "$COMPOSITOR_CONFIG_KEPT" ]] && echo "Kept your changes in: $COMPOSITOR_CONFIG_KEPT"
+                    bash "$config_dir/scripts/colors/modules/17-hyprland.sh" >/dev/null 2>&1 || true
+                    compositor_sync_hyprland_from_niri \
+                        && echo "Your Niri keys and keyboard layout are on Hyprland too (config.d/60-from-niri.lua)"
+                    [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && hyprctl reload >/dev/null 2>&1
+                    ;;
                 niri)
                     if ! command -v niri >/dev/null 2>&1; then
                         echo "Niri is not installed: './setup install' installs it with iNiR." >&2
@@ -3074,18 +3124,28 @@ run_compositor_command() {
                     [[ "$(compositor_choice)" == umbriel ]] && compositor_set_choice both
                     ;;
                 *)
-                    echo "Usage: inir compositor add <niri|umbriel>" >&2
+                    echo "Usage: inir compositor add <niri|umbriel|hyprland>" >&2
                     return 2
                     ;;
             esac
             if command -v systemctl >/dev/null 2>&1 && ! is_using_runit_supervisor; then
                 enable_inir_service || return 1
             fi
-            echo "Log out and pick ${which^} at the login screen."
+            [[ "$which" == "$(compositor_name)" ]] || echo "Log out and pick ${which^} at the login screen."
             ;;
         remove)
+            if [[ "${1:-}" == hyprland ]]; then
+                local off; off="$(compositor_hyprland_off_file)"
+                mkdir -p "$(dirname "$off")" && printf 'off\n' > "$off" || return 1
+                rm -f "$systemd_user_dir/hyprland-session.target.wants/inir.service"
+                command -v systemctl >/dev/null 2>&1 && systemctl --user daemon-reload >/dev/null 2>&1
+                echo "iNiR no longer starts on Hyprland or writes its config ('inir compositor add hyprland' brings it back)."
+                [[ "$(compositor_hyprland_config_state)" == inir ]] \
+                    && echo "iNiR's Hyprland config is still in ~/.config/hypr; an earlier one of yours is beside it as hyprland.lua.inir-old-*, if there was one."
+                return 0
+            fi
             if [[ "${1:-}" != umbriel ]]; then
-                echo "Usage: inir compositor remove umbriel (Niri is where iNiR always runs)" >&2
+                echo "Usage: inir compositor remove <umbriel|hyprland> (Niri is where iNiR always runs)" >&2
                 return 2
             fi
             # Umbriel left as it is: the shell no longer starts there, iNiR stops writing its config. Files stay.
@@ -3097,10 +3157,10 @@ run_compositor_command() {
                 && echo "iNiR's Umbriel config is still in ~/.config/umbriel; delete it to get Umbriel's own back."
             ;;
         -h|--help|help)
-            echo "Usage: inir compositor [status|add <niri|umbriel>|remove umbriel|sync]"
+            echo "Usage: inir compositor [status|add <niri|umbriel|hyprland>|remove <umbriel|hyprland>|sync]"
             ;;
         *)
-            echo "Usage: inir compositor [status|add <niri|umbriel>|remove umbriel|sync]" >&2
+            echo "Usage: inir compositor [status|add <niri|umbriel|hyprland>|remove <umbriel|hyprland>|sync]" >&2
             return 2
             ;;
     esac
@@ -3144,8 +3204,8 @@ enable_inir_service() {
     targets="$(detect_compositor_service 2>/dev/null)" || true
 
     if [[ -z "$targets" ]]; then
-        echo "ERROR: neither niri.service nor umbriel.service is available." >&2
-        echo "       Install Niri or Umbriel as a managed session, then re-run 'inir service enable'." >&2
+        echo "ERROR: no compositor iNiR runs on is installed (Niri, Umbriel, Rin or Hyprland)." >&2
+        echo "       Install one as a managed session, then re-run 'inir service enable'." >&2
         return 1
     fi
 

@@ -1,20 +1,27 @@
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 70 — Key bindings
 -- ─────────────────────────────────────────────────────────────────────────────
--- Docs: https://wiki.hypr.land/Configuring/Basics/Binds/
+-- Docs: https://wiki.hypr.land/configuring/core/binds/
+--       https://wiki.hypr.land/configuring/core/dispatchers/
 --
--- The same keys as iNiR's Niri config, mapped to Hyprland's dispatchers.
--- iNiR's own actions go through `inir <target> <function>`; `inir --help`
--- lists them. Rebind or remove a key in 90-user-extra.lua:
+-- iNiR's shell keys are the same as on Niri; window keys follow the layout of
+-- the workspace in front (see 20-layout.lua). iNiR's own actions go through
+-- `inir <target> <function>`; `inir --help` lists them. Rebind or remove a key
+-- in 90-user-extra.lua:
 --   hl.unbind("SUPER + T")
 --   hl.bind("SUPER + T", hl.dsp.exec_cmd("kitty"), { description = "Apps: Terminal" })
 -- iNiR's cheatsheet (Mod+/) shows each bind by its description,
 -- "Section: what it does".
 --
--- Hyprland-only keys iNiR adds: Mod+P pins a floating window, Mod+Shift+Tab
--- cycles the workspace layout (scrolling, master, dwindle, monocle), Mod+`
--- shows the scratchpad and Mod+Shift+` sends a window there. Keys that move
--- or resize columns also send `custom>>inir layout` so the shell redraws them.
+-- What the layout keys do:
+--   Mod+R      dwindle: turn the split   master: move the main window round
+--              scrolling: next column width
+--   Mod+C      dwindle: swap the split   master: swap with the main window
+--              scrolling: centre the column
+--   Mod+- / =  shrink or grow the split, main window or column
+--   Mod+[ / ]  scrolling: take in or push out a window
+--              master and monocle: previous or next window
+--   Mod+Shift+Tab  next layout for this workspace
 -- ─────────────────────────────────────────────────────────────────────────────
 
 local mod = "SUPER"
@@ -27,11 +34,35 @@ local function inir(args)
     return hl.dsp.exec_cmd("inir " .. args)
 end
 
+local function layout()
+    local workspace = hl.get_active_workspace()
+    return workspace and workspace.tiled_layout or ""
+end
+
 local function laid(dispatcher)
+    hl.dispatch(dispatcher)
+    hl.dispatch(hl.dsp.event("inir layout"))
+end
+
+local function per_layout(messages)
     return function()
-        hl.dispatch(dispatcher)
-        hl.dispatch(hl.dsp.event("inir layout"))
+        local message = messages[layout()]
+        if type(message) == "string" then laid(hl.dsp.layout(message))
+        elseif message then laid(message) end
     end
+end
+
+local function sideways(direction)
+    return per_layout({
+        scrolling = "swapcol " .. direction:sub(1, 1),
+        dwindle = hl.dsp.window.move({ direction = direction }),
+        master = hl.dsp.window.move({ direction = direction }),
+        monocle = hl.dsp.layout(direction == "left" and "cycleprev" or "cyclenext"),
+    })
+end
+
+local function upright(direction)
+    return function() laid(hl.dsp.window.move({ direction = direction })) end
 end
 
 local section = "Other"
@@ -91,13 +122,14 @@ bind("Mod + P", hl.dsp.window.pin(), "Pin window on every workspace")
 bind("Mod + mouse:272", hl.dsp.window.drag(), "Move window", { mouse = true })
 bind("Mod + mouse:273", hl.dsp.window.resize(), "Resize window", { mouse = true })
 
-section = "Column width"
-bind("Mod + R", laid(hl.dsp.layout("colresize +conf")), "Cycle column width")
-bind("Mod + C", hl.dsp.layout("center"), "Center column")
-bind("Mod + minus", laid(hl.dsp.layout("colresize -0.1")), "Shrink column 10%", { repeating = true })
-bind("Mod + equal", laid(hl.dsp.layout("colresize +0.1")), "Grow column 10%", { repeating = true })
-bind("Mod + bracketleft", laid(hl.dsp.layout("consume_or_expel prev")), "Consume/expel left")
-bind("Mod + bracketright", laid(hl.dsp.layout("consume_or_expel next")), "Consume/expel right")
+section = "Layout"
+bind("Mod + R", per_layout({ dwindle = "togglesplit", master = "orientationnext", scrolling = "colresize +conf" }), "Turn the split, next column width")
+bind("Mod + C", per_layout({ dwindle = "swapsplit", master = "swapwithmaster", scrolling = "center" }), "Swap the split or main window, centre the column")
+bind("Mod + minus", per_layout({ dwindle = "splitratio -0.1", master = "mfact -0.05", scrolling = "colresize -0.1" }), "Shrink", { repeating = true })
+bind("Mod + equal", per_layout({ dwindle = "splitratio +0.1", master = "mfact +0.05", scrolling = "colresize +0.1" }), "Grow", { repeating = true })
+bind("Mod + bracketleft", per_layout({ scrolling = "consume_or_expel prev", master = "cycleprev", monocle = "cycleprev" }), "Take in or push out left, previous window")
+bind("Mod + bracketright", per_layout({ scrolling = "consume_or_expel next", master = "cyclenext", monocle = "cyclenext" }), "Take in or push out right, next window")
+bind("Mod + SHIFT + Tab", inir("tiling cycle"), "Next layout for this workspace")
 
 section = "Focus"
 bind("Mod + Left", hl.dsp.focus({ direction = "left" }), "Focus left")
@@ -110,14 +142,14 @@ bind("Mod + K", hl.dsp.focus({ direction = "up" }), "Focus up")
 bind("Mod + J", hl.dsp.focus({ direction = "down" }), "Focus down")
 
 section = "Move"
-bind("Mod + SHIFT + Left", laid(hl.dsp.layout("swapcol l")), "Move left")
-bind("Mod + SHIFT + Right", laid(hl.dsp.layout("swapcol r")), "Move right")
-bind("Mod + SHIFT + H", laid(hl.dsp.layout("swapcol l")), "Move left")
-bind("Mod + SHIFT + L", laid(hl.dsp.layout("swapcol r")), "Move right")
-bind("Mod + SHIFT + Up", laid(hl.dsp.window.move({ direction = "up" })), "Move up")
-bind("Mod + SHIFT + Down", laid(hl.dsp.window.move({ direction = "down" })), "Move down")
-bind("Mod + SHIFT + K", laid(hl.dsp.window.move({ direction = "up" })), "Move up")
-bind("Mod + SHIFT + J", laid(hl.dsp.window.move({ direction = "down" })), "Move down")
+bind("Mod + SHIFT + Left", sideways("left"), "Move left")
+bind("Mod + SHIFT + Right", sideways("right"), "Move right")
+bind("Mod + SHIFT + H", sideways("left"), "Move left")
+bind("Mod + SHIFT + L", sideways("right"), "Move right")
+bind("Mod + SHIFT + Up", upright("up"), "Move up")
+bind("Mod + SHIFT + Down", upright("down"), "Move down")
+bind("Mod + SHIFT + K", upright("up"), "Move up")
+bind("Mod + SHIFT + J", upright("down"), "Move down")
 
 section = "Monitors"
 bind("Mod + CTRL + Left", hl.dsp.focus({ monitor = "l" }), "Focus monitor left")
@@ -144,7 +176,6 @@ bind("Mod + CTRL + mouse_down", hl.dsp.window.move({ workspace = "r+1" }), "Move
 bind("Mod + CTRL + mouse_up", hl.dsp.window.move({ workspace = "r-1" }), "Move to previous workspace")
 bind("Mod + mouse_right", hl.dsp.focus({ direction = "right" }), "Focus right")
 bind("Mod + mouse_left", hl.dsp.focus({ direction = "left" }), "Focus left")
-bind("Mod + SHIFT + Tab", inir("tiling cycle"), "Next workspace layout")
 bind("Mod + grave", hl.dsp.workspace.toggle_special("scratchpad"), "Show the scratchpad")
 bind("Mod + SHIFT + grave", hl.dsp.window.move({ workspace = "special:scratchpad", follow = false }), "Send window to the scratchpad")
 

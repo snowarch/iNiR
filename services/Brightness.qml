@@ -9,7 +9,6 @@ import qs.modules.common.functions
 import qs.services
 import Quickshell
 import Quickshell.Io
-import Quickshell.Hyprland
 import Quickshell.Wayland
 import QtQuick
 import "brightnessPolicy.js" as BrightnessPolicy
@@ -238,7 +237,7 @@ Singleton {
     }
 
     function _focusedMonitor(): var {
-        const focusedName = CompositorService.isNiri ? NiriService.currentOutput : Hyprland.focusedMonitor?.name;
+        const focusedName = NiriService.currentOutput;
         return monitors.find(m => focusedName === m.screen?.name) ?? null;
     }
 
@@ -690,23 +689,7 @@ Singleton {
             property string screenshotPath: `${root.screenshotDir}/screenshot-${screenName}.png`
             readonly property bool antiFlashbangActive: (Config.options?.light?.antiFlashbang?.enable ?? false) && Appearance.m3colors.darkmode
             Connections {
-                enabled: (Config.options?.light?.antiFlashbang?.enable ?? false) && Appearance.m3colors.darkmode && CompositorService.isHyprland
-                target: CompositorService.isHyprland ? Hyprland : null
-                function onRawEvent(event) {
-                    if (["activewindowv2", "windowtitlev2"].includes(event.name)) {
-                        screenshotTimer.interval = root.contentSwitchDelay;
-                        screenshotTimer.restart();
-                    } else if (["workspacev2"].includes(event.name)) {
-                        screenshotTimer.interval = root.workspaceAnimationDelay;
-                        screenshotTimer.restart();
-                    }
-                }
-            }
-
-            // Niri support for anti-flashbang
-            Connections {
-                enabled: (Config.options?.light?.antiFlashbang?.enable ?? false) && Appearance.m3colors.darkmode && CompositorService.isNiri
-                target: CompositorService.isNiri ? NiriService : null
+                target: screenScope.antiFlashbangActive && CompositorService.isNiri ? NiriService : null
                 function onActiveWindowChanged() {
                     screenshotTimer.interval = root.contentSwitchDelay;
                     screenshotTimer.restart();
@@ -719,7 +702,6 @@ Singleton {
 
             Timer {
                 id: screenshotTimer
-                interval: 700 // This is what I have for a Hyprland ws anim
                 onTriggered: {
                     if (sampler.item) {
                         sampler.item.sample();
@@ -810,23 +792,6 @@ Singleton {
         /// Turn the outputs back on after sleep, each at its last level
         function restoreAfterWake(): void {
             root.restoreAfterWake();
-        }
-    }
-
-    Loader {
-        active: CompositorService.isHyprland
-        sourceComponent: Item {
-            GlobalShortcut {
-                name: "brightnessIncrease"
-                description: "Increase brightness"
-                onPressed: root.increaseBrightness()
-            }
-
-            GlobalShortcut {
-                name: "brightnessDecrease"
-                description: "Decrease brightness"
-                onPressed: root.decreaseBrightness()
-            }
         }
     }
 }

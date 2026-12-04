@@ -1,7 +1,12 @@
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 10 — Input, touchpad, mouse, cursor, gestures
 -- ─────────────────────────────────────────────────────────────────────────────
--- Docs: https://wiki.hypr.land/Configuring/Basics/Variables/#input
+-- Docs: https://wiki.hypr.land/configuring/core/config-options/#input
+--       https://wiki.hypr.land/configuring/core/binds/keyboard-layouts/
+--       https://wiki.hypr.land/configuring/core/binds/gestures/
+--
+-- Your keyboard layout comes from Niri when iNiR finds it there
+-- (60-from-niri.lua) and from Settings, Keyboard; set it here otherwise.
 -- ─────────────────────────────────────────────────────────────────────────────
 
 hl.config({
@@ -24,6 +29,5 @@ hl.config({
 hl.env("XCURSOR_THEME", "capitaine-cursors-light")
 hl.env("XCURSOR_SIZE", "24")
 
--- Three fingers sideways scroll the strip of windows, up and down change workspace.
-hl.gesture({ fingers = 3, direction = "horizontal", action = "scroll_move" })
-hl.gesture({ fingers = 3, direction = "vertical", action = "workspace" })
+-- Three fingers sideways change workspace, as workspaces slide sideways.
+hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })

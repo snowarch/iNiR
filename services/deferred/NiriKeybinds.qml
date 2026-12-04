@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Io
 import qs
 import qs.services
+import "../HyprlandModel.js" as HyprlandModel
 import "../UmbrielModel.js" as UmbrielModel
 import "../UmbrielToml.js" as Toml
 
@@ -30,7 +31,7 @@ Singleton {
 
     // ── Legacy cheatsheet model (inir-accel niri-keybinds) ────────────────
     property var keybinds: ({
-        children: defaultKeybinds
+        children: root.hyprland ? [] : defaultKeybinds
     })
 
     property bool loaded: false
@@ -58,10 +59,29 @@ Singleton {
     readonly property bool umbriel: CompositorService.isUmbriel
     readonly property string umbrielConfigDir: Quickshell.env("HOME") + "/.config/umbriel/config.d"
     readonly property bool rin: CompositorService.isRin
+    readonly property bool hyprland: CompositorService.isHyprland
+    property bool _readingHyprlandBinds: false
     // Keys that live in TOML files, Settings' own loading last: written through CompositorConfig.bind.
     readonly property bool tomlBinds: root.umbriel || root.rin
 
     function reload(): void {
+        if (root.hyprland) {
+            if (root._readingHyprlandBinds)
+                return
+            root._readingHyprlandBinds = NiriService.readHyprlandBinds(text => {
+                root._readingHyprlandBinds = false
+                try {
+                    const binds = JSON.parse(text)
+                    if (!Array.isArray(binds))
+                        return
+                    root.keybinds = { children: HyprlandModel.bindsFrom(binds) }
+                    root.loaded = true
+                } catch (e) {
+                    console.warn("[NiriKeybinds] Could not read Hyprland binds:", e)
+                }
+            })
+            return
+        }
         if (root.rin) {
             CompositorConfig.readRinBinds()
             if (CompositorConfig.rinBindsRead) root._readRinBinds()
@@ -130,9 +150,17 @@ Singleton {
     // opens), and on a save to the two files people edit.
     Connections {
         target: GlobalStates
-        enabled: root.rin
+        enabled: root.rin || root.hyprland
         function onCheatsheetOpenChanged() {
-            if (GlobalStates.cheatsheetOpen) CompositorConfig.readRinBinds()
+            if (!GlobalStates.cheatsheetOpen) return
+            if (root.hyprland) root.reload()
+            else CompositorConfig.readRinBinds()
+        }
+    }
+    Connections {
+        target: root.hyprland ? NiriService : null
+        function onActionReadyChanged() {
+            if (NiriService.actionReady && !root.loaded) root.reload()
         }
     }
     FileView {

@@ -210,14 +210,14 @@
   {
    "name": "autostart",
    "family": "shared",
-   "description": "Login autostart manager. On Rin each entry is a desktop file in `~/.config/autostart`; on Niri: Reads and writes the managed section of `~/.config/niri/config.d/50-startup.kdl` (delimited by `// >>> inir-managed-autostart >>>` / `// <<< inir-managed-autostart <<<`). Base iNiR lines and any hand-written `spawn-at-startup` lines outside the markers are preserved verbatim; toggling an entry comments the line out instead of deleting it. Safe no-op on non-Niri compositors (the page shows a guard instead).",
+   "description": "Login autostart manager. On Rin each entry is a desktop file in `~/.config/autostart`; on Umbriel and Hyprland the managed section sits in their `config.d/50-startup` file; on Niri: Reads and writes the managed section of `~/.config/niri/config.d/50-startup.kdl` (delimited by `// >>> inir-managed-autostart >>>` / `// <<< inir-managed-autostart <<<`). Base iNiR lines and any hand-written `spawn-at-startup` lines outside the markers are preserved verbatim; toggling an entry comments the line out instead of deleting it. Safe no-op on non-Niri compositors (the page shows a guard instead).",
    "notes": "The Settings UI (ii: AutostartConfig, waffle: WAutostartPage) is the primary interface; these IPC calls exist\nfor scripts/keybinds. Apps the user already launches via hand-written lines outside the markers are detected\nand shown as \"External\" (read-only) in the list.",
    "example": "",
    "functions": [
     {
      "name": "status",
      "args": [],
-     "description": "Return `<compositor>|<path>|<managedCount>|<externalCount>|<state>` (compositor: niri, umbriel or other)",
+     "description": "Return `<compositor>|<path>|<managedCount>|<externalCount>|<state>` (compositor: niri, umbriel, hyprland, rin or other)",
      "values": []
     },
     {

@@ -32,10 +32,10 @@ IpcHandler {
 
 | Service | Purpose | IPC |
 |---|---|---|
-| `NiriService` | Niri socket: outputs, workspaces, windows, layouts | `keyboard` |
-| `NiriKeybinds` | Niri keybinds, parsed by `inir-accel niri-keybinds` | |
-| `CompositorService` | Picks Niri or Hyprland from the socket environment | |
-| `HyprlandData`, `HyprlandKeybinds`, `HyprlandXkb` | Legacy Hyprland paths, not maintained | |
+| `NiriService` | Shared output, workspace, window and layout model for Niri, Umbriel, Rin and Hyprland | `keyboard` |
+| `NiriKeybinds` | Reads Niri, Umbriel and Rin keybinds; lists Hyprland’s live keybinds from `j/binds` without editing Lua | |
+| `CompositorService` | Selects the compositor backend from the socket environment | |
+| `CompositorConfig` | What Settings reads and changes in the compositor: screens, layout, windows, input; Hyprland's through `CompositorHyprland` (`config.d/95-settings.lua`, `hyprctl reload`) | |
 | `ShellLayoutController` | Where the active family keeps its bar, dock and sidebars, and the room they take; each family answers through its `layout` part | |
 | `ShellEditSession` | Edit mode for moving shell pieces to the edges | `shellLayout` |
 | `MinimizedWindows` | Minimised windows, moved to a separate workspace | `minimize` |
@@ -114,7 +114,7 @@ IpcHandler {
 
 | Service | Purpose | IPC |
 |---|---|---|
-| `Autostart` | The managed section of `config.d/50-startup.kdl` | `autostart` |
+| `Autostart` | The managed section of `config.d/50-startup` (Niri, Umbriel, Hyprland), or `~/.config/autostart` on Rin | `autostart` |
 | `TrayService` | System tray, with workarounds for Vesktop and Steam | |
 | `ConflictKiller` | Stops conflicting tray and notification daemons at startup | |
 | `Hyprsunset` | Night light through wlsunset (Niri) or hyprsunset | |

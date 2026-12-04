@@ -406,7 +406,7 @@ Singleton {
     }
 
     Connections {
-        target: CompositorService.isHyprland || CompositorService.isNiri ? HyprlandXkb : null
+        target: CompositorService.isNiri ? HyprlandXkb : null
         function onCurrentLayoutNameChanged() {
             if (!root.currentLayoutName.length)
                 return;

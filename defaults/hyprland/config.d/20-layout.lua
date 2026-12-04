@@ -1,27 +1,38 @@
 -- ─────────────────────────────────────────────────────────────────────────────
--- 20 — Layout, gaps, rounding, shadows, blur
+-- 20 — Layouts, gaps, rounding, shadows, blur
 -- ─────────────────────────────────────────────────────────────────────────────
--- Docs: https://wiki.hypr.land/Configuring/Layouts/Scrolling-Layout/
+-- Docs: https://wiki.hypr.land/configuring/layouts/
 --
--- Scrolling is the layout iNiR is made for: windows sit side by side in columns
--- on a strip that scrolls. dwindle and master work too (per workspace:
--- hl.workspace_rule({ workspace = "3", layout = "dwindle" })).
+-- dwindle  each new window splits the focused one in two (Hyprland's own)
+-- master   one main window, the rest stacked beside it
+-- scrolling columns on a strip that scrolls sideways
+-- monocle  one window fills the screen, the others wait behind it
+--
+-- Pick one in Settings, Windows, or for one workspace in 90-user-extra.lua:
+--   hl.workspace_rule({ workspace = "3", layout = "scrolling" })
+-- Mod+Shift+Tab cycles the workspace in front through them.
 -- ─────────────────────────────────────────────────────────────────────────────
 
 hl.config({
     general = {
-        layout = "scrolling",
+        layout = "dwindle",
         gaps_in = 12,
         gaps_out = 25,
         border_size = 0,
         resize_on_border = true,
+    },
+    dwindle = {
+        preserve_split = true,
+    },
+    master = {
+        new_status = "master",
+        mfact = 0.55,
     },
     scrolling = {
         column_width = 0.5,
         explicit_column_widths = "0.333, 0.5, 0.667, 1.0",
         fullscreen_on_one_column = false,
         focus_fit_method = 1,
-        wrap_swapcol = false,
     },
     decoration = {
         rounding = 16,
@@ -46,6 +57,7 @@ hl.config({
     },
     misc = {
         disable_hyprland_logo = true,
+        disable_splash_rendering = true,
         force_default_wallpaper = 0,
         focus_on_activate = true,
     },

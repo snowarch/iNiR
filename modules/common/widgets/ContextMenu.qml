@@ -31,22 +31,11 @@ Loader {
     property real revealDistance: -1
     property int enterDuration: Appearance.animation.elementMoveEnter.duration
     property int exitDuration: Appearance.animation.elementMoveExit.duration
-    signal focusCleared()
-
     property real visualMargin: 8
     property bool popupAbove: true  // true = popup appears above anchor, false = below
     property int popupSide: 0  // For horizontal popup: Edges.Left or Edges.Right, 0 = vertical
     property real ambientShadowWidth: 1
     readonly property bool hasIcons: model.some(item => item.iconName !== undefined && item.iconName !== "")
-
-    onFocusCleared: {
-        if (!root.closeOnFocusLost) return;
-        root.close()
-    }
-
-    function grabFocus(): void {
-        if (item) item.grabFocus();
-    }
 
     function close(): void {
         if (item) item.close();
@@ -151,13 +140,6 @@ Loader {
                 : (root.popupAbove ? Edges.Top : Edges.Bottom)
         }
 
-        CompositorFocusGrab {
-            id: focusGrab
-            active: root.closeOnFocusLost && CompositorService.isHyprland
-            windows: [popupWindow]
-            onCleared: root.focusCleared();
-        }
-
         Timer {
             id: closeTimer
             interval: root.closeOnHoverLostDelay
@@ -177,10 +159,6 @@ Loader {
                 realContent.shown = false;
                 closeAnim.start();
             }
-        }
-
-        function grabFocus(): void {
-            focusGrab.active = true;
         }
 
         implicitWidth: realContent.implicitWidth + (root.ambientShadowWidth * 2) + (root.visualMargin * 2)

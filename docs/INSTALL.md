@@ -1,6 +1,6 @@
 # Install
 
-iNiR installs with one script. Arch is the main target. Void Linux (glibc and runit), AerynOS, Fedora 43 or newer, Debian testing and Ubuntu 25.10 or newer have automated dependency paths too. Debian 13 installs with a warning, because it ships Qt 6.8. Debian 12 and older, and Ubuntu 25.04 and older, stop early, because iNiR needs Qt 6.9 or newer. NixOS has [its own page](NIXOS.md). iNiR runs on Niri and on Umbriel, the Noctalia team's compositor: [Compositors](COMPOSITORS.md#umbriel) shows how to add Umbriel, during the install or later.
+iNiR installs with one script. Arch is the main target. Void Linux (glibc and runit), AerynOS, Fedora 43 or newer, Debian testing and Ubuntu 25.10 or newer have automated dependency paths too. Debian 13 installs with a warning, because it ships Qt 6.8. Debian 12 and older, and Ubuntu 25.04 and older, stop early, because iNiR needs Qt 6.9 or newer. NixOS has [its own page](NIXOS.md). iNiR runs on Niri, on Umbriel, the Noctalia team's compositor, and on Hyprland: [Compositors](COMPOSITORS.md#umbriel) shows how to add Umbriel, during the install or later, and [Hyprland](COMPOSITORS.md#hyprland) how to add Hyprland.
 
 ## Arch
 

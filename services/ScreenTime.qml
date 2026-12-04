@@ -168,15 +168,7 @@ Singleton {
                 appId = win.app_id || ""
                 appName = appId ? _humanizeAppId(appId) : ""
             }
-        } else if (CompositorService.isHyprland) {
-            const wins = HyprlandData.windowList || []
-            for (let i = 0; i < wins.length; i++) {
-                if (wins[i].focusHistoryID === 0) {
-                    appId = wins[i].class || ""
-                    appName = appId ? _humanizeAppId(appId) : ""
-                    break
-                }
-            }
+
         }
 
         const elapsed = root._lastTickTime > 0

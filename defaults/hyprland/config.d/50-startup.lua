@@ -1,7 +1,7 @@
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 50 — Processes started at login
 -- ─────────────────────────────────────────────────────────────────────────────
--- Docs: https://wiki.hypr.land/Configuring/Basics/Autostart/
+-- Docs: https://wiki.hypr.land/configuring/core/autostart/
 --
 -- The iNiR shell is not here: inir.service starts it with Hyprland's session
 -- (hyprland-session.target). A line for it here would give you two shells.
@@ -16,4 +16,7 @@ hl.on("hyprland.start", function()
     -- inir-accel, which strips browser markup.
     hl.exec_cmd("wl-paste --no-newline --type text --watch ~/.config/quickshell/inir/scripts/lib/accel-run clipboard-store")
     hl.exec_cmd("wl-paste --type image --watch ~/.config/quickshell/inir/scripts/clipboard-image-store.sh")
+    -- >>> inir-managed-autostart >>>
+    -- Managed by iNiR Settings — add or remove entries via Settings › Autostart.
+    -- <<< inir-managed-autostart <<<
 end)

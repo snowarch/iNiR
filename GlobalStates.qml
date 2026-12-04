@@ -5,7 +5,6 @@ import qs.modules.common
 import qs.services
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Io
 
 Singleton {
@@ -452,8 +451,6 @@ Singleton {
         let name = ""
         if (CompositorService.isNiri)
             name = NiriService.currentOutput ?? ""
-        else if (CompositorService.isHyprland)
-            name = Hyprland.focusedMonitor?.name ?? ""
         return Quickshell.screens.find(screen => (screen?.name ?? "") === name)
             ?? root.primaryScreen
             ?? Quickshell.screens[0]
@@ -647,31 +644,7 @@ Singleton {
     }
 
     property real screenZoom: 1
-    onScreenZoomChanged: {
-        // Niri doesn't have native zoom support like Hyprland's cursor:zoom_factor
-        // The IPC handler still works but zoom is Hyprland-only for now
-        if (!CompositorService.isHyprland)
-            return;
-        Quickshell.execDetached(["hyprctl", "keyword", "cursor:zoom_factor", root.screenZoom.toString()]);
-    }
-    Behavior on screenZoom {
-        animation: NumberAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
-    }
-
-    Loader {
-        active: CompositorService.isHyprland
-        sourceComponent: GlobalShortcut {
-            name: "workspaceNumber"
-            description: "Hold to show workspace numbers, release to show icons"
-
-            onPressed: {
-                root.superDown = true
-            }
-            onReleased: {
-                root.superDown = false
-            }
-        }
-    }
+    onScreenZoomChanged: NiriService.setCursorZoom(root.screenZoom)
 
     /// Screen zoom. Accessibility feature, or for reading tiny UI without pretending your monitor is the problem.
     IpcHandler {

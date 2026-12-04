@@ -3,12 +3,11 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Quickshell.Hyprland
 import qs.modules.common
 import qs.services
 
 /**
- * Exposes the active Hyprland Xkb keyboard layout name and code for indicators.
+ * The active keyboard layout's name and xkb code for indicators, from NiriService (Niri, Hyprland and Rin).
  */
 Singleton {
     id: root
@@ -19,9 +18,8 @@ Singleton {
     property string currentLayoutCode: ""
     // For the service
     property var baseLayoutFilePath: "/usr/share/X11/xkb/rules/base.lst"
-    property bool needsLayoutRefresh: false
 
-    // Update the layout code according to the layout name (Hyprland gives the name not the code)
+    // The compositor gives the layout's name, not its code
     onCurrentLayoutNameChanged: {
         root.updateLayoutCode();
         // The on-screen keyboard labels its keys from the full xkb description ("Spanish (Latin American)")
@@ -79,56 +77,6 @@ Singleton {
                     
                     return false;
                 });
-                // console.log("[HyprlandXkb] Found line:", foundLine);
-                // console.log("[HyprlandXkb] Layout:", root.currentLayoutName, "| Code:", root.currentLayoutCode);
-                // console.log("[HyprlandXkb] Cached layout codes:", JSON.stringify(root.cachedLayoutCodes, null, 2));
-            }
-        }
-    }
-
-    // Find out available layouts and current active layout. Should only be necessary on init
-    Process {
-        id: fetchLayoutsProc
-        running: CompositorService.isHyprland
-        command: ["hyprctl", "-j", "devices"]
-
-        stdout: StdioCollector {
-            id: devicesCollector
-            onStreamFinished: {
-                try {
-                    const parsedOutput = JSON.parse(devicesCollector.text);
-                    const hyprlandKeyboard = parsedOutput["keyboards"].find(kb => kb.main === true);
-                    root.layoutCodes = hyprlandKeyboard["layout"].split(",");
-                    root.currentLayoutName = hyprlandKeyboard["active_keymap"];
-                } catch (e) {
-                    console.log("[HyprlandXkb] Failed to parse devices JSON:", e);
-                    root.layoutCodes = [];
-                    root.currentLayoutName = "";
-                }
-            }
-        }
-    }
-
-    // Update the layout name when it changes
-    Connections {
-        target: CompositorService.isHyprland ? Hyprland : null
-        enabled: CompositorService.isHyprland
-        function onRawEvent(event) {
-            if (event.name === "activelayout") {
-                if (root.needsLayoutRefresh) {
-                    root.needsLayoutRefresh = false;
-                    fetchLayoutsProc.running = true;
-                }
-
-                // If there's only one layout, the updated layout is always the same
-                if (root.layoutCodes.length <= 1) return;
-
-                // Update when layout might have changed
-                const dataString = event.data;
-                root.currentLayoutName = dataString.substring(dataString.indexOf(",") + 1);
-            } else if (event.name == "configreloaded") {
-                // Mark layout code list to be updated when config is reloaded
-                root.needsLayoutRefresh = true;
             }
         }
     }

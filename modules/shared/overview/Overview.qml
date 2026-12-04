@@ -10,7 +10,6 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import Quickshell.Hyprland
 
 Scope {
     id: overviewScope
@@ -109,10 +108,6 @@ Scope {
                 && !GameMode.active
             readonly property bool orbitWallpaperBlurActive: root.orbitMode
                 && root.orbitWallpaperBlurConfigured
-            readonly property HyprlandMonitor monitor: CompositorService.isHyprland ? Hyprland.monitorFor(root.screen) : null
-            property bool monitorIsFocused: CompositorService.isHyprland 
-                ? (Hyprland.focusedMonitor?.id == monitor?.id)
-                : (NiriService.currentOutput === root.screen?.name)
             readonly property bool activeScreenOnly: Config.options?.overview?.activeScreenOnly ?? true
             readonly property bool isTargetOutput:
                 GlobalStates.overviewPresentationOutput === (root.modelData?.name ?? "")
@@ -1019,11 +1014,6 @@ Scope {
                         workspace.output === screenName && workspace.idx === targetIdx)
                     if (targetWorkspace)
                         NiriService.switchToWorkspaceById(targetWorkspace.id)
-                } else if (CompositorService.isHyprland) {
-                    if (!root.isTargetOutput)
-                        return;
-                    const wsNumber = ov.switchWorkspaceIndex;
-                    Hyprland.dispatch(`workspace ${wsNumber}`);
                 }
             }
 
@@ -1308,8 +1298,6 @@ Scope {
                                 const currentIndex = workspaces.findIndex(workspace => workspace.is_active)
                                 if (currentIndex > 0)
                                     NiriService.switchToWorkspaceById(workspaces[currentIndex - 1].id)
-                            } else {
-                                Hyprland.dispatch("workspace r-1");
                             }
                         }
                     } else if (event.key === Qt.Key_PageDown
@@ -1326,8 +1314,6 @@ Scope {
                                 const currentIndex = workspaces.findIndex(workspace => workspace.is_active)
                                 if (currentIndex >= 0 && currentIndex < workspaces.length - 1)
                                     NiriService.switchToWorkspaceById(workspaces[currentIndex + 1].id)
-                            } else {
-                                Hyprland.dispatch("workspace r+1");
                             }
                         }
                     } else if (root.orbitMode && (root.orbitOptions.keyboardNavigation ?? true)
@@ -1401,7 +1387,7 @@ Scope {
                         ? (CompositorService.isNiri
                             ? (root.orbitStageMode === "orbital" ? orbitalComponent : niriComponent)
                             : null)
-                        : (CompositorService.isNiri ? niriComponent : hyprComponent)
+                        : (CompositorService.isNiri ? niriComponent : null)
                     onStatusChanged: {
                         if (status === Loader.Ready && root.orbitMode && root.shouldShow) {
                             Qt.callLater(root.startOrbitPresentation)
@@ -1515,14 +1501,6 @@ Scope {
                     active: root.shouldShow && !root.orbitMode && allAppsEnabled && !dashboardMode
                     visible: active && (root.searchingText == "")
                     sourceComponent: allAppsGridComponent
-                }
-
-                Component {
-                    id: hyprComponent
-                    OverviewWidget {
-                        panelWindow: root
-                        visible: (root.searchingText == "")
-                    }
                 }
 
                 Component {

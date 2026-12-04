@@ -1,7 +1,7 @@
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 30 — Window rules
 -- ─────────────────────────────────────────────────────────────────────────────
--- Docs: https://wiki.hypr.land/Configuring/Basics/Window-Rules/
+-- Docs: https://wiki.hypr.land/configuring/core/rules/window-rules/
 -- `hyprctl clients` shows a window's class and title.
 -- ─────────────────────────────────────────────────────────────────────────────
 

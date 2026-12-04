@@ -247,15 +247,6 @@ Singleton {
                 ? null : windows.find(window => window.id === previousId) ?? null
         }
 
-        if (CompositorService.isHyprland) {
-            const windows = HyprlandData.windowList
-            if (Array.isArray(windows)) {
-                const focused = windows.find(window =>
-                    window.focusHistoryID === 0 || window.focused === true)
-                if (focused) return focused
-            }
-        }
-
         return ToplevelManager.activeToplevel
     }
 
@@ -266,10 +257,6 @@ Singleton {
         if (CompositorService.isNiri && Array.isArray(NiriService.windows)) {
             const id = previous?.id
             return NiriService.windows.find(window => window.id === id) ?? null
-        }
-        if (CompositorService.isHyprland && Array.isArray(HyprlandData.windowList)) {
-            const address = String(previous?.address ?? "")
-            return HyprlandData.windowList.find(window => window.address === address) ?? null
         }
         return previous
     }
@@ -562,16 +549,8 @@ Singleton {
     }
 
     Connections {
-        target: CompositorService.isHyprland ? HyprlandData : null
-        enabled: root._consumers > 0 && CompositorService.isHyprland
-
-        function onWindowListChanged(): void { root._refreshTarget() }
-    }
-
-    Connections {
         target: ToplevelManager
         enabled: root._consumers > 0 && !CompositorService.isNiri
-            && !CompositorService.isHyprland
 
         function onActiveToplevelChanged(): void { root._refreshTarget() }
     }

@@ -36,7 +36,6 @@ singleton FontSyncService 1.0 FontSyncService.qml
 singleton GameMode 1.0 GameMode.qml
 singleton GamePerformanceService 1.0 GamePerformanceService.qml
 singleton GlobalActions 1.0 GlobalActions.qml
-HyprlandData 1.0 HyprlandData.qml
 singleton Hyprsunset 1.0 Hyprsunset.qml
 singleton Hub 1.0 Hub.qml
 singleton IconThemeService 1.0 IconThemeService.qml
@@ -60,6 +59,7 @@ singleton Notifications 1.0 Notifications.qml
 singleton PolkitService 1.0 PolkitService.qml
 PolkitServiceImpl 1.0 PolkitServiceImpl.qml
 CompositorRules 1.0 CompositorRules.qml
+CompositorHyprland 1.0 CompositorHyprland.qml
 singleton PowerProfilePersistence 1.0 PowerProfilePersistence.qml
 singleton Privacy 1.0 Privacy.qml
 singleton RecorderStatus 1.0 RecorderStatus.qml

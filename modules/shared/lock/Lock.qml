@@ -9,7 +9,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import Quickshell.Hyprland
 
 Scope {
     id: root
@@ -98,8 +97,6 @@ Scope {
         })
     }
 
-    property var windowData: []
-    
     // Fallback lock screen when QS lock fails
     function useFallbackLock(): void {
         console.warn("[Lock] Activating fallback lock screen")
@@ -114,26 +111,6 @@ Scope {
         ])
     }
     
-    function saveWindowPositionAndTile() {
-        if (!CompositorService.isHyprland) return;
-        Quickshell.execDetached(["hyprctl", "keyword", "dwindle:pseudotile", "true"])
-        root.windowData = HyprlandData.windowList.filter(w => (w.floating && w.workspace.id === HyprlandData.activeWorkspace.id))
-        root.windowData.forEach(w => {
-			Hyprland.dispatch(`pseudo address:${w.address}`)
-            Hyprland.dispatch(`settiled address:${w.address}`)
-			Hyprland.dispatch(`movetoworkspacesilent ${w.workspace.id},address:${w.address}`)
-        })
-    }
-    function restoreWindowPositionAndTile() {
-        if (!CompositorService.isHyprland) return;
-        root.windowData.forEach(w => {
-            Hyprland.dispatch(`setfloating address:${w.address}`)
-            Hyprland.dispatch(`movewindowpixel exact ${w.at[0]} ${w.at[1]}, address:${w.address}`)
-			Hyprland.dispatch(`pseudo address:${w.address}`)
-        })
-		Quickshell.execDetached(["hyprctl", "keyword", "dwindle:pseudotile", "false"])
-    }
-
     // This stores all the information shared between the lock surfaces on each screen.
     // https://github.com/quickshell-mirror/quickshell-examples/tree/master/lockscreen
     LockContext {
@@ -194,11 +171,6 @@ Scope {
         // fallback lock you can't interact with.
         GlobalStates.screenLocked = false;
         
-        // Refocus last focused window on unlock (hack)
-        if (CompositorService.isHyprland) {
-            Quickshell.execDetached(["bash", "-lc", "sleep 0.2; hyprctl --batch 'dispatch togglespecialworkspace; dispatch togglespecialworkspace'"])
-        }
-
         // Reset
         lockContext.reset();
 
@@ -341,30 +313,6 @@ Scope {
         }
     }
 
-    // Blur layer hack (Hyprland only)
-    // This pushes windows off-screen to create a blur effect behind the lock screen.
-    // On Niri, use layer-rule { blur; } in config.kdl for the "quickshell:lock" namespace instead.
-    Variants {
-        model: Quickshell.screens
-        delegate: Scope {
-            required property ShellScreen modelData
-            property bool shouldPush: GlobalStates.screenLocked && CompositorService.isHyprland
-            property string targetMonitorName: modelData ? modelData.name : ""
-            property int verticalMovementDistance: modelData ? modelData.height : 0
-            property int horizontalSqueeze: modelData ? modelData.width * 0.2 : 0
-            onShouldPushChanged: {
-                if (!modelData) return;
-                if (shouldPush) {
-                    root.saveWindowPositionAndTile();
-                    Quickshell.execDetached(["hyprctl", "keyword", "monitor", `${targetMonitorName}, addreserved, ${verticalMovementDistance}, ${-verticalMovementDistance}, ${horizontalSqueeze}, ${horizontalSqueeze}`])
-                } else {
-                    Quickshell.execDetached(["hyprctl", "keyword", "monitor", `${targetMonitorName}, addreserved, 0, 0, 0, 0`])
-                    root.restoreWindowPositionAndTile();
-                }
-            }
-        }
-    }
-
     // Heartbeat re-focus while locked. Niri sometimes drops keyboard focus on the
     // ext-session-lock surface after suspend/resume — the surface stays visible but
     // input goes nowhere until something forces a re-grab. We just nudge it back.
@@ -446,34 +394,6 @@ Scope {
             // hosts can renegotiate native focus/input state.
             Idle.notifyResumed();
             lockContext.shouldReFocus();
-        }
-    }
-
-    Loader {
-        active: CompositorService.isHyprland
-        sourceComponent: Item {
-            GlobalShortcut {
-                name: "lock"
-                description: "Locks the screen"
-
-                onPressed: {
-                    if (Config.options?.lock?.useHyprlock ?? false) {
-                        Quickshell.execDetached(["bash", "-lc", "pidof hyprlock || hyprlock"]);
-                        return;
-                    }
-                    if (!GlobalStates.screenLocked && !root._lockActivating)
-                        lockActivateDelay.restart();
-                }
-            }
-
-            GlobalShortcut {
-                name: "lockFocus"
-                description: "Re-focuses the lock screen."
-
-                onPressed: {
-                    lockContext.shouldReFocus();
-                }
-            }
         }
     }
 

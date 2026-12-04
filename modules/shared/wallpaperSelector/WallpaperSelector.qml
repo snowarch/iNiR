@@ -8,7 +8,6 @@ import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import Quickshell.Hyprland
 
 Scope {
     id: root
@@ -54,10 +53,6 @@ Scope {
                 }
                 return GlobalStates.focusedScreen ?? GlobalStates.primaryScreen
             }
-            readonly property HyprlandMonitor monitor: CompositorService.isHyprland ? Hyprland.monitorFor(panelWindow.screen) : null
-            property bool monitorIsFocused: CompositorService.isHyprland 
-                ? (Hyprland.focusedMonitor?.id == monitor?.id)
-                : (CompositorService.isNiri ? (panelWindow.screen?.name === NiriService.currentOutput) : true)
 
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.namespace: "quickshell:wallpaperSelector"
@@ -70,15 +65,6 @@ Scope {
                 left: true
                 right: true
                 bottom: true
-            }
-
-            CompositorFocusGrab { // Click outside to close (Hyprland)
-                id: grab
-                windows: [ panelWindow ]
-                active: CompositorService.isHyprland && wallpaperSelectorLoader.active
-                onCleared: () => {
-                    if (!active) GlobalStates.wallpaperSelectorOpen = false;
-                }
             }
 
             // Click outside to close (all compositors)
