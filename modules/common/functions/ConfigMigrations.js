@@ -441,7 +441,7 @@ function _ownSounds(obj) {
     if (!_isObject(obj.sounds)) obj.sounds = {};
     const sounds = obj.sounds;
     if (Number(sounds.steps ?? 0) >= soundSteps) return false;
-    if (sounds.pack === undefined || sounds.pack === "classic") sounds.pack = "aurora";
+    if (sounds.pack === undefined || sounds.pack === "classic") sounds.pack = "auto";
     if (_isObject(sounds.events))
         for (const [event, value] of Object.entries(sounds.events))
             if (typeof value === "string" && value !== "" && !value.startsWith("/") && !value.startsWith("file://"))

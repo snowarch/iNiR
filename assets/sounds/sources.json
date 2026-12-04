@@ -1,0 +1,760 @@
+{
+  "sources": {
+    "aosp:Ariel": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/notifications/material/ogg/Ariel.ogg",
+      "sha256": "f599dec69b2c777eaf198071c3d165e5145ae8193a537343f651352443882416"
+    },
+    "aosp:Carme": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/notifications/material/ogg/Carme.ogg",
+      "sha256": "b11bdf2bf44c55fd554583a0b493b6f43dd0c8a61a87b4aced9f175460d1c60c"
+    },
+    "aosp:Ceres": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/notifications/material/ogg/Ceres.ogg",
+      "sha256": "e3558840cb01774a1d3f57b19344a61bf97e6e0dbcb79e205633b512d80e9a2e"
+    },
+    "aosp:Dock": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/effects/Dock.ogg",
+      "sha256": "652b8168c24d1d8924b7d4d747333a5813681663ec43819e778c370646c0423d"
+    },
+    "aosp:Doink": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/notifications/Doink.ogg",
+      "sha256": "4e83fe49713fed86abd2d101ddca7d75a903d06a9a1b56dc7d183110ab0596c0"
+    },
+    "aosp:Effect_Tick": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/effects/Effect_Tick.ogg",
+      "sha256": "9e1fff1d0ddf442e3eb08a78c0e3ed34e57f7fdf65ab896f59949efb309c3322"
+    },
+    "aosp:Elara": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/notifications/material/ogg/Elara.ogg",
+      "sha256": "b96875d5031078a0e1d82b81df44582589373be8f4224ee5cbeb18fb5bde9eb2"
+    },
+    "aosp:Europa": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/notifications/material/ogg/Europa.ogg",
+      "sha256": "0951ae9856c17222eb59c8bd25ea2afb8127b460d978bca34cb99d08386146f4"
+    },
+    "aosp:Iapetus": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/notifications/material/ogg/Iapetus.ogg",
+      "sha256": "6afd51c3d544c2af78a56578e1586cefc69f563b29536bfe20d79e183e6e918e"
+    },
+    "aosp:KeypressDelete": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/effects/KeypressDelete.ogg",
+      "sha256": "28febde04084b658795ff336d4c7c1de6e7f81367ccb30155c5bca63dc896fc6"
+    },
+    "aosp:KeypressInvalid": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/effects/KeypressInvalid.ogg",
+      "sha256": "a657b81a604456dd6b00cc6e26daca715adf60bc1e8151e20582455e5c1208ac"
+    },
+    "aosp:KeypressReturn": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/effects/KeypressReturn.ogg",
+      "sha256": "87b9c5830430701b0e1997eabe9e30921aade25870a2c943fe7dd11bbe453172"
+    },
+    "aosp:KeypressSpacebar": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/effects/KeypressSpacebar.ogg",
+      "sha256": "a4cc23a671fb8fb2b8ed3f00c6551edd0444223881784b58f5490c2c252672b8"
+    },
+    "aosp:KeypressStandard": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/effects/KeypressStandard.ogg",
+      "sha256": "a0564cc9bad8667abde7fd3d72df038a8ea5ef1bf67fb57b32801931a8fc3d3f"
+    },
+    "aosp:Lock": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/effects/Lock.ogg",
+      "sha256": "b04bfe78452b1befd257920f612ca9ea117be8ed1fe538452a5eac410583e381"
+    },
+    "aosp:LowBattery": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/effects/material/ogg/LowBattery.ogg",
+      "sha256": "36c2caab18b53d63ed6e456f121b3b08239f65924286900f47e4b1c92b0ac575"
+    },
+    "aosp:Polaris": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/notifications/Polaris.ogg",
+      "sha256": "536d3e9536a61dfbfc30185f7977c71e9f2d7a0e03dd7701f1fbf797b5470a48"
+    },
+    "aosp:Rhea": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/notifications/material/ogg/Rhea.ogg",
+      "sha256": "20e643d9ba9c76692456aab0d5bba1eff6cf0a0aa79494c42f8bc60cdabe31c1"
+    },
+    "aosp:Salacia": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/notifications/material/ogg/Salacia.ogg",
+      "sha256": "f6f3b331e2bc3e63c2e940d3cf70b72a311e74e0090b11f0f59c316bd36cf063"
+    },
+    "aosp:ShortCircuit": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/notifications/ShortCircuit.ogg",
+      "sha256": "cba7c355dbcf1d99384387432e3a19e7c39ba57e81dd84bf20fca4f34d06e9c1"
+    },
+    "aosp:TaDa": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/notifications/TaDa.ogg",
+      "sha256": "7a1f1c421ec66639bffaed9c9ff14a8488cfff74237e31097fc64790ed6b5c57"
+    },
+    "aosp:Tethys": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/notifications/material/ogg/Tethys.ogg",
+      "sha256": "a1a5ed646d84a89eb7d4ce792bfac5a93a0c159dbbac181b6941519be5e46500"
+    },
+    "aosp:Titan": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/notifications/material/ogg/Titan.ogg",
+      "sha256": "9f55b4289e431100f440ea1ca962c513cee1e017302789c1f20406ba0a434b35"
+    },
+    "aosp:Undock": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/effects/Undock.ogg",
+      "sha256": "c1972393280002522e4126fbbcb4ba095c7519cedca9af67be342d1020f07a54"
+    },
+    "aosp:Unlock": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/effects/Unlock.ogg",
+      "sha256": "db08ac8433863de6f2249d05b4b9d9ee8876deecfb271b459ca80c7291307a0e"
+    },
+    "aosp:VideoRecord": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/effects/material/ogg/VideoRecord.ogg",
+      "sha256": "6a586a390a65970bdd2e3004dacf6fe59c7f93045a903717e136b1003f61e1b2"
+    },
+    "aosp:VideoStop": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/effects/material/ogg/VideoStop.ogg",
+      "sha256": "6a586a390a65970bdd2e3004dacf6fe59c7f93045a903717e136b1003f61e1b2"
+    },
+    "aosp:WirelessChargingStarted": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/effects/material/ogg/WirelessChargingStarted.ogg",
+      "sha256": "b4b261a80b7a1372260a08aecf61656998e9485f11e7d88378258cbee16c7937"
+    },
+    "aosp:camera_click": {
+      "url": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/main/data/sounds/effects/material/ogg/camera_click.ogg",
+      "sha256": "4c46e3d2d000670b6f17fa71a6ff3c4765fd0616ab124dfccff2e79a18d2af2b"
+    },
+    "kenney:back_002": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "61581c58194e3f19f531072edabbc344204c7e0a2887b8ededce4357bcf09195",
+      "archive_member": "Audio/back_002.ogg"
+    },
+    "kenney:back_004": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "c22e3c49f42c2a5ba6748e91283efe124f32822469c1258c3e5d7b3d7ab9361c",
+      "archive_member": "Audio/back_004.ogg"
+    },
+    "kenney:bong_001": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "d21d0f0b782445db579d11e2506b24cd1ac9d664ee33aeaf807761aa7b6fd710",
+      "archive_member": "Audio/bong_001.ogg"
+    },
+    "kenney:click_001": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "ccfb7fa0cccdd9faec0eb16033c732b1e308d139d80f799161495d58f7adcdb9",
+      "archive_member": "Audio/click_001.ogg"
+    },
+    "kenney:click_003": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "2fa929138bc3a0f432696588f66eac94b8f6d463905ec8808c6461ce4b054292",
+      "archive_member": "Audio/click_003.ogg"
+    },
+    "kenney:click_005": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "a3ee7ebb036bc3cdc218ae52bb27548c4f49bcf07505274f8b61b1af8236acc2",
+      "archive_member": "Audio/click_005.ogg"
+    },
+    "kenney:close_001": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "44af8249b933e0fd35ec957a638bb1a0b01f85b53fbe9674bf77bd3ca3168ef4",
+      "archive_member": "Audio/close_001.ogg"
+    },
+    "kenney:confirmation_001": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "063564703b6094d70718a3e787a55cc9141611e4ecd6b6637f8828f79b4a8c3a",
+      "archive_member": "Audio/confirmation_001.ogg"
+    },
+    "kenney:confirmation_002": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "33b17a9a9a2397c62b285c52c33a907fdffb476909c99e42dde603f6a7a8b12c",
+      "archive_member": "Audio/confirmation_002.ogg"
+    },
+    "kenney:confirmation_003": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "3091bf0be0497f825769ee0733ca7bdc3bcd59bd6c6e8f2ba8f93d580ff38022",
+      "archive_member": "Audio/confirmation_003.ogg"
+    },
+    "kenney:confirmation_004": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "568967a3d9f8a8f6af54ea01729c4882284308f2a27d78c07ffd7ee0d6951661",
+      "archive_member": "Audio/confirmation_004.ogg"
+    },
+    "kenney:error_001": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "46e67425d16339772e8d328fb36a49426c9467418686e11beeb71ff84b0f6433",
+      "archive_member": "Audio/error_001.ogg"
+    },
+    "kenney:error_003": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "885b28175c7b511118bcffab95675b48bbac9005cf6514656ebdad979276b3ab",
+      "archive_member": "Audio/error_003.ogg"
+    },
+    "kenney:error_006": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "a97513d7fd2b12b1210c423be943b4c1ab0e899b11db95855e9b74836e646ae0",
+      "archive_member": "Audio/error_006.ogg"
+    },
+    "kenney:error_007": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "f1ee4c1ac8bfe1a82eacb54b26f49e8974bab93bcf10c01800bc10dbf730f559",
+      "archive_member": "Audio/error_007.ogg"
+    },
+    "kenney:error_008": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "eba17ecb2a426bfd4a8a6acff5f8a86202b6424a77af0fd842e37809a1ab6d81",
+      "archive_member": "Audio/error_008.ogg"
+    },
+    "kenney:glass_002": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "08e972c73e53c91d6d310e107e80db60edce78ae47225889a028e628a6f3da49",
+      "archive_member": "Audio/glass_002.ogg"
+    },
+    "kenney:glass_003": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "9a6f16e3c2eff6fe5d017a4755a28306b14555728831cd00d70308e8f9689566",
+      "archive_member": "Audio/glass_003.ogg"
+    },
+    "kenney:glass_004": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "2379b58f953e3d86982aa8cddcae763022c6258e9820171bf905ce58b4e97766",
+      "archive_member": "Audio/glass_004.ogg"
+    },
+    "kenney:glass_005": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "1f6c88008d0d9fe449197512811785e1d4638daf408a96a4a02756530e019172",
+      "archive_member": "Audio/glass_005.ogg"
+    },
+    "kenney:glitch_001": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "da78c642bbd95da2c364ed0e991ebbfc5a4c0d281165d932b5819e0dd31a39d2",
+      "archive_member": "Audio/glitch_001.ogg"
+    },
+    "kenney:glitch_004": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "d0f4db4d12f88592bc328bd621d356d099eaa2dda37bab37a6cf17891c5026d1",
+      "archive_member": "Audio/glitch_004.ogg"
+    },
+    "kenney:maximize_001": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "fd3e75e1de2f2fda90aceeacaeb0427ac8bddd3b07a6ce2a8f9ba923df3771f9",
+      "archive_member": "Audio/maximize_001.ogg"
+    },
+    "kenney:maximize_003": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "df16f25d45189f5d44d6a482ab20d5067350ca8525a9affa1f8ce599e31a20a5",
+      "archive_member": "Audio/maximize_003.ogg"
+    },
+    "kenney:maximize_005": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "0ee06fc3ee494723fc95b2224f9dc0af857f2903e7f94d5d33d8e67f454b3cf7",
+      "archive_member": "Audio/maximize_005.ogg"
+    },
+    "kenney:minimize_001": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "8481912bc7fa5828924a00ef15b6cd613b994956e0817bd3122065c9b2896d2d",
+      "archive_member": "Audio/minimize_001.ogg"
+    },
+    "kenney:minimize_003": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "400e1041499de85ec8b5529a35ff36787288175c4696cf2018ecff24a3a3fd29",
+      "archive_member": "Audio/minimize_003.ogg"
+    },
+    "kenney:minimize_008": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "bc14c17875436dcaaf809c25db5e61454dbc35612880f329ff37a95ef9b6a865",
+      "archive_member": "Audio/minimize_008.ogg"
+    },
+    "kenney:open_001": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "a27c6bb0df7da1e6af5dd5937593c98bc58b6e513f42fe6a3254cd6a6949c648",
+      "archive_member": "Audio/open_001.ogg"
+    },
+    "kenney:open_004": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "4e02b8287bc4d9e7bf7a889cb9e48613c8eb22a310dfb0bf29c2bfd0a1e4bea5",
+      "archive_member": "Audio/open_004.ogg"
+    },
+    "kenney:pluck_001": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "be97ec4893a02d6eccfb678daa76c83e34cb2583b834ec2593d2641def739fa4",
+      "archive_member": "Audio/pluck_001.ogg"
+    },
+    "kenney:question_001": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "abb8f9e4eb2071491b0b15f84ee302386b1847609310c1b000ae174639a6cc5a",
+      "archive_member": "Audio/question_001.ogg"
+    },
+    "kenney:question_002": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "46056f10c70dda860e93bd27b66f4d33c0b7154eff28def06471b50028efa5b3",
+      "archive_member": "Audio/question_002.ogg"
+    },
+    "kenney:question_003": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "00bafc564e29c12e99da584864a750260e7110378251d63d3aa5b3d727836efe",
+      "archive_member": "Audio/question_003.ogg"
+    },
+    "kenney:scratch_001": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "5c294d2e1a6b6d07ee2d75b17105a55ad3527e5482dd60652dc49c2ea4c70096",
+      "archive_member": "Audio/scratch_001.ogg"
+    },
+    "kenney:select_003": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "9a612fd2f513d52a296906b41071c990f75defe56be3bee60d2d4e2423b51b8b",
+      "archive_member": "Audio/select_003.ogg"
+    },
+    "kenney:select_007": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "cd4390dd2b24f09016a5fa1be63334fa0f1859811f4cf29c02e8e2750f6a2cd0",
+      "archive_member": "Audio/select_007.ogg"
+    },
+    "kenney:switch_001": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "3b74efad87f1e69dbd1d05c5ad952ab90859b5a3d11da6ec5bd79b4f03b42afa",
+      "archive_member": "Audio/switch_001.ogg"
+    },
+    "kenney:switch_002": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "6fc395be2ad1f99ce318a5d28f98fb76dbeb676d83a0b28239d8c1fb90736180",
+      "archive_member": "Audio/switch_002.ogg"
+    },
+    "kenney:switch_005": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "e94dfab6fd6558068ab3ea97e22e4b4f16b83ee440e6abf33ec4c4e9fbe8a70e",
+      "archive_member": "Audio/switch_005.ogg"
+    },
+    "kenney:switch_006": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "2676ddc4e341ee557b4d1dc8767ef8655540d66fb3ded6a1614080dbc4dc6f18",
+      "archive_member": "Audio/switch_006.ogg"
+    },
+    "kenney:tick_001": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "9d057b918024c787bbe6c00beed13a7ef72a3fa0c259add3cef36582792f4230",
+      "archive_member": "Audio/tick_001.ogg"
+    },
+    "kenney:tick_002": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "869442f54214be902ec7437f79e400dc91c1bfd90d18a6dd2d5b7e41ffbf457b",
+      "archive_member": "Audio/tick_002.ogg"
+    },
+    "kenney:tick_004": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "0253d5f7d8d2afbbc370eac2a4539bb844239f0c98343e516d376b137c06d27c",
+      "archive_member": "Audio/tick_004.ogg"
+    },
+    "kenney:toggle_001": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "ca1d2dde5f0b286abac4f070e23edab8f30927c8a533665cdf2ac6492a415e49",
+      "archive_member": "Audio/toggle_001.ogg"
+    },
+    "kenney:toggle_002": {
+      "url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "sha256": "1f564f5520cfa0764028ce245ad97599d3ece8f0ab504554c403af92ac72b900",
+      "archive_member": "Audio/toggle_002.ogg"
+    },
+    "meta:UIAlert_MagicalError_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIAlert_MagicalError_OS_01.ogg",
+      "sha256": "e9febabddfb59c3ef60d1abe363d431517e80db4e83732f8f6a44be27bc1a287"
+    },
+    "meta:UIAlert_MetalError_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIAlert_MetalError_OS_01.ogg",
+      "sha256": "746b53f8b3ade4539d4f401129bdf06dd11d08186863bf4a2a143945e20d64dd"
+    },
+    "meta:UIAlert_MusicTone_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIAlert_MusicTone_OS_01.ogg",
+      "sha256": "356bd83d3965ccc4497ff15381f9b6a01d9e75d9265a01b0303e6cd0dc70350e"
+    },
+    "meta:UIAlert_MusicTone_OS_02": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIAlert_MusicTone_OS_02.ogg",
+      "sha256": "5704597fb716c0526d87982c84a2d3e23077ab9a04f2540149007bcaf4d947d3"
+    },
+    "meta:UIAlert_MusicTone_OS_03": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIAlert_MusicTone_OS_03.ogg",
+      "sha256": "d578df1adf0ca1e3d514644cda9267ee3a8d9e85492b48cc02adb5d43195edf5"
+    },
+    "meta:UIAlert_MusicTone_OS_04": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIAlert_MusicTone_OS_04.ogg",
+      "sha256": "0d4213567c535132ad89a81d6917bf719a1166d2285b6497c402fb6e19c96ef4"
+    },
+    "meta:UIAlert_MusicTone_OS_05": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIAlert_MusicTone_OS_05.ogg",
+      "sha256": "5704b2dfe65afd06a695b452483cfe2e32e75d193b5682b6b0b72e963dcdf232"
+    },
+    "meta:UIAlert_Notification_OS_02": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIAlert_Notification_OS_02.ogg",
+      "sha256": "cdc58c4a6748e17f386264b16d6e2c19262800a0e3f1df8d7bd30f2707470099"
+    },
+    "meta:UIAlert_Notification_OS_03": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIAlert_Notification_OS_03.ogg",
+      "sha256": "f9f361629b6039669e4ccac5fd0d8c18f5e4387b0152dcace6184d3a5be6f769"
+    },
+    "meta:UIAlert_Notification_OS_04": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIAlert_Notification_OS_04.ogg",
+      "sha256": "7016388041c8b90447bbe1de47785debf645e0c184a0f5e3568d4765e3fab3f4"
+    },
+    "meta:UIAlert_ScifiHightechError_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIAlert_ScifiHightechError_OS_01.ogg",
+      "sha256": "c1163b04bb8a0d6223f3608dd08a7b346a4e8546f5bb046ddce5bd7163496238"
+    },
+    "meta:UIAlert_ScifiTraditionalError_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIAlert_ScifiTraditionalError_OS_01.ogg",
+      "sha256": "35d538ef653f1e7dd59baba07b405a923752c37760cf2dbe1f144b035ba824e9"
+    },
+    "meta:UIAlert_WoodError_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIAlert_WoodError_OS_01.ogg",
+      "sha256": "c2edc4294fc09b50bd67e4c21ee12a58242720e9ac7aa605a9a336ef858002e3"
+    },
+    "meta:UIClick_MagicalBack_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIClick_MagicalBack_OS_01.ogg",
+      "sha256": "36b4ff07beea378c5ea382f468e6325226925426a11a70a3c9a2b2314f7de5fd"
+    },
+    "meta:UIClick_MagicalClose_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIClick_MagicalClose_OS_01.ogg",
+      "sha256": "423ca85617ebde41701bf38a998810141f7684628a2492a180f97f846bbe43db"
+    },
+    "meta:UIClick_MagicalConfirm_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIClick_MagicalConfirm_OS_01.ogg",
+      "sha256": "6cc37ea5ec4701a4b115f9b1bbbd4b2d9cb06b405f796138c2c312218acfc40d"
+    },
+    "meta:UIClick_MagicalOpen_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIClick_MagicalOpen_OS_01.ogg",
+      "sha256": "0935bb71c17b1f28c0cf9e671226366944dfeb473601a51ec930346fe29952d1"
+    },
+    "meta:UIClick_MetalBack_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIClick_MetalBack_OS_01.ogg",
+      "sha256": "ead9d8c0ed034db8205687a9b1cc223a27d453b79afaf6f9fd3ae910ad8befa6"
+    },
+    "meta:UIClick_MetalClose_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIClick_MetalClose_OS_01.ogg",
+      "sha256": "7d4546d1640cf011dfe7c61831d7678a905dd0a846818ceb146224da2dedc67c"
+    },
+    "meta:UIClick_MetalConfirm_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIClick_MetalConfirm_OS_01.ogg",
+      "sha256": "76bb2e8ecd3b8c09d674d57a7ea7f893cae1e98296cfb594626f38fbc7773b0f"
+    },
+    "meta:UIClick_MetalOpen_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIClick_MetalOpen_OS_01.ogg",
+      "sha256": "75f93b8eeaa389873f3d10a024070f8568d6ff022e5dd0b3ee87a1209428a485"
+    },
+    "meta:UIClick_ScifiHightechBack_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIClick_ScifiHightechBack_OS_01.ogg",
+      "sha256": "114bdcd6aea3332dd11f6c3e5a8b6a569c8feff1eeceb903d0d251aed5211086"
+    },
+    "meta:UIClick_ScifiHightechClose_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIClick_ScifiHightechClose_OS_01.ogg",
+      "sha256": "7ad953fa729bf5af2a947fd85be07ce79c64438937a10f2c90f418597cf745b5"
+    },
+    "meta:UIClick_ScifiHightechConfirm_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIClick_ScifiHightechConfirm_OS_01.ogg",
+      "sha256": "efe4a444d789cc5358377bf7ca2ee09d50bd9a60de3a7edf82a8828cd9c28a83"
+    },
+    "meta:UIClick_ScifiHightechOpen_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIClick_ScifiHightechOpen_OS_01.ogg",
+      "sha256": "238887fe959a480105f74b42cc5abf1ef6be09db86858e578eca61087223632c"
+    },
+    "meta:UIClick_ScifiTraditionalBack_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIClick_ScifiTraditionalBack_OS_01.ogg",
+      "sha256": "654c9b20f96dad44168b0301e67eb2078f40b3e5e6111f847cb689ea003e30b7"
+    },
+    "meta:UIClick_ScifiTraditionalClose_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIClick_ScifiTraditionalClose_OS_01.ogg",
+      "sha256": "048f1789948b0460dd33fc23256d9fc33a6e49c5a2145aadd28670957e59662f"
+    },
+    "meta:UIClick_ScifiTraditionalConfirm_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIClick_ScifiTraditionalConfirm_OS_01.ogg",
+      "sha256": "ca17b0e2a83930af80906bf02c6c1024c87354967667961cc1ae99f23db3c957"
+    },
+    "meta:UIClick_ScifiTraditionalOpen_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIClick_ScifiTraditionalOpen_OS_01.ogg",
+      "sha256": "aa93c44ea51bf3853221b8ad7a59a22e6642ae2b846879b40a975585c8807855"
+    },
+    "meta:UIClick_WoodBack_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIClick_WoodBack_OS_01.ogg",
+      "sha256": "6037c03072ceb55b24c39f83ecaaa67380ba9973cde1f7b60cb07160f98d8ea2"
+    },
+    "meta:UIClick_WoodClose_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIClick_WoodClose_OS_01.ogg",
+      "sha256": "4a40fc5b7b4a17a9ebdb7a53da6991b27ae5a53e23d9e68761ec0de6f9d991dd"
+    },
+    "meta:UIClick_WoodConfirm_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIClick_WoodConfirm_OS_01.ogg",
+      "sha256": "ac28a77f418e353b50ed9071e54f2c9028a3daf145a3e0b82a0bdc2092ba2730"
+    },
+    "meta:UIClick_WoodOpen_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIClick_WoodOpen_OS_01.ogg",
+      "sha256": "4b29938075131068e016b3add288f4be2255cbd0520ef5b11b67b20613200dfa"
+    },
+    "meta:UIMisc_BelltreeDown_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIMisc_BelltreeDown_OS_01.ogg",
+      "sha256": "9bf373dd5d620389ced83a92e074a93c9947361f1b70b7fd4b3f28a177fa5dba"
+    },
+    "meta:UIMisc_BelltreeUp_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIMisc_BelltreeUp_OS_01.ogg",
+      "sha256": "8a464dbf3311d3f9efc42908244c008b56d4b7bfdb57dc8f6a7be8691accc1e1"
+    },
+    "meta:UIMisc_Powerup_OS_01": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIMisc_Powerup_OS_01.ogg",
+      "sha256": "5ac8a5587da38663c34f33068243d8a4dd66b9d6661c16ed3e7629aa36177491"
+    },
+    "meta:UIMisc_Powerup_OS_02": {
+      "url": "https://raw.githubusercontent.com/facebookincubator/Meta-open-sound/main/corpora/oculus-audio-pack/ogg/UIMisc_Powerup_OS_02.ogg",
+      "sha256": "b6a121fe4a1e58d09a5a2c76a7f03272e6a9183a888deeab2b50927a47c96bd1"
+    },
+    "ocean:alarm-clock-elapsed": {
+      "url": "https://raw.githubusercontent.com/KDE/ocean-sound-theme/66ee3d17a8ff1ba0fd5c76303a7b860a19542c79/ocean/stereo/alarm-clock-elapsed.oga",
+      "sha256": "9b5a81a2149c2d8b93a6c57249f25eecb6d980ce824eb5cd00155c64fa909be8",
+      "copyright": "SPDX-FileCopyrightText: 2023 Guilherme Mar\u00e7al Silva <guimarcalsilva@gmail.com>\n\nSPDX-License-Identifier: CC-BY-SA-4.0"
+    },
+    "ocean:audio-volume-change": {
+      "url": "https://raw.githubusercontent.com/KDE/ocean-sound-theme/66ee3d17a8ff1ba0fd5c76303a7b860a19542c79/ocean/stereo/audio-volume-change.oga",
+      "sha256": "e4694324dbf00d407a0475ff166b284cc2919a5c940bfafea5765d14a0923710",
+      "copyright": "SPDX-FileCopyrightText: 2023 Guilherme Mar\u00e7al Silva <guimarcalsilva@gmail.com>\n\nSPDX-License-Identifier: CC-BY-SA-4.0"
+    },
+    "ocean:battery-caution": {
+      "url": "https://raw.githubusercontent.com/KDE/ocean-sound-theme/66ee3d17a8ff1ba0fd5c76303a7b860a19542c79/ocean/stereo/battery-caution.oga",
+      "sha256": "f3decbb298b2687b2545baa30af7f7eb4cde1b1d7d02aa2fd56e211057b38a84",
+      "copyright": "SPDX-FileCopyrightText: 2023 Guilherme Mar\u00e7al Silva <guimarcalsilva@gmail.com>\n\nSPDX-License-Identifier: CC-BY-SA-4.0"
+    },
+    "ocean:battery-low": {
+      "url": "https://raw.githubusercontent.com/KDE/ocean-sound-theme/66ee3d17a8ff1ba0fd5c76303a7b860a19542c79/ocean/stereo/battery-low.oga",
+      "sha256": "09e0575f9a746a039237e6f91ce0dcb064ecc7479de8ed989e644736949c9fa3",
+      "copyright": "SPDX-FileCopyrightText: 2023 Guilherme Mar\u00e7al Silva <guimarcalsilva@gmail.com>\n\nSPDX-License-Identifier: CC-BY-SA-4.0"
+    },
+    "ocean:button-pressed": {
+      "url": "https://raw.githubusercontent.com/KDE/ocean-sound-theme/66ee3d17a8ff1ba0fd5c76303a7b860a19542c79/ocean/stereo/button-pressed.oga",
+      "sha256": "fe17a740df9115cf956a3fab9cd1e4cdcadaed557168e7ab46500869b82ada42",
+      "copyright": "SPDX-FileCopyrightText: 2024 Guilherme Mar\u00e7al Silva <guimarcalsilva@gmail.com>\n\nSPDX-License-Identifier: CC-BY-SA-4.0"
+    },
+    "ocean:button-pressed-modifier": {
+      "url": "https://raw.githubusercontent.com/KDE/ocean-sound-theme/66ee3d17a8ff1ba0fd5c76303a7b860a19542c79/ocean/stereo/button-pressed-modifier.oga",
+      "sha256": "8309f13aaff8f2e16c038f6d78b3dd25984ddd04d2e1d66ea64a8201c8bf888b",
+      "copyright": "SPDX-FileCopyrightText: 2024 Guilherme Mar\u00e7al Silva <guimarcalsilva@gmail.com>\n\nSPDX-License-Identifier: CC-BY-SA-4.0"
+    },
+    "ocean:completion-partial": {
+      "url": "https://raw.githubusercontent.com/KDE/ocean-sound-theme/66ee3d17a8ff1ba0fd5c76303a7b860a19542c79/ocean/stereo/completion-partial.oga",
+      "sha256": "f9a80fa89a2aa2e1baada56b91ab86fe10e1f308f9c43c9426a7a8ff38766252",
+      "copyright": "SPDX-FileCopyrightText: 2023 Guilherme Mar\u00e7al Silva <guimarcalsilva@gmail.com>\n\nSPDX-License-Identifier: CC-BY-SA-4.0"
+    },
+    "ocean:completion-rotation": {
+      "url": "https://raw.githubusercontent.com/KDE/ocean-sound-theme/66ee3d17a8ff1ba0fd5c76303a7b860a19542c79/ocean/stereo/completion-rotation.oga",
+      "sha256": "b5cce78092f622e3d730f863f5d6ca200988ce5120b7cb639d7465758fb59cf1",
+      "copyright": "SPDX-FileCopyrightText: 2023 Guilherme Mar\u00e7al Silva <guimarcalsilva@gmail.com>\n\nSPDX-License-Identifier: CC-BY-SA-4.0"
+    },
+    "ocean:completion-success": {
+      "url": "https://raw.githubusercontent.com/KDE/ocean-sound-theme/66ee3d17a8ff1ba0fd5c76303a7b860a19542c79/ocean/stereo/completion-success.oga",
+      "sha256": "0e283f3de90a2cc52a4239430bd5cdd82c6e7df4d69af00abae6d07c6e4f0933",
+      "copyright": "SPDX-FileCopyrightText: 2023 Guilherme Mar\u00e7al Silva <guimarcalsilva@gmail.com>\n\nSPDX-License-Identifier: CC-BY-SA-4.0"
+    },
+    "ocean:desktop-login": {
+      "url": "https://raw.githubusercontent.com/KDE/ocean-sound-theme/66ee3d17a8ff1ba0fd5c76303a7b860a19542c79/ocean/stereo/desktop-login.oga",
+      "sha256": "20424746e7c3edf634566ed9d971a4d7c3f1698c7c4ec5b4f6c0e1bbc8aad089",
+      "copyright": "SPDX-FileCopyrightText: 2023 Guilherme Mar\u00e7al Silva <guimarcalsilva@gmail.com>\n\nSPDX-License-Identifier: CC-BY-SA-4.0"
+    },
+    "ocean:desktop-logout": {
+      "url": "https://raw.githubusercontent.com/KDE/ocean-sound-theme/66ee3d17a8ff1ba0fd5c76303a7b860a19542c79/ocean/stereo/desktop-logout.oga",
+      "sha256": "8028e83f40400870569cdb838a408d0b5a8978fe38f7580c7cc3f51376c47317",
+      "copyright": "SPDX-FileCopyrightText: 2023 Guilherme Mar\u00e7al Silva <guimarcalsilva@gmail.com>\n\nSPDX-License-Identifier: CC-BY-SA-4.0"
+    },
+    "ocean:device-added": {
+      "url": "https://raw.githubusercontent.com/KDE/ocean-sound-theme/66ee3d17a8ff1ba0fd5c76303a7b860a19542c79/ocean/stereo/device-added.oga",
+      "sha256": "c72acf3bfcbe6f46bd2a91376ee561ef8ed2dfa41b9fecbdf51b78b58a868b40",
+      "copyright": "SPDX-FileCopyrightText: 2023 Guilherme Mar\u00e7al Silva <guimarcalsilva@gmail.com>\n\nSPDX-License-Identifier: CC-BY-SA-4.0"
+    },
+    "ocean:device-removed": {
+      "url": "https://raw.githubusercontent.com/KDE/ocean-sound-theme/66ee3d17a8ff1ba0fd5c76303a7b860a19542c79/ocean/stereo/device-removed.oga",
+      "sha256": "ab6e7cd7bdb622e670ae9f2a44be1e50f3894e4973783e6bb3f0c6256f872653",
+      "copyright": "SPDX-FileCopyrightText: 2023 Guilherme Mar\u00e7al Silva <guimarcalsilva@gmail.com>\n\nSPDX-License-Identifier: CC-BY-SA-4.0"
+    },
+    "ocean:dialog-error": {
+      "url": "https://raw.githubusercontent.com/KDE/ocean-sound-theme/66ee3d17a8ff1ba0fd5c76303a7b860a19542c79/ocean/stereo/dialog-error.oga",
+      "sha256": "3fdb7df92a46b75d90c2df426d77f419d5e0afa71709b95964ef541553073f64",
+      "copyright": "SPDX-FileCopyrightText: 2023 Guilherme Mar\u00e7al Silva <guimarcalsilva@gmail.com>\n\nSPDX-License-Identifier: CC-BY-SA-4.0"
+    },
+    "ocean:dialog-information": {
+      "url": "https://raw.githubusercontent.com/KDE/ocean-sound-theme/66ee3d17a8ff1ba0fd5c76303a7b860a19542c79/ocean/stereo/dialog-information.oga",
+      "sha256": "113094308abc743f8e525d346c9c33c61ffe91c7f494d4a1a522b5d05168038f",
+      "copyright": "SPDX-FileCopyrightText: 2023 Guilherme Mar\u00e7al Silva <guimarcalsilva@gmail.com>\n\nSPDX-License-Identifier: CC-BY-SA-4.0"
+    },
+    "ocean:dialog-warning-auth": {
+      "url": "https://raw.githubusercontent.com/KDE/ocean-sound-theme/66ee3d17a8ff1ba0fd5c76303a7b860a19542c79/ocean/stereo/dialog-warning-auth.oga",
+      "sha256": "22e273cae7cb3a22e46e8c2ff6398b69ec45e9816c15642ec8d7c3bb07183387",
+      "copyright": "SPDX-FileCopyrightText: 2025 Guilherme Mar\u00e7al Silva <guimarcalsilva@gmail.com>\n\nSPDX-License-Identifier: CC-BY-SA-4.0"
+    },
+    "ocean:message-new-instant": {
+      "url": "https://raw.githubusercontent.com/KDE/ocean-sound-theme/66ee3d17a8ff1ba0fd5c76303a7b860a19542c79/ocean/stereo/message-new-instant.oga",
+      "sha256": "36258b0046399c721eefa535c13a78d08b54ff1cec98a10db87d89d098760dd0",
+      "copyright": "SPDX-FileCopyrightText: 2023 Guilherme Mar\u00e7al Silva <guimarcalsilva@gmail.com>\n\nSPDX-License-Identifier: CC-BY-SA-4.0"
+    },
+    "ocean:outcome-success": {
+      "url": "https://raw.githubusercontent.com/KDE/ocean-sound-theme/66ee3d17a8ff1ba0fd5c76303a7b860a19542c79/ocean/stereo/outcome-success.oga",
+      "sha256": "16a4b5c49d9d01bcf2e46ad6c789f6849802447103776d8b1fe58cf1348ca024",
+      "copyright": "SPDX-FileCopyrightText: 2023 Guilherme Mar\u00e7al Silva <guimarcalsilva@gmail.com>\n\nSPDX-License-Identifier: CC-BY-SA-4.0"
+    },
+    "ocean:power-plug": {
+      "url": "https://raw.githubusercontent.com/KDE/ocean-sound-theme/66ee3d17a8ff1ba0fd5c76303a7b860a19542c79/ocean/stereo/power-plug.oga",
+      "sha256": "4a75ec07365aee8dded5a65125b8540d5913ff659083e7f02360ba78b6680b20",
+      "copyright": "SPDX-FileCopyrightText: 2023 Guilherme Mar\u00e7al Silva <guimarcalsilva@gmail.com>\n\nSPDX-License-Identifier: CC-BY-SA-4.0"
+    },
+    "ocean:power-unplug": {
+      "url": "https://raw.githubusercontent.com/KDE/ocean-sound-theme/66ee3d17a8ff1ba0fd5c76303a7b860a19542c79/ocean/stereo/power-unplug.oga",
+      "sha256": "bede228bf57b3d2e6e7e8410270b9b8434d8c69f403779d3f72f4aa7feaba692",
+      "copyright": "SPDX-FileCopyrightText: 2023 Guilherme Mar\u00e7al Silva <guimarcalsilva@gmail.com>\n\nSPDX-License-Identifier: CC-BY-SA-4.0"
+    },
+    "ocean:service-login": {
+      "url": "https://raw.githubusercontent.com/KDE/ocean-sound-theme/66ee3d17a8ff1ba0fd5c76303a7b860a19542c79/ocean/stereo/service-login.oga",
+      "sha256": "d434cf3ad9c565605c2aa4b72b4cb51d4b6662a34526ec88f6b1551d08cd1e6a",
+      "copyright": "SPDX-FileCopyrightText: 2023 Guilherme Mar\u00e7al Silva <guimarcalsilva@gmail.com>\n\nSPDX-License-Identifier: CC-BY-SA-4.0"
+    },
+    "ocean:service-logout": {
+      "url": "https://raw.githubusercontent.com/KDE/ocean-sound-theme/66ee3d17a8ff1ba0fd5c76303a7b860a19542c79/ocean/stereo/service-logout.oga",
+      "sha256": "9a26cc3e24499ce30f0f046f1c3acd88e777dbff73c7e3216c5b1bfdd4078133",
+      "copyright": "SPDX-FileCopyrightText: 2023 Guilherme Mar\u00e7al Silva <guimarcalsilva@gmail.com>\n\nSPDX-License-Identifier: CC-BY-SA-4.0"
+    }
+  },
+  "packs": {
+    "aurora": {
+      "navigate": "aosp:Effect_Tick",
+      "volume": "aosp:KeypressSpacebar",
+      "toggleOn": "aosp:KeypressReturn",
+      "toggleOff": "aosp:KeypressDelete",
+      "select": "aosp:KeypressStandard",
+      "open": "aosp:VideoRecord",
+      "close": "aosp:Doink",
+      "screenshot": "aosp:camera_click",
+      "error": "aosp:KeypressInvalid",
+      "deviceAdded": "aosp:Dock",
+      "deviceRemoved": "aosp:VideoStop",
+      "notification": "aosp:Ariel",
+      "notificationCritical": "aosp:Carme",
+      "batteryLow": "aosp:LowBattery",
+      "batteryCritical": "aosp:Polaris",
+      "batteryFull": "aosp:Ceres",
+      "powerPlug": "aosp:WirelessChargingStarted",
+      "powerUnplug": "aosp:Undock",
+      "timerDone": "aosp:Tethys",
+      "pomodoroDone": "aosp:Europa",
+      "boot": "aosp:TaDa",
+      "login": "aosp:Unlock",
+      "lock": "aosp:Lock"
+    },
+    "lounge": {
+      "navigate": "ocean:button-pressed-modifier",
+      "volume": "ocean:audio-volume-change",
+      "toggleOn": "ocean:completion-partial",
+      "toggleOff": "ocean:completion-rotation",
+      "select": "ocean:button-pressed",
+      "open": "ocean:service-login",
+      "close": "ocean:service-logout",
+      "screenshot": "ocean:button-pressed-modifier",
+      "error": "ocean:dialog-error",
+      "deviceAdded": "ocean:device-added",
+      "deviceRemoved": "ocean:device-removed",
+      "notification": "ocean:message-new-instant",
+      "notificationCritical": "ocean:dialog-warning-auth",
+      "batteryLow": "ocean:battery-low",
+      "batteryCritical": "ocean:battery-caution",
+      "batteryFull": "ocean:outcome-success",
+      "powerPlug": "ocean:power-plug",
+      "powerUnplug": "ocean:power-unplug",
+      "timerDone": "ocean:alarm-clock-elapsed",
+      "pomodoroDone": "ocean:completion-success",
+      "boot": "ocean:desktop-login",
+      "login": "ocean:dialog-information",
+      "lock": "ocean:desktop-logout"
+    },
+    "crystal": {
+      "navigate": "kenney:glass_002",
+      "volume": "kenney:glass_003",
+      "toggleOn": "meta:UIClick_MagicalConfirm_OS_01",
+      "toggleOff": "meta:UIClick_MagicalBack_OS_01",
+      "select": "kenney:glass_005",
+      "open": "meta:UIClick_MagicalOpen_OS_01",
+      "close": "meta:UIClick_MagicalClose_OS_01",
+      "screenshot": "kenney:glass_004",
+      "error": "meta:UIAlert_MagicalError_OS_01",
+      "deviceAdded": "kenney:confirmation_002",
+      "deviceRemoved": "kenney:back_002",
+      "notification": "meta:UIAlert_Notification_OS_03",
+      "notificationCritical": "meta:UIAlert_MusicTone_OS_04",
+      "batteryLow": "aosp:Salacia",
+      "batteryCritical": "aosp:Rhea",
+      "batteryFull": "meta:UIMisc_Powerup_OS_02",
+      "powerPlug": "kenney:maximize_003",
+      "powerUnplug": "kenney:minimize_003",
+      "timerDone": "meta:UIAlert_MusicTone_OS_05",
+      "pomodoroDone": "meta:UIMisc_BelltreeUp_OS_01",
+      "boot": "meta:UIAlert_MusicTone_OS_01",
+      "login": "meta:UIAlert_MusicTone_OS_02",
+      "lock": "meta:UIMisc_BelltreeDown_OS_01"
+    },
+    "tactile": {
+      "navigate": "kenney:tick_001",
+      "volume": "kenney:click_003",
+      "toggleOn": "kenney:switch_001",
+      "toggleOff": "kenney:switch_002",
+      "select": "meta:UIClick_WoodConfirm_OS_01",
+      "open": "meta:UIClick_WoodOpen_OS_01",
+      "close": "meta:UIClick_WoodClose_OS_01",
+      "screenshot": "kenney:click_005",
+      "error": "meta:UIAlert_WoodError_OS_01",
+      "deviceAdded": "meta:UIClick_MetalConfirm_OS_01",
+      "deviceRemoved": "meta:UIClick_MetalBack_OS_01",
+      "notification": "meta:UIAlert_Notification_OS_02",
+      "notificationCritical": "meta:UIAlert_MetalError_OS_01",
+      "batteryLow": "kenney:question_003",
+      "batteryCritical": "kenney:error_007",
+      "batteryFull": "kenney:confirmation_003",
+      "powerPlug": "meta:UIClick_MetalOpen_OS_01",
+      "powerUnplug": "meta:UIClick_MetalClose_OS_01",
+      "timerDone": "kenney:bong_001",
+      "pomodoroDone": "kenney:confirmation_004",
+      "boot": "meta:UIAlert_MusicTone_OS_03",
+      "login": "meta:UIMisc_Powerup_OS_01",
+      "lock": "meta:UIClick_WoodBack_OS_01"
+    },
+    "orbit": {
+      "navigate": "kenney:glitch_001",
+      "volume": "kenney:tick_004",
+      "toggleOn": "meta:UIClick_ScifiHightechConfirm_OS_01",
+      "toggleOff": "meta:UIClick_ScifiHightechBack_OS_01",
+      "select": "kenney:select_007",
+      "open": "meta:UIClick_ScifiHightechOpen_OS_01",
+      "close": "meta:UIClick_ScifiHightechClose_OS_01",
+      "screenshot": "kenney:glitch_004",
+      "error": "meta:UIAlert_ScifiHightechError_OS_01",
+      "deviceAdded": "meta:UIClick_ScifiTraditionalConfirm_OS_01",
+      "deviceRemoved": "meta:UIClick_ScifiTraditionalBack_OS_01",
+      "notification": "meta:UIAlert_Notification_OS_04",
+      "notificationCritical": "meta:UIAlert_ScifiTraditionalError_OS_01",
+      "batteryLow": "aosp:ShortCircuit",
+      "batteryCritical": "kenney:error_006",
+      "batteryFull": "aosp:Titan",
+      "powerPlug": "meta:UIClick_ScifiTraditionalOpen_OS_01",
+      "powerUnplug": "meta:UIClick_ScifiTraditionalClose_OS_01",
+      "timerDone": "aosp:Iapetus",
+      "pomodoroDone": "meta:UIMisc_Powerup_OS_01",
+      "boot": "meta:UIAlert_MusicTone_OS_05",
+      "login": "aosp:Elara",
+      "lock": "kenney:minimize_008"
+    },
+    "arcade": {
+      "navigate": "kenney:tick_002",
+      "volume": "kenney:click_001",
+      "toggleOn": "kenney:toggle_001",
+      "toggleOff": "kenney:toggle_002",
+      "select": "kenney:select_003",
+      "open": "kenney:open_001",
+      "close": "kenney:close_001",
+      "screenshot": "kenney:scratch_001",
+      "error": "kenney:error_001",
+      "deviceAdded": "kenney:maximize_001",
+      "deviceRemoved": "kenney:minimize_001",
+      "notification": "kenney:pluck_001",
+      "notificationCritical": "kenney:error_003",
+      "batteryLow": "kenney:question_001",
+      "batteryCritical": "kenney:error_008",
+      "batteryFull": "kenney:confirmation_001",
+      "powerPlug": "kenney:switch_005",
+      "powerUnplug": "kenney:switch_006",
+      "timerDone": "kenney:question_002",
+      "pomodoroDone": "kenney:confirmation_002",
+      "boot": "kenney:open_004",
+      "login": "kenney:maximize_005",
+      "lock": "kenney:back_004"
+    }
+  }
+}

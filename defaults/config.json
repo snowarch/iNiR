@@ -1421,7 +1421,7 @@
         "battery": false,
         "notifications": true,
         "pomodoro": false,
-        "pack": "aurora",
+        "pack": "auto",
         "steps": 1,
         "timer": false,
         "volume": 0.5,

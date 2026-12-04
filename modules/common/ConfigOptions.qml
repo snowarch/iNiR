@@ -2268,9 +2268,7 @@ JsonAdapter {
         property bool battery: false
         property bool timer: false
         property bool pomodoro: false
-        // The sounds the shell speaks with: "aurora", "tactile", "lounge", "orbit", "crystal", "arcade", or a folder of
-        // yours in ~/.local/share/inir/sounds. Every sound is the shell's own: none comes from a system sound theme.
-        property string pack: "aurora"
+        property string pack: "auto"
         property int steps: 0 // The last step of ConfigMigrations' sound steps this file took
         property bool notifications: true
         property real volume: 0.5

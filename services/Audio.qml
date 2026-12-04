@@ -438,23 +438,64 @@ Singleton {
     readonly property var sessionEvents: ["boot", "login", "lock"]
     readonly property var uiEvents: ["open", "close", "navigate", "select", "toggleOn", "toggleOff", "volume", "screenshot", "error", "deviceAdded", "deviceRemoved"]
 
-    // Sound packs are folders of <event>.oga: ours in assets/sounds (made by assets/sounds/generate.py), yours in
-    // ~/.local/share/inir/sounds/<name>/, where any of .oga, .ogg, .wav, .flac or .mp3 plays. Every sound is the shell's
-    // own: an event a pack of yours has no file for plays Aurora's.
     readonly property var builtinPacks: ["aurora", "tactile", "lounge", "orbit", "crystal", "arcade"]
     property var userPacks: []
-    readonly property string soundPack: Config.options?.sounds?.pack ?? "aurora"
-    // Every pack a person can choose, in the order settings list them.
+    readonly property string familyPack: ({ ii: "aurora", iris: "crystal", waffle: "lounge", nihil: "tactile" })[Config.options?.panelFamily ?? "ii"] ?? "aurora"
+    readonly property string selectedPack: Config.options?.sounds?.pack ?? "auto"
+    readonly property string soundPack: root.selectedPack === "auto" ? root.familyPack : root.selectedPack
     readonly property var packs: root.builtinPacks.concat(root.userPacks)
+    readonly property var packChoices: ["auto"].concat(root.packs.includes(root.selectedPack) || root.selectedPack === "auto" ? [] : [root.selectedPack], root.packs)
     function packLabel(pack: string): string {
+        if (pack === "auto") return Translation.tr("Automatic") + " · " + root.packLabel(root.familyPack)
         return root.builtinPacks.includes(pack) ? pack.charAt(0).toUpperCase() + pack.slice(1) : pack
     }
-    // What an event plays with no choice of its own.
+    function packSource(pack: string): string {
+        return ({ aurora: "Android / Material", tactile: "Kenney / Oculus", lounge: "KDE Ocean", orbit: "Oculus / Android", crystal: "Oculus / Kenney", arcade: "Kenney" })[pack] ?? ""
+    }
     readonly property string packInUseLabel: Translation.tr("Sound pack (%1)").arg(root.packLabel(root.soundPack))
-    // A new pack answers at once with its notification, so a choice is heard where it is made.
-    onSoundPackChanged: if (Config.ready && GlobalStates.shellEntryReady) root.previewEvent("notification", root.soundPack)
+    function choosePack(pack: string): void {
+        Config.setNestedValue("sounds.pack", pack)
+        root.previewEvent("notification", pack)
+    }
+    readonly property var eventRows: [
+            { key: "notification", label: "Notification" },
+            { key: "notificationCritical", label: "Critical notification" },
+            { key: "batteryLow", label: "Battery low" },
+            { key: "batteryCritical", label: "Battery critical" },
+            { key: "batteryFull", label: "Battery full" },
+            { key: "powerPlug", label: "Power plugged in" },
+            { key: "powerUnplug", label: "Power unplugged" },
+            { key: "pomodoroDone", label: "Pomodoro ends" },
+            { key: "timerDone", label: "Timer ends" },
+            { key: "boot", label: "Desktop starts" },
+            { key: "login", label: "Screen unlocks" },
+            { key: "lock", label: "Screen locks" },
+            { key: "open", label: "Panel opens" },
+            { key: "close", label: "Panel closes" },
+            { key: "navigate", label: "Selection moves" },
+            { key: "select", label: "Item chosen" },
+            { key: "toggleOn", label: "Toggle turns on" },
+            { key: "toggleOff", label: "Toggle turns off" },
+            { key: "volume", label: "Volume changes" },
+            { key: "screenshot", label: "Screenshot taken" },
+            { key: "error", label: "Error" },
+            { key: "deviceAdded", label: "Device connected" },
+            { key: "deviceRemoved", label: "Device removed" }
+        ]
+    function eventPackChoices(eventId: string): var {
+        const current = String(Config.options?.sounds?.events?.[eventId] ?? "")
+        const choices = [{ value: "", label: root.packInUseLabel }]
+        if (current && !root.packs.includes(current))
+            choices.push({ value: current, label: current.split("/").pop() })
+        return choices.concat(root.packs.map(pack => ({ value: pack, label: root.packLabel(pack) })))
+    }
+    function chooseEventPack(eventId: string, pack: string): void {
+        Config.setNestedValue("sounds.events." + eventId, pack)
+        root.previewEvent(eventId, "")
+    }
     function packDir(pack: string): string {
-        return root.builtinPacks.includes(pack) ? Quickshell.shellPath("assets/sounds/" + pack) : Directories.soundPacksPath + "/" + pack
+        const id = pack === "auto" ? root.familyPack : pack
+        return root.builtinPacks.includes(id) ? Quickshell.shellPath("assets/sounds/" + id) : Directories.soundPacksPath + "/" + id
     }
     function refreshPacks(): void {
         userPacksProc.running = false
@@ -465,7 +506,7 @@ Singleton {
         command: ["/bin/sh", "-c", 'for d in "$1"/*/; do [ -d "$d" ] && basename "$d"; done 2>/dev/null', "sh", Directories.soundPacksPath]
         stdout: StdioCollector {
             onStreamFinished: root.userPacks = text.split("\n").map(name => name.trim())
-                .filter(name => name.length > 0 && !root.builtinPacks.includes(name))
+                .filter(name => name.length > 0 && !root.builtinPacks.includes(name) && name !== "auto")
         }
     }
 
@@ -492,7 +533,7 @@ Singleton {
     // Hear an event in a pack whatever is switched on: settings previews, and callers with a switch of their own.
     function previewEvent(eventId: string, pack: string): void {
         const sounds = Config.options?.sounds ?? ({})
-        root._play(eventId, pack || root.soundPack,
+        root._play(eventId, pack === "auto" ? root.familyPack : pack || root.soundPack,
             root.uiEvents.includes(eventId) ? (sounds.uiVolume ?? 0.6) : (sounds.volume ?? 0.5), pack === "" || pack === undefined)
     }
 
@@ -503,9 +544,9 @@ Singleton {
             return
         }
         Quickshell.execDetached(["/bin/sh", "-c",
-            'for d in "$1" "$4"; do for f in "$d/$2.oga" "$d/$2.ogg" "$d/$2.wav" "$d/$2.flac" "$d/$2.mp3"; do '
+            'for d in "$1" "$4" "$5" "$6"; do for f in "$d/$2.oga" "$d/$2.ogg" "$d/$2.wav" "$d/$2.flac" "$d/$2.mp3"; do '
             + '[ -f "$f" ] && exec pw-play --volume "$3" "$f"; done; done',
-            "sh", root.packDir(override.length > 0 ? override : pack), eventId, String(volume), root.packDir(root.builtinPacks[0])])
+            "sh", root.packDir(override.length > 0 ? override : pack), eventId, String(volume), root.packDir(pack), root.packDir(root.familyPack), root.packDir(root.builtinPacks[0])])
     }
 
     // Panels opening and closing, whichever family draws them.

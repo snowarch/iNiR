@@ -33,7 +33,7 @@ ColumnLayout {
         : (isFile ? currentValue.split("/").pop() : Audio.packLabel(currentValue))
 
     function setValue(value) {
-        Config.setNestedValue("sounds.events." + root.eventId, value)
+        Audio.chooseEventPack(root.eventId, value)
     }
 
     spacing: 4
@@ -131,7 +131,7 @@ ColumnLayout {
                 anchors.fill: parent
                 anchors.margins: 8
                 clip: true
-                model: [""].concat(Audio.packs.filter(pack => pack !== Audio.soundPack))
+                model: [""].concat(Audio.packs)
 
                 delegate: Rectangle {
                     id: row
