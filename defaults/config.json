@@ -1830,6 +1830,19 @@
             "settingsPanel": "prism",
             "settingsHost": "overlay",
             "settingsRail": "auto",
+            "settingsNav": [
+                "hub",
+                "look",
+                "islandDock",
+                "desk",
+                "compositor",
+                "tools",
+                "media",
+                "notifications",
+                "devices",
+                "lockLogin",
+                "foot"
+            ],
             "settingsAside": [
                 "profile",
                 "page",
