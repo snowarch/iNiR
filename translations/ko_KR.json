@@ -1626,7 +1626,7 @@
   "Panel-sitter mode": "패널 시터 모드",
   "Panels and popups": "패널 및 팝업",
   "Path to any image or GIF (empty = pose above)": "이미지 또는 GIF의 경로(비어 있음 = 위의 포즈)",
-  "Pause on GameMode": "게임 모드 일시 중지",
+  "Pause on GameMode": "게임 모드 일시 중지 (수동)",
   "Pause on fullscreen": "전체 화면에서 일시 중지",
   "Pause when windows present": "창이 있을 때 일시 중지",
   "Peek now": "지금 엿보기",

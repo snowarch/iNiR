@@ -1626,7 +1626,7 @@
   "Panel-sitter mode": "坐在面板上模式",
   "Panels and popups": "面板与弹窗",
   "Path to any image or GIF (empty = pose above)": "任意图片或 GIF 的路径（留空 = 使用上方姿势）",
-  "Pause on GameMode": "GameMode 时暂停",
+  "Pause on GameMode": "GameMode 时暂停 (手动)",
   "Pause on fullscreen": "全屏时暂停",
   "Pause when windows present": "有窗口时暂停",
   "Peek now": "现在就探头",

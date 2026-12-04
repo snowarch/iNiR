@@ -1626,7 +1626,7 @@
   "Panel-sitter mode": "パネルに座るモード",
   "Panels and popups": "パネルとポップアップ",
   "Path to any image or GIF (empty = pose above)": "任意の画像か GIF のパス（空欄 = 上のポーズ）",
-  "Pause on GameMode": "GameMode 中は一時停止",
+  "Pause on GameMode": "GameMode 中は一時停止 (手動)",
   "Pause on fullscreen": "全画面のときは一時停止",
   "Pause when windows present": "ウィンドウがあるときは一時停止",
   "Peek now": "いま顔を出してもらう",
