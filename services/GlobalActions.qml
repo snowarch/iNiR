@@ -616,6 +616,17 @@ Singleton {
             }
         },
         {
+            id: "media-switch-player",
+            name: Translation.tr("Switch Player"),
+            description: Translation.tr("Switch to the next media player"),
+            icon: "swap_horiz",
+            category: "media",
+            keywords: ["player", "switch", "source", "media", "music", "mpris"],
+            execute: () => {
+                MprisController.stepPlayer(1)
+            }
+        },
+        {
             id: "toggle-mute",
             name: Translation.tr("Toggle Mute"),
             description: Translation.tr("Mute or unmute audio output"),

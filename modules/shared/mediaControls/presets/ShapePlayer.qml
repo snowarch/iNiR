@@ -164,6 +164,7 @@ Item {
 
                 PlayerInfo {
                     Layout.fillWidth: true
+                    pager: true
                     title: playerBase.effectiveTitle
                     artist: playerBase.effectiveArtist
                     titleColor: effectiveColors?.colOnLayer0 ?? Appearance.colors.colOnLayer0

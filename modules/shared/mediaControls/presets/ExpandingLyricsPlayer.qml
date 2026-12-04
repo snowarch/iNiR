@@ -21,7 +21,7 @@ Item {
 
     readonly property bool lyricsExpanded: Config.getNestedValue("background.widgets.mediaControls.lyricsExpanded", false)
     readonly property real headerHeight: root.lyricsExpanded
-        ? Math.round(card.height * 0.34)
+        ? Math.max(Math.round(card.height * 0.34), root.buttonSize + 24)
         : card.height
     readonly property real buttonSize: 34
     readonly property real buttonIconSize: 18
@@ -102,7 +102,7 @@ Item {
                         top: parent.top
                         bottom: parent.bottom
                     }
-                    width: height
+                    width: Math.min(height, Math.round(card.width * 0.42))
 
                     Rectangle {
                         anchors.fill: parent
@@ -130,7 +130,7 @@ Item {
                     }
                 }
 
-                ColumnLayout {
+                GridLayout {
                     anchors {
                         left: artRect.right
                         right: parent.right
@@ -139,37 +139,56 @@ Item {
                         leftMargin: 16
                         rightMargin: 14
                     }
-                    spacing: 4
+                    columns: root.lyricsExpanded ? 2 : 1
+                    rowSpacing: 4
+                    columnSpacing: 10
 
-                    Item {
-                        Layout.fillHeight: true
-                    }
-
-                    StyledText {
+                    ColumnLayout {
                         Layout.fillWidth: true
-                        text: playerBase.effectiveArtist || Translation.tr("Play")
-                        font.pixelSize: Appearance.font.pixelSize.normal
-                        font.weight: Font.DemiBold
-                        color: root.ink
-                        elide: Text.ElideRight
-                    }
+                        Layout.fillHeight: !root.lyricsExpanded
+                        Layout.alignment: Qt.AlignVCenter
+                        spacing: 4
 
-                    StyledText {
-                        Layout.fillWidth: true
-                        text: StringUtils.cleanMusicTitle(playerBase.effectiveTitle) || Translation.tr("Something")
-                        font.pixelSize: Appearance.font.pixelSize.small
-                        color: ColorUtils.applyAlpha(root.ink, 0.65)
-                        elide: Text.ElideRight
-                    }
+                        Item {
+                            Layout.fillHeight: true
+                        }
 
-                    Item {
-                        Layout.fillHeight: true
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 8
+
+                            StyledText {
+                                Layout.fillWidth: true
+                                text: playerBase.effectiveArtist || Translation.tr("Play")
+                                font.pixelSize: Appearance.font.pixelSize.normal
+                                font.weight: Font.DemiBold
+                                color: root.ink
+                                elide: Text.ElideRight
+                            }
+
+                            PlayerPager {
+                                Layout.alignment: Qt.AlignVCenter
+                                color: root.ink
+                            }
+                        }
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: StringUtils.cleanMusicTitle(playerBase.effectiveTitle) || Translation.tr("Something")
+                            font.pixelSize: Appearance.font.pixelSize.small
+                            color: ColorUtils.applyAlpha(root.ink, 0.65)
+                            elide: Text.ElideRight
+                        }
+
+                        Item {
+                            Layout.fillHeight: true
+                        }
                     }
 
                     Rectangle {
                         id: controlsPill
-                        Layout.alignment: Qt.AlignRight
-                        Layout.bottomMargin: 8
+                        Layout.alignment: root.lyricsExpanded ? Qt.AlignVCenter : Qt.AlignRight
+                        Layout.bottomMargin: root.lyricsExpanded ? 0 : 8
                         implicitWidth: controlsRow.implicitWidth + 10
                         implicitHeight: root.buttonSize + 8
                         radius: Appearance.rounding.full
@@ -284,6 +303,7 @@ Item {
                     anchors.topMargin: 10
                     anchors.bottomMargin: 14
                     showPlaceholder: false
+                    wholeLines: true
                     opacity: lyricSheet.hasLyrics ? 1 : 0
                     textAlignment: Text.AlignHCenter
                     baseSize: Appearance.font.pixelSize.normal
@@ -321,7 +341,7 @@ Item {
                     MediaVisualizerOverlay {
                         anchors.fill: parent
                         edgeHeight: 42
-                                    visualizerPoints: root.visualizerPoints
+                        visualizerPoints: root.visualizerPoints
                         active: playerBase.effectiveIsPlaying
                         animate: root.motion
                         playerColor: root.themeSourceColor

@@ -259,7 +259,18 @@ Item {
                         }
                     }
                     
-                    Item { Layout.fillWidth: true }
+                    Item {
+                        Layout.fillWidth: true
+                        implicitHeight: classicPager.implicitHeight
+                        PlayerPager {
+                            id: classicPager
+                            anchors.centerIn: parent
+                            color: Appearance.zzzEverywhere ? Appearance.zzz.ink
+                                : Appearance.inirEverywhere
+                                ? playerBase.inirText
+                                : (effectiveColors?.colOnLayer0 ?? Appearance.colors.colOnLayer0)
+                        }
+                    }
                     
                     StyledText {
                         text: playerBase.lengthText

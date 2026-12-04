@@ -7,6 +7,7 @@ PlayerInfo 1.0 PlayerInfo.qml
 PlayerControls 1.0 PlayerControls.qml
 PlayKey 1.0 PlayKey.qml
 PlayerLyrics 1.0 PlayerLyrics.qml
+PlayerPager 1.0 PlayerPager.qml
 MediaVisualizerOverlay 1.0 MediaVisualizerOverlay.qml
 
 MediaOrganicEdgeAura 1.0 MediaOrganicEdgeAura.qml

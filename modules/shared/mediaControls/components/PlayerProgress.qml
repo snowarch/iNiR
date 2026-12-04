@@ -80,6 +80,6 @@ Item {
         acceptedButtons: Qt.AllButtons
         preventStealing: true
         cursorShape: Qt.ArrowCursor
-        onWheel: event => event.accepted = true
+        onWheel: event => event.accepted = Math.abs(event.angleDelta.x) <= Math.abs(event.angleDelta.y)
     }
 }

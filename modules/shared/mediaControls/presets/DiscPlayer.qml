@@ -156,6 +156,10 @@ Item {
             cursorShape: Qt.PointingHandCursor
             onClicked: playerBase.togglePlaying()
             onWheel: event => {
+                if (Math.abs(event.angleDelta.x) > Math.abs(event.angleDelta.y)) {
+                    event.accepted = false
+                    return
+                }
                 if (!playerBase.effectiveCanSeek) return
                 const delta = event.angleDelta.y > 0 ? 5 : -5
                 playerBase.seek(Math.max(0, Math.min(playerBase.effectiveLength, playerBase.effectivePosition + delta)))
@@ -184,6 +188,7 @@ Item {
 
         PlayerInfo {
             Layout.fillWidth: true
+            pager: true
             title: playerBase.effectiveTitle
             artist: playerBase.effectiveArtist
             titleColor: effectiveColors?.colOnLayer0 ?? Appearance.colors.colOnLayer0
@@ -213,6 +218,7 @@ Item {
 
         PlayerInfo {
             Layout.fillWidth: true
+            pager: true
             title: playerBase.effectiveTitle
             artist: playerBase.effectiveArtist
             titleColor: effectiveColors?.colOnLayer0 ?? Appearance.colors.colOnLayer0

@@ -21,66 +21,29 @@ AbstractBackgroundWidget {
     configEntryName: "mediaControls"
     designFaceKey: "widgetNowPlaying"
 
-    readonly property var presetGeometry: ({
-        "full": { w: 380, h: 150 },
-        "compact": { w: 380, h: 122 },
-        "minimal": { w: 340, h: 110 },
-        "classic": { w: 380, h: 150 },
-        "shape": { w: 380, h: 150 },
-        "disc": { w: 280, h: 280 },
-        "visualizer": { w: 380, h: 164 },
-        "albumart": { w: 300, h: 330 },
-        "lyrics": { w: 340, h: 400, hBare: 190 },
-        "lyricsSplit": { w: 470, h: 268, hBare: 156 },
-        "expandingLyrics": { w: 400, h: 128 },
-        "instrument": { w: 380, h: 116 }
-    })
     readonly property bool instrument: !root.familyFaced && root._readConfigKey("style") === "instrument"
-    readonly property var sizedGeometry: root.instrument ? root.presetGeometry["instrument"]
-        : root.presetGeometry[root.effectiveSizedPreset] ?? root.presetGeometry["full"]
-
     readonly property real widgetWidth: root.footprintWidth
 
-    readonly property bool lyricsAvailable: LyricsService.status === "ok"
-        && LyricsService.lyricsLines.length > 0
-    readonly property bool _shrinksWithoutLyrics: root.placementStrategy === "free"
-    property real lyricsSheetHeight: (root.sizedGeometry.hBare !== undefined
-            && (root.lyricsAvailable || !root._shrinksWithoutLyrics))
-        ? Math.round((root.sizedGeometry.h - root.sizedGeometry.hBare)
-            * Appearance.fontSizeScale * scaleFactor)
-        : 0
-    Behavior on lyricsSheetHeight {
-        enabled: Appearance.animationsEnabled
-        NumberAnimation {
-            duration: Appearance.animation.elementResize.duration
-            easing.type: Appearance.animation.elementResize.type
-            easing.bezierCurve: Appearance.animation.elementResize.bezierCurve
-        }
-    }
-
     readonly property string chosenPreset: Config.getNestedValue("background.widgets.mediaControls.playerPreset", "full")
-    // A size class picks the player that fits it: Small the cover tile, Medium the chosen wide player, Large the
-    // cover or the lyrics sheet.
     readonly property string selectedPreset: {
-        if (root.chosenPreset === "disc")
+        const chosen = root.chosenPreset
+        if (chosen === "disc")
             return "disc"
-        const tall = ["albumart", "lyrics", "lyricsSplit"].includes(root.chosenPreset)
+        const lyric = ["lyrics", "lyricsSplit", "expandingLyrics"].includes(chosen)
         if (root.sizeClass === "small")
-            return root.chosenPreset === "shape" ? "shape" : "albumart"
+            return lyric ? "lyrics" : chosen === "shape" ? "shape" : "albumart"
         if (root.sizeClass === "large")
-            return tall ? root.chosenPreset : (root.chosenPreset === "shape" ? "shape" : "albumart")
-        return tall || root.chosenPreset === "expandingLyrics" ? "full" : root.chosenPreset
+            return chosen === "expandingLyrics" ? "lyricsSplit"
+                : lyric || chosen === "albumart" || chosen === "shape" ? chosen : "albumart"
+        return chosen === "albumart" ? "full" : chosen
     }
     property string renderedPreset: ""
-    property string sizedPreset: ""
     property bool presetLoaderActive: true
     property bool _presetLifecycleReady: false
     readonly property string effectiveRenderedPreset: root.renderedPreset !== "" ? root.renderedPreset : root.selectedPreset
-    readonly property string effectiveSizedPreset: root.sizedPreset !== "" ? root.sizedPreset : root.effectiveRenderedPreset
 
     Component.onCompleted: {
         root.renderedPreset = root.selectedPreset;
-        root.sizedPreset = root.selectedPreset;
         root._presetLifecycleReady = true;
     }
 
@@ -106,19 +69,6 @@ AbstractBackgroundWidget {
         onTriggered: {
             root.renderedPreset = root.selectedPreset;
             root.presetLoaderActive = true;
-        }
-    }
-
-    readonly property bool lyricsPanelOpen: root.effectiveSizedPreset === "expandingLyrics"
-        && Config.getNestedValue("background.widgets.mediaControls.lyricsExpanded", false)
-    property real lyricsPanelHeight: root.lyricsPanelOpen
-        ? Math.round(250 * Appearance.fontSizeScale * scaleFactor) : 0
-    Behavior on lyricsPanelHeight {
-        enabled: Appearance.animationsEnabled
-        NumberAnimation {
-            duration: Appearance.animation.elementResize.duration
-            easing.type: Appearance.animation.elementResize.type
-            easing.bezierCurve: Appearance.animation.elementResize.bezierCurve
         }
     }
 
@@ -151,8 +101,6 @@ AbstractBackgroundWidget {
     resizeMinWidth: 160
     resizeMinHeight: 80
     needsColText: true
-
-    readonly property color accentPrimary: root.widgetAccent
 
     readonly property string vizType: Config.getNestedValue("background.widgets.mediaControls.visualizerType", "wave")
     readonly property string vizPosition: Config.getNestedValue("background.widgets.mediaControls.visualizerPosition", "bottom")
@@ -228,7 +176,33 @@ AbstractBackgroundWidget {
     property list<real> visualizerPoints: cavaProcess.points
 
     readonly property point widgetScreenPos: root.mapToItem(null, 0, 0)
-    
+
+    property real _playerWheel: 0
+    Timer { id: playerWheelHold; interval: 360 }
+    Timer { id: playerWheelReset; interval: 260; onTriggered: root._playerWheel = 0 }
+    WheelHandler {
+        enabled: !GlobalStates.widgetEditMode && MprisController.selectablePlayers.length > 1
+        orientation: Qt.Horizontal
+        blocking: false
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        onWheel: event => {
+            if (Math.abs(event.angleDelta.x) <= Math.abs(event.angleDelta.y))
+                return
+            if (playerWheelHold.running) {
+                playerWheelHold.restart()
+                return
+            }
+            root._playerWheel += event.angleDelta.x
+            playerWheelReset.restart()
+            if (Math.abs(root._playerWheel) < 120)
+                return
+            const forward = root._playerWheel < 0
+            root._playerWheel = 0
+            playerWheelHold.restart()
+            MprisController.stepPlayer(forward ? 1 : -1)
+        }
+    }
+
     readonly property Component presetComponent: {
         switch (root.effectiveRenderedPreset) {
             case "compact": return compactPlayerComponent
@@ -406,13 +380,6 @@ AbstractBackgroundWidget {
                                                 item.screenY = Qt.binding(() => root.widgetScreenPos.y)
                                                 item.motion = Qt.binding(() => root.motionActive && drawn.drawing)
                                             }
-                                            const loadedPreset = root.effectiveRenderedPreset;
-                                            Qt.callLater(() => {
-                                                if (root.presetLoaderActive
-                                                        && root.effectiveRenderedPreset === loadedPreset
-                                                        && root.selectedPreset === loadedPreset)
-                                                    root.sizedPreset = loadedPreset;
-                                            });
                                         }
                                     }
                                 }

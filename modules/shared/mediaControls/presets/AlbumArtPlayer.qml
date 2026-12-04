@@ -167,6 +167,7 @@ Item {
             // Title & Artist
             PlayerInfo {
                 Layout.fillWidth: true
+                pager: true
                 title: playerBase.effectiveTitle
                 artist: playerBase.effectiveArtist
                 titleColor: Appearance.zzzEverywhere ? Appearance.zzz.ink : "white"

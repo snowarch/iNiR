@@ -50,12 +50,12 @@ Item {
     readonly property string vizPosition: Config.getNestedValue("background.widgets.mediaControls.visualizerPosition", "bottom")
 
     // Without lyrics the title, artist and time move up beside the artwork, so the row is never an empty band.
-    readonly property bool titleUp: !lyricSheet.hasLyrics
-    readonly property real topRowHeight: Math.max(0, card.height - 28
-        - (root.titleUp ? 0 : infoRow.implicitHeight + 8) - seekRow.implicitHeight - 8)
-    readonly property real artSize: Math.min(card.width * 0.32, root.topRowHeight)
-    readonly property bool sheetFits: root.topRowHeight >= 72
+    readonly property real _bareRow: Math.max(0, card.height - 28 - seekRow.implicitHeight - 8)
+    readonly property bool sheetFits: root._bareRow - infoRow.implicitHeight - 8 >= 72
     readonly property bool showSheet: lyricSheet.hasLyrics && root.sheetFits
+    readonly property bool titleUp: !root.showSheet
+    readonly property real topRowHeight: root.titleUp ? root._bareRow : root._bareRow - infoRow.implicitHeight - 8
+    readonly property real artSize: Math.min(card.width * 0.32, root.topRowHeight)
 
     StyledRectangularShadow {
         target: card
@@ -179,6 +179,7 @@ Item {
                         anchors.fill: parent
                         opacity: root.showSheet ? 1 : 0
                         showPlaceholder: false
+                        wholeLines: true
                         baseSize: Appearance.font.pixelSize.normal
                         activeScale: 1.14
                         lineSpacing: 6
@@ -230,6 +231,7 @@ Item {
 
                             PlayerInfo {
                                 Layout.fillWidth: true
+                                pager: true
                                 title: playerBase.effectiveTitle
                                 artist: playerBase.effectiveArtist
                                 titleSize: Appearance.font.pixelSize.huge
@@ -260,6 +262,7 @@ Item {
 
                 PlayerInfo {
                     Layout.fillWidth: true
+                    pager: true
                     title: playerBase.effectiveTitle
                     artist: playerBase.effectiveArtist
                     titleSize: Appearance.font.pixelSize.large

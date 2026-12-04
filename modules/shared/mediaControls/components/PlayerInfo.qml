@@ -31,25 +31,38 @@ ColumnLayout {
     property bool cleanTitle: true
     property bool animateTitle: true
     property int slideDirection: 1
+    property bool pager: false
     
     spacing: 0
     
-    // Title
-    StyledText {
+    RowLayout {
         Layout.fillWidth: true
-        text: root.cleanTitle ? StringUtils.cleanMusicTitle(root.title) || "—" : (root.title || "—")
-        font.family: (Appearance.editorialEverywhere || Appearance.zzzEverywhere)
-            ? Appearance.font.family.title : Appearance.font.family.main
-        font.pixelSize: root.titleSize
-        font.weight: Appearance.editorialEverywhere ? Appearance.editorial.titleWeight : Appearance.zzzEverywhere ? Font.Black : root.titleWeight
-        font.italic: Appearance.zzzEverywhere
-        color: root.titleColor
-        elide: Text.ElideRight
-        wrapMode: root.titleLines > 1 ? Text.Wrap : Text.NoWrap
-        maximumLineCount: root.titleLines
-        animateChange: root.animateTitle
-        animationDistanceX: root.slideDirection * 8
-        animationDistanceY: 0
+        spacing: Math.round(root.titleSize * 0.5)
+
+        StyledText {
+            Layout.fillWidth: true
+            text: root.cleanTitle ? StringUtils.cleanMusicTitle(root.title) || "—" : (root.title || "—")
+            font.family: (Appearance.editorialEverywhere || Appearance.zzzEverywhere)
+                ? Appearance.font.family.title : Appearance.font.family.main
+            font.pixelSize: root.titleSize
+            font.weight: Appearance.editorialEverywhere ? Appearance.editorial.titleWeight : Appearance.zzzEverywhere ? Font.Black : root.titleWeight
+            font.italic: Appearance.zzzEverywhere
+            color: root.titleColor
+            elide: Text.ElideRight
+            wrapMode: root.titleLines > 1 ? Text.Wrap : Text.NoWrap
+            maximumLineCount: root.titleLines
+            animateChange: root.animateTitle
+            animationDistanceX: root.slideDirection * 8
+            animationDistanceY: 0
+        }
+
+        PlayerPager {
+            id: pagerDots
+            Layout.alignment: Qt.AlignVCenter
+            visible: root.pager && pagerDots.shown
+            color: root.titleColor
+            dot: Math.max(5, Math.round(root.titleSize * 0.34))
+        }
     }
     
     // Artist

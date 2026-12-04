@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects as GE
 import Quickshell.Services.Mpris
 import qs.modules.common
@@ -35,6 +36,10 @@ Item {
     readonly property color accent: Appearance.zzzEverywhere ? Appearance.zzz.accent
         : Appearance.inirEverywhere ? playerBase.inirPrimary
         : root.themeSourceColor
+
+    readonly property bool compact: card.width < 260
+    readonly property real pad: root.compact ? 14 : 20
+    readonly property bool tight: root.compact || card.height < 260
 
     readonly property string vizType: Config.getNestedValue("background.widgets.mediaControls.visualizerType", "wave")
     readonly property string vizPosition: Config.getNestedValue("background.widgets.mediaControls.visualizerPosition", "bottom")
@@ -106,7 +111,8 @@ Item {
 
         Item {
             anchors.fill: parent
-            anchors.margins: 20
+            anchors.margins: root.pad
+            anchors.bottomMargin: pager.shown ? pager.height + 6 : root.pad
             opacity: lyricSheet.hasLyrics ? 0 : 1
             visible: opacity > 0
 
@@ -119,24 +125,57 @@ Item {
                 }
             }
 
-                MediaVisualizerOverlay {
+            MediaVisualizerOverlay {
                 anchors.fill: parent
-                edgeHeight: 42
-                    visualizerPoints: root.visualizerPoints
+                edgeHeight: root.compact ? 28 : 42
+                visualizerPoints: root.visualizerPoints
                 active: playerBase.effectiveIsPlaying
                 animate: root.motion
                 playerColor: root.themeSourceColor
             }
 
-            StyledText {
-                anchors.centerIn: parent
-                width: parent.width
-                visible: root.vizPosition === "none"
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.WordWrap
-                font.pixelSize: Appearance.font.pixelSize.smaller
-                color: ColorUtils.applyAlpha(root.ink, 0.6)
-                text: Translation.tr("No synced lyrics")
+            ColumnLayout {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 2
+
+                StyledText {
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 2
+                    elide: Text.ElideRight
+                    text: StringUtils.cleanMusicTitle(playerBase.effectiveTitle) || "—"
+                    font.pixelSize: root.compact ? Appearance.font.pixelSize.normal : Appearance.font.pixelSize.large
+                    font.weight: Appearance.zzzEverywhere ? Font.Black : Font.DemiBold
+                    font.italic: Appearance.zzzEverywhere
+                    color: root.ink
+                    animateChange: true
+                    animationDistanceX: playerBase.slideDirection * 8
+                }
+
+                StyledText {
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    elide: Text.ElideRight
+                    visible: text !== ""
+                    text: playerBase.effectiveArtist || ""
+                    font.pixelSize: root.compact ? Appearance.font.pixelSize.smaller : Appearance.font.pixelSize.small
+                    color: ColorUtils.applyAlpha(root.ink, 0.72)
+                }
+
+                StyledText {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 6
+                    horizontalAlignment: Text.AlignHCenter
+                    elide: Text.ElideRight
+                    font.pixelSize: Appearance.font.pixelSize.smallest
+                    color: ColorUtils.applyAlpha(root.ink, 0.56)
+                    text: LyricsService.status === "loading" || LyricsService.status === "idle" ? Translation.tr("Looking for lyrics")
+                        : LyricsService.status === "offline" ? Translation.tr("Lyrics need an internet connection")
+                        : Translation.tr("No synced lyrics")
+                }
             }
         }
 
@@ -154,17 +193,26 @@ Item {
                 }
             }
             anchors.fill: parent
-            anchors.leftMargin: 20
-            anchors.rightMargin: 20
-            anchors.topMargin: 24
-            anchors.bottomMargin: 24
+            anchors.leftMargin: root.pad
+            anchors.rightMargin: root.pad
+            anchors.topMargin: root.compact ? root.pad : 24
+            anchors.bottomMargin: pager.shown ? pager.height + 6 : (root.compact ? root.pad : 24)
             textAlignment: Text.AlignHCenter
-            lineSpacing: 12
-            baseSize: Appearance.font.pixelSize.large
+            wholeLines: true
+            lineSpacing: root.tight ? 8 : 12
+            baseSize: root.tight ? Appearance.font.pixelSize.normal : Appearance.font.pixelSize.large
             activeScale: 1.22
             activeColor: Appearance.zzzEverywhere ? (root.effectiveColors?.colPrimary ?? Appearance.zzz.accent) : Appearance.inirEverywhere ? playerBase.inirPrimary : (root.effectiveColors?.colPrimary ?? Appearance.colors.colPrimary)
             textColor: ColorUtils.applyAlpha(root.ink, 0.75)
             indicatorColor: root.effectiveColors?.colPrimaryContainer ?? Appearance.colors.colPrimaryContainer
+        }
+
+        PlayerPager {
+            id: pager
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 4
+            color: root.ink
         }
     }
 }

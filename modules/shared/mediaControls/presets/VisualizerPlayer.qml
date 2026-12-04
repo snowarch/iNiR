@@ -152,23 +152,34 @@ Item {
                 spacing: 4
 
                 // Title
-                StyledText {
+                RowLayout {
                     Layout.fillWidth: true
-                    text: StringUtils.cleanMusicTitle(playerBase.effectiveTitle) || "—"
-                    font.pixelSize: Appearance.font.pixelSize.large
-                    font.weight: Appearance.zzzEverywhere ? Font.Black : Font.Medium
-                    font.italic: Appearance.zzzEverywhere
-                    color: Appearance.zzzEverywhere ? Appearance.zzz.ink
-                        : Appearance.inirEverywhere
-                        ? playerBase.inirText
-                        : (effectiveColors?.colOnLayer0 ?? Appearance.colors.colOnLayer0)
-                    Behavior on color {
-                        enabled: Appearance.animationsEnabled
-                        ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
+                    spacing: 8
+
+                    StyledText {
+                        id: titleText
+                        Layout.fillWidth: true
+                        text: StringUtils.cleanMusicTitle(playerBase.effectiveTitle) || "—"
+                        font.pixelSize: Appearance.font.pixelSize.large
+                        font.weight: Appearance.zzzEverywhere ? Font.Black : Font.Medium
+                        font.italic: Appearance.zzzEverywhere
+                        color: Appearance.zzzEverywhere ? Appearance.zzz.ink
+                            : Appearance.inirEverywhere
+                            ? playerBase.inirText
+                            : (effectiveColors?.colOnLayer0 ?? Appearance.colors.colOnLayer0)
+                        Behavior on color {
+                            enabled: Appearance.animationsEnabled
+                            ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
+                        }
+                        elide: Text.ElideRight
+                        animateChange: true
+                        animationDistanceX: 6
                     }
-                    elide: Text.ElideRight
-                    animateChange: true
-                    animationDistanceX: 6
+
+                    PlayerPager {
+                        Layout.alignment: Qt.AlignVCenter
+                        color: titleText.color
+                    }
                 }
 
                 // Artist
