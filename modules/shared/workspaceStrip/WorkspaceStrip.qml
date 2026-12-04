@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import qs
@@ -256,8 +255,6 @@ Scope {
                         : (NiriService.currentOutputWorkspaces ?? [])
                     return ws.slice().sort((a, b) => (a?.idx ?? 0) - (b?.idx ?? 0))
                 }
-                if (CompositorService.isHyprland)
-                    return (Hyprland.workspaces.values ?? []).slice().sort((a, b) => (a?.id ?? 0) - (b?.id ?? 0))
                 return []
             }
 
@@ -321,8 +318,6 @@ Scope {
                     const id = ws?.id ?? 0
                     if (id > 0) NiriService.switchToWorkspaceById(id)
                     else NiriService.switchToWorkspace(ws?.idx ?? index + 1)
-                } else if (CompositorService.isHyprland) {
-                    Hyprland.dispatch(`workspace ${ws?.id ?? index + 1}`)
                 }
                 dismiss()
             }
@@ -366,8 +361,6 @@ Scope {
                             const id = ws?.id ?? 0
                             if (id > 0) NiriService.switchToWorkspaceById(id)
                             else NiriService.switchToWorkspace(ws?.idx ?? (wi + 1))
-                        } else if (CompositorService.isHyprland) {
-                            Hyprland.dispatch(`workspace ${ws?.id ?? (wi + 1)}`)
                         }
                         break
                     }
@@ -378,8 +371,6 @@ Scope {
             function focusWindow(win): void {
                 if (win === null) return
                 if (CompositorService.isNiri) NiriService.focusWindow(win.id)
-                else if (CompositorService.isHyprland)
-                    Hyprland.dispatch(`focuswindow address:0x${(win.address ?? "").replace(/^0x/, "")}`)
                 dismiss()
             }
 
@@ -388,8 +379,6 @@ Scope {
             function closeWindow(win): void {
                 if (win === null) return
                 if (CompositorService.isNiri) NiriService.closeWindow(win.id)
-                else if (CompositorService.isHyprland)
-                    Hyprland.dispatch(`closewindow address:0x${(win.address ?? "").replace(/^0x/, "")}`)
             }
 
             // Move a window to another workspace without stealing focus, so the
@@ -403,9 +392,6 @@ Scope {
                     const id = ws?.id ?? 0
                     if (id > 0) NiriService.moveWindowToWorkspaceById(win.id, id, false)
                     else NiriService.moveWindowToWorkspace(win.id, ws?.idx ?? index + 1, false)
-                } else if (CompositorService.isHyprland) {
-                    const id = ws?.id ?? index + 1
-                    Hyprland.dispatch(`movetoworkspacesilent ${id},address:0x${(win.address ?? "").replace(/^0x/, "")}`)
                 }
             }
 
@@ -423,8 +409,6 @@ Scope {
                     const lastId = last?.id ?? 0
                     if (lastId > 0) NiriService.moveWindowToWorkspaceById(win.id, lastId, false)
                     else NiriService.moveWindowToWorkspace(win.id, (last?.idx ?? 0) + 1, false)
-                } else if (CompositorService.isHyprland) {
-                    Hyprland.dispatch(`movetoworkspacesilent empty,address:0x${(win.address ?? "").replace(/^0x/, "")}`)
                 }
             }
 
