@@ -151,8 +151,8 @@ Singleton {
 
     function _basePath(widgetKey): string {
         const key = root._widgetKey(widgetKey)
-        if (key === "waffle.clock")
-            return "waffles.background.widgets.clock"
+        if (["waffle.clock", "waffle.calendar", "waffle.weather"].includes(key))
+            return "waffles.background.widgets." + key.slice(7)
         return key ? "background.widgets." + key : ""
     }
 
@@ -359,6 +359,48 @@ Singleton {
         const values = ({})
         values[valueKey] = value
         return root.setValues(outputName, widgetKey, values)
+    }
+
+    // Only the cells this option touches, not the rest of the desktop record.
+    function optionCells(widgetKey, key, outputName, records): var {
+        const widget = root._widgetKey(widgetKey)
+        const cells = []
+        for (const record of records ?? []) {
+            if (!record?.output || root.isLockScope(record.output) || (outputName && record.output !== outputName))
+                continue
+            for (const holder of new Set([widget, root._holder(record.output, widget, key)])) {
+                const values = record.widgets?.[holder]
+                if (values && Object.prototype.hasOwnProperty.call(values, key))
+                    cells.push({ output: record.output, holder, value: root._clone(values[key]) })
+            }
+        }
+        return cells.sort((a, b) => a.output.localeCompare(b.output) || a.holder.localeCompare(b.holder))
+    }
+
+    function restoreOptionCells(parts, updates): void {
+        const records = root._normalizedRecords()
+        let changed = false
+        for (const part of parts) {
+            const current = root.optionCells(part.widget, part.key, part.output, records)
+            for (const cell of current) {
+                const record = records.find(item => item.output === cell.output)
+                delete record.widgets[cell.holder][part.key]
+                if (Object.keys(record.widgets[cell.holder]).length === 0) delete record.widgets[cell.holder]
+                changed = true
+            }
+            for (const cell of part.cells) {
+                let record = records.find(item => item.output === cell.output)
+                if (!record) {
+                    record = { output: cell.output, widgets: ({}) }
+                    records.push(record)
+                }
+                record.widgets[cell.holder] = Object.assign({}, record.widgets[cell.holder] ?? {}, { [part.key]: cell.value })
+                changed = true
+            }
+        }
+        if (changed)
+            updates[root.recordsPath] = records.filter(record => Object.keys(record.widgets).length > 0 || Number(record.layoutVersion ?? 0) > 0)
+        root.restoreSnapshot(updates)
     }
 
     function setEnabled(outputName, widgetKey, enabled): bool {
@@ -583,6 +625,7 @@ Singleton {
         if (cleared)
             updates[root.recordsPath] = list.filter(record => Object.keys(record.widgets).length > 0
                 || Number(record.layoutVersion ?? 0) > 0)
+        DesktopEditHistory.trackBasePaths(Object.keys(updates))
         root.restoreSnapshot(updates)
         return true
     }

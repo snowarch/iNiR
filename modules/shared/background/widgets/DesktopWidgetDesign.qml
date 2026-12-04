@@ -33,7 +33,8 @@ QtObject {
         { label: "Individual", value: "individual", icon: "widgets" },
         { label: "iNstrument", value: "instrument", icon: "avg_pace" },
         { label: "Readout", value: "readout", icon: "view_agenda" }
-    ]
+    ].concat(root.faceDesigns.filter(face => face.family && face.family !== Plugins.active && Plugins.has(face.family))
+        .map(face => ({ label: face.label, value: face.value, icon: face.glyph })))
     readonly property var instruments: ({
         clock: { style: "instrument" }, weather: { style: "dial" },
         systemMonitor: { displayMode: "instrument" }, battery: { displayMode: "instrument" },
@@ -81,9 +82,11 @@ QtObject {
         const design = root.spec.choices.includes(own) ? own : root.shared
         const overlaid = ["instrument", "readout"].includes(design)
         if (overlaid && !root.supports(widget) && hasFace) return { face: true, design: "individual", wear: root.faceDesign, fallback: true }
-        const faced = root.faceDesign.length > 0 && (design === root.faceDesign || root.faceDesignOf(design) !== null)
+        const alternative = root.faceDesignOf(design) !== null
+        const faced = (alternative && root.drawsIn(widget, design))
+            || (root.faceDesign.length > 0 && (design === root.faceDesign || alternative))
         const wear = !faced ? "" : design === root.faceDesign || root.drawsIn(widget, design) ? design : root.faceDesign
-        return { face: faced, design: overlaid ? design : "individual", wear: wear, fallback: faced && wear !== design }
+        return { face: faced, design: overlaid ? design : "individual", wear: wear, fallback: (faced || alternative) && wear !== design }
     }
 
     // Every place a widget keeps its own value for these keys: its entry, and each screen's.

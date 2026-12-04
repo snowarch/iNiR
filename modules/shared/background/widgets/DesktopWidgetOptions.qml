@@ -24,43 +24,43 @@ QtObject {
         .map(entry => entry.key)
     readonly property var onByDefault: DesktopWidgetRegistry.entries.filter(entry => entry.defaultOn).map(entry => entry.key)
 
-    function value(widget: string, key: string, fallback: var): var {
+    function value(widget: string, key: string, fallback: var, outputName: var): var {
         Config.revision
-        return DesktopWidgetLayout.value(root.output, widget, key, fallback)
+        return DesktopWidgetLayout.value(outputName || root.output, widget, key, fallback)
     }
     function on(widget: string): bool {
         Config.revision
         return DesktopWidgetLayout.effectiveEnabled(widget, root.onByDefault.includes(widget))
     }
-    function resolved(widget: string): var {
+    function resolved(widget: string, outputName: var): var {
         Config.revision
-        return DesktopWidgetDesign.resolve(widget, String(root.value(widget, DesktopWidgetDesign.spec.key, "auto")), root.faced.includes(widget))
+        return DesktopWidgetDesign.resolve(widget, String(root.value(widget, DesktopWidgetDesign.spec.key, "auto", outputName)), root.faced.includes(widget))
     }
     // The family's face draws it.
-    function face(widget: string): bool { return root.on(widget) && root.resolved(widget).face }
+    function face(widget: string, outputName: var): bool { return root.on(widget) && root.resolved(widget, outputName).face }
     // The widget's own Material drawing, with no design laid over it: its style rows mean something.
-    function material(widget: string): bool {
-        const design = root.resolved(widget)
+    function material(widget: string, outputName: var): bool {
+        const design = root.resolved(widget, outputName)
         return root.on(widget) && !design.face && design.design === "individual"
     }
     // Not the face (Material, iNstrument or Readout): the shared card and its plate.
-    function plain(widget: string): bool { return root.on(widget) && !root.resolved(widget).face }
+    function plain(widget: string, outputName: var): bool { return root.on(widget) && !root.resolved(widget, outputName).face }
     // What iNstrument or Readout lays over the widget's own keys, or the keys a face design draws its own way
     // (`ignores` in its `faces` entry): those rows have nothing to change while it does.
-    function overlay(widget: string): var {
-        const design = root.resolved(widget)
+    function overlay(widget: string, outputName: var): var {
+        const design = root.resolved(widget, outputName)
         if (!design.face)
             return DesktopWidgetDesign.values(widget, design.design)
         const own = ({})
-        if (!root.faced.includes(widget))
+        if (!root.faced.includes(widget) && !DesktopWidgetDesign.drawsIn(widget, design.wear))
             return own
         for (const key of DesktopWidgetDesign.faceDesignOf(design.wear)?.ignores ?? [])
             own[key] = null
         return own
     }
-    function effective(widget: string, key: string, fallback: var): var {
-        const over = root.overlay(widget)
-        return over[key] !== undefined ? over[key] : root.value(widget, key, fallback)
+    function effective(widget: string, key: string, fallback: var, outputName: var): var {
+        const over = root.overlay(widget, outputName)
+        return over[key] !== undefined ? over[key] : root.value(widget, key, fallback, outputName)
     }
     function is(widget: string, key: string, fallback: var, wanted: var): bool {
         return String(root.effective(widget, key, fallback)) === String(wanted)
@@ -90,7 +90,8 @@ QtObject {
         // A Hub widget's own options are read by every face it has (Material's sidebars, the Island, Waffle), so they
         // show while it is off the desktop too; its size, look and place stay with the desktop card.
         const everyFace = widget.startsWith("custom.") && spec.page === "widget" && key !== "sizeClass"
-        spec.showIf = () => (everyFace || root.on(widget)) && root.overlay(widget)[key] === undefined && (when === undefined || when())
+        spec.showIf = outputName => (everyFace || root.on(widget))
+            && root.overlay(widget, outputName)[key] === undefined && (when === undefined || when(outputName))
         delete spec.when
         return spec
     }
@@ -137,10 +138,10 @@ QtObject {
         const designs = [["auto", "Same as every widget"]]
         if (root.faced.includes(widget)) {
             designs.push([DesktopWidgetDesign.faceDesign, DesktopWidgetDesign.spec.faceLabel])
-            for (const entry of DesktopWidgetDesign.faceDesigns) {
-                if (DesktopWidgetDesign.drawsIn(widget, entry.value))
-                    designs.push([entry.value, entry.label, entry.glyph])
-            }
+        }
+        for (const entry of DesktopWidgetDesign.faceDesigns) {
+            if (DesktopWidgetDesign.drawsIn(widget, entry.value))
+                designs.push([entry.value, entry.label, entry.glyph])
         }
         designs.push(["material", "Material"])
         if (DesktopWidgetDesign.supports(widget)) designs.push(["instrument", "iNstrument"], ["readout", "Readout"])
@@ -148,7 +149,7 @@ QtObject {
             root.row(widget, DesktopWidgetDesign.spec.key, "Design", "choice", "auto", { page: "look", tune: true, choices: root.choices(designs),
                 when: () => designs.length > 2, keywords: ["design", "look", "style", "material", "instrument", "readout"] })
         ]
-        out.push(...(root.familyOptions["*"] ?? []).map(option => root._row(widget, option)))
+        out.push(...root._familyOptionsFor(widget, "*").map(option => root._row(widget, option)))
         const look = { page: "look" }
         // A widget that draws its own card in Material (plate false) still wears the family's plate under its face; one
         // with no face of the family keeps drawing its own, and has no plate to set.
@@ -186,8 +187,8 @@ QtObject {
             root.row(widget, "colorMode", "Ink", "choice", "auto", { page: "look", tune: true, when: () => root.plain(widget),
                 choices: root.choices([["auto", "Auto"], ["light", "Light ink"], ["dark", "Dark ink"]]), keywords: ["ink", "text", "colour", "color", "contrast"] }),
             root.row(widget, "widgetScale", "Scale", "range", 100, { page: "arrange", min: 50, max: 200, step: 10, unit: " %", keywords: ["size", "scale", "zoom", "tamaño"] }),
-            root.row(widget, "widgetOpacity", "Opacity", "range", 100, { page: "look", min: 10, max: 100, step: 5, unit: " %", when: () => root.on(widget) }),
-            root.row(widget, "dim", "Dimming", "range", 0, { page: "look", min: 0, max: 100, step: 5, unit: " %", zeroLabel: "Off", when: () => root.on(widget) }),
+            root.row(widget, "widgetOpacity", "Opacity", "range", 100, { page: "look", min: 10, max: 100, step: 5, unit: " %", when: output => root.plain(widget, output) }),
+            root.row(widget, "dim", "Dimming", "range", 0, { page: "look", min: 0, max: 100, step: 5, unit: " %", zeroLabel: "Off", when: output => root.plain(widget, output) }),
             root.row(widget, "placementStrategy", "Position", "choice", "free", { page: "arrange", tune: true,
                 choices: root.choices([["free", "Free position"], ["leastBusy", "Quietest spot"], ["mostBusy", "Busiest spot"]]),
                 keywords: ["position", "place", "auto", "quiet", "busy", "posición"] }),
@@ -247,11 +248,29 @@ QtObject {
     }
     // A family's own rows for a widget (`widgetOptions` in its plugin.json; "*": for every widget it wears).
     readonly property var familyOptions: Plugins.manifests[Plugins.active]?.widgetOptions ?? ({})
+    function _familyOptionsFor(widget: string, group: string): var {
+        const own = Array.from(root.familyOptions[group] ?? [])
+        const seen = new Set(own.map(option => option.key))
+        const sources = new Map()
+        for (const face of DesktopWidgetDesign.faceDesigns) {
+            if (!face.family || face.family === Plugins.active || !DesktopWidgetDesign.drawsIn(widget, face.value))
+                continue
+            sources.set(face.family, (sources.get(face.family) ?? []).concat(face.value))
+        }
+        for (const [family, designs] of sources) {
+            for (const option of Plugins.manifests[family]?.widgetOptions?.[group] ?? []) {
+                if (seen.has(option.key)) continue
+                seen.add(option.key)
+                own.push(Object.assign({}, option, { when: [{ wears: designs }, option.when] }))
+            }
+        }
+        return own
+    }
     readonly property var widgetRows: DesktopWidgetRegistry.entries.reduce((all, entry) => all.concat(root._rowsOf(entry)), [])
     function _rowsOf(entry: var): var {
         const widget = entry.key
         const rows = list => (list ?? []).map(option => root._row(widget, option))
-        return root.opening(widget).concat([root.size(widget)], rows(root.familyOptions[widget]), rows(entry.options),
+        return root.opening(widget).concat([root.size(widget)], rows(root._familyOptionsFor(widget, widget)), rows(entry.options),
             root.closing(widget, entry.plate !== false))
     }
     // A person's own widget: the `options` of its widget.json, the same rows a built-in widget lists (order, pages,
@@ -312,12 +331,12 @@ QtObject {
             kind = "action"
         }
         if (option.when !== undefined)
-            extra.when = () => root.holds(widget, option.when)
+            extra.when = outputName => root.holds(widget, option.when, outputName)
         const writer = root.writers[option.write]
         if (writer)
             extra.apply = next => writer(widget, option.key, next)
         else if (option.sets)
-            extra.apply = next => root._sets(widget, option, next)
+            extra.apply = (next, outputName) => root._sets(widget, option, next, outputName)
         const spec = root.row(widget, option.key, option.label, kind, option.default, extra)
         if (spec.picks) spec.run = () => root.pick(spec)
         return spec
@@ -325,28 +344,28 @@ QtObject {
     // A manifest's `when`: "face", "material", "plain", a name from its `conditions`, { key: value or values }, { key:
     // { above: n } }, { key: { is: value, otherwise: value while unset } }, a list (all of them), { any: [...] }, { not: ... },
     // { wears: design or designs } (which of the family's face designs draws it), { widget: key or keys } (which widget).
-    function holds(widget: string, when: var): bool {
+    function holds(widget: string, when: var, outputName: var): bool {
         if (when === undefined)
             return true
         if (Array.isArray(when))
-            return when.every(part => root.holds(widget, part))
+            return when.every(part => root.holds(widget, part, outputName))
         if (typeof when === "string") {
-            if (when === "face") return root.face(widget)
-            if (when === "material") return root.material(widget)
-            if (when === "plain") return root.plain(widget)
-            return root.holds(widget, (DesktopWidgetRegistry.byKey[widget] ?? DesktopWidgetRegistry.customEntry(widget))?.conditions?.[when])
+            if (when === "face") return root.face(widget, outputName)
+            if (when === "material") return root.material(widget, outputName)
+            if (when === "plain") return root.plain(widget, outputName)
+            return root.holds(widget, (DesktopWidgetRegistry.byKey[widget] ?? DesktopWidgetRegistry.customEntry(widget))?.conditions?.[when], outputName)
         }
         if (when.any)
-            return when.any.some(part => root.holds(widget, part))
+            return when.any.some(part => root.holds(widget, part, outputName))
         if (when.not !== undefined)
-            return !root.holds(widget, when.not)
+            return !root.holds(widget, when.not, outputName)
         if (when.wears !== undefined)
-            return root.face(widget) && root.faced.includes(widget) && [].concat(when.wears).includes(root.resolved(widget).wear)
+            return root.face(widget, outputName) && [].concat(when.wears).includes(root.resolved(widget, outputName).wear)
         if (when.widget !== undefined)
             return [].concat(when.widget).includes(widget)
         return Object.keys(when).every(key => {
             const wanted = when[key]
-            const seen = root.effective(widget, key, wanted?.otherwise !== undefined ? wanted.otherwise : root._default(widget, key))
+            const seen = root.effective(widget, key, wanted?.otherwise !== undefined ? wanted.otherwise : root._default(widget, key), outputName)
             return root._matches(seen, wanted?.is !== undefined ? wanted.is : wanted)
         })
     }
@@ -368,18 +387,19 @@ QtObject {
         if (custom)
             return (custom.options ?? []).find(row => row.key === key)?.default ?? custom.configKeys?.[key]?.default ?? custom.defaultConfig?.[key]
         const entry = DesktopWidgetRegistry.byKey[widget]
-        const option = (entry?.options ?? []).concat(root.familyOptions[widget] ?? []).find(row => row.key === key)
+        const option = (entry?.options ?? []).concat(root._familyOptionsFor(widget, widget), root._familyOptionsFor(widget, "*"))
+            .find(row => row.key === key)
         return option ? option.default : entry?.defaultConfig?.[key]
     }
     // A choice that writes more: `sets` by value; { if, to } changes a key only while it holds that value.
-    function _sets(widget: string, option: var, next: var): var {
+    function _sets(widget: string, option: var, next: var, outputName: var): var {
         const out = { [option.key]: next }
         const also = option.sets[String(next)] ?? {}
         for (const key of Object.keys(also)) {
             const entry = also[key]
             if (entry?.to === undefined)
                 out[key] = entry
-            else if (String(root.value(widget, key, root._default(widget, key))) === String(entry.if))
+            else if (String(root.value(widget, key, root._default(widget, key), outputName)) === String(entry.if))
                 out[key] = entry.to
         }
         return out
@@ -396,23 +416,47 @@ QtObject {
         "japanese.palette": (widget, key, next) => root.relative(widget, JapanesePresets.setValue(root._japanese, key, next, "palette"))
     })
     // What a row shows and what it writes (IrisOptions.currentValue / commit route `spec.widget` rows here).
-    function read(spec: var): var {
+    function read(spec: var, outputName: var): var {
         if (spec.widgetEnable) return root.on(spec.widget)
         if (spec.shell) return Config.getNestedValue(spec.shell, spec.fallback)
         if (spec.key === "sizeClass")
-            return root.value(spec.widget, "sizeClass", undefined) ?? DesktopWidgetStacks.reported[spec.widget]?.size ?? spec.fallback
+            return root.value(spec.widget, "sizeClass", undefined, outputName) ?? DesktopWidgetStacks.reported[spec.widget]?.size ?? spec.fallback
         const plate = ["showBackground", "showBorder"].includes(spec.key) ? root.plateDefault(spec.widget)
             : spec.key === "backgroundOpacity" ? (root.plateDefault(spec.widget) ? 0.16 : 0) : spec.fallback
-        return root.value(spec.widget, spec.key, plate)
+        return outputName && !root.instanceOption(spec) ? DesktopWidgetLayout.baseValue(spec.widget, spec.key, plate)
+            : root.value(spec.widget, spec.key, plate, outputName)
     }
-    function write(spec: var, next: var): void {
+    // Only readers known to honor the output record get local writes. Legacy Clock components,
+    // service-owned data (e.g. world-clock cities), and Hub content still use the shared model.
+    function instanceOption(spec: var): bool {
+        return !spec.shell && (spec.scope === "instance"
+            || ["widgetOpacity", "dim", "showBackground", "showBorder", "borderOpacity", "borderWidth",
+                "backgroundOpacity", "useBlur", "blurStrength", "cornerRadius", "colorMode"].includes(spec.key)
+            || spec.key?.startsWith("iris.") || spec.key?.startsWith("nihil."))
+    }
+    function optionId(spec: var, outputName: var): string {
+        if (spec.shell) return String(spec.shell)
+        if (!spec.widget || !spec.key || spec.widgetEnable) return ""
+        return JSON.stringify([spec.widget, spec.key, root.instanceOption(spec) ? String(outputName ?? "") : ""])
+    }
+    function write(spec: var, next: var, outputName: var): void {
         if (spec.widgetEnable) { DesktopWidgetLayout.setGloballyEnabled(spec.widget, Boolean(next)); return }
-        if (spec.shell) { Config.setNestedValue(spec.shell, next); return }
+        if (spec.shell) {
+            DesktopEditHistory.rememberOption(root.optionId(spec, outputName), "", "", [spec.shell], spec.shell)
+            DesktopEditHistory.trackBasePaths([spec.shell])
+            Config.setNestedValue(spec.shell, next)
+            return
+        }
         let value = next
         if (spec.key === "timezones") value = Array.from(next ?? []).slice(0, WorldClock.maxTimezones)
-        const values = spec.apply ? spec.apply(value) : ({})
+        const values = spec.apply ? spec.apply(value, outputName) : ({})
         if (!spec.apply) values[spec.key] = value
-        DesktopWidgetLayout.setEverywhere(spec.widget, values)
+        const target = root.instanceOption(spec) ? String(outputName ?? "") : ""
+        DesktopEditHistory.rememberOption(root.optionId(spec, outputName), spec.widget, target, Object.keys(values), "")
+        if (target)
+            DesktopWidgetLayout.setValues(target, spec.widget, values)
+        else
+            DesktopWidgetLayout.setEverywhere(spec.widget, values)
     }
     function choicesFor(source: string): var {
         if (source === "timezones") return WorldClock.comboModel.map(entry => ({ label: entry.label, value: entry.tz }))

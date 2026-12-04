@@ -1,6 +1,7 @@
 {
   "name": "Japanese Typography",
   "group": "Japanese Typography",
+  "face": "japaneseTypography",
   "main": "JapaneseTypographyWidget.qml",
   "icon": "translate",
   "tint": "#bf5af2",

@@ -576,6 +576,7 @@ AbstractBackgroundWidget {
     WidgetSurface {
         widget: root
         anchors.fill: parent
+        visible: root.familyFaceDesign !== "waffle"
         surfaceAccent: root.widgetAccent3
         shown: root.backgroundOpacity > 0 || root.borderWidth > 0 || root.effectiveBlur
     }

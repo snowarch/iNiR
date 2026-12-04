@@ -2601,7 +2601,10 @@ Scope {
                     right: Number(bgRoot.desktopFreeWorkArea?.right ?? widgetCanvas.width),
                     bottom: Number(bgRoot.desktopFreeWorkArea?.bottom ?? widgetCanvas.height),
                     corners: bgRoot.desktopFreeWorkArea?.corners ?? null })
-                onArrangeRoomChanged: DesktopArrange.setRoom(bgRoot.screenName, widgetCanvas.arrangeRoom)
+                onArrangeRoomChanged: {
+                    DesktopArrange.setRoom(bgRoot.screenName, widgetCanvas.arrangeRoom)
+                    if (widgetCanvas.settled) outputLayoutTimer.restart()
+                }
 
                 // A widget that grew (resized, a larger size class) moves the neighbours it now covers aside, each to
                 // its nearest free spot. When one of them cannot move (locked, held by a zone), the grown one steps off.
@@ -2668,6 +2671,39 @@ Scope {
                     function onBodiesChanged(): void { widgetCanvas.clearMovedBodies() }
                 }
 
+                // A new panel band can clamp a free widget onto its neighbour even on an already arranged output.
+                // Repair only collisions introduced by that projection; a deliberate overlap or stack is not an error.
+                function repairProjectedOverlaps(widgets, outputName, outputWidth, outputHeight): bool {
+                    const rects = widgets.filter(item => item.opacity > 0.01).map(item => {
+                        const x = Number(DesktopWidgetLayout.value(outputName, item.configEntryName, "x", item.x))
+                        const y = Number(DesktopWidgetLayout.value(outputName, item.configEntryName, "y", item.y))
+                        const draw = { x: item.x, y: item.y, width: item.width, height: item.height }
+                        return { item, draw, saved: { x, y, width: item.width, height: item.height },
+                            projected: Number.isFinite(x) && Number.isFinite(y)
+                                && (Math.round(item.x) !== Math.round(x) || Math.round(item.y) !== Math.round(y)) }
+                    })
+                    const moving = rects.filter(rect => rect.projected && !rect.item.locked && !rect.item.stacked
+                        && !rect.item.containsPress && !rect.item.isDragging && !rect.item._isResizing
+                        && rect.item.placementStrategy === "free" && rects.some(other => rect !== other
+                            && widgetCanvas._rectOverlaps(rect.draw, other.draw, 0)
+                            && !widgetCanvas._rectOverlaps(rect.saved, other.saved, 0)))
+                    if (moving.length === 0) return false
+                    const placed = rects.filter(rect => !moving.includes(rect)).map(rect => rect.draw)
+                    const updates = ({})
+                    for (const rect of moving) {
+                        const spot = widgetCanvas._nearestFreePosition(rect.item, rect.draw.x, rect.draw.y, placed, widgetCanvas.arrangeRoom)
+                        if (widgetCanvas._positionIsFree(spot.x, spot.y, rect.draw.width, rect.draw.height, placed, 0)) {
+                            placed.push({ x: spot.x, y: spot.y, width: rect.draw.width, height: rect.draw.height })
+                            if (spot.x !== Math.round(rect.draw.x) || spot.y !== Math.round(rect.draw.y))
+                                updates[rect.item.configEntryName] = { x: spot.x, y: spot.y }
+                        } else {
+                            placed.push(rect.draw)
+                        }
+                    }
+                    if (Object.keys(updates).length === 0) return false
+                    return DesktopWidgetLayout.initializeOutputLayout(outputName, outputWidth, outputHeight, updates, null)
+                }
+
                 function initializeOutputWidgetLayout(): void {
                     if (!Config.ready || !widgetCanvas.visible)
                         return
@@ -2706,8 +2742,10 @@ Scope {
                     }
                     // Another family left these places: its faces have other sizes, so what overlaps here steps aside once.
                     const settling = !geometryChanged && !DesktopWidgetLayout.arranged(outputName)
-                    if (!geometryChanged && !missingGeometry && !settling)
+                    if (!geometryChanged && !missingGeometry && !settling) {
+                        widgetCanvas.repairProjectedOverlaps(widgets, outputName, outputWidth, outputHeight)
                         return
+                    }
 
                     const previousGeometry = geometryChanged
                         ? DesktopWidgetLayout.outputGeometry(outputName) : null

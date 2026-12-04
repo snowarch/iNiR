@@ -17,8 +17,8 @@ AbstractWidget {
     // keep drawing themselves under any Design.
     property string designFaceKey: ""
     // Wearing the family's own faces. A family with none (`wearsFamily` alone) still lays its plate under the base drawing.
-    readonly property bool familyDesign: DesktopWidgetDesign.faceDesign.length > 0
-        && (root._designResolved.face || (root.faceOnly && root.widgetSharedDesign === "individual"))
+    readonly property bool familyDesign: root._designResolved.face
+        || (DesktopWidgetDesign.faceDesign.length > 0 && root.faceOnly && root.widgetSharedDesign === "individual")
     readonly property bool wearsFamily: DesktopWidgetDesign.faceDesign.length === 0 || root.familyDesign
     // How this family's widgets read: colours, type, shapes (its part `widgetLook`); the lending family's while it
     // wears another family's faces.
@@ -891,7 +891,7 @@ AbstractWidget {
     // The family's face (`face` in the widget's manifest, a part `widgetFace.<face>`), a hub widget's own drawing for
     // the family's face design (`desktop` in its manifest), or the worn Design's print of the widget (`printPart`) when
     // the Design prints one for `printKey`.
-    property string facePart: DesktopWidgetRegistry.entry(root.configEntryName)?.face ?? ""
+    property string facePart: DesktopWidgetRegistry.entry(DesktopWidgetRegistry.baseKey(root.configEntryName))?.face ?? ""
     property string printPart: ""
     property string printKey: ""
     readonly property string ownFaceUrl: root.facePart.length > 0 ? Plugins.part(Plugins.active, "widgetFace." + root.facePart) : ""
@@ -911,7 +911,7 @@ AbstractWidget {
         const spec = DesktopWidgetDesign.spec
         if (root.hasFamilyFace && spec.face) list.push({ value: spec.face, icon: "auto_awesome", label: Translation.tr(spec.faceLabel) })
         for (const entry of DesktopWidgetDesign.faceDesigns) {
-            if (root.hasFamilyFace && DesktopWidgetDesign.drawsIn(root.configEntryName, entry.value))
+            if (DesktopWidgetDesign.drawsIn(root.configEntryName, entry.value))
                 list.push({ value: entry.value, icon: entry.glyph ?? "auto_awesome", label: Translation.tr(entry.label) })
         }
         if (!spec.face || !root.faceOnly) list.push({ value: "material", icon: "widgets", label: Translation.tr("Material") })
@@ -934,7 +934,7 @@ AbstractWidget {
             : value === "material" ? DesktopWidgetDesign.spec.plain : value)
     }
     property var familyOptions: []
-    readonly property bool familyFaced: root.familyDesign && root.hasFamilyFace
+    readonly property bool familyFaced: root.familyDesign && root.faceUrl.length > 0
     // One size per instance (`sizeClass`), from the classes the widget's manifest lists: every family and design draws
     // the same footprint, so changing family leaves the desktop as it was arranged. A stack keeps the classes all its
     // pages have. A drawing that takes any box carries a free width and height over the class, which follows to the

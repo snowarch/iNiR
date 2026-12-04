@@ -170,7 +170,7 @@ AbstractBackgroundWidget {
     }
 
     Item {
-        visible: !root.familyFaced
+        visible: !root.familyFaced || root.familyFaceDesign === "waffle"
         id: editorialComposition
         anchors.fill: parent
         anchors.margins: root.outerPad

@@ -1,6 +1,7 @@
 {
   "name": "Mascot",
   "group": "Mascot",
+  "face": "mascot",
   "main": "MascotWidget.qml",
   "icon": "pets",
   "tint": "#ff375f",

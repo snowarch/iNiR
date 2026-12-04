@@ -19,6 +19,7 @@ ColumnLayout {
     property string glyph: "widgets"
     property color tint: FamilyStyle.accent
     property real regularWidth: 360
+    property bool showCloseButton: true
     signal closeRequested()
 
     readonly property var look: DesktopWidgetLook.look
@@ -58,6 +59,7 @@ ColumnLayout {
             font.weight: FamilyStyle.weight(Font.DemiBold)
         }
         WidgetEditAction {
+            visible: root.showCloseButton
             iconName: "close"
             label: Translation.tr("Close")
             compact: true

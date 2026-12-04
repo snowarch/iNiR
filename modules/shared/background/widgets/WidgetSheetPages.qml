@@ -23,12 +23,12 @@ WidgetQuickControlsLayout {
 
     // Keys a page draws itself: the size above the rows, the design, the placement controls.
     readonly property var drawn: ["sizeClass", DesktopWidgetDesign.spec.key, "placementStrategy", "locked", "widgetScale", ...root.widget.ownControlKeys]
-    readonly property var widgetRows: DesktopWidgetOptions.sheetRows(root.widget.configEntryName, "widget", root.drawn).filter(spec => spec.showIf())
-    readonly property var lookRows: DesktopWidgetOptions.sheetRows(root.widget.configEntryName, "look", root.drawn).filter(spec => spec.showIf())
+    readonly property var widgetRows: DesktopWidgetOptions.sheetRows(root.widget.configEntryName, "widget", root.drawn).filter(spec => spec.showIf(root.widget.outputName))
+    readonly property var lookRows: DesktopWidgetOptions.sheetRows(root.widget.configEntryName, "look", root.drawn).filter(spec => spec.showIf(root.widget.outputName))
     readonly property var pages: [
-        { value: "widget", label: Translation.tr("Widget"), visible: !root.widget.locked
-            && (root.widget.sizeChoices.length > 1 || root.widget.ownControls !== null || root.widgetRows.length > 0) },
-        { value: "look", label: Translation.tr("Look"), visible: !root.widget.locked && (root.widget.designChoices.length > 1
+        { value: "widget", label: Translation.tr("Widget"), visible: (!root.widget.locked && root.widget.sizeChoices.length > 1)
+            || root.widget.ownControls !== null || root.widgetRows.length > 0 },
+        { value: "look", label: Translation.tr("Look"), visible: (root.widget.designChoices.length > 1
             || root.widget.semanticPaletteQuickControls || root.lookRows.length > 0) },
         { value: "arrange", label: Translation.tr("Arrange") }
     ]
@@ -58,7 +58,7 @@ WidgetQuickControlsLayout {
     }
 
     WidgetQuickSection {
-        visible: root.page === "widget" && root.widget.sizeChoices.length > 1
+        visible: root.page === "widget" && !root.widget.locked && root.widget.sizeChoices.length > 1
         Layout.fillWidth: true
         title: Translation.tr("Size")
         detail: root.widget.sizeLabels[root.widget.sizeClass] ?? ""
@@ -81,7 +81,7 @@ WidgetQuickControlsLayout {
         active: root.page === "widget"
         visible: active
         Layout.fillWidth: true
-        sourceComponent: WidgetOptionList { specs: root.widgetRows }
+        sourceComponent: WidgetOptionList { specs: root.widgetRows; outputName: root.widget.outputName }
     }
 
     ColumnLayout {
@@ -163,7 +163,7 @@ WidgetQuickControlsLayout {
         active: root.page === "look"
         visible: active
         Layout.fillWidth: true
-        sourceComponent: WidgetOptionList { specs: root.lookRows }
+        sourceComponent: WidgetOptionList { specs: root.lookRows; outputName: root.widget.outputName }
     }
 
     WidgetPlacementControls {

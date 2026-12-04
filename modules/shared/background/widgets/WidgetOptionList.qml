@@ -15,25 +15,51 @@ ColumnLayout {
 
     // The rows to draw, from `DesktopWidgetOptions.sheetRows`.
     property var specs: []
+    property string outputName: ""
     function valueOf(spec: var): var {
         Config.revision
-        return DesktopWidgetOptions.read(spec)
+        return DesktopWidgetOptions.read(spec, root.outputName)
     }
     function label(text: var): string { return Translation.tr(String(text ?? "")) }
+    function rowLabel(spec: var): string {
+        const name = root.label(spec.label)
+        return root.outputName && !DesktopWidgetOptions.instanceOption(spec)
+            ? name + " · " + Translation.tr("All monitors") : name
+    }
+    function write(spec: var, value: var): void { DesktopWidgetOptions.write(spec, value, root.outputName) }
 
     spacing: 10
 
     Repeater {
-        model: ScriptModel { objectProp: "path"; values: root.specs.filter(spec => (["switch", "choice", "range", "text", "action"].includes(spec.kind) || (spec.kind === "pieces" && Plugins.part(Plugins.active, "control.pieces").length > 0))) }
-        delegate: Loader {
+        model: ScriptModel { objectProp: "path"; values: root.specs.filter(spec => ["switch", "choice", "range", "text", "action", "pieces"].includes(spec.kind)) }
+        delegate: RowLayout {
             id: row
             required property var modelData
             Layout.fillWidth: true
-            sourceComponent: row.modelData.kind === "switch" ? switchRow
-                : row.modelData.kind === "choice" ? choiceRow
-                : row.modelData.kind === "range" ? rangeRow : row.modelData.kind === "action" ? actionRow
-                : row.modelData.kind === "pieces" ? piecesRow : textRow
-            onLoaded: row.item.spec = row.modelData
+            spacing: 4
+            readonly property string optionId: DesktopWidgetOptions.optionId(row.modelData, root.outputName)
+            readonly property bool modified: DesktopEditHistory.optionChanged(row.optionId)
+            Loader {
+                id: editor
+                Layout.fillWidth: true
+                sourceComponent: row.modelData.kind === "switch" ? switchRow
+                    : row.modelData.kind === "choice" ? choiceRow
+                    : row.modelData.kind === "range" ? rangeRow : row.modelData.kind === "action" ? actionRow
+                    : row.modelData.kind === "pieces" ? piecesRow : textRow
+                onLoaded: editor.item.spec = row.modelData
+            }
+            WidgetEditAction {
+                Layout.alignment: Qt.AlignTop
+                Layout.preferredWidth: 26
+                implicitHeight: 26
+                enabled: row.modified
+                opacity: row.modified ? 1 : 0
+                compact: true
+                iconSize: 16
+                iconName: "undo"
+                label: Translation.tr("Revert") + " · " + root.label(row.modelData.label)
+                onClicked: DesktopEditHistory.revertOption(row.optionId)
+            }
         }
     }
 
@@ -42,19 +68,54 @@ ColumnLayout {
         WidgetQuickSection {
             id: pieces
             property var spec: ({})
-            title: root.label(pieces.spec.label)
+            readonly property var options: DesktopWidgetOptions.choicesFor(String(pieces.spec.choicesFrom ?? ""))
+            readonly property var selected: Array.from(root.valueOf(pieces.spec) ?? [])
+            title: root.rowLabel(pieces.spec)
             FamilyPart {
                 id: editor
+                visible: editor.url.length > 0
                 Layout.fillWidth: true
                 part: "control.pieces"
                 props: ({
-                    options: DesktopWidgetOptions.choicesFor(String(pieces.spec.choicesFrom ?? "")),
-                    selected: Array.from(root.valueOf(pieces.spec) ?? []),
+                    options: pieces.options,
+                    selected: pieces.selected,
                     limit: WorldClock.maxTimezones
                 })
                 Connections {
                     target: editor.item
-                    function onChangedSelection(value: var): void { DesktopWidgetOptions.write(pieces.spec, value) }
+                    function onChangedSelection(value: var): void { root.write(pieces.spec, value) }
+                }
+            }
+            ColumnLayout {
+                visible: editor.url.length === 0
+                Layout.fillWidth: true
+                WidgetQuickChoices {
+                    visible: pieces.selected.length > 0
+                    maxColumns: 2
+                    model: pieces.selected.map(value => ({
+                        value, label: pieces.options.find(option => option.value === value)?.label ?? value, icon: "close"
+                    }))
+                    onPicked: value => root.write(pieces.spec, pieces.selected.filter(one => one !== value))
+                }
+                MaterialTextField {
+                    id: pieceSearch
+                    Layout.fillWidth: true
+                    enabled: pieces.selected.length < WorldClock.maxTimezones
+                    placeholderText: Translation.tr("Search")
+                }
+                WidgetQuickChoices {
+                    visible: pieceSearch.enabled && pieceSearch.text.trim().length > 0
+                    maxColumns: 2
+                    model: {
+                        const query = pieceSearch.text.trim().toLowerCase()
+                        return query.length === 0 ? [] : pieces.options.filter(entry => !pieces.selected.includes(entry.value)
+                            && (entry.label.toLowerCase().includes(query) || entry.value.toLowerCase().includes(query))).slice(0, 8)
+                    }
+                    onPicked: value => {
+                        if (pieces.selected.length >= WorldClock.maxTimezones) return
+                        root.write(pieces.spec, pieces.selected.concat([value]))
+                        pieceSearch.clear()
+                    }
                 }
             }
         }
@@ -65,9 +126,9 @@ ColumnLayout {
         WidgetQuickToggle {
             property var spec: ({})
             iconName: String(spec.glyph ?? "")
-            label: root.label(spec.label)
+            label: root.rowLabel(spec)
             checked: spec.invert ? !Boolean(root.valueOf(spec)) : Boolean(root.valueOf(spec))
-            onToggled: DesktopWidgetOptions.write(spec, spec.invert ? checked : !checked)
+            onToggled: root.write(spec, spec.invert ? checked : !checked)
         }
     }
 
@@ -79,15 +140,39 @@ ColumnLayout {
             readonly property var picks: choice.spec.choicesFrom ? DesktopWidgetOptions.choicesFor(String(choice.spec.choicesFrom))
                 : (choice.spec.choices ?? [])
             readonly property var current: root.valueOf(choice.spec)
-            title: root.label(choice.spec.label)
+            readonly property bool compactList: choice.picks.length > 12
+            property bool expanded: false
+            readonly property var matching: {
+                const query = choice.compactList ? choiceSearch.text.trim().toLowerCase() : ""
+                if (query.length) return choice.picks.filter(pick =>
+                    root.label(pick.label).toLowerCase().includes(query) || String(pick.value).toLowerCase().includes(query))
+                if (!choice.compactList || choice.expanded) return choice.picks
+                return choice.picks.filter(pick => String(pick.value) === String(choice.current))
+                    .concat(choice.picks.filter(pick => String(pick.value) !== String(choice.current)))
+            }
+            readonly property var shownPicks: !choice.compactList || choice.expanded ? choice.matching : choice.matching.slice(0, 6)
+            title: root.rowLabel(choice.spec)
             detail: root.label(choice.picks.find(pick => String(pick.value) === String(choice.current))?.label ?? "")
+            MaterialTextField {
+                id: choiceSearch
+                visible: choice.compactList
+                Layout.fillWidth: true
+                placeholderText: Translation.tr("Search")
+            }
             WidgetQuickChoices {
                 // A long name takes a wider cell: names fit, never cut.
-                maxColumns: choice.picks.length === 4 || choice.picks.some(pick => root.label(pick.label).length > 13) ? 2 : 3
+                maxColumns: choice.shownPicks.length === 4 || choice.shownPicks.some(pick => root.label(pick.label).length > 13) ? 2 : 3
                 current: choice.current
                 isSelected: entry => String(entry.value) === String(choice.current)
-                model: choice.picks.map(pick => ({ value: pick.value, label: root.label(pick.label), icon: pick.glyph ?? "" }))
-                onPicked: value => DesktopWidgetOptions.write(choice.spec, value)
+                model: choice.shownPicks.map(pick => ({ value: pick.value, label: root.label(pick.label), icon: pick.glyph ?? "" }))
+                onPicked: value => root.write(choice.spec, value)
+            }
+            WidgetEditAction {
+                visible: choice.compactList && choice.matching.length > 6
+                Layout.fillWidth: true
+                iconName: choice.expanded ? "expand_less" : "expand_more"
+                label: Translation.tr(choice.expanded ? "Show less" : "More")
+                onClicked: choice.expanded = !choice.expanded
             }
         }
     }
@@ -98,7 +183,7 @@ ColumnLayout {
             id: range
             property var spec: ({})
             readonly property real scale: Number(range.spec.scale ?? 1)
-            title: root.label(range.spec.label)
+            title: root.rowLabel(range.spec)
             from: Number(range.spec.min ?? 0) * range.scale
             to: Number(range.spec.max ?? 100) * range.scale
             stepSize: Number(range.spec.step ?? 1) * range.scale
@@ -107,7 +192,7 @@ ColumnLayout {
             format: v => range.spec.lowLabel && v <= range.from ? root.label(range.spec.lowLabel)
                 : range.spec.zeroLabel && Math.round(v) === 0 ? root.label(range.spec.zeroLabel)
                 : Number(v.toFixed(range.stepSize < 1 ? 1 : 0)) + range.unit
-            onCommitted: v => DesktopWidgetOptions.write(range.spec, v / range.scale)
+            onCommitted: v => root.write(range.spec, v / range.scale)
         }
     }
 
@@ -117,7 +202,7 @@ ColumnLayout {
         WidgetQuickSection {
             id: action
             property var spec: ({})
-            title: root.label(action.spec.label)
+            title: root.rowLabel(action.spec)
             detail: {
                 Config.revision
                 return DesktopWidgetOptions.captionOf(action.spec)
@@ -141,12 +226,12 @@ ColumnLayout {
         WidgetQuickSection {
             id: words
             property var spec: ({})
-            title: root.label(words.spec.label)
+            title: root.rowLabel(words.spec)
             MaterialTextField {
                 Layout.fillWidth: true
                 text: String(root.valueOf(words.spec) ?? "")
                 placeholderText: root.label(words.spec.placeholder ?? "")
-                onEditingFinished: if (text !== String(root.valueOf(words.spec) ?? "")) DesktopWidgetOptions.write(words.spec, text)
+                onEditingFinished: if (text !== String(root.valueOf(words.spec) ?? "")) root.write(words.spec, text)
             }
         }
     }

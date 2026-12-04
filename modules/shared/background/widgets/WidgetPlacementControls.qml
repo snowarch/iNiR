@@ -27,6 +27,7 @@ ColumnLayout {
     implicitWidth: Math.round(320 * root.d)
 
     WidgetQuickSection {
+        enabled: !root.widget.locked
         title: Translation.tr("Position")
         detail: "X " + Math.round(root.widget.x) + "  Y " + Math.round(root.widget.y)
 
@@ -63,6 +64,7 @@ ColumnLayout {
     }
 
     WidgetQuickSlider {
+        enabled: !root.widget.locked
         title: Translation.tr("Scale")
         from: 50; to: 200; stepSize: 5; unit: "%"
         value: Math.round(root.widget._baseScale * 100)
@@ -71,6 +73,7 @@ ColumnLayout {
     }
 
     WidgetQuickSlider {
+        visible: !root.widget.familyFaced
         title: Translation.tr("Opacity")
         from: 10; to: 100; stepSize: 5; unit: "%"
         value: Math.round(root.widget.widgetOpacity * 100)
