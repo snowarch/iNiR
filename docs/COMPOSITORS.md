@@ -1,6 +1,6 @@
 # Compositors
 
-iNiR runs on **Niri**, on **Umbriel**, the compositor from the Noctalia team, and on **Hyprland** 0.55 or newer. The shell finds out which one it runs under by itself; you pick at the login screen, and you can have all of them installed. Other compositors are not supported.
+iNiR supports **Niri** and **Umbriel**. Support for **Hyprland** 0.55 or newer with Lua configuration is experimental. iNiR detects the compositor when you log in, and you can have all three installed. Other compositors are not supported.
 
 Compositor blur needs Niri 26.04 or newer. On older versions the **Allow compositor blur** switch is hidden.
 
@@ -78,6 +78,8 @@ Keys Umbriel adds: **Mod+W** tabs a column, **Mod+P** pins a window, **Mod+Shift
 - Alt+Tab is iNiR's switcher. Screenshots of a whole screen or a region use `inir region`, as on Niri.
 
 ## Hyprland
+
+Experimental. Settings and shell surfaces were tested in a Hyprland 0.57 nest. First login from the greeter without an existing Hyprland configuration has not yet been verified.
 
 [Hyprland](https://hypr.land) keeps its own layouts: **dwindle** (its default: each new window splits the one in focus), **main and stack** (master), **scrolling** columns and **one at a time** (monocle). iNiR's keys follow the layout of the workspace in front, and **Mod+Shift+Tab** moves that workspace to the next layout.
 
