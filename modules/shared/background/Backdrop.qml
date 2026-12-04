@@ -14,6 +14,7 @@ import Quickshell.Wayland
 
 Variants {
     id: root
+    property string family: ""
     model: Quickshell.screens
 
     PanelWindow {
@@ -39,12 +40,13 @@ Variants {
         // Umbriel has no place-within-backdrop: a Background surface stacks over the wallpaper in map order (after a
         // restart, over awww's) and its overview mirrors that stack into every workspace, blurred. Its overview blurs
         // the desktop by itself, so there the backdrop is mapped only as the desktop ("only the backdrop").
-        visible: CompositorService.niriNative || (iiBackdrop.hideWallpaper ?? false)
+        visible: CompositorService.niriNative || (backdropOptions.hideWallpaper ?? false)
 
         // Material ii backdrop config (independent)
-        readonly property var iiBackdrop: Config.options?.background?.backdrop ?? {}
+        readonly property bool ownBackdrop: root.family.length > 0 && Plugins.active === root.family && Wallpapers.activeOwnBackground !== null
+        readonly property var backdropOptions: (backdropWindow.ownBackdrop ? Wallpapers.activeOwnBackground : Config.options?.background)?.backdrop ?? {}
 
-        readonly property int backdropBlurRadius: iiBackdrop.blurRadius ?? 32
+        readonly property int backdropBlurRadius: backdropOptions.blurRadius ?? 32
 
         // Backdrop still needs a full-quality source before blur is applied. A
         // half-resolution decode was noticeably soft on low-resolution images and
@@ -61,55 +63,25 @@ Variants {
         // A live wallpaper plays from the cached copy at the output's height, not a 4K original.
         readonly property int videoDecodeHeight: Math.ceil((screen?.height ?? 1080) * backdropDecodeScale)
         readonly property int thumbnailBlurStrength: Config.options?.background?.effects?.thumbnailBlurStrength ?? 50
-        readonly property bool enableAnimatedBlur: iiBackdrop.enableAnimatedBlur ?? false
+        readonly property bool enableAnimatedBlur: backdropOptions.enableAnimatedBlur ?? false
         // Niri's backdrop is a full-screen visual layer, not a photo viewer. It
         // must always cover the output; persisted legacy `fit` values are ignored.
         readonly property int imageFillMode: Image.PreserveAspectCrop
         readonly property int videoFillMode: VideoOutput.PreserveAspectCrop
-        readonly property int backdropDim: iiBackdrop.dim ?? 35
-        readonly property real backdropSaturation: iiBackdrop.saturation ?? 0
-        readonly property real backdropContrast: iiBackdrop.contrast ?? 0
-        readonly property bool vignetteEnabled: iiBackdrop.vignetteEnabled ?? false
-        readonly property real vignetteIntensity: iiBackdrop.vignetteIntensity ?? 0.5
-        readonly property real vignetteRadius: iiBackdrop.vignetteRadius ?? 0.7
-        readonly property bool useAuroraStyle: iiBackdrop.useAuroraStyle ?? false
-        readonly property real auroraOverlayOpacity: iiBackdrop.auroraOverlayOpacity ?? 0.38
-        readonly property bool enableAnimation: iiBackdrop.enableAnimation ?? false
+        readonly property int backdropDim: backdropOptions.dim ?? 35
+        readonly property real backdropSaturation: backdropOptions.saturation ?? 0
+        readonly property real backdropContrast: backdropOptions.contrast ?? 0
+        readonly property bool vignetteEnabled: backdropOptions.vignetteEnabled ?? false
+        readonly property real vignetteIntensity: backdropOptions.vignetteIntensity ?? 0.5
+        readonly property real vignetteRadius: backdropOptions.vignetteRadius ?? 0.7
+        readonly property bool useAuroraStyle: backdropOptions.useAuroraStyle ?? false
+        readonly property real auroraOverlayOpacity: backdropOptions.auroraOverlayOpacity ?? 0.38
+        readonly property bool enableAnimation: backdropOptions.enableAnimation ?? false
 
-        // Per-monitor main wallpaper path (resolves per-monitor when multi-monitor enabled)
-        readonly property string _perMonitorMainPath: {
-            if (WallpaperListener.multiMonitorEnabled) {
-                const monName = WallpaperListener.getMonitorName(backdropWindow.modelData)
-                const data = WallpaperListener.effectivePerMonitor[monName]
-                if (data && data.path) return data.path
-            }
-            return Config.options?.background?.wallpaperPath ?? ""
-        }
+        readonly property string wallpaperPathRaw: Wallpapers.currentWallpaperPathForTarget(
+            backdropWindow.ownBackdrop ? root.family + "-backdrop" : "backdrop",
+            WallpaperListener.multiMonitorEnabled ? WallpaperListener.getMonitorName(backdropWindow.modelData) : "")
 
-        // Per-monitor backdrop path (if multi-monitor enabled and monitor has custom backdrop)
-        readonly property string _perMonitorBackdropPath: {
-            if (WallpaperListener.multiMonitorEnabled) {
-                const monName = WallpaperListener.getMonitorName(backdropWindow.modelData)
-                const data = WallpaperListener.effectivePerMonitor[monName]
-                if (data && data.backdropPath) return data.backdropPath
-            }
-            return ""
-        }
-
-        // Raw wallpaper path (before thumbnail substitution)
-        readonly property string wallpaperPathRaw: {
-            const useMain = iiBackdrop.useMainWallpaper ?? true;
-            const mainPath = _perMonitorMainPath;
-            // Per-monitor backdrop takes priority, then global backdrop, then main wallpaper
-            if (!useMain) {
-                const perMonBd = _perMonitorBackdropPath
-                if (perMonBd) return perMonBd
-                const globalBd = iiBackdrop.wallpaperPath || ""
-                if (globalBd) return globalBd
-            }
-            return mainPath;
-        }
-        
         readonly property bool wallpaperIsVideo: Wallpapers.isVideoFile(wallpaperPathRaw)
         readonly property bool wallpaperIsGif: wallpaperPathRaw.toLowerCase().endsWith(".gif")
         // A still backdrop of a live wallpaper is its frame: no decoder stays open for it.

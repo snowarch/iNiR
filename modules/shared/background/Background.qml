@@ -582,14 +582,17 @@ Scope {
         // never unmapped for it: mapped again as the window left, its blur and its widgets came in after the wallpaper.
         readonly property bool covered: GameMode.desktopRestsOn(modelData?.name ?? "")
         updatesEnabled: GlobalStates.screenLocked || !bgRoot.covered
-            || !(Config.options?.background?.hideWhenFullscreen ?? false)
+            || !(bgRoot.deskOptions.hideWhenFullscreen ?? Config.options?.background?.hideWhenFullscreen ?? false)
 
         readonly property int firstWorkspaceId: 1
         readonly property int lastWorkspaceId: 10
         readonly property string screenName: screen?.name ?? ""
         readonly property var backgroundOptions: Config.options?.background ?? {}
-        readonly property var parallaxOptions: backgroundOptions.parallax ?? {}
-        readonly property var effectsOptions: backgroundOptions.effects ?? {}
+        readonly property var ownOptions: backgroundScope.family.length > 0 && Plugins.active === backgroundScope.family
+            ? Wallpapers.activeOwnBackground : null
+        readonly property var deskOptions: bgRoot.ownOptions ?? bgRoot.backgroundOptions
+        readonly property var parallaxOptions: bgRoot.deskOptions.parallax ?? backgroundOptions.parallax ?? {}
+        readonly property var effectsOptions: bgRoot.deskOptions.effects ?? backgroundOptions.effects ?? {}
         readonly property bool webWallpaperActive: WebWallpaper.active
         readonly property var workSafetyOptions: Config.options?.workSafety ?? {}
         readonly property var workSafetyEnableOptions: workSafetyOptions.enable ?? {}
@@ -782,12 +785,13 @@ Scope {
         readonly property string wallpaperPathRaw: {
             const configuredPath = (_multiMonEnabled && wallpaperData.path)
                 ? wallpaperData.path
+                : bgRoot.ownOptions ? Wallpapers.currentFamilyWallpaperPath(backgroundScope.family, monitorName)
                 : (bgRoot.backgroundOptions.wallpaperPath ?? "")
             // Supplies the preview path only. awww eligibility is untouched, so
             // whichever engine already owns this wallpaper keeps owning it.
             return Wallpapers.internalPreviewFor(monitorName, configuredPath)
         }
-        readonly property bool enableAnimation: bgRoot.backgroundOptions.enableAnimation ?? true
+        readonly property bool enableAnimation: bgRoot.deskOptions.enableAnimation ?? bgRoot.backgroundOptions.enableAnimation ?? true
         // True while a family that wears this background is actually painting the screen. The family
         // LazyLoader can retain the inactive tree, so every heavy source in here
         // has to ask, not assume.
@@ -826,7 +830,7 @@ Scope {
         readonly property bool externalMainWallpaperEligible: !wallpaperSafetyTriggered
             && !bgRoot.webWallpaperActive
             && !bgRoot.textureWallpaperActive
-            && !((bgRoot.backgroundOptions.backdrop?.enable ?? false) && (bgRoot.backgroundOptions.backdrop?.hideWallpaper ?? false))
+            && !((bgRoot.deskOptions.backdrop?.enable ?? false) && (bgRoot.deskOptions.backdrop?.hideWallpaper ?? false))
             && AwwwBackend.supportsVisibleMainWallpaper(
                 bgRoot.wallpaperPathRaw,
                 bgRoot.fillMode,
@@ -895,7 +899,7 @@ Scope {
         readonly property bool verticalParallax: bgRoot.parallaxAxis === "vertical"
         
         // Backdrop mode
-        readonly property bool backdropActive: (bgRoot.backgroundOptions.backdrop?.enable ?? false) && (bgRoot.backgroundOptions.backdrop?.hideWallpaper ?? false)
+        readonly property bool backdropActive: (bgRoot.deskOptions.backdrop?.enable ?? false) && (bgRoot.deskOptions.backdrop?.hideWallpaper ?? false)
 
         readonly property bool internalShaderTransitionRequested:
             (Config.options?.background?.transition?.enable ?? true)
@@ -2164,11 +2168,11 @@ Scope {
                 // Background-effects vignette (bottom gradient)
                 Rectangle {
                     anchors.fill: parent
-                    visible: bgRoot.backgroundOptions.backdrop?.vignetteEnabled ?? false
+                    visible: bgRoot.deskOptions.backdrop?.vignetteEnabled ?? false
                     gradient: Gradient {
                         GradientStop { position: 0.0; color: "transparent" }
-                        GradientStop { position: bgRoot.backgroundOptions.backdrop?.vignetteRadius ?? 0.7; color: "transparent" }
-                        GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, bgRoot.backgroundOptions.backdrop?.vignetteIntensity ?? 0.5) }
+                        GradientStop { position: bgRoot.deskOptions.backdrop?.vignetteRadius ?? 0.7; color: "transparent" }
+                        GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, bgRoot.deskOptions.backdrop?.vignetteIntensity ?? 0.5) }
                     }
                 }
             }
