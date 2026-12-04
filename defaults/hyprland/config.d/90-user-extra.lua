@@ -1,0 +1,12 @@
+-- ─────────────────────────────────────────────────────────────────────────────
+-- 90 — Your personal overrides
+-- ─────────────────────────────────────────────────────────────────────────────
+-- Loaded last, so anything here wins over the files before it. iNiR updates
+-- never touch this file.
+--
+-- Examples:
+--   hl.monitor({ output = "DP-1", mode = "2560x1440@165", position = "0x0", scale = 1 })
+--   hl.config({ input = { kb_layout = "us,es", kb_options = "grp:alt_shift_toggle" } })
+--   hl.unbind("SUPER + T")
+--   hl.bind("SUPER + T", hl.dsp.exec_cmd("kitty"))
+-- ─────────────────────────────────────────────────────────────────────────────

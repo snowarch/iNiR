@@ -7,9 +7,11 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import qs
 import qs.modules.common
 import qs.services
 import "UmbrielModel.js" as UmbrielModel
+import "HyprlandModel.js" as HyprlandModel
 
 Singleton {
     id: root
@@ -17,9 +19,11 @@ Singleton {
     // Niri's socket, Umbriel's, or Rin's: under Umbriel and Rin this service speaks their JSON-lines IPC
     // and serves the same model (UmbrielModel.js), so surfaces never need to branch on which one runs.
     readonly property bool umbriel: CompositorService.isUmbriel || CompositorService.isRin
-    readonly property string socketPath: CompositorService.isRin
-        ? CompositorService.rinSocket
-        : (CompositorService.isUmbriel ? CompositorService.umbrielSocket : Quickshell.env("NIRI_SOCKET"))
+    readonly property bool hyprland: CompositorService.isHyprland
+    readonly property string socketPath: CompositorService.isRin ? CompositorService.rinSocket
+        : CompositorService.isUmbriel ? CompositorService.umbrielSocket
+        : CompositorService.isHyprland ? CompositorService.hyprlandSocketDir + "/.socket2.sock"
+        : Quickshell.env("NIRI_SOCKET")
 
     property var workspaces: ({})
     property var allWorkspaces: []
@@ -27,7 +31,7 @@ Singleton {
     property string focusedWorkspaceId: ""
     property var currentOutputWorkspaces: []
     property string currentOutput: ""
-    readonly property bool actionReady: root.umbriel ? eventStreamSocket.isConnected : requestSocket.connected
+    readonly property bool actionReady: root.umbriel || root.hyprland ? eventStreamSocket.isConnected : requestSocket.connected
 
     // Config load status (updated from ConfigLoaded event)
     property bool configLoaded: false
@@ -87,6 +91,11 @@ Singleton {
         onConnectionStateChanged: {
             if (!socketConnected)
                 return
+            if (root.hyprland) {
+                root._hyprRefresh()
+                refreshOverviewHotCorners()
+                return
+            }
             if (root.umbriel) {
                 // Whole snapshots of each family, now and on every change. Rin also sends this shell its keys and
                 // hot corners (`shell`): once subscribed, it no longer starts `inir` for each one.
@@ -104,6 +113,10 @@ Singleton {
 
         parser: SplitParser {
             onRead: line => {
+                if (root.hyprland) {
+                    root.handleHyprlandEvent(line)
+                    return
+                }
                 let event
                 try {
                     event = JSON.parse(line)
@@ -126,9 +139,9 @@ Singleton {
     // ── Umbriel ──────────────────────────────────────────────────────────────────────────────────────────────────
     // Umbriel answers one request per connection and closes it, so actions go out one at a time, in order (a focus
     // before the move that needs it), each on its own connection.
-    property var _umbrielIds: UmbrielModel.newIds()
+    property var _umbrielIds: root.hyprland ? HyprlandModel.newIds() : UmbrielModel.newIds()
     // Umbriel's own id for one of its window numbers (also its foreign-toplevel identifier, what captures take).
-    function umbrielWindowKey(id: int): var { return root.umbriel ? UmbrielModel.windowKey(root._umbrielIds, id) ?? null : null }
+    function umbrielWindowKey(id: int): var { return root.umbriel || root.hyprland ? UmbrielModel.windowKey(root._umbrielIds, id) ?? null : null }
     function rinWindowId(key: string): int {
         if (!CompositorService.isRin || !key) return -1
         for (const w of root.liveWindows ?? []) {
@@ -239,24 +252,9 @@ Singleton {
             root.handleWorkspacesChanged({ workspaces: UmbrielModel.workspaces(root._umbrielIds, data) })
             root._umbrielSyncLayout()
             break
-        case "windows": {
-            const before = new Map((root.liveWindows ?? []).map(w => [w.id, w.workspace_id]))
-            const next = UmbrielModel.windows(root._umbrielIds, data, Date.now())
-            const focusedBefore = root._latestFocusedWindowId
-            if (root.mruWindowIds.length > 0)
-                root.mruWindowIds = root.mruWindowIds.filter(id => next.some(w => w.id === id))
-            root.handleWindowsChanged({ windows: next })
-            // Niri tells focus apart (WindowFocusChanged); here it is read off the snapshot, for the recent order.
-            if (root._latestFocusedWindowId !== null && root._latestFocusedWindowId !== focusedBefore)
-                root.handleWindowFocusChanged({ id: root._latestFocusedWindowId })
-            // A window that came or went changes how many tile its workspace (the single-window policy).
-            const after = new Map(next.map(w => [w.id, w.workspace_id]))
-            const touched = new Set()
-            for (const [id, ws] of before) if (!after.has(id) && ws !== null) touched.add(ws)
-            for (const [id, ws] of after) if (!before.has(id) && ws !== null) touched.add(ws)
-            for (const ws of touched) root._scheduleSingleWindowCheck(ws)
+        case "windows":
+            root._applyWindowSnapshot(UmbrielModel.windows(root._umbrielIds, data, Date.now()))
             break
-        }
         case "overview":
             if (typeof data?.layout === "string" && data.layout.length > 0)
                 root.rinOverviewLayout = data.layout
@@ -275,6 +273,249 @@ Singleton {
             if (event?.err !== undefined)
                 console.warn("NiriService: Umbriel refused the subscription:", event.err)
         }
+    }
+
+    function _applyWindowSnapshot(next): void {
+        const before = new Map((root.liveWindows ?? []).map(w => [w.id, w.workspace_id]))
+        const focusedBefore = root._latestFocusedWindowId
+        if (root.mruWindowIds.length > 0)
+            root.mruWindowIds = root.mruWindowIds.filter(id => next.some(w => w.id === id))
+        root.handleWindowsChanged({ windows: next })
+        // Niri tells focus apart (WindowFocusChanged); here it is read off the snapshot, for the recent order.
+        if (root._latestFocusedWindowId !== null && root._latestFocusedWindowId !== focusedBefore)
+            root.handleWindowFocusChanged({ id: root._latestFocusedWindowId })
+        // A window that came or went changes how many tile its workspace (the single-window policy).
+        const after = new Map(next.map(w => [w.id, w.workspace_id]))
+        const touched = new Set()
+        for (const [id, ws] of before) if (!after.has(id) && ws !== null) touched.add(ws)
+        for (const [id, ws] of after) if (!before.has(id) && ws !== null) touched.add(ws)
+        for (const ws of touched) root._scheduleSingleWindowCheck(ws)
+    }
+
+    property bool hyprlandBlur: false
+    property var _hyprQueue: []
+    property var _hyprUnmapped: ({})
+    property var _hyprSeen: ({})
+    property var _hyprDevices: null
+    property var _hyprLayoutNames: null
+    property int _hyprLayoutCodes: 0
+    property bool _hyprSnapshotQueued: false
+    property bool _hyprSnapshotStale: false
+    readonly property var _hyprModes: ({ "off": "scrolling", "master-left": "master", "master-right": "master",
+                                         "columns": "dwindle", "monocle": "monocle" })
+
+    Socket {
+        id: hyprRequest
+        path: CompositorService.hyprlandSocketDir + "/.socket.sock"
+        property var current: null
+        property string reply: ""
+        onConnectionStateChanged: {
+            if (connected) {
+                write(current.text)
+                flush()
+                hyprRequestTimeout.restart()
+            } else if (current) {
+                root._hyprAnswered()
+            }
+        }
+        parser: SplitParser {
+            splitMarker: ""
+            onRead: chunk => hyprRequest.reply += chunk
+        }
+    }
+
+    Timer {
+        id: hyprRequestTimeout
+        interval: 2000
+        onTriggered: {
+            console.warn("NiriService: Hyprland did not answer", String(hyprRequest.current?.text ?? "").slice(0, 80))
+            hyprRequest.connected = false
+            if (hyprRequest.current)
+                root._hyprAnswered()
+        }
+    }
+
+    Timer {
+        id: hyprRefreshTimer
+        interval: root.windowListUpdateIntervalMs
+        onTriggered: root._hyprSnapshot()
+    }
+
+    FileView {
+        path: root.hyprland && root._hyprLayoutCodes > 1 && root._hyprLayoutNames === null
+            ? (Quickshell.env("XKB_CONFIG_ROOT") || "/usr/share/X11/xkb") + "/rules/base.lst" : ""
+        printErrors: false
+        onLoaded: {
+            root._hyprLayoutNames = HyprlandModel.layoutCatalog(text())
+            root._hyprApplyKeyboard()
+        }
+        onLoadFailed: root._hyprLayoutNames = ({})
+    }
+
+    function _hyprSend(text: string, answer): bool {
+        if (!root.hyprland || !eventStreamSocket.isConnected || text.length === 0)
+            return false
+        root._hyprQueue = root._hyprQueue.concat([{ text: text, answer: answer ?? null }])
+        if (!hyprRequest.current)
+            root._hyprNext()
+        return true
+    }
+
+    function _hyprNext(): void {
+        if (hyprRequest.current || root._hyprQueue.length === 0)
+            return
+        hyprRequest.current = root._hyprQueue[0]
+        root._hyprQueue = root._hyprQueue.slice(1)
+        hyprRequest.reply = ""
+        hyprRequest.connected = true
+    }
+
+    function _hyprAnswered(): void {
+        const done = hyprRequest.current
+        const text = hyprRequest.reply
+        hyprRequest.current = null
+        hyprRequest.reply = ""
+        hyprRequestTimeout.stop()
+        if (typeof done?.answer === "function")
+            done.answer(text)
+        Qt.callLater(root._hyprNext)
+    }
+
+    function _hyprChecked(text: string): void {
+        root._hyprSend(text, reply => {
+            if (!reply.trim().startsWith("ok"))
+                console.warn("NiriService: Hyprland refused", text, "-", reply.trim())
+        })
+    }
+
+    function _hyprAct(request): bool {
+        const requests = HyprlandModel.actionRequests(root._umbrielIds, request, {
+            activeWorkspaceRef: () => root._umbrielIds.workspaceRef[root.allWorkspaces.find(ws => ws.is_focused)?.id]
+        })
+        if (requests.length === 0 || !eventStreamSocket.isConnected) {
+            const name = Object.keys(request?.Action ?? {})[0] ?? JSON.stringify(request)
+            if (requests.length === 0 && !root._hyprUnmapped[name]) {
+                root._hyprUnmapped[name] = true
+                console.info("NiriService: Hyprland has no equal for", name)
+            }
+            return false
+        }
+        for (const text of requests)
+            root._hyprChecked(text)
+        root._hyprRefresh()
+        return true
+    }
+
+    function _hyprRefresh(): void {
+        if (root.hyprland && !hyprRefreshTimer.running)
+            hyprRefreshTimer.start()
+    }
+
+    function _hyprSnapshot(): void {
+        if (root._hyprSnapshotQueued) {
+            root._hyprSnapshotStale = true
+            return
+        }
+        root._hyprSnapshotQueued = root._hyprSend(HyprlandModel.snapshotRequest, text => {
+            root._hyprSnapshotQueued = false
+            root._hyprApply(text)
+            if (root._hyprSnapshotStale) {
+                root._hyprSnapshotStale = false
+                root._hyprRefresh()
+            }
+        })
+    }
+
+    function _hyprApply(text: string): void {
+        const parts = text.split("\n\n\n").map(part => part.trim())
+        let monitors, list, clients, devices, active, blur
+        try {
+            monitors = JSON.parse(parts[0])
+            list = JSON.parse(parts[1])
+            clients = JSON.parse(parts[2])
+            devices = JSON.parse(parts[3])
+            active = JSON.parse(parts[4])
+            blur = JSON.parse(parts[5])
+        } catch (e) {
+            console.warn("NiriService: Hyprland's state is unreadable:", e)
+            return
+        }
+        const ids = root._umbrielIds
+        const seen = root._hyprSeen
+        if (seen.monitors !== parts[0]) {
+            seen.monitors = parts[0]
+            root.handleOutputsChanged({ outputs: HyprlandModel.outputs(ids, monitors) })
+        }
+        root.hyprlandBlur = blur?.bool === true || blur?.int === 1
+        const next = HyprlandModel.windows(ids, clients, active?.address ?? "", parts[6] ?? "", Date.now())
+        const nextWorkspaces = HyprlandModel.workspaces(ids, list, monitors, next)
+        const workspacesText = JSON.stringify(nextWorkspaces)
+        if (seen.workspaces !== workspacesText) {
+            seen.workspaces = workspacesText
+            root.handleWorkspacesChanged({ workspaces: nextWorkspaces })
+        }
+        const windowsText = JSON.stringify(next)
+        if (seen.windows !== windowsText) {
+            seen.windows = windowsText
+            root._applyWindowSnapshot(next)
+        }
+        root._hyprDevices = devices
+        root._hyprApplyKeyboard()
+        root._umbrielSyncLayout()
+    }
+
+    function _hyprApplyKeyboard(): void {
+        const layouts = HyprlandModel.keyboardLayouts(root._hyprDevices, root._hyprLayoutNames)
+        root._hyprLayoutCodes = layouts.codes
+        if (layouts.current_idx !== root.currentKeyboardLayoutIndex
+                || JSON.stringify(layouts.names) !== JSON.stringify(root.keyboardLayoutNames))
+            root.applyKeyboardLayouts(layouts)
+    }
+
+    function _hyprRetitle(data: string): void {
+        const comma = data.indexOf(",")
+        const id = comma > 0 ? HyprlandModel.windowAt(root._umbrielIds, data.slice(0, comma)) : null
+        if (id === null)
+            return
+        const title = data.slice(comma + 1)
+        const list = root.liveWindows
+        const index = list.findIndex(w => w.id === id)
+        if (index < 0 || list[index].title === title)
+            return
+        const updated = list.slice()
+        updated[index] = Object.assign({}, list[index], { title: title })
+        root.scheduleWindowsUpdate(updated)
+    }
+
+    function handleHyprlandEvent(line: string): void {
+        const split = line.indexOf(">>")
+        if (split < 0)
+            return
+        const data = line.slice(split + 2)
+        switch (line.slice(0, split)) {
+        case "activewindowv2": {
+            const id = HyprlandModel.windowAt(root._umbrielIds, data)
+            if (id !== null || HyprlandModel.address(data).length === 0)
+                root.handleWindowFocusChanged({ id: id })
+            break
+        }
+        case "windowtitlev2":
+            root._hyprRetitle(data)
+            return
+        case "urgent":
+            HyprlandModel.markUrgent(root._umbrielIds, data)
+            break
+        case "windowtitle":
+        case "activewindow":
+        case "openlayer":
+        case "closelayer":
+        case "screencast":
+        case "screencastv2":
+        case "bell":
+        case "submap":
+            return
+        }
+        root._hyprRefresh()
     }
 
     // `inir WORDS` from the compositor (a Rin key or hot corner). A target this shell declares runs in process
@@ -387,7 +628,7 @@ Singleton {
     }
 
     function refreshOverviewHotCorners(): void {
-        if (root.umbriel) {
+        if (root.umbriel || root.hyprland) {
             // Umbriel's hot corners are its own ([hot_corners] in its config, off in iNiR's): none to stay clear of.
             root.overviewHotCornersGlobal = []
             root.overviewHotCornersByOutput = ({})
@@ -1050,6 +1291,8 @@ Singleton {
     }
 
     function send(request) {
+        if (root.hyprland)
+            return root._hyprAct(request)
         if (root.umbriel)
             return root._umbrielSend(root._umbrielRequests(request))
         if (!CompositorService.isNiri || !requestSocket.connected)
@@ -1065,6 +1308,8 @@ Singleton {
         if (argv.length === 0 || argv[0].length === 0)
             return false
         const request = { "Action": { "Spawn": { "command": argv } } }
+        if (root.hyprland)
+            return root._hyprAct(request)
         if (root.umbriel)
             return root._umbrielSend(root._umbrielRequests(request))
         if (!requestSocket.socketConnected)
@@ -1079,6 +1324,10 @@ Singleton {
     }
 
     function toggleOverview() {
+        if (root.hyprland) {
+            GlobalStates.toggleOverview(root.currentOutput)
+            return true
+        }
         return send({
                         "Action": {
                             "ToggleOverview": {}
@@ -1165,11 +1414,11 @@ Singleton {
                     })
     }
 
-    // ── Scratchpad (Umbriel's: hidden windows that drop over any workspace and go back) ──────────────────────────────
+    // ── Scratchpad (Umbriel's, Hyprland's special workspaces: hidden windows shown over any workspace) ───────────────
     // Without named pads Umbriel keeps one implicit pad; with them every action names one, so ours names the pad the
     // window is in, or the one already holding windows.
-    readonly property bool scratchpadAvailable: CompositorService.isUmbriel
-    readonly property var scratchpadWindows: CompositorService.isUmbriel ? root.windows.filter(w => w.scratchpad) : []
+    readonly property bool scratchpadAvailable: CompositorService.isUmbriel || CompositorService.isHyprland
+    readonly property var scratchpadWindows: root.scratchpadAvailable ? root.windows.filter(w => w.scratchpad) : []
     readonly property bool scratchpadShown: root.scratchpadWindows.some(w => w.is_visible)
 
     function _scratchpadOf(windowId): string {
@@ -1177,13 +1426,13 @@ Singleton {
         return own || (root.scratchpadWindows[0]?.scratchpad ?? "")
     }
     function moveWindowToScratchpad(windowId): bool {
-        return root.umbriel && send({ "Action": { "MoveWindowToScratchpad": { "id": windowId, "scratchpad": root._scratchpadOf(-1) } } })
+        return (root.umbriel || root.hyprland) && send({ "Action": { "MoveWindowToScratchpad": { "id": windowId, "scratchpad": root._scratchpadOf(-1) } } })
     }
     function restoreWindowFromScratchpad(windowId): bool {
-        return root.umbriel && send({ "Action": { "RestoreWindowFromScratchpad": { "id": windowId, "scratchpad": root._scratchpadOf(windowId) } } })
+        return (root.umbriel || root.hyprland) && send({ "Action": { "RestoreWindowFromScratchpad": { "id": windowId, "scratchpad": root._scratchpadOf(windowId) } } })
     }
     function toggleScratchpad(name): bool {
-        return root.umbriel && send({ "Action": { "ToggleScratchpad": { "scratchpad": name || root._scratchpadOf(-1) } } })
+        return (root.umbriel || root.hyprland) && send({ "Action": { "ToggleScratchpad": { "scratchpad": name || root._scratchpadOf(-1) } } })
     }
 
     // Rin puts a window away itself, and a tile comes back where it was: no stash workspace there.
@@ -1521,6 +1770,7 @@ Singleton {
         const mode = root.allWorkspaces.find(ws => ws.is_focused)?.layout
         const name = mode === "master" ? (root.currentLayout === "master-right" ? "master-right" : "master-left")
             : mode === "dwindle" ? "columns"
+            : mode === "monocle" ? "monocle"
             : mode === "scrolling" && root.currentLayout === "monocle" ? "monocle"
             : mode === "scrolling" ? "off" : root.currentLayout
         if (name !== root.currentLayout) {
@@ -1531,6 +1781,19 @@ Singleton {
 
     function applyLayout(layoutName): void {
         if (!CompositorService.isNiri) return
+        if (root.hyprland) {
+            const mode = root._hyprModes[layoutName] ?? "scrolling"
+            const rule = HyprlandModel.workspaceRule(root._umbrielIds, root.allWorkspaces.find(ws => ws.is_focused)?.id, mode,
+                mode === "master" ? (layoutName === "master-right" ? "right" : "left") : "")
+            if (rule) {
+                root._hyprChecked(rule)
+                root._hyprRefresh()
+            }
+            root.currentLayout = layoutName
+            root.layoutChanged(layoutName)
+            root.layoutApplied(layoutName, root._currentWorkspaceWindows.length)
+            return
+        }
         if (root.umbriel) {
             root._umbrielSend([{ cmd: "action", action: "workspace-set-layout", layout: root._umbrielModes[layoutName] ?? "scrolling" }])
             if (layoutName !== "monocle") {
@@ -1635,10 +1898,11 @@ Singleton {
         }
     }
 
-    /// Umbriel's scratchpad: windows set aside, hidden until shown over whatever workspace is in front.
+    /// The scratchpad of Umbriel and Hyprland: windows set aside, hidden until shown over whatever workspace is in front.
     ///
-    /// Umbriel only; on Niri every verb does nothing. Without named `[[scratchpad]]` entries Umbriel keeps one
-    /// implicit pad; with them, these act on the pad the window is in or the one already holding windows.
+    /// On Niri every verb does nothing. Without named `[[scratchpad]]` entries Umbriel keeps one implicit pad; with
+    /// them, these act on the pad the window is in or the one already holding windows. On Hyprland the pad is the
+    /// special workspace the window is in, else `special:scratchpad`.
     ///
     /// ```kdl
     /// Mod+Grave { spawn "inir" "scratchpad" "toggle"; }
@@ -1673,7 +1937,7 @@ Singleton {
         }
     }
 
-    /// Keyboard layout switching under Niri and Rin (Umbriel only steps forward). Cycles through the configured
+    /// Keyboard layout switching under Niri, Hyprland and Rin (Umbriel only steps forward). Cycles through the configured
     /// keyboard layouts and queries layout info.
     ///
     /// ```kdl

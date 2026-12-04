@@ -28,14 +28,14 @@ Singleton {
 
     readonly property string previewDir: FileUtils.trimFileProtocol(Directories.genericCache) + "/inir/window-previews"
     readonly property string sessionMarkerPath: previewDir + "/.niri-session"
-    // Niri's window ids live as long as its session; Umbriel's are strings NiriService numbers per shell run, so there
-    // a preview file belongs to this run only.
-    readonly property string sessionKey: (NiriService.socketPath ?? "") + ((CompositorService.isUmbriel || CompositorService.isRin) ? "#" + root._runStamp : "")
+    // Niri's window ids live as long as its session; Umbriel's, Rin's and Hyprland's are strings NiriService numbers per
+    // shell run, so there a preview file belongs to this run only.
+    readonly property string sessionKey: (NiriService.socketPath ?? "") + (CompositorService.toplevelIds ? "#" + root._runStamp : "")
     readonly property string _runStamp: String(Date.now())
 
-    // The capture command for these window numbers: Niri's screenshot-window, or grim on Umbriel/Rin toplevel ids.
+    // The capture command for these window numbers: Niri's screenshot-window, or grim on foreign-toplevel ids.
     function _captureCommand(ids: var, all: bool): var {
-        if (CompositorService.isUmbriel || CompositorService.isRin)
+        if (CompositorService.toplevelIds)
             return ["bash", Quickshell.shellPath("scripts/capture-windows-umbriel.sh")]
                 .concat(ids.map(id => id + "=" + (NiriService.umbrielWindowKey(id) ?? "")))
         const cmd = ShellExec.supportsFish()

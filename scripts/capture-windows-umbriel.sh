@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Window previews under Umbriel: each NUMBER=UMBRIEL_ID pair is captured through ext-image-copy-capture (Umbriel's
-# window id is the foreign-toplevel identifier grim takes) into window-NUMBER.png. Unlike Niri's screenshot-window it
+# Window previews under Umbriel, Rin and Hyprland: each NUMBER=ID pair is captured through ext-image-copy-capture (the
+# compositor's window id is the foreign-toplevel identifier grim takes) into window-NUMBER.png. Unlike Niri's screenshot-window it
 # never touches the clipboard. A failed capture leaves the previous preview in place.
 set -uo pipefail
 

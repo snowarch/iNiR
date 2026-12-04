@@ -113,7 +113,7 @@ Singleton {
     readonly property bool umbrielNativeGlass: CompositorService.isUmbriel && familyNativeGlass
         && _umbrielManaged && _umbrielRuleAreas.length > 0
         && CompositorConfig.value({ comp: "glass", key: "enabled", fallback: true }) !== false
-    readonly property bool nativeBlurSupported: CompositorService.isRin || _niriBlurSupported
+    readonly property bool nativeBlurSupported: CompositorService.isRin || CompositorService.isHyprland || _niriBlurSupported
         || (CompositorService.isUmbriel && familyNativeGlass && _umbrielManaged)
 
     // Read the same version-matched config probe as iRiS. A disabled
@@ -186,7 +186,8 @@ Singleton {
     readonly property bool compositorBlurActive: effectsEnabled
         && (Config.options?.performance?.compositorBlur ?? true)
         && ((CompositorService.blurRegions && (CompositorService.isRin
-            || (_niriBlurSupported && _niriBlurEnabled))) || umbrielNativeGlass)
+            || (_niriBlurSupported && _niriBlurEnabled) || (CompositorService.isHyprland && NiriService.hyprlandBlur)))
+            || umbrielNativeGlass)
 
     // A surface must name the topology it actually publishes to Niri. This is
     // stronger than a boolean claim: diagnostics can identify the geometry and

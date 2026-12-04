@@ -14,10 +14,10 @@ Item {
         return stream.sourceSize.width > 0 && w > 0 ? stream.sourceSize.width / w : 1
     }
 
-    // Umbriel and Rin name their windows by their own ids. `toplevelId` exists only on runtimes with
+    // Umbriel, Rin and Hyprland name their windows by their own ids. `toplevelId` exists only on runtimes with
     // toplevel-image-copy, the only ones that load this view there (CompositorService.windowCapture), so it is set
     // rather than bound.
-    readonly property string toplevelId: CompositorService.isUmbriel || CompositorService.isRin
+    readonly property string toplevelId: CompositorService.toplevelIds
         ? String(NiriService.umbrielWindowKey(view.host?.windowId ?? -1) ?? "") : ""
     onToplevelIdChanged: stream.toplevelId = view.toplevelId
 

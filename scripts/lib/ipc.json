@@ -2252,7 +2252,7 @@
   {
    "name": "keyboard",
    "family": "shared",
-   "description": "Keyboard layout switching under Niri and Rin (Umbriel only steps forward). Cycles through the configured keyboard layouts and queries layout info.",
+   "description": "Keyboard layout switching under Niri, Hyprland and Rin (Umbriel only steps forward). Cycles through the configured keyboard layouts and queries layout info.",
    "notes": "```kdl\nMod+Alt+K { spawn \"inir\" \"keyboard\" \"switchLayout\"; }\n```",
    "example": "Mod+Alt+K { spawn \"inir\" \"keyboard\" \"switchLayout\"; }",
    "functions": [
@@ -3480,8 +3480,8 @@
   {
    "name": "scratchpad",
    "family": "shared",
-   "description": "Umbriel's scratchpad: windows set aside, hidden until shown over whatever workspace is in front.",
-   "notes": "Umbriel only; on Niri every verb does nothing. Without named `[[scratchpad]]` entries Umbriel keeps one\nimplicit pad; with them, these act on the pad the window is in or the one already holding windows.\n\n```kdl\nMod+Grave { spawn \"inir\" \"scratchpad\" \"toggle\"; }\n```",
+   "description": "The scratchpad of Umbriel and Hyprland: windows set aside, hidden until shown over whatever workspace is in front.",
+   "notes": "On Niri every verb does nothing. Without named `[[scratchpad]]` entries Umbriel keeps one implicit pad; with\nthem, these act on the pad the window is in or the one already holding windows. On Hyprland the pad is the\nspecial workspace the window is in, else `special:scratchpad`.\n\n```kdl\nMod+Grave { spawn \"inir\" \"scratchpad\" \"toggle\"; }\n```",
    "example": "Mod+Grave { spawn \"inir\" \"scratchpad\" \"toggle\"; }",
    "functions": [
     {
