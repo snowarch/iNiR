@@ -121,7 +121,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Issues / PRs
 
 - Fixed [#307](https://github.com/snowarch/iNiR/issues/307), [#333](https://github.com/snowarch/iNiR/issues/333), [#336](https://github.com/snowarch/iNiR/issues/336), [#343](https://github.com/snowarch/iNiR/issues/343), [inir-hub#12](https://github.com/snowarch/inir-hub/issues/12) and [inir-hub#13](https://github.com/snowarch/inir-hub/issues/13).
-- Parts: [qs-rs v0.1.14](https://github.com/snowarch/qs-rs/releases/tag/v0.1.14), [inir-accel v0.1.6](https://github.com/snowarch/inir-accel/releases/tag/v0.1.6), [inir-cli v0.2.21](https://github.com/snowarch/inir-cli/releases/tag/v0.2.21) and [inir-files v0.2.1](https://github.com/snowarch/inir-files/releases/tag/v0.2.1). Family changes require the corresponding [Hub](https://inir.space/hub) updates.
+- Parts: [qs-rs v0.1.15](https://github.com/snowarch/qs-rs/releases/tag/v0.1.15), [inir-accel v0.1.6](https://github.com/snowarch/inir-accel/releases/tag/v0.1.6), [inir-cli v0.2.22](https://github.com/snowarch/inir-cli/releases/tag/v0.2.22) and [inir-files v0.2.2](https://github.com/snowarch/inir-files/releases/tag/v0.2.2). Family changes require the corresponding [Hub](https://inir.space/hub) updates.
 
 ### Contributors
 
