@@ -2044,7 +2044,6 @@
             "clockAccent": "highlight",
             "padding": 100,
             "satelliteScale": 100,
-            "rise": "deep",
             "layout": "island",
             "strip": "clear",
             "fullStart": [
@@ -2066,6 +2065,7 @@
                 "end": []
             },
             "plates": "zones",
+            "spectrum": "off",
             "tonal": false,
             "pieces": [],
             "hoverExpand": true,

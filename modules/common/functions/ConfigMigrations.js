@@ -81,7 +81,8 @@ const departures = [
     ["ytmusic.recentSearches", "ytmusic.json"],
     ["ytmusic.profile", "ytmusic.json"],
     ["ytmusic.resume", "ytmusic.json"],
-    ["ytmusic.cache", ""]
+    ["ytmusic.cache", ""],
+    ["iris.bar.rise", ""]
 ];
 function departing(obj) {
     const out = [];
