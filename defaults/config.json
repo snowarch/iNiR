@@ -1684,6 +1684,7 @@
             "design": "iris",
             "prism": "quiet",
             "prismLight": "white",
+            "prismGrain": 100,
             "material": "glass",
             "blur": 100,
             "weight": "regular",
