@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Qt.labs.folderlistmodel
 import Quickshell
+import Quickshell.Io
 import qs
 import qs.services
 import qs.modules.common
@@ -37,10 +38,21 @@ Item {
         return root.saved[path.slice(path.lastIndexOf("/") + 1)] ? "file://" + path : ""
     }
 
+    property bool directoryReady: false
+    property bool directoryAttempted: false
+    Process {
+        command: ["mkdir", "-p", DesktopEditStage.pictureDir]
+        running: root.running && !root.directoryReady && !root.directoryAttempted
+        onExited: (code, status) => {
+            root.directoryAttempted = true
+            root.directoryReady = code === 0
+        }
+    }
+
     // The pictures on disk (file name -> when it was taken), read once per arranging and again when one is added.
     FolderListModel {
         id: savedFolder
-        folder: root.running ? "file://" + DesktopEditStage.pictureDir : ""
+        folder: root.running && root.directoryReady ? "file://" + DesktopEditStage.pictureDir : ""
         nameFilters: ["*.png"]
         showDirs: false
         onStatusChanged: if (savedFolder.status === FolderListModel.Ready) root.readSaved()
