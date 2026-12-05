@@ -85,27 +85,31 @@
 	],
 	"shots": {
 		"families": {
-			"alt": "The same desktop in each family",
+			"alt": "The desktop in each of the four families",
 			"choose": {
 				"label": "Family",
 				"options": [
 					{
 						"key": "material",
+						"wallpaper": "137722971_p0.jpg",
 						"label": "Material",
 						"family": "ii"
 					},
 					{
 						"key": "waffle",
+						"wallpaper": "wallhaven-k82231.png",
 						"label": "Waffle",
 						"family": "waffle"
 					},
 					{
 						"key": "iris",
+						"wallpaper": "wallhaven-rqe2zj.png",
 						"label": "iRiS",
 						"family": "iris"
 					},
 					{
 						"key": "nihil",
+						"wallpaper": "wallhaven-vpyqm8.jpg",
 						"label": "NiHiL",
 						"family": "nihil"
 					}
@@ -119,6 +123,7 @@
 				"options": [
 					{
 						"key": "material",
+						"wallpaper": "wallhaven-jerw1y.jpg",
 						"label": "Material",
 						"family": "ii",
 						"steps": [
@@ -142,6 +147,7 @@
 					},
 					{
 						"key": "waffle",
+						"wallpaper": "wallhaven-w55m8x.jpg",
 						"label": "Waffle",
 						"family": "waffle",
 						"steps": [
@@ -165,6 +171,7 @@
 					},
 					{
 						"key": "iris",
+						"wallpaper": "wallhaven-yqkl97.jpg",
 						"label": "iRiS",
 						"family": "iris",
 						"steps": [
@@ -189,6 +196,7 @@
 					},
 					{
 						"key": "nihil",
+						"wallpaper": "wallhaven-6lpw2w.png",
 						"label": "NiHiL",
 						"family": "nihil",
 						"steps": [
@@ -221,6 +229,7 @@
 				"options": [
 					{
 						"key": "popups",
+						"wallpaper": "wallhaven-gwvdw7.jpg",
 						"label": "Popups",
 						"steps": [
 							[
@@ -232,6 +241,7 @@
 					},
 					{
 						"key": "history",
+						"wallpaper": "wallhaven-jee86m.jpg",
 						"label": "History",
 						"steps": [
 							[
@@ -259,6 +269,7 @@
 			]
 		},
 		"lock": {
+			"wallpaper": "wallhaven-mlr9v8.jpg",
 			"family": "ii",
 			"alt": "The lock screen",
 			"steps": [
@@ -277,6 +288,7 @@
 			]
 		},
 		"desktop-items": {
+			"wallpaper": "wallhaven-2eomd6.jpg",
 			"family": "iris",
 			"alt": "Shortcuts on the desktop",
 			"steps": [
@@ -328,7 +340,7 @@
 							"wall": {
 								"kind": "file",
 								"target": "$WALLPAPER",
-								"label": "Chrome waves.jpg",
+								"label": "Sky and clouds.jpg",
 								"customLabel": true,
 								"output": "winit",
 								"x": 1620,
