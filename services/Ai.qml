@@ -37,6 +37,21 @@ Singleton {
     readonly property string interfaceRole: "interface"
     readonly property string apiKeyEnvVarName: "API_KEY"
 
+    property string _opencodeSessionId: ""
+
+    function _opencodeSessionKey(): string {
+        if (root._opencodeSessionId.length === 0) {
+            root._opencodeSessionId = "inir-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10)
+        }
+        return root._opencodeSessionId
+    }
+
+    function _isOpenCodeTarget(model): bool {
+        const providerId = model?.provider_id ?? ""
+        if (providerId === "opencode-zen" || providerId === "opencode-go") return true
+        return String(model?.endpoint ?? "").includes("opencode.ai")
+    }
+
     signal responseFinished()
 
     /// Shared multi-provider AI service. It supports Gemini, OpenAI-compatible chat and Responses APIs, Mistral and
@@ -1273,6 +1288,7 @@ Singleton {
         root.tokenCount.input = -1;
         root.tokenCount.output = -1;
         root.tokenCount.total = -1;
+        root._opencodeSessionId = ""
     }
 
     FileView {
@@ -1357,6 +1373,9 @@ Singleton {
 
             let requestHeaders = {
                 "Content-Type": "application/json",
+            }
+            if (root._isOpenCodeTarget(model)) {
+                requestHeaders["x-opencode-session"] = root._opencodeSessionKey()
             }
             
             /* Create local message object */
