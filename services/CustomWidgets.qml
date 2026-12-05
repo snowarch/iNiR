@@ -79,6 +79,8 @@ Singleton {
         const warnings = [];
         if (!m.name) warnings.push(`${id}: missing "name" field`);
         if (!m.version) warnings.push(`${id}: missing "version" field`);
+        if (m.keyboardFocus !== undefined && typeof m.keyboardFocus !== "boolean")
+            warnings.push(`${id}: "keyboardFocus" must be true or false`);
         const qmlFile = m.main || (id.charAt(0).toUpperCase() + id.slice(1) + ".qml");
         // configKeys type validation
         if (m.configKeys && typeof m.configKeys === "object") {
@@ -138,6 +140,7 @@ Singleton {
                     defaultSize: m.defaultSize || { width: 200, height: 100 },
                     sizes: Array.isArray(m.sizes) ? m.sizes : [],
                     defaultConfig: m.defaultConfig || {},
+                    keyboardFocus: m.keyboardFocus === true,
                     valid: warnings.length === 0,
                     warnings: warnings
                 });
