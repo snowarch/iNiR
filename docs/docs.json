@@ -301,6 +301,7 @@
 			"family": "iris",
 			"alt": "Shortcuts on the desktop",
 			"steps": [
+				["config", "appearance.iconTheme", "Adwaita"],
 				[
 					"state",
 					"desktop-items.json",
@@ -341,6 +342,7 @@
 								"kind": "url",
 								"target": "https://inir.space",
 								"label": "inir.space",
+								"icon": "text-html",
 								"customLabel": true,
 								"output": "winit",
 								"x": 1620,
@@ -350,6 +352,7 @@
 								"kind": "file",
 								"target": "$WALLPAPER",
 								"label": "Sunset.jpg",
+								"icon": "image-x-generic",
 								"customLabel": true,
 								"output": "winit",
 								"x": 1620,
@@ -377,6 +380,11 @@
 								"background",
 								"wearPreset",
 								"factory:dashboard"
+							],
+							[
+								"config",
+								"background.widgets.controls.showBackground",
+								true
 							],
 							[
 								"wait",
@@ -621,6 +629,11 @@
 								"background",
 								"wearPreset",
 								"factory:dashboard"
+							],
+							[
+								"config",
+								"background.widgets.controls.showBackground",
+								true
 							],
 							[
 								"wait",
