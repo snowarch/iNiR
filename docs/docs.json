@@ -518,9 +518,18 @@
 						"steps": [
 							[
 								"ipc",
+								"notifications",
+								"test"
+							],
+							[
+								"wait",
+								1500
+							],
+							[
+								"ipc",
 								"nihil",
 								"toggle",
-								"control"
+								"today"
 							],
 							[
 								"pointer",
@@ -538,6 +547,11 @@
 								"ipc",
 								"nihil",
 								"close"
+							],
+							[
+								"ipc",
+								"notifications",
+								"clearAll"
 							]
 						]
 					},
