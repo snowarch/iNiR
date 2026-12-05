@@ -10,7 +10,7 @@ the same iNiR as on Arch: the same four families, the same Hub, the same Setting
 - **Your copy lives in your home.** The first time the shell starts after the package changes, it brings
   `~/.config/quickshell/inir` in step with the package, as `inir update` does on other distros. Your config,
   wallpapers and themes stay where they are.
-- **Families, themes and widgets come from the Hub.** Material, Waffle and iRiS are Hub items, like every theme and
+- **Families, themes and widgets come from the Hub.** Material, Waffle, iRiS and NiHiL are Hub items, like every theme and
   widget. The shell installs the families your config uses from [inir.space/hub](https://inir.space/hub) on its
   first start, and **Settings › Hub** adds more. You don't declare them in Nix, and switching family works the moment
   the shell is up.

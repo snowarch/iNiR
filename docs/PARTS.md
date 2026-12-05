@@ -10,7 +10,7 @@ this needs your attention. It is here for the curious, and for anyone who wants 
 - **Niri** or **Umbriel** puts your windows on screen. iNiR doesn't replace it; it draws everything around the windows.
 - **The base** (this repo) is the shell's engine: services, Settings, the welcome wizard, setup and updates. It has no
   look of its own.
-- **Families** are the looks. Material, Waffle and iRiS are plugins from the Hub, and so are themes, widgets and web
+- **Families** are the looks. Material, Waffle, iRiS and NiHiL are plugins from the Hub, and so are themes, widgets and web
   apps.
 - **The runtime** draws the shell. **qs-rs** does it, and Quickshell stays as the fallback.
 - **inir-accel** does the heavy work the shell asks for: colours from the wallpaper, editor themes (VSCode, OpenCode, Zed),

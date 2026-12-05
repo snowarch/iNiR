@@ -11,8 +11,8 @@ iNiR has four families, which are four looks for the same shell. They share your
 - **iRiS**: one Island on a screen edge that grows into whatever you open. Pieces such as weather, sound and notifications sit on it or float free, and the Dock can go on any edge. See [iRiS](IRIS.md).
 - **NiHiL**: a floating glass bar on any edge, left by default, and one dashboard beside it with every page: Apps, Control, Today, Media, Focus, Clipboard and Wallpapers. Smoked glass with a bright edge and one accent for what is on. See [NiHiL](NIHIL.md).
 
-Each family is a plugin from the [Hub](HUB.md). A fresh install brings all three, and `inir update` keeps the ones
-you have current.
+Each family is a plugin from the [Hub](HUB.md). A fresh install brings all four, and `inir update` keeps them current.
+The welcome wizard lets you choose a family and configure its layout.
 
 ## Switch family
 
@@ -21,7 +21,8 @@ you have current.
   - Material: Settings › Modules › Panel Style
   - Waffle: Waffle Settings › Modules › Panel Style
   - iRiS: iRiS Settings › General › Shell
-- The switch animates by default. To turn that off, use Settings › Modules › Panel Style › Animated switch (Material), Waffle Settings › Waffle Style › Family Transition (Waffle), or iRiS Settings › General › Shell › Animated switch.
+  - NiHiL: NiHiL Settings › System › Desktop › Family
+- The switch animates by default. To turn that off, use Settings › Modules › Panel Style › Animated switch (Material), Waffle Settings › Waffle Style › Family Transition (Waffle), iRiS Settings › General › Shell › Animated switch, or NiHiL Settings › System › Desktop › Animate the switch.
 
 Material is the default for a reason, but nobody is keeping score.
 

@@ -10,6 +10,7 @@ Settings is where you change how iNiR looks and behaves. Every option is in ther
 - **Material**: Settings opens over the desktop as a layer, or as its own window. Pick one under Settings › Modules › Settings UI › Overlay mode (live preview).
 - **Waffle**: Waffle Settings is always its own window.
 - **iRiS**: Settings opens over the desktop, or as a window. Pick one under iRiS Settings › Home › Settings window › Opens as.
+- **NiHiL**: Settings opens as a window or over the desktop. Choose under NiHiL Settings › System › Desktop › Settings over the desktop.
 
 ## How pages are organised
 
@@ -22,6 +23,8 @@ Settings is where you change how iNiR looks and behaves. Every option is in ther
 **Waffle** lists its pages on the left: Quick, General, Taskbar, Background, Themes, Interface, Modules, Waffle Style, Shortcuts, About and more. Ctrl+PageDown and Ctrl+PageUp move to the next and previous page, and Ctrl+Tab does the same.
 
 **iRiS** lists its areas in the sidebar. See [iRiS](IRIS.md) for the list. Alt+Left and Alt+Right go back and forward, and Ctrl+Up and Ctrl+Down move between areas.
+
+**NiHiL** groups options into pages in the sidebar. Use Alt+1 through Alt+9 to switch pages, and see [NiHiL](NIHIL.md) for its layout and keyboard controls.
 
 ## Search
 
@@ -44,7 +47,7 @@ sections:
   `apps.pinned`), `notifications`, `lock`, `idle`, `background`, colours and fonts under `appearance`, and so on.
   Change one and every family follows.
 - **One section per family** holds only how that family looks: `material` (bar, sidebars, dock, control panel,
-  dashboard and the global style under `material.style`), `waffles` and `iris`. A family never reads another
+  dashboard and the global style under `material.style`), `waffles`, `iris` and `nihil`. A family never reads another
   family's section, so tuning Material's bar can't move anything in iRiS.
 - **Taking from another family is a visible switch.** Material's global style (Aurora, Angel, Zzz... and its
   transparency) reaches the shared screens only under Material, and under Waffle while **Take style from Material**
