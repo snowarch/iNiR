@@ -589,7 +589,7 @@ Singleton {
             // Destroy the Notif QML object to prevent memory leak
             notif.destroy();
         }
-        sender?.dismiss();
+        if (sender?.tracked) sender.dismiss();
         root.discard(id); // Emit signal
 
         // Remove from re-entrancy guard after dismiss chain completes
@@ -613,7 +613,7 @@ Singleton {
         for (const notif of doomed) {
             const id = notif.notificationId
             root._discardingIds.add(id);
-            notif.notification?.dismiss();
+            if (notif.notification?.tracked) notif.notification.dismiss();
             root.discard(id);
             notif.destroy();
             Qt.callLater(() => root._discardingIds.delete(id));

@@ -35,7 +35,11 @@ Rectangle {
     on_WinHChanged: root.placeOnScreen()
     onXChanged: root.placeOnScreen()
     onYChanged: root.placeOnScreen()
-    Component.onCompleted: Qt.callLater(root.placeOnScreen)
+    Timer {
+        interval: 0
+        running: root._win !== null
+        onTriggered: root.placeOnScreen()
+    }
 
     function _origin(w): point {
         const sw = w.screen?.width ?? root.screenWidth
