@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Generated from the /// comments on each QML IpcHandler; edit those, then run the IPC registry generator.
-# Targets: 84
+# Targets: 85
 
 declare -gA IPC_TARGET_DESC=(
   [ai]="Shared multi-provider AI service. It supports Gemini, OpenAI-compatible chat and Responses APIs, Mistral and Anthropic; live provider catalogs are normalized into capability-aware model records. Catalog visibility is separate from execution readiness, so public model lists remain browseable without pretending an API key exists. OpenCode Zen and Go resolve their current model lists and per-model API routes dynamically. Normal shell tools use typed actions and approval cards, while arbitrary commands are isolated in Advanced mode."
@@ -77,6 +77,7 @@ declare -gA IPC_TARGET_DESC=(
   [vpn]="NetworkManager VPN profiles (OpenVPN, WireGuard, anything with an NM plugin) and Tailscale, as the VPN piece and its card show them."
   [wactionCenter]="Waffle action center (quick settings)."
   [waffleAltSwitcher]="Waffle Alt+Tab window switcher. Separate from the ii \`altSwitcher\`, supports quick-switch (first tab switches instantly, second opens UI) and no-visual-UI mode."
+  [waffleDesktop]="Waffle's desktop while Waffle is worn."
   [wallpaperLauncher]="Navigation and apply controls for the compact wallpaper launcher."
   [wallpaperSelector]="Wallpaper picker with grid, coverflow and compact launcher styles."
   [wbar]="Waffle taskbar visibility."
@@ -164,6 +165,7 @@ declare -gA IPC_TARGET_FAMILY=(
   [vpn]="shared"
   [wactionCenter]="waffle"
   [waffleAltSwitcher]="waffle"
+  [waffleDesktop]="waffle"
   [wallpaperLauncher]="shared"
   [wallpaperSelector]="shared"
   [wbar]="waffle"
@@ -251,6 +253,7 @@ declare -gA IPC_TARGET_FUNCTIONS=(
   [vpn]="status toggle details refresh importFile add"
   [wactionCenter]="toggle close open"
   [waffleAltSwitcher]="open close toggle next previous"
+  [waffleDesktop]="arrange board"
   [wallpaperLauncher]="next previous applyCurrent status"
   [wallpaperSelector]="toggle open close openLauncher toggleOnMonitor random next shuffle set preview cancelPreview browse favorite favorites kind move status"
   [wbar]="toggle close open"
@@ -709,6 +712,8 @@ declare -gA IPC_FUNCTION_DESC=(
   ["waffleAltSwitcher:toggle"]="Toggle switcher"
   ["waffleAltSwitcher:next"]="Focus next window"
   ["waffleAltSwitcher:previous"]="Focus previous window"
+  ["waffleDesktop:arrange"]="Start arranging the desktop's widgets (Edit Mode)."
+  ["waffleDesktop:board"]="Open or close the Widgets board."
   ["wallpaperLauncher:next"]="Select the next wallpaper"
   ["wallpaperLauncher:previous"]="Select the previous wallpaper"
   ["wallpaperLauncher:applyCurrent"]="Apply the selected wallpaper and keep the launcher open"
@@ -1091,10 +1096,10 @@ Ctrl+Alt+A { spawn "inir" "wallpaperSelector" "openLauncher" "animated"; }'
   [ytmusic]='Mod+M+Space { spawn "inir" "ytmusic" "playPause"; }'
 )
 
-IPC_ALL_TARGETS=(ai altSwitcher appCatalog audio autostart background bar battery bluetooth brightness cheatsheet clipboard cliphistService closeConfirm colorMode colorPicker connections controlPanel coverflowSelector customWidgets dashboard dev equalizer gamemode globalActions globalStyle greeting hub iris irisDev keyboard livePins lock loginScreen mascot mascotMood mediaControls memory minimize mpris network nihil niriAnimations notifications orbit osd osdVolume osk overlay overview packageSearch panelFamily pill privacy recordingOsd region rest scratchpad search session settings settingsNav shellLayout shellUpdate sidebarLeft sidebarRight taskview tiling timer undo voiceSearch vpn wactionCenter waffleAltSwitcher wallpaperLauncher wallpaperSelector wbar widgetStacks widgetpower wnotificationCenter workspaceStrip wwidgets ytmusic zoom)
+IPC_ALL_TARGETS=(ai altSwitcher appCatalog audio autostart background bar battery bluetooth brightness cheatsheet clipboard cliphistService closeConfirm colorMode colorPicker connections controlPanel coverflowSelector customWidgets dashboard dev equalizer gamemode globalActions globalStyle greeting hub iris irisDev keyboard livePins lock loginScreen mascot mascotMood mediaControls memory minimize mpris network nihil niriAnimations notifications orbit osd osdVolume osk overlay overview packageSearch panelFamily pill privacy recordingOsd region rest scratchpad search session settings settingsNav shellLayout shellUpdate sidebarLeft sidebarRight taskview tiling timer undo voiceSearch vpn wactionCenter waffleAltSwitcher waffleDesktop wallpaperLauncher wallpaperSelector wbar widgetStacks widgetpower wnotificationCenter workspaceStrip wwidgets ytmusic zoom)
 IPC_SHARED_TARGETS=(ai altSwitcher appCatalog audio autostart background bar battery bluetooth brightness cheatsheet clipboard cliphistService closeConfirm colorMode colorPicker connections controlPanel coverflowSelector customWidgets dashboard dev gamemode globalActions globalStyle greeting hub keyboard livePins lock loginScreen mascot mascotMood mediaControls memory minimize mpris network niriAnimations notifications orbit osd osdVolume osk overlay overview packageSearch panelFamily privacy recordingOsd region rest scratchpad search session settings settingsNav shellLayout shellUpdate sidebarLeft sidebarRight taskview tiling timer undo voiceSearch vpn wallpaperLauncher wallpaperSelector widgetStacks widgetpower workspaceStrip ytmusic zoom)
 IPC_II_TARGETS=(equalizer pill)
-IPC_WAFFLE_TARGETS=(wactionCenter waffleAltSwitcher wbar wnotificationCenter wwidgets)
+IPC_WAFFLE_TARGETS=(wactionCenter waffleAltSwitcher waffleDesktop wbar wnotificationCenter wwidgets)
 IPC_IRIS_TARGETS=(iris irisDev)
 
 declare -gA IPC_KEBAB_ALIASES=(
@@ -1127,6 +1132,7 @@ declare -gA IPC_KEBAB_ALIASES=(
   [voice-search]=voiceSearch
   [waction-center]=wactionCenter
   [waffle-alt-switcher]=waffleAltSwitcher
+  [waffle-desktop]=waffleDesktop
   [wallpaper-launcher]=wallpaperLauncher
   [wallpaper-selector]=wallpaperSelector
   [widget-stacks]=widgetStacks

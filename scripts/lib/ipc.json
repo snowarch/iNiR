@@ -4285,6 +4285,27 @@
    ]
   },
   {
+   "name": "waffleDesktop",
+   "family": "waffle",
+   "description": "Waffle's desktop while Waffle is worn.",
+   "notes": "",
+   "example": "",
+   "functions": [
+    {
+     "name": "arrange",
+     "args": [],
+     "description": "Start arranging the desktop's widgets (Edit Mode).",
+     "values": []
+    },
+    {
+     "name": "board",
+     "args": [],
+     "description": "Open or close the Widgets board.",
+     "values": []
+    }
+   ]
+  },
+  {
    "name": "wallpaperLauncher",
    "family": "shared",
    "description": "Navigation and apply controls for the compact wallpaper launcher.",
@@ -4776,6 +4797,7 @@
   "voice-search": "voiceSearch",
   "waction-center": "wactionCenter",
   "waffle-alt-switcher": "waffleAltSwitcher",
+  "waffle-desktop": "waffleDesktop",
   "wallpaper-launcher": "wallpaperLauncher",
   "wallpaper-selector": "wallpaperSelector",
   "widget-stacks": "widgetStacks",
