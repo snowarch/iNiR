@@ -246,6 +246,15 @@
 						"steps": [
 							[
 								"ipc",
+								"notifications",
+								"test"
+							],
+							[
+								"wait",
+								1500
+							],
+							[
+								"ipc",
 								"sidebarRight",
 								"open"
 							]

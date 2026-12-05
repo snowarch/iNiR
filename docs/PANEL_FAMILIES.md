@@ -19,10 +19,10 @@ The welcome wizard lets you choose a family and configure its layout.
 - Press **Super+Shift+W** to move to the next family. The order starts as Material, Waffle, iRiS.
 - Pick the family itself, and which families the shortcut visits, here:
   - Material: Settings › Modules › Panel Style
-  - Waffle: Waffle Settings › Modules › Panel Style
+  - Waffle: Waffle Settings › Windows & layout › Modules › Panel Style
   - iRiS: iRiS Settings › General › Shell
   - NiHiL: NiHiL Settings › System › Desktop › Family
-- The switch animates by default. To turn that off, use Settings › Modules › Panel Style › Animated switch (Material), Waffle Settings › Waffle Style › Family Transition (Waffle), iRiS Settings › General › Shell › Animated switch, or NiHiL Settings › System › Desktop › Animate the switch.
+- The switch animates by default. To turn that off, use Settings › Modules › Panel Style › Animated switch (Material), Waffle Settings › Personalization › Waffle Style › Family Transition (Waffle), iRiS Settings › General › Shell › Animated switch, or NiHiL Settings › System › Desktop › Animate the switch.
 
 Material is the default for a reason, but nobody is keeping score.
 

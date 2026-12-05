@@ -20,7 +20,7 @@ Settings is where you change how iNiR looks and behaves. Every option is in ther
 - Hidden pages stay in search.
 - Modules › Settings UI › Design picks Expressive or Classic (the Settings of v2.33); Overlay mode opens Settings over the desktop, so each change shows as you make it.
 
-**Waffle** lists its pages on the left: Quick, General, Taskbar, Background, Themes, Interface, Modules, Waffle Style, Shortcuts, About and more. Ctrl+PageDown and Ctrl+PageUp move to the next and previous page, and Ctrl+Tab does the same.
+**Waffle** groups its pages in the sidebar. Open Personalization for the taskbar, wallpaper and themes, or Windows & layout for panels, family switching and workspace settings. The address bar shows the current path and lets you go back or search. Ctrl+PageDown and Ctrl+PageUp move between groups.
 
 **iRiS** lists its areas in the sidebar. See [iRiS](IRIS.md) for the list. Alt+Left and Alt+Right go back and forward, and Ctrl+Up and Ctrl+Down move between areas.
 
