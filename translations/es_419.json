@@ -4041,8 +4041,6 @@
   "Search widgets": "Buscar widgets",
   "Snap to grid: on": "Ajustar a la cuadrícula: activado",
   "Snap to grid: off": "Ajustar a la cuadrícula: desactivado",
-  "Hide every background": "Ocultar todos los fondos",
-  "Show every background": "Mostrar todos los fondos",
   "Corner radius": "Radio de esquina",
   "Do not disturb is on": "No molestar está activado",
   "Feels like": "Se siente como",
@@ -4055,8 +4053,6 @@
   "Maximize": "Maximizar",
   "Add city": "Agregar ciudad",
   "Drag to place · click to use": "Arrastra para ubicar · haz clic para usar",
-  "Lock every widget": "Bloquear todos los widgets",
-  "Unlock every widget": "Desbloquear todos los widgets",
   "Edge light": "Luz del borde",
   "Snap to grid": "Ajustar a la cuadrícula",
   "%1 words": "%1 palabras",
@@ -4211,5 +4207,6 @@
   "Turn it on in the shell's settings": "Actívalo en los ajustes del shell",
   "Waiting for the forecast": "Esperando el pronóstico",
   "Convert to %1": "Convertir a %1",
-  "Play something and it moves here": "Reproducí algo y se mueve acá"
+  "Play something and it moves here": "Reproducí algo y se mueve acá",
+  "Edges": "Bordes"
 }

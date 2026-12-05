@@ -4041,8 +4041,6 @@
   "Search widgets": "विजेट खोजें",
   "Snap to grid: on": "ग्रिड पर स्नैप: चालू",
   "Snap to grid: off": "ग्रिड पर स्नैप: बंद",
-  "Hide every background": "सभी पृष्ठभूमि छिपाएँ",
-  "Show every background": "सभी पृष्ठभूमि दिखाएँ",
   "Corner radius": "कोने की त्रिज्या",
   "Do not disturb is on": "परेशान न करें चालू है",
   "Feels like": "ऐसा लगता है",
@@ -4055,8 +4053,6 @@
   "Maximize": "अधिकतम करें",
   "Add city": "शहर जोड़ें",
   "Drag to place · click to use": "रखने के लिए खींचें · उपयोग के लिए क्लिक करें",
-  "Lock every widget": "सभी विजेट लॉक करें",
-  "Unlock every widget": "सभी विजेट अनलॉक करें",
   "Edge light": "किनारे की रोशनी",
   "Snap to grid": "ग्रिड पर स्नैप करें",
   "%1 words": "%1 शब्द",
@@ -4211,5 +4207,6 @@
   "Turn it on in the shell's settings": "इसे शेल की सेटिंग्स में चालू करें",
   "Waiting for the forecast": "पूर्वानुमान की प्रतीक्षा",
   "Convert to %1": "%1 में बदलें",
-  "Play something and it moves here": "कुछ चलाएँ, वह यहाँ थिरकेगा"
+  "Play something and it moves here": "कुछ चलाएँ, वह यहाँ थिरकेगा",
+  "Edges": "किनारे"
 }

@@ -65,6 +65,12 @@ ColumnLayout {
         Layout.fillWidth: true
         part: "control.scrubber"
         props: ({ knob: true, fillColor: FamilyStyle.accent, stepSize: root.stepSize / root.span, value: (root.value - root.from) / root.span })
+        Binding {
+            target: familyScrubber.item
+            property: "wheelEnabled"
+            value: false
+            when: familyScrubber.item !== null && "wheelEnabled" in familyScrubber.item
+        }
         Connections {
             target: familyScrubber.item
             function onMoved(v: real): void {
@@ -84,6 +90,7 @@ ColumnLayout {
         visible: familyScrubber.url.length === 0
         Layout.fillWidth: true
         enableSettingsSearch: false
+        scrollable: false
         configuration: StyledSlider.Configuration.XS
         stopIndicatorValues: []
         from: root.from

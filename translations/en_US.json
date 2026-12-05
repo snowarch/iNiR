@@ -4041,8 +4041,6 @@
   "Search widgets": "Search widgets",
   "Snap to grid: on": "Snap to grid: on",
   "Snap to grid: off": "Snap to grid: off",
-  "Hide every background": "Hide every background",
-  "Show every background": "Show every background",
   "Corner radius": "Corner radius",
   "Do not disturb is on": "Do not disturb is on",
   "Feels like": "Feels like",
@@ -4055,8 +4053,6 @@
   "Maximize": "Maximize",
   "Add city": "Add city",
   "Drag to place · click to use": "Drag to place · click to use",
-  "Lock every widget": "Lock every widget",
-  "Unlock every widget": "Unlock every widget",
   "Edge light": "Edge light",
   "Snap to grid": "Snap to grid",
   "%1 words": "%1 words",
@@ -4211,5 +4207,6 @@
   "Turn it on in the shell's settings": "Turn it on in the shell's settings",
   "Waiting for the forecast": "Waiting for the forecast",
   "Convert to %1": "Convert to %1",
-  "Play something and it moves here": "Play something and it moves here"
+  "Play something and it moves here": "Play something and it moves here",
+  "Edges": "Edges"
 }

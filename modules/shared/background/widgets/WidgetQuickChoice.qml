@@ -13,6 +13,7 @@ Rectangle {
 
     property string iconName: ""
     property string label: ""
+    property color swatch: "transparent"
     property bool selected: false
     property bool danger: false
     property string tooltip: ""
@@ -20,18 +21,23 @@ Rectangle {
 
     readonly property var look: DesktopWidgetLook.look
     readonly property real d: root.look.density
-    property real sidePadding: Math.round(12 * root.d)
+    property real leftPadding: Math.round(12 * root.d)
+    property real rightPadding: Math.round(12 * root.d)
     readonly property color ink: root.look.chipInk(root.selected)
     readonly property color dangerInk: FamilyStyle.danger
     readonly property color glyphInk: root.danger ? root.dangerInk : root.look.chipGlyphInk(root.selected)
 
     // Read from the name's own width: a Row's follows the cell it was squeezed into and could never ask for more.
-    implicitWidth: (glyph.visible ? glyph.implicitWidth + content.spacing : 0) + (name.visible ? Math.ceil(name.implicitWidth) : 0) + root.sidePadding * 2
+    readonly property real leadingWidth: (glyph.visible ? glyph.width : disc.visible ? disc.width : 0)
+    implicitWidth: (root.leadingWidth > 0 ? root.leadingWidth + content.spacing : 0) + (name.visible ? Math.ceil(name.implicitWidth) : 0) + root.leftPadding + root.rightPadding
     implicitHeight: Math.round(34 * root.d)
     radius: root.look.chipRadius(height)
-    color: root.look.chipFill(root.selected, hover.hovered)
+    color: root.look.chipFill(root.selected, hover.hovered || root.activeFocus)
     border.width: root.selected ? root.look.chipEdge : 0
     border.color: root.look.chipEdgeColor
+    activeFocusOnTab: true
+    Keys.onSpacePressed: answer.restart()
+    Keys.onReturnPressed: answer.restart()
     scale: tap.pressed ? FamilyStyle.pressScale(0.97) : 1
     Behavior on color {
         enabled: FamilyStyle.motionEnabled
@@ -44,13 +50,26 @@ Rectangle {
 
     Row {
         id: content
-        readonly property real room: root.width - root.sidePadding * 2
+        readonly property real room: root.width - root.leftPadding - root.rightPadding
         anchors.centerIn: parent
-        spacing: root.iconName.length > 0 && root.label.length > 0 ? Math.round(6 * root.d) : 0
+        anchors.horizontalCenterOffset: Math.round((root.leftPadding - root.rightPadding) / 2)
+        spacing: root.leadingWidth > 0 && root.label.length > 0 ? Math.round(6 * root.d) : 0
+
+        Rectangle {
+            id: disc
+            visible: root.swatch.a > 0
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.round(14 * root.d)
+            height: width
+            radius: width / 2
+            color: root.swatch
+            border.width: 1
+            border.color: FamilyStyle.textSecondary
+        }
 
         MaterialSymbol {
             id: glyph
-            visible: root.iconName.length > 0
+            visible: !disc.visible && root.iconName.length > 0
             anchors.verticalCenter: parent.verticalCenter
             text: root.iconName
             fill: root.selected ? 1 : 0
@@ -61,7 +80,7 @@ Rectangle {
             id: name
             visible: root.label.length > 0
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(Math.ceil(implicitWidth), Math.max(0, content.room - (glyph.visible ? glyph.width + content.spacing : 0)))
+            width: Math.min(Math.ceil(implicitWidth), Math.max(0, content.room - (root.leadingWidth > 0 ? root.leadingWidth + content.spacing : 0)))
             text: root.label
             elide: Text.ElideRight
             color: root.danger ? root.dangerInk : root.ink
@@ -76,7 +95,10 @@ Rectangle {
     // Answered after the tap returns: a pick can rebuild the rows this cell lives in, and a cell
     // destroyed inside its own tap swallows the next click.
     Timer { id: answer; interval: 0; onTriggered: root.clicked() }
-    StyledToolTip { text: root.tooltip; extraVisibleCondition: hover.hovered && root.tooltip.length > 0 }
+    StyledToolTip {
+        text: root.tooltip || root.label
+        extraVisibleCondition: hover.hovered && (root.tooltip.length > 0 || name.truncated)
+    }
     Accessible.role: Accessible.RadioButton
     Accessible.name: root.label
     Accessible.checked: root.selected

@@ -4041,8 +4041,6 @@
   "Search widgets": "Cerca widget",
   "Snap to grid: on": "Aggancia alla griglia: attivo",
   "Snap to grid: off": "Aggancia alla griglia: disattivo",
-  "Hide every background": "Nascondi tutti gli sfondi",
-  "Show every background": "Mostra tutti gli sfondi",
   "Corner radius": "Raggio angolare",
   "Do not disturb is on": "Non disturbare è attivo",
   "Feels like": "Si sente come",
@@ -4055,8 +4053,6 @@
   "Maximize": "Massimizza",
   "Add city": "Aggiungi città",
   "Drag to place · click to use": "Trascina per posizionare · clic per usare",
-  "Lock every widget": "Blocca tutti i widget",
-  "Unlock every widget": "Sblocca tutti i widget",
   "Edge light": "Luce del bordo",
   "Snap to grid": "Aggancia alla griglia",
   "%1 words": "%1 parole",
@@ -4211,5 +4207,6 @@
   "Turn it on in the shell's settings": "Attivalo nelle impostazioni della shell",
   "Waiting for the forecast": "In attesa delle previsioni",
   "Convert to %1": "Converti in %1",
-  "Play something and it moves here": "Riproduci qualcosa e si muove qui"
+  "Play something and it moves here": "Riproduci qualcosa e si muove qui",
+  "Edges": "Bordi"
 }

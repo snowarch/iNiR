@@ -17,10 +17,11 @@ Singleton {
     property var stages: ({})
     // Settings › Widgets: off, the desktop stays full size and widgets are arranged in place
     readonly property bool card: Config.options?.background?.widgets?.editCard ?? true
-    // What a family moves out of the way while arranging (its bars, its dock) leaves with the card's first frame, never
-    // ahead of it while the desktop is still making the card's parts; it comes back as soon as arranging ends.
-    readonly property bool receding: GlobalStates.widgetEditMode && Object.keys(root.stages).length > 0
     readonly property real gap: 22
+
+    function progressFor(output: string): real {
+        return root.stages[output]?.progress ?? 0
+    }
 
     // Room a family keeps beside the card (an inspector at its side): the card moves over and, when it must, shrinks.
     property var asides: ({})

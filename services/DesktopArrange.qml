@@ -66,7 +66,7 @@ Singleton {
     }
     function rectOf(output: string, key: string): var { return root._rects[output]?.[key] ?? null }
     function othersOf(output: string, key: string, stack: string): var {
-        const out = root.bodiesOf(output)
+        const out = []
         const rects = root._rects[output] ?? {}
         for (const k in rects)
             if (k !== key && !(stack.length > 0 && rects[k].stack === stack)) out.push(rects[k])
@@ -75,8 +75,6 @@ Singleton {
 
     // The shell's own bodies resting on each output, screen px: output -> owner -> [{ id, name, x, y, w, h, radius, joins, fuse }]
     // (`joins`: the screen edge a body is welded to, with a fillet of `fuse`).
-    // Families write them at rest and never while arranging (their surfaces step aside or become the edit head then),
-    // so the card shows and the maths keeps clear of where they live, not of where they went for the edit.
     property var bodies: ({})
     function setBodies(output: string, owner: string, list: var): void {
         if (output.length === 0 || owner.length === 0)

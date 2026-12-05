@@ -2594,7 +2594,6 @@ Scope {
                 function freeSpot(instanceKey: string, x: real, y: real, width: real, height: real): var {
                     const placed = widgetCanvas.arrangeNeighbours(instanceKey)
                         .map(n => ({ id: n.key, x: n.x, y: n.y, w: n.width, h: n.height }))
-                        .concat(DesktopArrange.bodiesOf(bgRoot.screenName))
                     const spot = ArrangeMath.settle({ id: instanceKey, x: x, y: y, w: width, h: height }, placed,
                         widgetCanvas.arrangeRoom, widgetCanvas.arrangeGap)
                     return { x: spot.x, y: spot.y, moved: spot.moved }
@@ -2634,49 +2633,12 @@ Scope {
                     moving.sort((a, b) => Math.hypot(a.x + a.width / 2 - cx, a.y + a.height / 2 - cy)
                         - Math.hypot(b.x + b.width / 2 - cx, b.y + b.height / 2 - cy))
                     for (const n of moving) {
-                        const spot = widgetCanvas._nearestFreePosition(n, n.x, n.y, settled, bgRoot.desktopItemsWorkArea)
+                        const spot = widgetCanvas._nearestFreePosition(n, n.x, n.y, settled, widgetCanvas.arrangeRoom)
                         settled.push({ x: spot.x, y: spot.y, width: n.width, height: n.height })
                         n.item._setOutputValues({ x: spot.x, y: spot.y })
                     }
                 }
 
-                // A body carried while arranging (a bar or a dock taken to another edge) moves the widgets it now
-                // covers aside, each to its nearest free spot, as a widget that grew does. A body that only comes or
-                // goes moves nothing, and nothing moves at rest. The moves land in the same history step as the carry.
-                property var _bodyRects: ({})
-                function clearMovedBodies(): void {
-                    const bodies = DesktopArrange.bodiesOf(bgRoot.screenName)
-                    const before = widgetCanvas._bodyRects
-                    const now = {}
-                    const moved = []
-                    for (const b of bodies) {
-                        now[b.id] = [b.x, b.y, b.w, b.h].join(",")
-                        if (before[b.id] !== undefined && before[b.id] !== now[b.id])
-                            moved.push({ x: b.x, y: b.y, width: b.w, height: b.h })
-                    }
-                    widgetCanvas._bodyRects = now
-                    if (moved.length === 0 || !widgetCanvas.settled || !GlobalStates.widgetEditMode)
-                        return
-                    const all = widgetCanvas.arrangeNeighbours("")
-                    const moving = all.filter(n => !n.locked && n.item.placementStrategy === "free"
-                        && moved.some(body => widgetCanvas._rectOverlaps(n, body, 0)))
-                    if (moving.length === 0)
-                        return
-                    const settled = all.filter(n => moving.indexOf(n) < 0)
-                        .concat(bodies.map(b => ({ x: b.x, y: b.y, width: b.w, height: b.h })))
-                    for (const n of moving) {
-                        const spot = widgetCanvas._nearestFreePosition(n, n.x, n.y, settled, widgetCanvas.arrangeRoom)
-                        settled.push({ x: spot.x, y: spot.y, width: n.width, height: n.height })
-                        n.item._setOutputValues({ x: spot.x, y: spot.y, placementStrategy: "free" })
-                    }
-                }
-                Connections {
-                    target: DesktopArrange
-                    function onBodiesChanged(): void { widgetCanvas.clearMovedBodies() }
-                }
-
-                // A new panel band can clamp a free widget onto its neighbour even on an already arranged output.
-                // Repair only collisions introduced by that projection; a deliberate overlap or stack is not an error.
                 function repairProjectedOverlaps(widgets, outputName, outputWidth, outputHeight): bool {
                     const rects = widgets.filter(item => item.opacity > 0.01).map(item => {
                         const x = Number(DesktopWidgetLayout.value(outputName, item.configEntryName, "x", item.x))
@@ -2753,7 +2715,7 @@ Scope {
 
                     const previousGeometry = geometryChanged
                         ? DesktopWidgetLayout.outputGeometry(outputName) : null
-                    const work = bgRoot.desktopItemsWorkArea
+                    const work = bgRoot.desktopFreeWorkArea
                     const ordered = widgets.slice().sort((a, b) => {
                         const aLocal = DesktopWidgetLayout.hasValue(
                             outputName, a.configEntryName, "x") ? 1 : 0
@@ -2996,12 +2958,7 @@ Scope {
                             : DesktopArrange.phase === "confirm" ? 1 : 0
                         readonly property bool moving: (guides.here && DesktopArrange.phase === "drag") || guides.carry !== null
                         readonly property var room: DesktopArrange.rooms[bgRoot.screenName] ?? widgetCanvas.arrangeRoom
-                        // Only names that say more than the line: a body (Island, Dock), the screen's centre or edge. "Left",
-                        // "Top" or "Centre" over a neighbour's edge sat on the chosen widget's keys row and said nothing new.
                         function word(line: var): string {
-                            const body = (line?.ids ?? []).find(id => String(id).startsWith("@"))
-                            if (body && line?.kind !== "gutter")
-                                return DesktopArrange.bodiesOf(bgRoot.screenName).find(b => b.id === body)?.name ?? ""
                             switch (line?.kind) {
                             case "room": return Translation.tr("Edge")
                             case "screen": return Translation.tr("Screen centre")

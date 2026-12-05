@@ -34,7 +34,7 @@
   },
   "bare": true,
   "options": [
-    {"key":"style","label":"Style","type":"choice","default":"ring","when":"material","choices":[["ring","Ring"],["arc","Arc"],["ticks","Ticks"],["bars","Bars"],["dots","Dots"]]},
+    {"key":"style","page":"look","label":"Style","type":"choice","default":"ring","when":"material","choices":[["ring","Ring"],["arc","Arc"],["ticks","Ticks"],["bars","Bars"],["dots","Dots"]]},
     {"key":"span","label":"Span","type":"choice","default":"day","when":["material",{"style":["ring","arc"]}],"choices":[["day","Day"],["week","Week"],["month","Month"],["year","Year"]]},
     {"key":"comet","label":"Comet tail","type":"switch","default":true,"when":["plain",{"style":["ring","arc"]}]},
     {"key":"showIcon","label":"Sun icon","type":"switch","default":true,"when":["plain",{"style":["ring","arc","ticks"]}]},

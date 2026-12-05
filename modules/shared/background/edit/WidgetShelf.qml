@@ -306,8 +306,8 @@ Item {
                         id: plate
                         anchors.fill: parent
                         radius: root.face.plateRadius
-                        color: tileHover.hovered || tile.highlighted ? root.face.fillActive : root.face.fillQuiet
-                        border.width: tile.on ? Math.max(1, Math.round(1.5 * root.d)) : tile.highlighted ? 1 : 0
+                        color: tileHover.hovered || tile.highlighted ? root.face.fillActive : tile.on ? root.face.fillOn : root.face.fillQuiet
+                        border.width: tile.highlighted ? Math.max(1, Math.round(1.5 * root.d)) : 0
                         border.color: root.face.accent
                         scale: tilePress.pressed && !root.carrying ? root.face.pressScale(0.96) : 1
                         Behavior on scale { NumberAnimation { duration: root.face.duration(tilePress.pressed ? 80 : 200); easing.type: root.face.feedbackEasing } }

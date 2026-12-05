@@ -4041,8 +4041,6 @@
   "Search widgets": "搜索小组件",
   "Snap to grid: on": "吸附网格：开",
   "Snap to grid: off": "吸附网格：关",
-  "Hide every background": "隐藏所有背景",
-  "Show every background": "显示所有背景",
   "Corner radius": "圆角半径",
   "Do not disturb is on": "请勿打扰已开启",
   "Feels like": "感觉就像",
@@ -4055,8 +4053,6 @@
   "Maximize": "最大化",
   "Add city": "添加城市",
   "Drag to place · click to use": "拖动放置 · 点击使用",
-  "Lock every widget": "锁定所有小组件",
-  "Unlock every widget": "解锁所有小组件",
   "Edge light": "边缘光",
   "Snap to grid": "对齐网格",
   "%1 words": "%1 个词",
@@ -4211,5 +4207,6 @@
   "Turn it on in the shell's settings": "在 shell 设置中开启",
   "Waiting for the forecast": "正在等待天气预报",
   "Convert to %1": "转换为 %1",
-  "Play something and it moves here": "播放点什么，它就会在这里律动"
+  "Play something and it moves here": "播放点什么，它就会在这里律动",
+  "Edges": "边缘"
 }

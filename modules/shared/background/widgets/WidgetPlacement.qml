@@ -18,20 +18,16 @@ Item {
     readonly property bool onZone: root.zones.indexOf(root.strategy) >= 0
     readonly property bool onWallpaper: root.strategy === "leastBusy" || root.strategy === "mostBusy"
 
-    // Free placement spans the output. Zones keep clear of the live bar and dock, so a snap stays visible after edit
-    // mode gives those back.
     readonly property var _work: ShellLayoutController.desktopWorkArea(
-        root.widget.outputName, root.widget.scaledScreenWidth, root.widget.scaledScreenHeight)
-    readonly property var _zoneWork: ShellLayoutController.desktopZoneWorkArea(
         root.widget.outputName, root.widget.scaledScreenWidth, root.widget.scaledScreenHeight)
     readonly property real safeLeft: root._work.left ?? 0
     readonly property real safeTop: root._work.top ?? 0
     readonly property real safeRight: root._work.right ?? root.widget.scaledScreenWidth
     readonly property real safeBottom: root._work.bottom ?? root.widget.scaledScreenHeight
-    readonly property real zoneLeft: root._zoneWork.left ?? root.safeLeft
-    readonly property real zoneTop: root._zoneWork.top ?? root.safeTop
-    readonly property real zoneRight: root._zoneWork.right ?? root.safeRight
-    readonly property real zoneBottom: root._zoneWork.bottom ?? root.safeBottom
+    readonly property real zoneLeft: root.safeLeft
+    readonly property real zoneTop: root.safeTop
+    readonly property real zoneRight: root.safeRight
+    readonly property real zoneBottom: root.safeBottom
     readonly property int _zoneMargin: 16
 
     function pixel(value: real): real {

@@ -32,19 +32,26 @@ QtObject {
         Config.revision
         return DesktopWidgetLayout.effectiveEnabled(widget, root.onByDefault.includes(widget))
     }
+    function onOutput(widget: string, outputName: var): bool {
+        if (!outputName) return root.on(widget)
+        void Config.revision
+        return DesktopWidgetLayout.enabled(outputName, widget, root.onByDefault.includes(widget))
+    }
     function resolved(widget: string, outputName: var): var {
         Config.revision
-        return DesktopWidgetDesign.resolve(widget, String(root.value(widget, DesktopWidgetDesign.spec.key, "auto", outputName)), root.faced.includes(widget))
+        const own = String(root.value(widget, DesktopWidgetDesign.spec.key, "auto", outputName))
+        const hasFace = root.faced.includes(widget) || (widget.startsWith("custom.")
+            && DesktopWidgetRegistry.customFace(widget, DesktopWidgetDesign.faceDesign).length > 0)
+        return DesktopWidgetDesign.resolve(widget, own, hasFace)
     }
-    // The family's face draws it.
-    function face(widget: string, outputName: var): bool { return root.on(widget) && root.resolved(widget, outputName).face }
+    function face(widget: string, outputName: var): bool { return root.onOutput(widget, outputName) && root.resolved(widget, outputName).face }
     // The widget's own Material drawing, with no design laid over it: its style rows mean something.
     function material(widget: string, outputName: var): bool {
         const design = root.resolved(widget, outputName)
-        return root.on(widget) && !design.face && design.design === "individual"
+        return root.onOutput(widget, outputName) && !design.face && design.design === "individual"
     }
     // Not the face (Material, iNstrument or Readout): the shared card and its plate.
-    function plain(widget: string, outputName: var): bool { return root.on(widget) && !root.resolved(widget, outputName).face }
+    function plain(widget: string, outputName: var): bool { return root.onOutput(widget, outputName) && !root.resolved(widget, outputName).face }
     // What iNstrument or Readout lays over the widget's own keys, or the keys a face design draws its own way
     // (`ignores` in its `faces` entry): those rows have nothing to change while it does.
     function overlay(widget: string, outputName: var): var {
@@ -54,7 +61,9 @@ QtObject {
         const own = ({})
         if (!root.faced.includes(widget) && !DesktopWidgetDesign.drawsIn(widget, design.wear))
             return own
-        for (const key of DesktopWidgetDesign.faceDesignOf(design.wear)?.ignores ?? [])
+        const ignored = DesktopWidgetDesign.faceDesignOf(design.wear)?.ignores
+            ?? (design.wear === DesktopWidgetDesign.faceDesign ? DesktopWidgetDesign.spec.ignores : [])
+        for (const key of ignored ?? [])
             own[key] = null
         return own
     }
@@ -90,7 +99,7 @@ QtObject {
         // A Hub widget's own options are read by every face it has (Material's sidebars, the Island, Waffle), so they
         // show while it is off the desktop too; its size, look and place stay with the desktop card.
         const everyFace = widget.startsWith("custom.") && spec.page === "widget" && key !== "sizeClass"
-        spec.showIf = outputName => (everyFace || root.on(widget))
+        spec.showIf = outputName => (everyFace || root.onOutput(widget, outputName))
             && root.overlay(widget, outputName)[key] === undefined && (when === undefined || when(outputName))
         delete spec.when
         return spec
@@ -102,29 +111,31 @@ QtObject {
     readonly property var inks: Glyphs.INKS
     // A `file` or `folder` row opens the system's chooser: nobody types a path.
     property var _picking: null
+    property string _pickingOutput: ""
     readonly property FilePickerDialog filePicker: FilePickerDialog {
         title: Translation.tr(String(root._picking?.label ?? ""))
         currentFolder: Directories.pictures
         nameFilters: root._picking?.filters ?? [Translation.tr("Images and animations") + " (*.png *.jpg *.jpeg *.webp *.gif *.apng *.svg)",
             Translation.tr("All files") + " (*)"]
-        onAccepted: if (root._picking) root.write(root._picking, root._path(selectedFile))
+        onAccepted: if (root._picking) root.write(root._picking, root._path(selectedFile), root._pickingOutput)
     }
     readonly property FilePickerDialog folderPicker: FilePickerDialog {
         selectFolder: true
         title: Translation.tr(String(root._picking?.label ?? ""))
         currentFolder: Directories.pictures
-        onAccepted: if (root._picking) root.write(root._picking, root._path(selectedFolder))
+        onAccepted: if (root._picking) root.write(root._picking, root._path(selectedFolder), root._pickingOutput)
     }
     function _path(url: var): string { return decodeURIComponent(String(url).replace(/^file:\/\//, "")) }
-    function pick(spec: var): void {
+    function pick(spec: var, outputName: var): void {
         root._picking = spec
+        root._pickingOutput = String(outputName ?? "")
         if (spec.picks === "folder") root.folderPicker.open()
         else root.filePicker.open()
     }
     // What a row says under its name: a chooser's row names what was chosen.
-    function captionOf(spec: var): string {
+    function captionOf(spec: var, outputName: var): string {
         if (!spec.picks) return String(spec.caption ?? "")
-        const chosen = String(root.read(spec) ?? "")
+        const chosen = String(root.read(spec, outputName) ?? "")
         return chosen.length > 0 ? chosen.replace(/\/+$/, "").split("/").pop() : Translation.tr("Nothing chosen")
     }
 
@@ -136,59 +147,57 @@ QtObject {
     }
     function closing(widget: string, plate: bool): var {
         const designs = [["auto", "Same as every widget"]]
-        if (root.faced.includes(widget)) {
+        if (root.faced.includes(widget) && DesktopWidgetDesign.faceDesign) {
             designs.push([DesktopWidgetDesign.faceDesign, DesktopWidgetDesign.spec.faceLabel])
         }
         for (const entry of DesktopWidgetDesign.faceDesigns) {
             if (DesktopWidgetDesign.drawsIn(widget, entry.value))
                 designs.push([entry.value, entry.label, entry.glyph])
         }
-        designs.push(["material", "Material"])
+        if (!DesktopWidgetDesign.faceDesign || !DesktopWidgetRegistry.entry(widget)?.faceOnly)
+            designs.push([DesktopWidgetDesign.spec.plain, "Material"])
         if (DesktopWidgetDesign.supports(widget)) designs.push(["instrument", "iNstrument"], ["readout", "Readout"])
         const out = [
-            root.row(widget, DesktopWidgetDesign.spec.key, "Design", "choice", "auto", { page: "look", tune: true, choices: root.choices(designs),
+            root.row(widget, DesktopWidgetDesign.spec.key, "Design", "choice", "auto", { page: "look", tune: true, scope: "instance", choices: root.choices(designs),
                 when: () => designs.length > 2, keywords: ["design", "look", "style", "material", "instrument", "readout"] })
         ]
-        out.push(...root._familyOptionsFor(widget, "*").map(option => root._row(widget, option)))
-        const look = { page: "look" }
-        // A widget that draws its own card in Material (plate false) still wears the family's plate under its face; one
-        // with no face of the family keeps drawing its own, and has no plate to set.
-        const plated = () => root.on(widget) && (plate || root.face(widget) && root.faced.includes(widget))
+        const plated = output => plate || root.face(widget, output)
         out.push(
             root.row(widget, "showBackground", "Background", "switch", root.bareDefault(widget), { page: "look", tune: false, when: plated,
-                apply: next => root.plateValues(next, root.value(widget, "backgroundOpacity", 0.16)),
+                apply: (next, output) => root.plateValues(next, root.value(widget, "backgroundOpacity", 0.16, output)),
                 description: "The plate behind the widget.", keywords: ["background", "plate", "card", "surface", "fondo", "superficie"] }),
             root.row(widget, "showBorder", "Outline", "switch", root.bareDefault(widget), { page: "look", when: plated,
-                apply: next => Object.assign({ showBorder: next }, next && Number(root.value(widget, "borderOpacity", 0.08)) <= 0 ? { borderOpacity: 0.2 } : {},
-                    next && Number(root.value(widget, "borderWidth", 1)) <= 0 ? { borderWidth: 1 } : {}),
+                apply: (next, output) => Object.assign({ showBorder: next }, next && Number(root.value(widget, "borderOpacity", 0.08, output)) <= 0 ? { borderOpacity: 0.2 } : {},
+                    next && Number(root.value(widget, "borderWidth", 1, output)) <= 0 ? { borderWidth: 1 } : {}),
                 keywords: ["outline", "border", "line", "borde"] }),
             root.row(widget, "borderOpacity", "Outline strength", "range", 0.08, { page: "look", tune: true, min: 0, max: 1, step: 0.02, scale: 100, unit: " %",
-                when: () => plated() && Boolean(root.value(widget, "showBorder", root.plateDefault(widget))) }),
+                when: output => plated(output) && Boolean(root.value(widget, "showBorder", root.outlineDefault(widget, output), output)) }),
             root.row(widget, "borderWidth", "Outline width", "range", 1, { page: "look", tune: true, min: 0, max: 8, step: 1, unit: " px",
-                when: () => plated() && Boolean(root.value(widget, "showBorder", root.plateDefault(widget))) }))
+                when: output => plated(output) && Boolean(root.value(widget, "showBorder", root.outlineDefault(widget, output), output)) }))
+        out.push(...root._familyOptionsFor(widget, "*").map(option => root._row(widget, option)))
         if (plate) out.push(
             root.row(widget, "backgroundOpacity", "Background strength", "range", root.bareDefault(widget) ? 0.16 : 0, { page: "look", min: 0, max: 1, step: 0.02, scale: 100, unit: " %",
-                when: () => root.plain(widget) && Boolean(root.value(widget, "showBackground", root.plateDefault(widget))) }),
+                when: output => root.plain(widget, output) && Boolean(root.value(widget, "showBackground", root.plateDefault(widget, output), output)) }),
             // Settings kept these two; the edit sheet lost them when it took over the widget manager (his 10-30)
             // A style without glass ignores the switch: no row rather than a dead one.
             root.row(widget, "useBlur", "Blur background", "switch", false, { page: "look", tune: true,
-                when: () => root.plain(widget) && Boolean(root.value(widget, "showBackground", root.plateDefault(widget)))
-                    && root.blurAvailable(widget),
+                when: output => root.plain(widget, output) && Boolean(root.value(widget, "showBackground", root.plateDefault(widget, output), output))
+                    && root.blurAvailable(widget, output),
                 keywords: ["blur", "frosted", "glass", "desenfoque"] }),
             root.row(widget, "blurStrength", "Blur strength", "range", 100, { page: "look", tune: true, min: 0, max: 150, step: 5, unit: " %",
-                when: () => root.plain(widget) && Boolean(root.value(widget, "showBackground", root.plateDefault(widget)))
-                    && Boolean(root.value(widget, "useBlur", false)) && root.blurAvailable(widget),
-                keywords: ["blur", "frost", "glass", "strength", "desenfoque"] }),
-            root.row(widget, "cornerRadius", "Corners", "range", -1, { page: "look", tune: true, min: -1, max: 48, step: 1, unit: " px", lowLabel: "Theme",
-                when: () => root.plain(widget) && (Boolean(root.value(widget, "showBackground", root.plateDefault(widget)))
-                    || Boolean(root.value(widget, "showBorder", root.plateDefault(widget)))),
-                keywords: ["corner", "radius", "round", "esquinas", "redondeo"] }))
+                when: output => root.plain(widget, output) && Boolean(root.value(widget, "showBackground", root.plateDefault(widget, output), output))
+                    && Boolean(root.value(widget, "useBlur", false, output)) && root.blurAvailable(widget, output),
+                keywords: ["blur", "frost", "glass", "strength", "desenfoque"] }))
         out.push(
-            root.row(widget, "colorMode", "Ink", "choice", "auto", { page: "look", tune: true, when: () => root.plain(widget),
+            root.row(widget, "cornerRadius", "Corners", "range", -1, { page: "look", tune: true, min: -1, max: 48, step: 1, unit: " px", lowLabel: "Theme",
+                when: output => plated(output) && (Boolean(root.value(widget, "showBackground", root.plateDefault(widget, output), output))
+                    || (root.overlay(widget, output).showBorder === undefined && Boolean(root.value(widget, "showBorder", root.outlineDefault(widget, output), output)))),
+                keywords: ["corner", "radius", "round", "esquinas", "redondeo"] }),
+            root.row(widget, "colorMode", "Ink", "choice", "auto", { page: "look", tune: true, when: output => root.plain(widget, output),
                 choices: root.choices([["auto", "Auto"], ["light", "Light ink"], ["dark", "Dark ink"]]), keywords: ["ink", "text", "colour", "color", "contrast"] }),
             root.row(widget, "widgetScale", "Scale", "range", 100, { page: "arrange", min: 50, max: 200, step: 10, unit: " %", keywords: ["size", "scale", "zoom", "tamaño"] }),
-            root.row(widget, "widgetOpacity", "Opacity", "range", 100, { page: "look", min: 10, max: 100, step: 5, unit: " %", when: output => root.plain(widget, output) }),
-            root.row(widget, "dim", "Dimming", "range", 0, { page: "look", min: 0, max: 100, step: 5, unit: " %", zeroLabel: "Off", when: output => root.plain(widget, output) }),
+            root.row(widget, "widgetOpacity", "Opacity", "range", 100, { page: "look", min: 10, max: 100, step: 5, unit: " %" }),
+            root.row(widget, "dim", "Dimming", "range", 0, { page: "look", min: 0, max: 100, step: 5, unit: " %", zeroLabel: "Off" }),
             root.row(widget, "placementStrategy", "Position", "choice", "free", { page: "arrange", tune: true,
                 choices: root.choices([["free", "Free position"], ["leastBusy", "Quietest spot"], ["mostBusy", "Busiest spot"]]),
                 keywords: ["position", "place", "auto", "quiet", "busy", "posición"] }),
@@ -204,39 +213,64 @@ QtObject {
     // The rows are built once per registry: a fallback read there made every Settings row rebuild when the shared
     // material changed (1.5 s frozen). Built with the bare default; `read` asks the material when it reads.
     function bareDefault(widget: string): bool { return !(DesktopWidgetRegistry.byKey[widget]?.bare ?? false) }
-    function blurAvailable(widget: string): bool {
-        return DesktopWidgetLook.look.blurAvailable({ bare: DesktopWidgetRegistry.byKey[widget]?.bare ?? false, familyFaced: root.face(widget) })
+    function blurAvailable(widget: string, outputName: var): bool {
+        return DesktopWidgetLook.look.blurAvailable({ bare: !root.bareDefault(widget), familyFaced: root.face(widget, outputName) })
     }
-    function plateDefault(widget: string): bool {
-        return DesktopWidgetLook.look.plateByDefault({ bare: DesktopWidgetRegistry.byKey[widget]?.bare ?? false, familyFaced: root.face(widget) })
+    function plateDefault(widget: string, outputName: var): bool {
+        const familyFaced = root.face(widget, outputName)
+        const lender = familyFaced ? DesktopWidgetDesign.faceDesignOf(root.resolved(widget, outputName).wear)?.family ?? "" : ""
+        return DesktopWidgetLook.lookOf(lender).plateByDefault({ bare: !root.bareDefault(widget), familyFaced })
     }
-    // Every widget at once, from its own row (so the plate still comes on with a visible strength). The state reads the
-    // widgets on the desktop: one shared value, or "mixed". Background, outline, opacity, dimming and the lock mean one
-    // thing on every design.
+    function outlineDefault(widget: string, outputName: var): bool {
+        return root.bareDefault(widget) || root.face(widget, outputName)
+    }
+    readonly property var _allRows: root.widgetRows.concat(root.customRows)
+    readonly property var batchAppearance: ["showBackground", "backgroundOpacity", "useBlur", "blurStrength", "cornerRadius",
+        "showBorder", "borderOpacity", "borderWidth", "widgetOpacity", "dim", "colorMode"]
+    readonly property var batchPrism: ["iris.prism", "iris.shadow", "iris.grain"]
+    readonly property var _batchOutputs: {
+        void Config.revision
+        const outputs = new Set(Quickshell.screens.map(screen => screen.name))
+        for (const output of DesktopWidgetLayout.savedOutputNames()) outputs.add(output)
+        return [...outputs].filter(output => output && DesktopWidgetLayout.outputAllowed(output))
+    }
     function _everyRows(key: string): var {
-        const shared = ["showBackground", "showBorder", "borderOpacity", "borderWidth", "widgetOpacity", "dim", "locked"].includes(key)
-        return root.widgetRows.concat(root.customRows).filter(spec => spec.key === key && spec.widget
-            && (shared || !root.resolved(spec.widget).face) && spec.showIf() && !root._bare(spec.widget, key))
+        const out = []
+        for (const spec of root._allRows) {
+            if (spec.key !== key || !spec.widget || spec.shell) continue
+            for (const output of root._batchOutputs) {
+                if (!spec.showIf(output)) continue
+                const bare = Boolean(DesktopWidgetRegistry.byKey[spec.widget]?.bare) && !root.face(spec.widget, output)
+                if (bare && ["showBorder", "showBackground"].includes(key) && !root.read(spec, output)) continue
+                out.push({ spec, output })
+            }
+        }
+        return out
     }
-    // A widget drawn bare by default (the clock, the art) counts for its plate only while it shows one: showing every
-    // background put a card behind the mascot, and the factory desktop read as mixed. Drawn by the family's face it is a
-    // card like every other one (his 11-07: showing every background left the clock and the day bare under Prism).
-    function _bare(widget: string, key: string): bool {
-        const plate = key === "showBorder" ? "showBorder" : ["showBackground", "backgroundOpacity"].includes(key) ? "showBackground" : ""
-        return plate !== "" && Boolean(DesktopWidgetRegistry.byKey[widget]?.bare) && !root.face(widget)
-            && !Boolean(root.value(widget, plate, false))
+    function batchRows(keys: var): var {
+        return keys.map(key => {
+            const spec = root._everyRows(key)[0]?.spec
+            return spec ? Object.assign({}, spec, { batchKey: key, path: "batch:" + key }) : null
+        }).filter(spec => spec !== null)
     }
     function everyState(key: string): string {
-        Config.revision
-        const seen = root._everyRows(key).filter(spec => root.on(spec.widget)).map(spec => String(root.read(spec)))
-        if (seen.length === 0)
-            return ""
-        return seen.every(v => v === seen[0]) ? seen[0] : "mixed"
+        void Config.revision
+        const seen = root._everyRows(key).map(entry => String(root.read(entry.spec, entry.output)))
+        if (seen.length === 0) return ""
+        return seen.every(value => value === seen[0]) ? seen[0] : "mixed"
     }
+    function batchId(key: string): string { return "batch:" + key }
     function setEvery(key: string, next: var): int {
-        const entries = root._everyRows(key).map(spec => [spec.widget, spec.apply ? spec.apply(next) : ({ [key]: next })])
-        if (entries.length > 0)
-            DesktopWidgetLayout.setEverywhereMany(entries)
+        const widgets = new Map()
+        for (const { spec, output } of root._everyRows(key)) {
+            const values = spec.apply ? spec.apply(next, output) : { [key]: next }
+            const existing = widgets.get(spec.widget) ?? {}
+            widgets.set(spec.widget, Object.assign(existing, values))
+        }
+        const entries = [...widgets]
+        for (const [widget, values] of entries)
+            DesktopEditHistory.rememberOption(root.batchId(key), widget, "", Object.keys(values), "")
+        if (entries.length > 0) DesktopWidgetLayout.setEverywhereMany(entries)
         return entries.length
     }
     function size(widget: string): var {
@@ -311,7 +345,7 @@ QtObject {
     // A sheet's page of a widget's rows, minus the keys it draws itself.
     function sheetRows(widget: string, page: string, exclude: var): var {
         Config.revision
-        return root.widgetRows.concat(root.customRows).filter(spec => spec.widget === widget && spec.page === page && !spec.widgetEnable
+        return root._allRows.filter(spec => spec.widget === widget && spec.page === page && !spec.widgetEnable
             && !(exclude ?? []).includes(spec.key))
     }
     function _row(widget: string, option: var): var {
@@ -365,7 +399,7 @@ QtObject {
             return [].concat(when.widget).includes(widget)
         return Object.keys(when).every(key => {
             const wanted = when[key]
-            const seen = root.effective(widget, key, wanted?.otherwise !== undefined ? wanted.otherwise : root._default(widget, key), outputName)
+            const seen = root.effective(widget, key, wanted?.otherwise !== undefined ? wanted.otherwise : root._default(widget, key, outputName), outputName)
             return root._matches(seen, wanted?.is !== undefined ? wanted.is : wanted)
         })
     }
@@ -378,11 +412,13 @@ QtObject {
             return Number(seen) > wanted.above
         return String(seen) === String(wanted)
     }
-    function _default(widget: string, key: string): var {
+    function _default(widget: string, key: string, outputName: var): var {
         if (key === "sizeClass")
             return DesktopWidgetRegistry.sizesOf(widget)[0]
-        if (key === "showBackground" || key === "showBorder")
-            return root.plateDefault(widget)
+        if (key === "showBackground")
+            return root.plateDefault(widget, outputName)
+        if (key === "showBorder")
+            return root.outlineDefault(widget, outputName)
         const custom = widget.startsWith("custom.") ? DesktopWidgetRegistry.customEntry(widget) : null
         if (custom)
             return (custom.options ?? []).find(row => row.key === key)?.default ?? custom.configKeys?.[key]?.default ?? custom.defaultConfig?.[key]
@@ -399,7 +435,7 @@ QtObject {
             const entry = also[key]
             if (entry?.to === undefined)
                 out[key] = entry
-            else if (String(root.value(widget, key, root._default(widget, key), outputName)) === String(entry.if))
+            else if (String(root.value(widget, key, root._default(widget, key, outputName), outputName)) === String(entry.if))
                 out[key] = entry.to
         }
         return out
@@ -417,13 +453,20 @@ QtObject {
     })
     // What a row shows and what it writes (IrisOptions.currentValue / commit route `spec.widget` rows here).
     function read(spec: var, outputName: var): var {
+        if (spec.batchKey) {
+            const state = root.everyState(spec.batchKey)
+            return state === "mixed" || state === "" ? undefined
+                : spec.kind === "switch" ? state === "true" : spec.kind === "range" ? Number(state) : state
+        }
         if (spec.widgetEnable) return root.on(spec.widget)
         if (spec.shell) return Config.getNestedValue(spec.shell, spec.fallback)
         if (spec.key === "sizeClass")
             return root.value(spec.widget, "sizeClass", undefined, outputName) ?? DesktopWidgetStacks.reported[spec.widget]?.size ?? spec.fallback
-        const plate = ["showBackground", "showBorder"].includes(spec.key) ? root.plateDefault(spec.widget)
-            : spec.key === "backgroundOpacity" ? (root.plateDefault(spec.widget) ? 0.16 : 0) : spec.fallback
-        return outputName && !root.instanceOption(spec) ? DesktopWidgetLayout.baseValue(spec.widget, spec.key, plate)
+        const plate = spec.key === "showBackground" ? root.plateDefault(spec.widget, outputName)
+            : spec.key === "showBorder" ? root.outlineDefault(spec.widget, outputName)
+            : spec.key === "backgroundOpacity" ? (root.plateDefault(spec.widget, outputName) ? 0.16 : 0) : spec.fallback
+        return outputName && !root.instanceOption(spec)
+            ? DesktopWidgetLayout.baseValue(spec.widget, spec.key, undefined) ?? root.value(spec.widget, spec.key, plate, outputName)
             : root.value(spec.widget, spec.key, plate, outputName)
     }
     // Only readers known to honor the output record get local writes. Legacy Clock components,
@@ -435,11 +478,13 @@ QtObject {
             || spec.key?.startsWith("iris.") || spec.key?.startsWith("nihil."))
     }
     function optionId(spec: var, outputName: var): string {
+        if (spec.batchKey) return root.batchId(spec.batchKey)
         if (spec.shell) return String(spec.shell)
         if (!spec.widget || !spec.key || spec.widgetEnable) return ""
         return JSON.stringify([spec.widget, spec.key, root.instanceOption(spec) ? String(outputName ?? "") : ""])
     }
     function write(spec: var, next: var, outputName: var): void {
+        if (spec.batchKey) { root.setEvery(spec.batchKey, next); return }
         if (spec.widgetEnable) { DesktopWidgetLayout.setGloballyEnabled(spec.widget, Boolean(next)); return }
         if (spec.shell) {
             DesktopEditHistory.rememberOption(root.optionId(spec, outputName), "", "", [spec.shell], spec.shell)

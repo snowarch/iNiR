@@ -4041,8 +4041,6 @@
   "Search widgets": "البحث في الأدوات",
   "Snap to grid: on": "المحاذاة إلى الشبكة: مفعّلة",
   "Snap to grid: off": "المحاذاة إلى الشبكة: معطّلة",
-  "Hide every background": "إخفاء كل الخلفيات",
-  "Show every background": "إظهار كل الخلفيات",
   "Corner radius": "شعاع الزاوية",
   "Do not disturb is on": "وضع عدم الإزعاج قيد التشغيل",
   "Feels like": "يشعر وكأنه",
@@ -4055,8 +4053,6 @@
   "Maximize": "تكبير",
   "Add city": "إضافة مدينة",
   "Drag to place · click to use": "اسحب للوضع · انقر للاستخدام",
-  "Lock every widget": "قفل كل الأدوات",
-  "Unlock every widget": "إلغاء قفل كل الأدوات",
   "Edge light": "ضوء الحافة",
   "Snap to grid": "التقط على الشبكة",
   "%1 words": "%1 كلمات",
@@ -4211,5 +4207,6 @@
   "Turn it on in the shell's settings": "فعّله من إعدادات الواجهة",
   "Waiting for the forecast": "بانتظار التوقعات",
   "Convert to %1": "تحويل إلى %1",
-  "Play something and it moves here": "شغّل شيئًا وسيتحرك هنا"
+  "Play something and it moves here": "شغّل شيئًا وسيتحرك هنا",
+  "Edges": "الحواف"
 }

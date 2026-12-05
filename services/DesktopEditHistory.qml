@@ -26,7 +26,7 @@ Singleton {
         const existing = root.optionChanges[id] ?? []
         const parts = existing.slice()
         for (const key of keys) {
-            if (existing.some(part => part.key === key)) continue
+            if (parts.some(part => part.key === key && part.widget === widget && part.output === output)) continue
             const path = shell || (!output && widget ? DesktopWidgetLayout._basePath(widget) + "." + key : "")
             const base = path ? (Object.prototype.hasOwnProperty.call(root.entry, path)
                 ? root.entry[path] : Config.getNestedValue(path, undefined)) : undefined

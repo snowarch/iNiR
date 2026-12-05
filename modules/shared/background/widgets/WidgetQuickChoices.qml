@@ -67,6 +67,7 @@ ColumnLayout {
                     iconName: modelData.icon ?? ""
                     label: modelData.label ?? ""
                     tooltip: modelData.tooltip ?? ""
+                    swatch: modelData.swatch ?? "transparent"
                     danger: Boolean(modelData.danger)
                     selected: root.selected(modelData)
                     onClicked: root.picked(modelData.value, modelData)

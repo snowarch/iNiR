@@ -4041,8 +4041,6 @@
   "Search widgets": "ウィジェットを検索",
   "Snap to grid: on": "グリッドに吸着: オン",
   "Snap to grid: off": "グリッドに吸着: オフ",
-  "Hide every background": "すべての背景を隠す",
-  "Show every background": "すべての背景を表示",
   "Corner radius": "コーナー半径",
   "Do not disturb is on": "「サイレントモード」がオンになっています",
   "Feels like": "みたいな感じ",
@@ -4055,8 +4053,6 @@
   "Maximize": "最大化",
   "Add city": "都市を追加",
   "Drag to place · click to use": "ドラッグで配置 · クリックで使用",
-  "Lock every widget": "すべてのウィジェットを固定",
-  "Unlock every widget": "すべてのウィジェットの固定を解除",
   "Edge light": "縁の光",
   "Snap to grid": "グリッドにスナップ",
   "%1 words": "%1 語",
@@ -4211,5 +4207,6 @@
   "Turn it on in the shell's settings": "シェルの設定でオンにしてください",
   "Waiting for the forecast": "予報を待っています",
   "Convert to %1": "%1 に変換",
-  "Play something and it moves here": "何か再生するとここで動きます"
+  "Play something and it moves here": "何か再生するとここで動きます",
+  "Edges": "縁"
 }

@@ -170,20 +170,10 @@ Singleton {
 
     function desktopWorkArea(outputName: string, screenWidth: real,
             screenHeight: real): var {
-        const panelInsets = String(outputName ?? "").startsWith("lock:") ? ({}) : root.desktopInsets(outputName)
-        // A stored free position can come from a family with a different bar edge. Project it into the current
-        // output's usable desktop without changing what was saved. Iris still keeps its own breathing room.
-        const band = root._family?.frameBand ? root._family.frameBand() : 0
-        const area = root._workAreaFromInsets({
-            left: Math.max(band, panelInsets.left ?? 0),
-            top: Math.max(band, panelInsets.top ?? 0),
-            right: Math.max(band, panelInsets.right ?? 0),
-            bottom: Math.max(band, panelInsets.bottom ?? 0),
-            barEdge: panelInsets.barEdge ?? "",
-            dockEdge: panelInsets.dockEdge ?? ""
-        }, screenWidth, screenHeight, 0)
-        // A frame that cuts its corners: [tl, tr, br, bl], the least sum of a widget's two gaps there (ArrangeMath).
-        area.corners = root._family?.frameCorners ? root._family.frameCorners() : null
+        const lock = String(outputName ?? "").startsWith("lock:")
+        const band = lock ? 0 : (root._family?.frameBand?.() ?? 0)
+        const area = root._workAreaFromInsets({}, screenWidth, screenHeight, band)
+        area.corners = lock ? null : (root._family?.frameCorners?.() ?? null)
         return area
     }
 

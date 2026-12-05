@@ -33,7 +33,7 @@
     "y": 600
   },
   "options": [
-    {"key":"style","label":"Style","type":"choice","default":"words","when":"material","choices":[["words","Words"],["karaoke","Karaoke"],["classic","Classic"]]},
+    {"key":"style","page":"look","label":"Style","type":"choice","default":"words","when":"material","choices":[["words","Words"],["karaoke","Karaoke"],["classic","Classic"]]},
     {"key":"lines","label":"Lines","type":"choice","default":"two","when":["material",{"style":"words"}],"choices":[["one","One"],["two","Two"]]},
     {"key":"outline","label":"Outline words","type":"switch","default":true,"when":["material",{"style":"words"}],"tune":true},
     {"key":"idleFade","label":"Fade when idle","type":"switch","default":true,"when":"material","tune":true}

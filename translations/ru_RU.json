@@ -4041,8 +4041,6 @@
   "Search widgets": "Поиск виджетов",
   "Snap to grid: on": "Привязка к сетке: вкл.",
   "Snap to grid: off": "Привязка к сетке: выкл.",
-  "Hide every background": "Скрыть все фоны",
-  "Show every background": "Показать все фоны",
   "Corner radius": "Угловой радиус",
   "Do not disturb is on": "Режим «Не беспокоить» включен",
   "Feels like": "По ощущениям",
@@ -4055,8 +4053,6 @@
   "Maximize": "Развернуть",
   "Add city": "Добавить город",
   "Drag to place · click to use": "Перетащите, чтобы разместить · нажмите, чтобы использовать",
-  "Lock every widget": "Закрепить все виджеты",
-  "Unlock every widget": "Открепить все виджеты",
   "Edge light": "Свет края",
   "Snap to grid": "Привязка к сетке",
   "%1 words": "Слов: %1",
@@ -4211,5 +4207,6 @@
   "Turn it on in the shell's settings": "Включите в настройках оболочки",
   "Waiting for the forecast": "Ожидание прогноза",
   "Convert to %1": "Преобразовать в %1",
-  "Play something and it moves here": "Включите что-нибудь, и здесь всё оживёт"
+  "Play something and it moves here": "Включите что-нибудь, и здесь всё оживёт",
+  "Edges": "Края"
 }

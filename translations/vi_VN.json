@@ -4041,8 +4041,6 @@
   "Search widgets": "Tìm tiện ích",
   "Snap to grid: on": "Bám lưới: bật",
   "Snap to grid: off": "Bám lưới: tắt",
-  "Hide every background": "Ẩn mọi nền",
-  "Show every background": "Hiện mọi nền",
   "Corner radius": "Bán kính góc",
   "Do not disturb is on": "Chế độ không làm phiền đang bật",
   "Feels like": "Cảm thấy như",
@@ -4055,8 +4053,6 @@
   "Maximize": "Phóng to tối đa",
   "Add city": "Thêm thành phố",
   "Drag to place · click to use": "Kéo để đặt · bấm để dùng",
-  "Lock every widget": "Khóa mọi widget",
-  "Unlock every widget": "Mở khóa mọi widget",
   "Edge light": "Ánh sáng viền",
   "Snap to grid": "Đính vào lưới",
   "%1 words": "%1 từ",
@@ -4211,5 +4207,6 @@
   "Turn it on in the shell's settings": "Bật trong cài đặt của shell",
   "Waiting for the forecast": "Đang chờ dự báo",
   "Convert to %1": "Chuyển sang %1",
-  "Play something and it moves here": "Phát gì đó và nó sẽ chuyển động ở đây"
+  "Play something and it moves here": "Phát gì đó và nó sẽ chuyển động ở đây",
+  "Edges": "Cạnh"
 }

@@ -4041,8 +4041,6 @@
   "Search widgets": "Пошук віджетів",
   "Snap to grid: on": "Прив'язка до сітки: увімк.",
   "Snap to grid: off": "Прив'язка до сітки: вимк.",
-  "Hide every background": "Сховати всі фони",
-  "Show every background": "Показати всі фони",
   "Corner radius": "Радіус кута",
   "Do not disturb is on": "Не турбувати ввімкнено",
   "Feels like": "Відчувається як",
@@ -4055,8 +4053,6 @@
   "Maximize": "Розгорнути",
   "Add city": "Додати місто",
   "Drag to place · click to use": "Перетягніть, щоб розмістити · натисніть, щоб використати",
-  "Lock every widget": "Закріпити всі віджети",
-  "Unlock every widget": "Відкріпити всі віджети",
   "Edge light": "Світло краю",
   "Snap to grid": "Прив’язка до сітки",
   "%1 words": "Слів: %1",
@@ -4211,5 +4207,6 @@
   "Turn it on in the shell's settings": "Увімкніть у налаштуваннях оболонки",
   "Waiting for the forecast": "Очікування прогнозу",
   "Convert to %1": "Перетворити на %1",
-  "Play something and it moves here": "Увімкніть щось, і тут усе оживе"
+  "Play something and it moves here": "Увімкніть щось, і тут усе оживе",
+  "Edges": "Краї"
 }

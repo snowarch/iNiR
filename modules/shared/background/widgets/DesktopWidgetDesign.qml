@@ -79,14 +79,16 @@ QtObject {
     // What one widget draws: `face` is the family's face, `design` the overlay on the base drawing, `wear` which of the
     // family's face designs draws it, `fallback` when the chosen design has nothing for this widget.
     function resolve(widget: string, own: string, hasFace: bool): var {
-        const design = root.spec.choices.includes(own) ? own : root.shared
+        const requested = own === "material" ? root.spec.plain : own
+        const design = root.spec.choices.includes(requested) ? requested : root.shared
         const overlaid = ["instrument", "readout"].includes(design)
         if (overlaid && !root.supports(widget) && hasFace) return { face: true, design: "individual", wear: root.faceDesign, fallback: true }
         const alternative = root.faceDesignOf(design) !== null
-        const faced = (alternative && root.drawsIn(widget, design))
-            || (root.faceDesign.length > 0 && (design === root.faceDesign || alternative))
-        const wear = !faced ? "" : design === root.faceDesign || root.drawsIn(widget, design) ? design : root.faceDesign
-        return { face: faced, design: overlaid ? design : "individual", wear: wear, fallback: (faced || alternative) && wear !== design }
+        const available = alternative && root.drawsIn(widget, design)
+        const faced = available || (hasFace && root.faceDesign.length > 0 && (design === root.faceDesign || alternative))
+        const wear = faced ? (available ? design : root.faceDesign) : ""
+        return { face: faced, design: overlaid && root.supports(widget) ? design : "individual", wear,
+            fallback: (design === root.faceDesign || alternative) ? wear !== design : overlaid && !root.supports(widget) }
     }
 
     // Every place a widget keeps its own value for these keys: its entry, and each screen's.
@@ -154,6 +156,7 @@ QtObject {
         // Trying designs one after another keeps the first snapshot: undo returns to the looks from
         // before the first change, not to the previous try.
         if (changed && (cleared.length > 0 || !root.canUndo)) updates["background.widgets.designUndo"] = undo
+        DesktopEditHistory.trackBasePaths(Object.keys(updates))
         Config.setNestedValues(updates)
         return name
     }
@@ -177,6 +180,7 @@ QtObject {
         }
         if (touchedRecords) updates["background.widgets.outputOverrides"] = records
         updates["background.widgets.designUndo"] = []
+        DesktopEditHistory.trackBasePaths(Object.keys(updates))
         Config.setNestedValues(updates)
         return "undone"
     }

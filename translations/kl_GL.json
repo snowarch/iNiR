@@ -4041,8 +4041,6 @@
   "Search widgets": "Widget-it ujaruk",
   "Snap to grid: on": "Grid-imut naleqqussaaneq: ikitaq",
   "Snap to grid: off": "Grid-imut naleqqussaaneq: qamitaq",
-  "Hide every background": "Tunuliaqutit tamaasa toqqoruk",
-  "Show every background": "Tunuliaqutit tamaasa takutikkit",
   "Corner radius": "Teqeqqu radius",
   "Do not disturb is on": "Do not disturb on-iuvoq",
   "Feels like": "Misigineqarpoq",
@@ -4055,8 +4053,6 @@
   "Maximize": "Anginerulersiguk",
   "Add city": "Illoqarfimmik ilannguguk",
   "Drag to place · click to use": "Inissinniarlugu nusuguk · atorniarlugu tooruk",
-  "Lock every widget": "Widget-it tamaasa parnaarukkit",
-  "Unlock every widget": "Widget-it tamaasa parnaarnerat peerukkit",
   "Edge light": "Edge light",
   "Snap to grid": "Grid-imut snap",
   "%1 words": "%1 oqaatsit",
@@ -4211,5 +4207,6 @@
   "Turn it on in the shell's settings": "Shell-ip aaqqissuussineranit ikiguk",
   "Waiting for the forecast": "Silasiorneq utaqqineqarpoq",
   "Convert to %1": "%1-mut allanngortiguk",
-  "Play something and it moves here": "Nipilersorneq aallarteruk, maani aalaassaaq"
+  "Play something and it moves here": "Nipilersorneq aallarteruk, maani aalaassaaq",
+  "Edges": "Killeqarfiit"
 }

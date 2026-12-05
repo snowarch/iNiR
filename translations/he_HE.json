@@ -4041,8 +4041,6 @@
   "Search widgets": "חיפוש וידג'טים",
   "Snap to grid: on": "הצמדה לרשת: פעיל",
   "Snap to grid: off": "הצמדה לרשת: כבוי",
-  "Hide every background": "הסתר את כל הרקעים",
-  "Show every background": "הצג את כל הרקעים",
   "Corner radius": "רדיוס פינתי",
   "Do not disturb is on": "'נא לא להפריע' פועל",
   "Feels like": "מרגיש כמו",
@@ -4055,8 +4053,6 @@
   "Maximize": "הגדלה מרבית",
   "Add city": "הוספת עיר",
   "Drag to place · click to use": "גרור למיקום · לחץ לשימוש",
-  "Lock every widget": "נעל את כל הווידג'טים",
-  "Unlock every widget": "בטל נעילה של כל הווידג'טים",
   "Edge light": "אור השוליים",
   "Snap to grid": "הצמד לרשת",
   "%1 words": "%1 מילים",
@@ -4211,5 +4207,6 @@
   "Turn it on in the shell's settings": "הפעל אותו בהגדרות המעטפת",
   "Waiting for the forecast": "ממתין לתחזית",
   "Convert to %1": "המרה ל־%1",
-  "Play something and it moves here": "נגנו משהו והוא ינוע כאן"
+  "Play something and it moves here": "נגנו משהו והוא ינוע כאן",
+  "Edges": "שוליים"
 }

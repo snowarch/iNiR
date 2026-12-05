@@ -30,7 +30,7 @@
     "y": 600
   },
   "options": [
-    {"key":"style","label":"Style","type":"choice","default":"swatches","when":"material","choices":[["swatches","Swatches"],["ramp","Ramp"],["scheme","Scheme"]]},
+    {"key":"style","page":"look","label":"Style","type":"choice","default":"swatches","when":"material","choices":[["swatches","Swatches"],["ramp","Ramp"],["scheme","Scheme"]]},
     {"key":"showHex","label":"Hex codes","type":"switch","default":true,"when":["material",{"style":"swatches"}],"tune":true}
   ]
 }

@@ -4041,8 +4041,6 @@
   "Search widgets": "위젯 검색",
   "Snap to grid: on": "격자에 맞춤: 켬",
   "Snap to grid: off": "격자에 맞춤: 끔",
-  "Hide every background": "모든 배경 숨기기",
-  "Show every background": "모든 배경 표시",
   "Corner radius": "코너 반경",
   "Do not disturb is on": "방해 금지 모드가 켜져 있습니다.",
   "Feels like": "같은 느낌",
@@ -4055,8 +4053,6 @@
   "Maximize": "최대화",
   "Add city": "도시 추가",
   "Drag to place · click to use": "끌어서 배치 · 클릭해서 사용",
-  "Lock every widget": "모든 위젯 잠그기",
-  "Unlock every widget": "모든 위젯 잠금 해제",
   "Edge light": "가장자리 빛",
   "Snap to grid": "그리드에 맞추기",
   "%1 words": "%1단어",
@@ -4211,5 +4207,6 @@
   "Turn it on in the shell's settings": "셸 설정에서 켜세요",
   "Waiting for the forecast": "예보를 기다리는 중",
   "Convert to %1": "%1(으)로 변환",
-  "Play something and it moves here": "무언가 재생하면 여기서 움직여요"
+  "Play something and it moves here": "무언가 재생하면 여기서 움직여요",
+  "Edges": "가장자리"
 }

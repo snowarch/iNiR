@@ -32,10 +32,10 @@
   "bare": true,
   "plate": false,
   "options": [
-    {"key":"shape","label":"Shape","type":"choice","default":"Flower","scope":"instance","choicesFrom":"shapes"},
-    {"key":"outline","label":"Fill","type":"choice","default":false,"scope":"instance","choices":[[false,"Filled"],[true,"Outline"]]},
-    {"key":"strokeWidth","label":"Stroke width","type":"range","default":3,"scope":"instance","when":{"outline":true},"min":1,"max":16,"step":1,"unit":" px","tune":true},
-    {"key":"treatment","label":"Treatment","type":"choice","default":"flat","scope":"instance","when":{"not":{"outline":true}},"choices":[["flat","Solid"],["inset","Inset"],["duotone","Duotone"]]},
-    {"key":"angle","label":"Rotation","type":"range","default":0,"scope":"instance","min":0,"max":360,"step":15,"unit":"°"}
+    {"key":"shape","page":"look","label":"Shape","type":"choice","default":"Flower","scope":"instance","choicesFrom":"shapes"},
+    {"key":"outline","page":"look","label":"Fill","type":"choice","default":false,"scope":"instance","choices":[[false,"Filled"],[true,"Outline"]]},
+    {"key":"strokeWidth","page":"look","label":"Stroke width","type":"range","default":3,"scope":"instance","when":{"outline":true},"min":1,"max":16,"step":1,"unit":" px","tune":true},
+    {"key":"treatment","page":"look","label":"Treatment","type":"choice","default":"flat","scope":"instance","when":{"not":{"outline":true}},"choices":[["flat","Solid"],["inset","Inset"],["duotone","Duotone"]]},
+    {"key":"angle","page":"look","label":"Rotation","type":"range","default":0,"scope":"instance","min":0,"max":360,"step":15,"unit":"°"}
   ]
 }

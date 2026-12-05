@@ -4041,8 +4041,6 @@
   "Search widgets": "Araç takımlarında ara",
   "Snap to grid: on": "Izgaraya hizala: açık",
   "Snap to grid: off": "Izgaraya hizala: kapalı",
-  "Hide every background": "Tüm arka planları gizle",
-  "Show every background": "Tüm arka planları göster",
   "Corner radius": "Köşe yarıçapı",
   "Do not disturb is on": "Rahatsız etmeyin açık",
   "Feels like": "Hissedilen",
@@ -4055,8 +4053,6 @@
   "Maximize": "Ekranı kapla",
   "Add city": "Şehir ekle",
   "Drag to place · click to use": "Yerleştirmek için sürükle · kullanmak için tıkla",
-  "Lock every widget": "Tüm widget'ları kilitle",
-  "Unlock every widget": "Tüm widget'ların kilidini aç",
   "Edge light": "Kenar ışığı",
   "Snap to grid": "Izgaraya hizala",
   "%1 words": "%1 kelime",
@@ -4211,5 +4207,6 @@
   "Turn it on in the shell's settings": "Kabuk ayarlarından aç",
   "Waiting for the forecast": "Tahmin bekleniyor",
   "Convert to %1": "%1 biçimine dönüştür",
-  "Play something and it moves here": "Bir şey çal, burada hareket etsin"
+  "Play something and it moves here": "Bir şey çal, burada hareket etsin",
+  "Edges": "Kenarlar"
 }

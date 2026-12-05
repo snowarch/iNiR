@@ -1091,17 +1091,20 @@ AbstractWidget {
         if (was.length > 0 && !root._sizing)
             _sizeSettle.restart()
     }
+    readonly property string familyOptionPrefix: Plugins.manifests[root.lookFamily || Plugins.active]?.widgetDesign?.prefix ?? ""
     function familyOption(key: string, fallback: var): var {
-        const value = root._readConfigKey(DesktopWidgetDesign.spec.prefix + "." + key)
-        return value === undefined || value === null ? fallback : value
+        const value = root.familyOptionPrefix ? root._readConfigKey(root.familyOptionPrefix + "." + key) : undefined
+        return value ?? fallback
     }
     function setFamilyOption(key: string, value: var): void {
-        root._setOutputValue(DesktopWidgetDesign.spec.prefix + "." + key, value)
+        if (root.familyOptionPrefix)
+            root._setOutputValue(root.familyOptionPrefix + "." + key, value)
     }
     function setFamilyOptions(values: var): void {
+        if (!root.familyOptionPrefix) return
         const stored = {}
         for (const key of Object.keys(values))
-            stored[DesktopWidgetDesign.spec.prefix + "." + key] = values[key]
+            stored[root.familyOptionPrefix + "." + key] = values[key]
         root._setOutputValues(stored)
     }
     // The sheet's own slider: not a gesture, so the sheet stays under the pointer that drags it.

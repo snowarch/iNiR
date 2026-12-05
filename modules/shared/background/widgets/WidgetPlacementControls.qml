@@ -6,7 +6,7 @@ import qs
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
-// Where a widget sits and what can be done to it: anchor, free or quietest spot, scale and
+// Where a widget sits and what can be done to it: anchor, free or automatic placement, scale and
 // opacity, then lock, front, reset and remove. The same page answers "More actions" and a right click,
 // so nothing here opens a popup window over the desktop layer.
 ColumnLayout {
@@ -50,7 +50,8 @@ ColumnLayout {
                 current: root.widget.placementStrategy
                 model: [
                     { value: "free", icon: "open_with", label: Translation.tr("Free") },
-                    { value: "leastBusy", icon: "auto_awesome", label: Translation.tr("Quietest spot") }
+                    { value: "leastBusy", icon: "auto_awesome", label: Translation.tr("Quietest spot") },
+                    { value: "mostBusy", icon: "texture", label: Translation.tr("Busiest spot") }
                 ]
                 onPicked: value => {
                     if (value === "free")
@@ -70,15 +71,6 @@ ColumnLayout {
         value: Math.round(root.widget._baseScale * 100)
         onMoved: v => root.widget.previewValue("widgetScale", v)
         onCommitted: v => root.widget.commitValue("widgetScale", v)
-    }
-
-    WidgetQuickSlider {
-        visible: !root.widget.familyFaced
-        title: Translation.tr("Opacity")
-        from: 10; to: 100; stepSize: 5; unit: "%"
-        value: Math.round(root.widget.widgetOpacity * 100)
-        onMoved: v => root.widget.previewValue("widgetOpacity", v)
-        onCommitted: v => root.widget.commitValue("widgetOpacity", v)
     }
 
     WidgetQuickSection {

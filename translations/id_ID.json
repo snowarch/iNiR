@@ -4041,8 +4041,6 @@
   "Search widgets": "Cari widget",
   "Snap to grid: on": "Tempel ke kisi: aktif",
   "Snap to grid: off": "Tempel ke kisi: nonaktif",
-  "Hide every background": "Sembunyikan semua latar",
-  "Show every background": "Tampilkan semua latar",
   "Corner radius": "Radius sudut",
   "Do not disturb is on": "Jangan ganggu aktif",
   "Feels like": "Terasa seperti",
@@ -4055,8 +4053,6 @@
   "Maximize": "Maksimalkan",
   "Add city": "Tambah kota",
   "Drag to place · click to use": "Seret untuk menaruh · klik untuk memakai",
-  "Lock every widget": "Kunci semua widget",
-  "Unlock every widget": "Buka kunci semua widget",
   "Edge light": "Cahaya tepi",
   "Snap to grid": "Jepret ke kisi",
   "%1 words": "%1 kata",
@@ -4211,5 +4207,6 @@
   "Turn it on in the shell's settings": "Nyalakan di pengaturan shell",
   "Waiting for the forecast": "Menunggu prakiraan",
   "Convert to %1": "Ubah ke %1",
-  "Play something and it moves here": "Putar sesuatu dan ia bergerak di sini"
+  "Play something and it moves here": "Putar sesuatu dan ia bergerak di sini",
+  "Edges": "Tepi"
 }

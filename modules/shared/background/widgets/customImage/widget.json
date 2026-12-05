@@ -37,8 +37,8 @@
     {"key":"mediaFilter","label":"Media type","type":"choice","default":"all","when":{"sourceMode":"folder"},"choices":[["all","All media"],["images","Images only"],["gifs","GIF"],["videos","Videos only"]]},
     {"key":"order","label":"Order","type":"choice","default":"sequential","when":{"sourceMode":"folder"},"choices":[["sequential","Sequential"],["random","Random"]]},
     {"key":"intervalSeconds","label":"Change every","type":"range","default":30,"when":{"sourceMode":"folder"},"min":3,"max":3600,"step":1,"unit":" s"},
-    {"key":"shape","label":"Shape","type":"choice","default":"Cookie4Sided","choicesFrom":"shapes","keywords":["shape","mask","cookie","circle","forma"]},
-    {"key":"fitMode","label":"Fit","type":"choice","default":"cover","choices":[["cover","Crop to fill"],["contain","Show full media"]]},
-    {"key":"transitionDuration","label":"Transition","type":"range","default":450,"min":0,"max":2000,"step":50,"unit":" ms","zeroLabel":"Off"}
+    {"key":"shape","page":"look","label":"Shape","type":"choice","default":"Cookie4Sided","choicesFrom":"shapes","keywords":["shape","mask","cookie","circle","forma"]},
+    {"key":"fitMode","page":"look","label":"Fit","type":"choice","default":"cover","choices":[["cover","Crop to fill"],["contain","Show full media"]]},
+    {"key":"transitionDuration","page":"look","label":"Transition","type":"range","default":450,"min":0,"max":2000,"step":50,"unit":" ms","zeroLabel":"Off"}
   ]
 }
