@@ -3027,7 +3027,6 @@
   "%1 min ago": "%1 dk önce",
   "Fold": "Daralt",
   "yesterday": "dün",
-  "Middle": "Orta",
   "%1, on the desktop": "%1, masaüstünde",
   "No widget is called “%1”": "“%1” adında bir widget yok",
   "Decor": "Dekor",
@@ -3696,7 +3695,6 @@
   "Off shows the first frame, which costs nothing while the screen is locked.": "Kapalı, ekran kilitliyken hiçbir maliyeti olmayan ilk kareyi gösterir.",
   "The colour of the time's separator and the day number on the resting Island.": "Dinlenen Ada'daki saat ayırıcısının ve gün sayısının rengi.",
   "The highlighted wallpaper shows behind the gallery; closing without applying restores yours.": "Vurgulanan duvar kağıdı galerinin arkasında görünür; uygulamadan kapatmak sizinkini geri getirir.",
-  "What rests at the start of the full-width Island, in the order you switch it on. The Island itself is the live part: the time, or whatever is happening.": "Tam genişlikteki Ada'nın başında duran, açtığınız sırayla. Ada'nın kendisi canlı kısımdır: saat ya da o an olan şey.",
   "What sits behind the time when the Island shows your desktop.": "Ada masaüstünüzü gösterdiğinde saatin arkasında duran.",
   "What sits under the time, in the order you switch them on. You can also arrange them on the Island itself: open its desktop page and tap the pencil.": "Saatin altında duran, açtığınız sırayla. Onları Ada'nın üzerinde de düzenleyebilirsiniz: masaüstü sayfasını açıp kaleme dokunun.",
   "Quiet keeps volume, brightness and mic and drops songs and keyboard; Hidden shows nothing.": "Sessiz, ses, parlaklık ve mikrofonu tutar, şarkıları ve klavyeyi bırakır; Gizli hiçbir şey göstermez.",
@@ -4208,5 +4206,7 @@
   "Waiting for the forecast": "Tahmin bekleniyor",
   "Convert to %1": "%1 biçimine dönüştür",
   "Play something and it moves here": "Bir şey çal, burada hareket etsin",
-  "Edges": "Kenarlar"
+  "Edges": "Kenarlar",
+  "Information": "Bilgi",
+  "Showcase": "Vitrin"
 }

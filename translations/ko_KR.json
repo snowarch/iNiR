@@ -3027,7 +3027,6 @@
   "%1 min ago": "%1분 전",
   "Fold": "접기",
   "yesterday": "어제",
-  "Middle": "가운데",
   "%1, on the desktop": "%1, 데스크톱에 있음",
   "No widget is called “%1”": "“%1”(이)라는 위젯이 없습니다",
   "Decor": "장식",
@@ -3696,7 +3695,6 @@
   "Off shows the first frame, which costs nothing while the screen is locked.": "끄면 첫 프레임을 보여 주며, 화면이 잠긴 동안에는 비용이 들지 않습니다.",
   "The colour of the time's separator and the day number on the resting Island.": "쉬는 아일랜드의 시간 구분자와 날짜 숫자 색.",
   "The highlighted wallpaper shows behind the gallery; closing without applying restores yours.": "강조한 배경화면이 갤러리 뒤에 나타나며, 적용하지 않고 닫으면 원래대로 돌아갑니다.",
-  "What rests at the start of the full-width Island, in the order you switch it on. The Island itself is the live part: the time, or whatever is happening.": "전체 폭 아일랜드의 시작 부분에 놓이는 것, 켠 순서대로. 아일랜드 자체가 살아 있는 부분입니다: 시간, 또는 지금 일어나는 일.",
   "What sits behind the time when the Island shows your desktop.": "아일랜드가 데스크톱을 보여 줄 때 시간 뒤에 놓이는 것.",
   "What sits under the time, in the order you switch them on. You can also arrange them on the Island itself: open its desktop page and tap the pencil.": "시간 아래 놓이는 것, 켠 순서대로. 아일랜드에서 직접 배치할 수도 있습니다: 데스크톱 페이지를 열고 연필을 탭하세요.",
   "Quiet keeps volume, brightness and mic and drops songs and keyboard; Hidden shows nothing.": "조용히는 볼륨, 밝기, 마이크를 남기고 노래와 키보드는 뺍니다. 숨김은 아무것도 보여 주지 않습니다.",
@@ -4208,5 +4206,7 @@
   "Waiting for the forecast": "예보를 기다리는 중",
   "Convert to %1": "%1(으)로 변환",
   "Play something and it moves here": "무언가 재생하면 여기서 움직여요",
-  "Edges": "가장자리"
+  "Edges": "가장자리",
+  "Information": "정보",
+  "Showcase": "쇼케이스"
 }

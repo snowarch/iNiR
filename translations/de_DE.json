@@ -1152,7 +1152,7 @@
   "Transition direction": "Übergangsrichtung",
   "Transition style": "Übergangsstil",
   "Transparency": "Transparenz",
-  "Tray": "Tablett",
+  "Tray": "Infobereich",
   "Try a different search term": "Versuche es mit einem anderen Suchbegriff",
   "Try it now": "Probiere es jetzt aus",
   "Turn off": "Ausschalten",
@@ -3027,7 +3027,6 @@
   "%1 min ago": "vor %1 Min.",
   "Fold": "Einklappen",
   "yesterday": "gestern",
-  "Middle": "Mitte",
   "%1, on the desktop": "%1, auf dem Schreibtisch",
   "No widget is called “%1”": "Kein Widget heißt „%1“",
   "Decor": "Deko",
@@ -3696,7 +3695,6 @@
   "Off shows the first frame, which costs nothing while the screen is locked.": "Aus zeigt das erste Bild, das nichts kostet, solange der Bildschirm gesperrt ist.",
   "The colour of the time's separator and the day number on the resting Island.": "Die Farbe des Zeittrenners und der Tageszahl auf der ruhenden Insel.",
   "The highlighted wallpaper shows behind the gallery; closing without applying restores yours.": "Das hervorgehobene Hintergrundbild erscheint hinter der Galerie; Schließen ohne Anwenden stellt deines wieder her.",
-  "What rests at the start of the full-width Island, in the order you switch it on. The Island itself is the live part: the time, or whatever is happening.": "Was am Anfang der Insel über die volle Breite ruht, in der Reihenfolge, in der du es einschaltest. Die Insel selbst ist der lebendige Teil: die Uhrzeit oder was gerade passiert.",
   "What sits behind the time when the Island shows your desktop.": "Was hinter der Uhrzeit liegt, wenn die Insel deinen Desktop zeigt.",
   "What sits under the time, in the order you switch them on. You can also arrange them on the Island itself: open its desktop page and tap the pencil.": "Was unter der Uhrzeit liegt, in der Reihenfolge, in der du es einschaltest. Du kannst es auch auf der Insel selbst anordnen: Öffne ihre Desktop-Seite und tippe auf den Stift.",
   "Quiet keeps volume, brightness and mic and drops songs and keyboard; Hidden shows nothing.": "Leise behält Lautstärke, Helligkeit und Mikrofon und lässt Songs und Tastatur weg; Verborgen zeigt nichts.",
@@ -4208,5 +4206,7 @@
   "Waiting for the forecast": "Warte auf die Vorhersage",
   "Convert to %1": "In %1 umwandeln",
   "Play something and it moves here": "Spiel etwas ab, und es bewegt sich hier",
-  "Edges": "Ränder"
+  "Edges": "Ränder",
+  "Information": "Informationen",
+  "Showcase": "Schaufenster"
 }

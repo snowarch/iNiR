@@ -250,7 +250,7 @@
   "Content region": "منطقة المحتوى",
   "Continue": "متابعة",
   "Contrast": "التباين",
-  "Controls": "الضوابط",
+  "Controls": "عناصر التحكم",
   "Cookie": "Cookie",
   "Cool": "بارد",
   "Copied": "منقول",
@@ -1152,7 +1152,7 @@
   "Transition direction": "اتجاه التحول",
   "Transition style": "أسلوب الانتقال",
   "Transparency": "الشفافية",
-  "Tray": "صينية",
+  "Tray": "علبة النظام",
   "Try a different search term": "حاول استخدام مصطلح بحث مختلف",
   "Try it now": "جربه الآن",
   "Turn off": "إيقاف",
@@ -3027,7 +3027,6 @@
   "%1 min ago": "منذ %1 د",
   "Fold": "طي",
   "yesterday": "أمس",
-  "Middle": "في الوسط",
   "%1, on the desktop": "%1، على سطح المكتب",
   "No widget is called “%1”": "لا توجد أداة باسم “%1”",
   "Decor": "زينة",
@@ -3696,7 +3695,6 @@
   "Off shows the first frame, which costs nothing while the screen is locked.": "الإيقاف يعرض الإطار الأول، الذي لا يكلّف شيئًا أثناء قفل الشاشة.",
   "The colour of the time's separator and the day number on the resting Island.": "لون فاصل الوقت ورقم اليوم على الجزيرة الساكنة.",
   "The highlighted wallpaper shows behind the gallery; closing without applying restores yours.": "تظهر الخلفية المبرزة خلف المعرض؛ والإغلاق دون تطبيق يعيد خلفيتك.",
-  "What rests at the start of the full-width Island, in the order you switch it on. The Island itself is the live part: the time, or whatever is happening.": "ما يستقر في بداية الجزيرة بعرض كامل، بترتيب تفعيلك له. الجزيرة نفسها هي الجزء الحي: الوقت، أو ما يحدث.",
   "What sits behind the time when the Island shows your desktop.": "ما يقع خلف الوقت حين تعرض الجزيرة سطح مكتبك.",
   "What sits under the time, in the order you switch them on. You can also arrange them on the Island itself: open its desktop page and tap the pencil.": "ما يقع تحت الوقت، بترتيب تفعيلك له. يمكنك ترتيبها على الجزيرة نفسها أيضًا: افتح صفحة سطح المكتب وانقر على القلم.",
   "Quiet keeps volume, brightness and mic and drops songs and keyboard; Hidden shows nothing.": "الهادئ يبقي الصوت والسطوع والميكروفون ويُسقط الأغاني ولوحة المفاتيح؛ والمخفي لا يُظهر شيئًا.",
@@ -4208,5 +4206,7 @@
   "Waiting for the forecast": "بانتظار التوقعات",
   "Convert to %1": "تحويل إلى %1",
   "Play something and it moves here": "شغّل شيئًا وسيتحرك هنا",
-  "Edges": "الحواف"
+  "Edges": "الحواف",
+  "Information": "معلومات",
+  "Showcase": "واجهة عرض"
 }

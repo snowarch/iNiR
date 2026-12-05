@@ -1152,7 +1152,7 @@
   "Transition direction": "כיוון מעבר",
   "Transition style": "סגנון מעבר",
   "Transparency": "שקיפות",
-  "Tray": "אפליקציות רקע",
+  "Tray": "מגש המערכת",
   "Try a different search term": "נסה מונח חיפוש אחר",
   "Try it now": "נסה את זה עכשיו",
   "Turn off": "כבה",
@@ -3027,7 +3027,6 @@
   "%1 min ago": "לפני %1 דק׳",
   "Fold": "קיפול",
   "yesterday": "אתמול",
-  "Middle": "באמצע",
   "%1, on the desktop": "%1, על שולחן העבודה",
   "No widget is called “%1”": "אין וידג'ט בשם “%1”",
   "Decor": "עיצוב",
@@ -3696,7 +3695,6 @@
   "Off shows the first frame, which costs nothing while the screen is locked.": "כבוי מציג את הפריים הראשון, שלא עולה דבר בזמן שהמסך נעול.",
   "The colour of the time's separator and the day number on the resting Island.": "הצבע של מפריד השעה ושל מספר היום באיילנד במנוחה.",
   "The highlighted wallpaper shows behind the gallery; closing without applying restores yours.": "הטפט המסומן מופיע מאחורי הגלריה; סגירה בלי החלה מחזירה את שלך.",
-  "What rests at the start of the full-width Island, in the order you switch it on. The Island itself is the live part: the time, or whatever is happening.": "מה שנח בתחילת האיילנד ברוחב מלא, בסדר שבו אתה מפעיל. האיילנד עצמו הוא החלק החי: השעה, או מה שקורה.",
   "What sits behind the time when the Island shows your desktop.": "מה שנמצא מאחורי השעה כשהאיילנד מציג את שולחן העבודה.",
   "What sits under the time, in the order you switch them on. You can also arrange them on the Island itself: open its desktop page and tap the pencil.": "מה שנמצא מתחת לשעה, בסדר שבו אתה מפעיל. אפשר גם לסדר אותם על האיילנד עצמו: פתח את עמוד שולחן העבודה שלו והקש על העיפרון.",
   "Quiet keeps volume, brightness and mic and drops songs and keyboard; Hidden shows nothing.": "שקט שומר על עוצמה, בהירות ומיקרופון ומוותר על שירים ומקלדת; מוסתר לא מציג דבר.",
@@ -4208,5 +4206,7 @@
   "Waiting for the forecast": "ממתין לתחזית",
   "Convert to %1": "המרה ל־%1",
   "Play something and it moves here": "נגנו משהו והוא ינוע כאן",
-  "Edges": "שוליים"
+  "Edges": "שוליים",
+  "Information": "מידע",
+  "Showcase": "תצוגה"
 }

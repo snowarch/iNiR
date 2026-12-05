@@ -3027,7 +3027,6 @@
   "%1 min ago": "Minutsit %1 matuma siorna",
   "Fold": "Perlungaq",
   "yesterday": "ippassaq",
-  "Middle": "Qeqqani",
   "%1, on the desktop": "%1, desktop-imi",
   "No widget is called “%1”": "Widget “%1”-mik taaguutilik peqanngilaq",
   "Decor": "Pinnersaatit",
@@ -3696,7 +3695,6 @@
   "Off shows the first frame, which costs nothing while the screen is locked.": "Qamitaagaangat assi siulleq takutittarpaa, lock screen matoqqatillugu akeqanngitsoq.",
   "The colour of the time's separator and the day number on the resting Island.": "Island qasuersaartumi nalunaaquttap avissaartitsissutaata ullullu kisitsisaata qalipaataa.",
   "The highlighted wallpaper shows behind the gallery; closing without applying restores yours.": "Tunuliaqut qaammarsakkat gallery-p tunuani takutinneqartarpoq; atuinngikkallarlutit matugaanni nammineq pigisat uterteqqittarpoq.",
-  "What rests at the start of the full-width Island, in the order you switch it on. The Island itself is the live part: the time, or whatever is happening.": "Island-ip silissusia tamaat aallarneraniittoq, ikitsiffigisatit aaqqissuussinerat malillugu. Island nammineq uumasuuvoq: piffissaq imaluunniit suna pisoq.",
   "What sits behind the time when the Island shows your desktop.": "Island-ip desktop-it takutikkaangagu piffissap tunuaniittoq.",
   "What sits under the time, in the order you switch them on. You can also arrange them on the Island itself: open its desktop page and tap the pencil.": "Piffissap ataaniittut, ikitsiffigisatit aaqqissuussinerat malillugu. Island-imi nammineq aamma inissiisinnaavatit: desktop-ip quppernera ammaruk aqerlussamillu tooruk.",
   "Quiet keeps volume, brightness and mic and drops songs and keyboard; Hidden shows nothing.": "Quiet-ip nipi, qaamassuseq mikrofonilu pigiinnartarpai nipilersortallu keyboard-illu peerlugit; Hidden takutitsineq ajorpoq.",
@@ -4208,5 +4206,7 @@
   "Waiting for the forecast": "Silasiorneq utaqqineqarpoq",
   "Convert to %1": "%1-mut allanngortiguk",
   "Play something and it moves here": "Nipilersorneq aallarteruk, maani aalaassaaq",
-  "Edges": "Killeqarfiit"
+  "Edges": "Killeqarfiit",
+  "Information": "Paasissutissat",
+  "Showcase": "Takutigucase"
 }

@@ -1152,7 +1152,7 @@
   "Transition direction": "Напрямок переходу",
   "Transition style": "Перехідний стиль",
   "Transparency": "Прозорість",
-  "Tray": "Піднос",
+  "Tray": "Трей",
   "Try a different search term": "Спробуйте інший термін пошуку",
   "Try it now": "Спробуйте зараз",
   "Turn off": "Вимкнути",
@@ -3027,7 +3027,6 @@
   "%1 min ago": "%1 хв тому",
   "Fold": "Згорнути",
   "yesterday": "вчора",
-  "Middle": "Посередині",
   "%1, on the desktop": "%1, на робочому столі",
   "No widget is called “%1”": "Немає віджета з назвою «%1»",
   "Decor": "Декор",
@@ -3696,7 +3695,6 @@
   "Off shows the first frame, which costs nothing while the screen is locked.": "Вимкнено показує перший кадр, який нічого не коштує, поки екран заблоковано.",
   "The colour of the time's separator and the day number on the resting Island.": "Колір роздільника часу й числа дня на Острові в спокої.",
   "The highlighted wallpaper shows behind the gallery; closing without applying restores yours.": "Виділені шпалери показуються за галереєю; закриття без застосування поверне ваші.",
-  "What rests at the start of the full-width Island, in the order you switch it on. The Island itself is the live part: the time, or whatever is happening.": "Що лежить на початку Острова на всю ширину, у порядку ввімкнення. Сам Острів — жива частина: час або те, що відбувається.",
   "What sits behind the time when the Island shows your desktop.": "Що лежить за часом, коли Острів показує робочий стіл.",
   "What sits under the time, in the order you switch them on. You can also arrange them on the Island itself: open its desktop page and tap the pencil.": "Що лежить під часом, у порядку ввімкнення. Їх можна розставити й на самому Острові: відкрийте його сторінку «Робочий стіл» і торкніться олівця.",
   "Quiet keeps volume, brightness and mic and drops songs and keyboard; Hidden shows nothing.": "«Тихо» лишає гучність, яскравість і мікрофон та прибирає пісні й клавіатуру; «Приховано» не показує нічого.",
@@ -4208,5 +4206,7 @@
   "Waiting for the forecast": "Очікування прогнозу",
   "Convert to %1": "Перетворити на %1",
   "Play something and it moves here": "Увімкніть щось, і тут усе оживе",
-  "Edges": "Краї"
+  "Edges": "Краї",
+  "Information": "Інформація",
+  "Showcase": "Вітрина"
 }

@@ -3027,7 +3027,6 @@
   "%1 min ago": "%1 मि. पहले",
   "Fold": "समेटें",
   "yesterday": "कल",
-  "Middle": "बीच में",
   "%1, on the desktop": "%1, डेस्कटॉप पर",
   "No widget is called “%1”": "“%1” नाम का कोई विजेट नहीं है",
   "Decor": "सजावट",
@@ -3696,7 +3695,6 @@
   "Off shows the first frame, which costs nothing while the screen is locked.": "बंद होने पर पहला फ़्रेम दिखता है, जिसकी स्क्रीन लॉक रहते कोई लागत नहीं।",
   "The colour of the time's separator and the day number on the resting Island.": "आराम में द्वीप पर समय विभाजक और दिन की संख्या का रंग।",
   "The highlighted wallpaper shows behind the gallery; closing without applying restores yours.": "चुना हुआ वॉलपेपर गैलरी के पीछे दिखता है; बिना लागू किए बंद करने पर आपका लौट आता है।",
-  "What rests at the start of the full-width Island, in the order you switch it on. The Island itself is the live part: the time, or whatever is happening.": "पूरी चौड़ाई वाले द्वीप की शुरुआत में क्या रहता है, उसी क्रम में जिसमें आप चालू करते हैं। द्वीप ख़ुद जीवंत हिस्सा है: समय, या जो हो रहा है।",
   "What sits behind the time when the Island shows your desktop.": "जब द्वीप आपका डेस्कटॉप दिखाता है तो समय के पीछे क्या रहता है।",
   "What sits under the time, in the order you switch them on. You can also arrange them on the Island itself: open its desktop page and tap the pencil.": "समय के नीचे क्या रहता है, उसी क्रम में जिसमें आप चालू करते हैं। आप उन्हें द्वीप पर भी व्यवस्थित कर सकते हैं: उसका डेस्कटॉप पेज खोलें और पेंसिल पर टैप करें।",
   "Quiet keeps volume, brightness and mic and drops songs and keyboard; Hidden shows nothing.": "शांत आवाज़, चमक और माइक रखता है और गाने व कीबोर्ड छोड़ देता है; छिपा कुछ नहीं दिखाता।",
@@ -4208,5 +4206,7 @@
   "Waiting for the forecast": "पूर्वानुमान की प्रतीक्षा",
   "Convert to %1": "%1 में बदलें",
   "Play something and it moves here": "कुछ चलाएँ, वह यहाँ थिरकेगा",
-  "Edges": "किनारे"
+  "Edges": "किनारे",
+  "Information": "जानकारी",
+  "Showcase": "प्रदर्शन"
 }

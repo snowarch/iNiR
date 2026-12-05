@@ -3027,7 +3027,6 @@
   "%1 min ago": "%1 分钟前",
   "Fold": "收起",
   "yesterday": "昨天",
-  "Middle": "居中",
   "%1, on the desktop": "%1，已在桌面上",
   "No widget is called “%1”": "没有名为“%1”的小组件",
   "Decor": "装饰",
@@ -3696,7 +3695,6 @@
   "Off shows the first frame, which costs nothing while the screen is locked.": "关闭后显示第一帧，锁屏期间没有任何开销。",
   "The colour of the time's separator and the day number on the resting Island.": "静止岛屿上时间分隔符和日期数字的颜色。",
   "The highlighted wallpaper shows behind the gallery; closing without applying restores yours.": "高亮的壁纸显示在图库后面；不应用就关闭会恢复你的壁纸。",
-  "What rests at the start of the full-width Island, in the order you switch it on. The Island itself is the live part: the time, or whatever is happening.": "全宽岛屿开头放置的内容，按你开启的顺序排列。岛屿本身是动态部分：时间，或正在发生的事。",
   "What sits behind the time when the Island shows your desktop.": "岛屿显示桌面时时间背后的内容。",
   "What sits under the time, in the order you switch them on. You can also arrange them on the Island itself: open its desktop page and tap the pencil.": "时间下方的内容，按你开启的顺序排列。也可以在岛屿上直接排列：打开它的桌面页面并点按铅笔。",
   "Quiet keeps volume, brightness and mic and drops songs and keyboard; Hidden shows nothing.": "“安静”保留音量、亮度和麦克风，去掉歌曲和键盘；“隐藏”什么都不显示。",
@@ -4208,5 +4206,7 @@
   "Waiting for the forecast": "正在等待天气预报",
   "Convert to %1": "转换为 %1",
   "Play something and it moves here": "播放点什么，它就会在这里律动",
-  "Edges": "边缘"
+  "Edges": "边缘",
+  "Information": "信息",
+  "Showcase": "展示"
 }

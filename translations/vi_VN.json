@@ -3027,7 +3027,6 @@
   "%1 min ago": "%1 phút trước",
   "Fold": "Thu gọn",
   "yesterday": "hôm qua",
-  "Middle": "Giữa",
   "%1, on the desktop": "%1, trên màn hình nền",
   "No widget is called “%1”": "Không có tiện ích nào tên “%1”",
   "Decor": "Trang trí",
@@ -3696,7 +3695,6 @@
   "Off shows the first frame, which costs nothing while the screen is locked.": "Tắt sẽ hiện khung hình đầu tiên, không tốn gì khi màn hình đang khóa.",
   "The colour of the time's separator and the day number on the resting Island.": "Màu dấu ngăn giờ và số ngày trên Đảo đang nghỉ.",
   "The highlighted wallpaper shows behind the gallery; closing without applying restores yours.": "Hình nền được tô sáng hiện sau thư viện; đóng mà không áp dụng sẽ khôi phục hình nền của bạn.",
-  "What rests at the start of the full-width Island, in the order you switch it on. The Island itself is the live part: the time, or whatever is happening.": "Thứ nằm ở đầu Đảo toàn chiều rộng, theo thứ tự bạn bật. Chính Đảo là phần sống động: giờ, hoặc điều đang diễn ra.",
   "What sits behind the time when the Island shows your desktop.": "Thứ nằm sau giờ khi Đảo hiện màn hình nền.",
   "What sits under the time, in the order you switch them on. You can also arrange them on the Island itself: open its desktop page and tap the pencil.": "Thứ nằm dưới giờ, theo thứ tự bạn bật. Bạn cũng có thể sắp xếp ngay trên Đảo: mở trang màn hình nền của nó và chạm bút chì.",
   "Quiet keeps volume, brightness and mic and drops songs and keyboard; Hidden shows nothing.": "Yên lặng giữ âm lượng, độ sáng và micro, bỏ bài hát và bàn phím; Ẩn không hiện gì.",
@@ -4208,5 +4206,7 @@
   "Waiting for the forecast": "Đang chờ dự báo",
   "Convert to %1": "Chuyển sang %1",
   "Play something and it moves here": "Phát gì đó và nó sẽ chuyển động ở đây",
-  "Edges": "Cạnh"
+  "Edges": "Cạnh",
+  "Information": "Thông tin",
+  "Showcase": "Trưng bày"
 }

@@ -3027,7 +3027,6 @@
   "%1 min ago": "%1 min ago",
   "Fold": "Fold",
   "yesterday": "yesterday",
-  "Middle": "Middle",
   "%1, on the desktop": "%1, on the desktop",
   "No widget is called “%1”": "No widget is called “%1”",
   "Decor": "Decor",
@@ -3696,7 +3695,6 @@
   "Off shows the first frame, which costs nothing while the screen is locked.": "Off shows the first frame, which costs nothing while the screen is locked.",
   "The colour of the time's separator and the day number on the resting Island.": "The colour of the time's separator and the day number on the resting Island.",
   "The highlighted wallpaper shows behind the gallery; closing without applying restores yours.": "The highlighted wallpaper shows behind the gallery; closing without applying restores yours.",
-  "What rests at the start of the full-width Island, in the order you switch it on. The Island itself is the live part: the time, or whatever is happening.": "What rests at the start of the full-width Island, in the order you switch it on. The Island itself is the live part: the time, or whatever is happening.",
   "What sits behind the time when the Island shows your desktop.": "What sits behind the time when the Island shows your desktop.",
   "What sits under the time, in the order you switch them on. You can also arrange them on the Island itself: open its desktop page and tap the pencil.": "What sits under the time, in the order you switch them on. You can also arrange them on the Island itself: open its desktop page and tap the pencil.",
   "Quiet keeps volume, brightness and mic and drops songs and keyboard; Hidden shows nothing.": "Quiet keeps volume, brightness and mic and drops songs and keyboard; Hidden shows nothing.",
@@ -4208,5 +4206,7 @@
   "Waiting for the forecast": "Waiting for the forecast",
   "Convert to %1": "Convert to %1",
   "Play something and it moves here": "Play something and it moves here",
-  "Edges": "Edges"
+  "Edges": "Edges",
+  "Information": "Information",
+  "Showcase": "Showcase"
 }

@@ -3027,7 +3027,6 @@
   "%1 min ago": "%1 mnt lalu",
   "Fold": "Lipat",
   "yesterday": "kemarin",
-  "Middle": "Tengah",
   "%1, on the desktop": "%1, di desktop",
   "No widget is called “%1”": "Tidak ada widget bernama “%1”",
   "Decor": "Dekorasi",
@@ -3696,7 +3695,6 @@
   "Off shows the first frame, which costs nothing while the screen is locked.": "Mati menampilkan bingkai pertama, yang tidak memakan apa pun saat layar terkunci.",
   "The colour of the time's separator and the day number on the resting Island.": "Warna pemisah waktu dan angka hari di Pulau yang diam.",
   "The highlighted wallpaper shows behind the gallery; closing without applying restores yours.": "Wallpaper yang disorot tampil di belakang galeri; menutup tanpa menerapkan mengembalikan milik Anda.",
-  "What rests at the start of the full-width Island, in the order you switch it on. The Island itself is the live part: the time, or whatever is happening.": "Yang diam di awal Pulau selebar layar, dalam urutan Anda menyalakannya. Pulau itu sendiri adalah bagian yang hidup: waktu, atau apa pun yang sedang terjadi.",
   "What sits behind the time when the Island shows your desktop.": "Yang ada di belakang waktu saat Pulau menampilkan desktop Anda.",
   "What sits under the time, in the order you switch them on. You can also arrange them on the Island itself: open its desktop page and tap the pencil.": "Yang ada di bawah waktu, dalam urutan Anda menyalakannya. Anda juga bisa menatanya di Pulau: buka halaman desktopnya dan ketuk pensil.",
   "Quiet keeps volume, brightness and mic and drops songs and keyboard; Hidden shows nothing.": "Tenang mempertahankan volume, kecerahan, dan mikrofon, lalu melewatkan lagu dan keyboard; Tersembunyi tidak menampilkan apa pun.",
@@ -4208,5 +4206,7 @@
   "Waiting for the forecast": "Menunggu prakiraan",
   "Convert to %1": "Ubah ke %1",
   "Play something and it moves here": "Putar sesuatu dan ia bergerak di sini",
-  "Edges": "Tepi"
+  "Edges": "Tepi",
+  "Information": "Informasi",
+  "Showcase": "Showcase"
 }

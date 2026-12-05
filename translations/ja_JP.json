@@ -3027,7 +3027,6 @@
   "%1 min ago": "%1分前",
   "Fold": "たたむ",
   "yesterday": "昨日",
-  "Middle": "中央",
   "%1, on the desktop": "%1、デスクトップ上",
   "No widget is called “%1”": "“%1”という名前のウィジェットはありません",
   "Decor": "デコ",
@@ -3696,7 +3695,6 @@
   "Off shows the first frame, which costs nothing while the screen is locked.": "オフでは最初のフレームを表示し、ロック中は負荷がかかりません。",
   "The colour of the time's separator and the day number on the resting Island.": "静止中のアイランドの時刻区切りと日付の数字の色。",
   "The highlighted wallpaper shows behind the gallery; closing without applying restores yours.": "ハイライトした壁紙がギャラリーの背後に表示されます。適用せずに閉じると元に戻ります。",
-  "What rests at the start of the full-width Island, in the order you switch it on. The Island itself is the live part: the time, or whatever is happening.": "全幅アイランドの先頭に置くもの。オンにした順です。アイランド自体が生きた部分：時刻、または今起きていること。",
   "What sits behind the time when the Island shows your desktop.": "アイランドがデスクトップを表示するとき時刻の背後に置くもの。",
   "What sits under the time, in the order you switch them on. You can also arrange them on the Island itself: open its desktop page and tap the pencil.": "時刻の下に置くもの。オンにした順です。アイランド上で直接配置することもできます：デスクトップページを開いて鉛筆をタップします。",
   "Quiet keeps volume, brightness and mic and drops songs and keyboard; Hidden shows nothing.": "「控えめ」は音量、明るさ、マイクを残し、曲とキーボードを省きます。「非表示」は何も表示しません。",
@@ -4208,5 +4206,7 @@
   "Waiting for the forecast": "予報を待っています",
   "Convert to %1": "%1 に変換",
   "Play something and it moves here": "何か再生するとここで動きます",
-  "Edges": "縁"
+  "Edges": "縁",
+  "Information": "情報",
+  "Showcase": "ショーケース"
 }

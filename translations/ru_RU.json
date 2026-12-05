@@ -3027,7 +3027,6 @@
   "%1 min ago": "%1 мин назад",
   "Fold": "Свернуть",
   "yesterday": "вчера",
-  "Middle": "Посередине",
   "%1, on the desktop": "%1, на рабочем столе",
   "No widget is called “%1”": "Нет виджета с названием «%1»",
   "Decor": "Декор",
@@ -3696,7 +3695,6 @@
   "Off shows the first frame, which costs nothing while the screen is locked.": "Выключено показывает первый кадр, который ничего не стоит, пока экран заблокирован.",
   "The colour of the time's separator and the day number on the resting Island.": "Цвет разделителя времени и числа дня на Острове в покое.",
   "The highlighted wallpaper shows behind the gallery; closing without applying restores yours.": "Выделенные обои показываются за галереей; закрытие без применения вернёт ваши.",
-  "What rests at the start of the full-width Island, in the order you switch it on. The Island itself is the live part: the time, or whatever is happening.": "Что находится в начале Острова во всю ширину, в порядке включения. Сам Остров — живая часть: время или то, что происходит.",
   "What sits behind the time when the Island shows your desktop.": "Что находится за временем, когда Остров показывает рабочий стол.",
   "What sits under the time, in the order you switch them on. You can also arrange them on the Island itself: open its desktop page and tap the pencil.": "Что находится под временем, в порядке включения. Их можно расставить и на самом Острове: откройте его страницу «Рабочий стол» и нажмите карандаш.",
   "Quiet keeps volume, brightness and mic and drops songs and keyboard; Hidden shows nothing.": "«Тихо» оставляет громкость, яркость и микрофон и убирает песни и клавиатуру; «Скрыто» не показывает ничего.",
@@ -4208,5 +4206,7 @@
   "Waiting for the forecast": "Ожидание прогноза",
   "Convert to %1": "Преобразовать в %1",
   "Play something and it moves here": "Включите что-нибудь, и здесь всё оживёт",
-  "Edges": "Края"
+  "Edges": "Края",
+  "Information": "Информация",
+  "Showcase": "Витрина"
 }

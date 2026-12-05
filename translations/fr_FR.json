@@ -3027,7 +3027,6 @@
   "%1 min ago": "il y a %1 min",
   "Fold": "Replier",
   "yesterday": "hier",
-  "Middle": "Milieu",
   "%1, on the desktop": "%1, sur le bureau",
   "No widget is called “%1”": "Aucun widget ne s'appelle « %1 »",
   "Decor": "Déco",
@@ -3696,7 +3695,6 @@
   "Off shows the first frame, which costs nothing while the screen is locked.": "Désactivé affiche la première image, qui ne coûte rien pendant que l'écran est verrouillé.",
   "The colour of the time's separator and the day number on the resting Island.": "La couleur du séparateur de l'heure et du numéro du jour sur l'Îlot au repos.",
   "The highlighted wallpaper shows behind the gallery; closing without applying restores yours.": "Le fond d'écran en surbrillance apparaît derrière la galerie ; fermer sans appliquer rétablit le vôtre.",
-  "What rests at the start of the full-width Island, in the order you switch it on. The Island itself is the live part: the time, or whatever is happening.": "Ce qui repose au début de l'Îlot pleine largeur, dans l'ordre où vous l'activez. L'Îlot lui-même est la partie vivante : l'heure, ou ce qui se passe.",
   "What sits behind the time when the Island shows your desktop.": "Ce qui se trouve derrière l'heure quand l'Îlot montre votre bureau.",
   "What sits under the time, in the order you switch them on. You can also arrange them on the Island itself: open its desktop page and tap the pencil.": "Ce qui se trouve sous l'heure, dans l'ordre où vous l'activez. Vous pouvez aussi le disposer sur l'Îlot lui-même : ouvrez sa page Bureau et touchez le crayon.",
   "Quiet keeps volume, brightness and mic and drops songs and keyboard; Hidden shows nothing.": "Discret garde le volume, la luminosité et le micro et laisse tomber chansons et clavier ; Masqué n'affiche rien.",
@@ -4208,5 +4206,7 @@
   "Waiting for the forecast": "En attente des prévisions",
   "Convert to %1": "Convertir en %1",
   "Play something and it moves here": "Lancez quelque chose et ça bouge ici",
-  "Edges": "Bords"
+  "Edges": "Bords",
+  "Information": "Informations",
+  "Showcase": "Vitrine"
 }

@@ -3027,7 +3027,6 @@
   "%1 min ago": "%1 min fa",
   "Fold": "Comprimi",
   "yesterday": "ieri",
-  "Middle": "Centro",
   "%1, on the desktop": "%1, sulla scrivania",
   "No widget is called “%1”": "Nessun widget si chiama “%1”",
   "Decor": "Decorazioni",
@@ -3696,7 +3695,6 @@
   "Off shows the first frame, which costs nothing while the screen is locked.": "Disattivato mostra il primo fotogramma, che non costa nulla mentre lo schermo è bloccato.",
   "The colour of the time's separator and the day number on the resting Island.": "Il colore del separatore dell'ora e del numero del giorno sull'Isola a riposo.",
   "The highlighted wallpaper shows behind the gallery; closing without applying restores yours.": "Lo sfondo evidenziato appare dietro la galleria; chiudere senza applicare ripristina il tuo.",
-  "What rests at the start of the full-width Island, in the order you switch it on. The Island itself is the live part: the time, or whatever is happening.": "Cosa riposa all'inizio dell'Isola a tutta larghezza, nell'ordine in cui lo attivi. L'Isola stessa è la parte viva: l'ora, o ciò che sta accadendo.",
   "What sits behind the time when the Island shows your desktop.": "Cosa sta dietro l'ora quando l'Isola mostra il desktop.",
   "What sits under the time, in the order you switch them on. You can also arrange them on the Island itself: open its desktop page and tap the pencil.": "Cosa sta sotto l'ora, nell'ordine in cui lo attivi. Puoi anche disporlo sull'Isola: apri la sua pagina Desktop e tocca la matita.",
   "Quiet keeps volume, brightness and mic and drops songs and keyboard; Hidden shows nothing.": "Discreto mantiene volume, luminosità e microfono e toglie brani e tastiera; Nascosto non mostra nulla.",
@@ -4208,5 +4206,7 @@
   "Waiting for the forecast": "In attesa delle previsioni",
   "Convert to %1": "Converti in %1",
   "Play something and it moves here": "Riproduci qualcosa e si muove qui",
-  "Edges": "Bordi"
+  "Edges": "Bordi",
+  "Information": "Informazioni",
+  "Showcase": "Vetrina"
 }
