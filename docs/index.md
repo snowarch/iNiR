@@ -1,6 +1,6 @@
 # iNiR
 
-iNiR is a desktop shell for the Niri, Umbriel and Hyprland compositors, built with Quickshell. It gives you a bar, a dock, sidebars, notifications, an overview, a lock screen, wallpapers, theming and a Settings window, all in one shell.
+iNiR is a desktop shell for the Niri and Umbriel compositors, with experimental Hyprland support, built with Quickshell. It gives you a bar, a dock, sidebars, notifications, an overview, a lock screen, wallpapers, theming and a Settings window, all in one shell.
 
 It comes in three looks, called families. Material ii is the default. Waffle is styled after Windows 11. iRiS puts one Island on a screen edge that turns into whatever you open. Press Super+Shift+W to switch between them.
 

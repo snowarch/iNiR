@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  A complete desktop shell for <a href="https://github.com/YaLTeR/niri">Niri</a>, <a href="https://github.com/noctalia-dev/umbriel">Umbriel</a> and <a href="https://hypr.land">Hyprland</a>.<br>
+  A complete desktop shell for <a href="https://github.com/YaLTeR/niri">Niri</a>, <a href="https://github.com/noctalia-dev/umbriel">Umbriel</a>, with experimental <a href="https://hypr.land">Hyprland</a> support.<br>
   Pick a family, make it yours, keep it current with one command.
 </p>
 
@@ -51,7 +51,7 @@ cd inir
 ./setup install
 ```
 
-Arch, Fedora, Debian, Ubuntu, Void, AerynOS and NixOS. The [install guide](https://inir.space/docs/install/) has what each one needs. It runs on Niri, Umbriel and Hyprland: [Compositors](https://inir.space/docs/compositors/) shows how to add each.
+Arch, Fedora, Debian, Ubuntu, Void, AerynOS and NixOS. The [install guide](https://inir.space/docs/install/) has what each one needs. It runs on Niri and Umbriel; Hyprland support is experimental. [Compositors](https://inir.space/docs/compositors/) shows how to add each.
 
 ## Update
 

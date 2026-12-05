@@ -35,7 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### Installation and compositors
 
-- Added experimental Hyprland support for 0.55 or newer with Lua configuration. Includes compositor settings in Material, iRiS and Waffle. Tested in a 0.57 nest; first login without an existing Hyprland configuration is not yet verified ([setup and limitations](https://inir.space/docs/compositors/#hyprland)).
+- Added experimental Hyprland support for 0.55 or newer with Lua configuration. Includes compositor settings in Material, iRiS and Waffle. Tested in a 0.57 nest; first login without an existing Hyprland configuration is not yet verified on real hardware ([#344](https://github.com/snowarch/iNiR/issues/344), [setup and limitations](https://inir.space/docs/compositors/#hyprland)).
 - Added AerynOS installation and updates through `moss`. Setup builds dependencies that AerynOS does not package yet.
 - Added Umbriel and its screen-sharing portal to setup on Debian trixie and sid, Ubuntu 26.04 and 26.10, and Void. Setup builds both on Void and AerynOS.
 - Added `inir channel` to switch between stable and prerelease. The Hub catalogue follows the selected channel. `inir rollback` can undo the switch.
@@ -83,16 +83,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed shell commands interpreting text from sources such as clipboard entries and wallpaper filenames instead of passing it as data.
 - Fixed missing setup dependencies on Debian, Ubuntu, Fedora, AerynOS and Void. Setup now reports a failed iNiR Files installation instead of continuing as if it succeeded.
 - Fixed search not finding accented names when typed without accents.
-- Fixed untranslated Settings strings, shortcut labels, and day and month names. Completed the Greenlandic translation. The shortcut sheet now uses the same key names as Settings.
+- Fixed OpenCode Go models failing with HTTP 400 `MissingSessionID` in the AI chat ([#346](https://github.com/snowarch/iNiR/pull/346)).
+- Fixed untranslated Settings strings, shortcut labels, and day and month names. Completed the Greenlandic translation. The Japanese weather text now reads "Feels like" naturally ([#345](https://github.com/snowarch/iNiR/pull/345)). The shortcut sheet now uses the same key names as Settings.
 
 ### Issues / PRs
 
-- Fixed [#307](https://github.com/snowarch/iNiR/issues/307), [#333](https://github.com/snowarch/iNiR/issues/333) and [#336](https://github.com/snowarch/iNiR/issues/336).
+- Fixed [#307](https://github.com/snowarch/iNiR/issues/307), [#333](https://github.com/snowarch/iNiR/issues/333), [#336](https://github.com/snowarch/iNiR/issues/336), [inir-hub#12](https://github.com/snowarch/inir-hub/issues/12) and [inir-hub#13](https://github.com/snowarch/inir-hub/issues/13).
 - Parts: [qs-rs v0.1.14](https://github.com/snowarch/qs-rs/releases/tag/v0.1.14), [inir-accel v0.1.6](https://github.com/snowarch/inir-accel/releases/tag/v0.1.6), [inir-cli v0.2.21](https://github.com/snowarch/inir-cli/releases/tag/v0.2.21) and [inir-files v0.2.1](https://github.com/snowarch/inir-files/releases/tag/v0.2.1). Family changes require the corresponding [Hub](https://inir.space/hub) updates.
 
 ### Contributors
 
-Thanks to [@Turxx](https://github.com/Turxx), [@NVitschDEV](https://github.com/NVitschDEV), [@ReLyf47](https://github.com/ReLyf47), [@tempestian](https://github.com/tempestian), [@jturbide](https://github.com/jturbide) and [@Xar0P](https://github.com/Xar0P) for reports and fixes; to [@LATAR-web](https://github.com/LATAR-web), [@Nachtasyl](https://github.com/Nachtasyl), [@Imperiumjervi](https://github.com/Imperiumjervi), [@kaz-py](https://github.com/kaz-py), [@lukatedev](https://github.com/lukatedev), [@Neim87](https://github.com/Neim87) and [@yukazakiri](https://github.com/yukazakiri) for Hub contributions; and to Raell Tech for [feedback on Umbriel and iRiS Settings](https://www.youtube.com/watch?v=dMohbClsK8Q).
+Thanks to [@Turxx](https://github.com/Turxx), [@NVitschDEV](https://github.com/NVitschDEV), [@ReLyf47](https://github.com/ReLyf47), [@tempestian](https://github.com/tempestian), [@jturbide](https://github.com/jturbide), [@Xar0P](https://github.com/Xar0P), [@Akemastico](https://github.com/Akemastico) and [@T4ko0522](https://github.com/T4ko0522) for reports and fixes; to [@LATAR-web](https://github.com/LATAR-web), [@Nachtasyl](https://github.com/Nachtasyl), [@Imperiumjervi](https://github.com/Imperiumjervi), [@kaz-py](https://github.com/kaz-py), [@lukatedev](https://github.com/lukatedev), [@Neim87](https://github.com/Neim87) and [@yukazakiri](https://github.com/yukazakiri) for Hub contributions; and to Raell Tech for [feedback on Umbriel and iRiS Settings](https://www.youtube.com/watch?v=dMohbClsK8Q).
 
 ## [3.1.1] - 2026-11-13
 
