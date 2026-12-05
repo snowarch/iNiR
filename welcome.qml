@@ -201,7 +201,8 @@ Scope {
         ? root.selectedStylePreset : "custom"
     readonly property string effectivePerformancePreset: root.performancePresetMatches(root.selectedPerformancePreset)
         ? root.selectedPerformancePreset : "custom"
-    readonly property var currentStylePreset: root.presetById(root.stylePresets, root.selectedStylePreset) ?? ({})
+    readonly property var currentStylePreset: root.presetById(root.stylePresets, root.selectedStylePreset)
+        ?? ({ name: "", icon: "auto_awesome" })
     readonly property var currentPerformancePreset: root.presetById(root.performancePresets, root.selectedPerformancePreset)
     readonly property string currentStylePresetDescription: root.effectiveStylePreset === "custom"
         ? Translation.tr("Your current settings mix styles. Pick a preset to bring the shell back into sync.")
