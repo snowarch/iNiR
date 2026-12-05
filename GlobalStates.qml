@@ -306,6 +306,7 @@ Singleton {
     function setWidgetEditMode(enabled: bool): void {
         if (enabled) {
             shellLayoutEditMode = false
+            settingsOverlayOpen = false
         }
         widgetEditMode = enabled
         // Leaving lets the selection go after the mode: a desk that saw the selection drop while it still stood
