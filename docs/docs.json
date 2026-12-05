@@ -297,7 +297,7 @@
 			]
 		},
 		"desktop-items": {
-			"wallpaper": "wallhaven-2eomd6.jpg",
+			"wallpaper": "wallhaven-lyrmpl.jpg",
 			"family": "iris",
 			"alt": "Shortcuts on the desktop",
 			"steps": [
@@ -349,7 +349,7 @@
 							"wall": {
 								"kind": "file",
 								"target": "$WALLPAPER",
-								"label": "Sky and clouds.jpg",
+								"label": "Sunset.jpg",
 								"customLabel": true,
 								"output": "winit",
 								"x": 1620,
