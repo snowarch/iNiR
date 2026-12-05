@@ -27,8 +27,9 @@
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="../shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · 任意の端に置けるバー、サイドバー、オーバービュー、グローバルスタイル</sub></td>
-<td width="50%" valign="top"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · Windows 11 のタスクバーとアクションセンター</sub></td>
+<td width="33%" valign="top"><img src="../shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · 任意の端に置けるバー、サイドバー、オーバービュー、グローバルスタイル</sub></td>
+<td width="33%" valign="top"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · Windows 11 のタスクバー、スタートとパネル。Fluent または Liquid のガラス</sub></td>
+<td width="33%" valign="top"><img src="../shots/readme-nihil.webp" alt="NiHiL" width="100%"><br><sub><b>NiHiL</b> · どの端にも置ける浮遊するガラスのバーと、すべてのページをまとめた1つのダッシュボード</sub></td>
 </tr>
 </table>
 
@@ -68,7 +69,7 @@ iNiR はベースと、その周りの各部分からできています。それ
 | リポジトリ | 内容 | 最新版 |
 |---|---|---|
 | **iNiR**（このリポジトリ） | ベース：サービス、設定、Settings、ようこそウィザード、setup とアップデート、プラグインホスト | ![](https://img.shields.io/github/v/release/snowarch/iNiR?label=&style=flat-square&color=111111) |
-| [inir-hub](https://github.com/snowarch/inir-hub) | すべてのプラグイン：3つのファミリー、コンポーネント、テーマ、ウィジェット、ウェブアプリ | [inir.space/hub](https://inir.space/hub) |
+| [inir-hub](https://github.com/snowarch/inir-hub) | すべてのプラグイン：4つのファミリー、コンポーネント、テーマ、ウィジェット、ウェブアプリ | [inir.space/hub](https://inir.space/hub) |
 | [qs-rs](https://github.com/snowarch/qs-rs) | ランタイム：Rust で書き直した Quickshell。独自の Qt を含む | ![](https://img.shields.io/github/v/release/snowarch/qs-rs?label=&style=flat-square&color=111111) |
 | [inir-accel](https://github.com/snowarch/inir-accel) | シェルがバックグラウンドで行う処理（色、サムネイル、センサー、検索）を Rust で実装 | ![](https://img.shields.io/github/v/release/snowarch/inir-accel?label=&style=flat-square&color=111111) |
 | [inir-cli](https://github.com/snowarch/inir-cli) | `inir` コマンド：IPC、診断、アップデート、`inir hub` | ![](https://img.shields.io/github/v/release/snowarch/inir-cli?label=&style=flat-square&color=111111) |

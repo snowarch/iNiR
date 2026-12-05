@@ -28,8 +28,9 @@
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="docs/shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · A bar on any edge, sidebars, overview, global styles</sub></td>
-<td width="50%" valign="top"><img src="docs/shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · A Windows 11 taskbar and action center</sub></td>
+<td width="33%" valign="top"><img src="docs/shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · A bar on any edge, sidebars, overview, global styles</sub></td>
+<td width="33%" valign="top"><img src="docs/shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · A Windows 11 taskbar, Start and panels, in Fluent or Liquid glass</sub></td>
+<td width="33%" valign="top"><img src="docs/shots/readme-nihil.webp" alt="NiHiL" width="100%"><br><sub><b>NiHiL</b> · A floating glass bar on any edge and one dashboard for every page</sub></td>
 </tr>
 </table>
 
@@ -69,7 +70,7 @@ iNiR is a base and the parts around it, each in its own repository. Nothing comp
 | Repository | What it is | Latest |
 |---|---|---|
 | **iNiR** (this one) | The base: services, config, Settings, the welcome wizard, setup and update, the plugin host | ![](https://img.shields.io/github/v/release/snowarch/iNiR?label=&style=flat-square&color=111111) |
-| [inir-hub](https://github.com/snowarch/inir-hub) | Every plugin: the three families, components, themes, widgets, web apps | [inir.space/hub](https://inir.space/hub) |
+| [inir-hub](https://github.com/snowarch/inir-hub) | Every plugin: the four families, components, themes, widgets, web apps | [inir.space/hub](https://inir.space/hub) |
 | [qs-rs](https://github.com/snowarch/qs-rs) | The runtime: Quickshell rewritten in Rust, with its own Qt | ![](https://img.shields.io/github/v/release/snowarch/qs-rs?label=&style=flat-square&color=111111) |
 | [inir-accel](https://github.com/snowarch/inir-accel) | What the shell runs in the background, in Rust: colours, thumbnails, sensors, search | ![](https://img.shields.io/github/v/release/snowarch/inir-accel?label=&style=flat-square&color=111111) |
 | [inir-cli](https://github.com/snowarch/inir-cli) | The `inir` command: IPC, doctor, update, `inir hub` | ![](https://img.shields.io/github/v/release/snowarch/inir-cli?label=&style=flat-square&color=111111) |

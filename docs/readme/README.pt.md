@@ -27,8 +27,9 @@
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="../shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · Uma barra em qualquer borda, painéis laterais, visão geral, estilos globais</sub></td>
-<td width="50%" valign="top"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · Uma barra de tarefas do Windows 11 e centro de ação</sub></td>
+<td width="33%" valign="top"><img src="../shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · Uma barra em qualquer borda, painéis laterais, visão geral, estilos globais</sub></td>
+<td width="33%" valign="top"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · Uma barra de tarefas do Windows 11, Iniciar e painéis, em vidro Fluent ou Liquid</sub></td>
+<td width="33%" valign="top"><img src="../shots/readme-nihil.webp" alt="NiHiL" width="100%"><br><sub><b>NiHiL</b> · Uma barra de vidro flutuante em qualquer borda e um único painel para todas as páginas</sub></td>
 </tr>
 </table>
 
@@ -68,7 +69,7 @@ O iNiR é uma base e as partes ao redor dela, cada uma em seu próprio repositó
 | Repositório | O que é | Última versão |
 |---|---|---|
 | **iNiR** (este) | A base: serviços, configuração, Settings, o assistente de boas-vindas, setup e atualização, o host de plugins | ![](https://img.shields.io/github/v/release/snowarch/iNiR?label=&style=flat-square&color=111111) |
-| [inir-hub](https://github.com/snowarch/inir-hub) | Todos os plugins: as três famílias, componentes, temas, widgets, aplicativos web | [inir.space/hub](https://inir.space/hub) |
+| [inir-hub](https://github.com/snowarch/inir-hub) | Todos os plugins: as quatro famílias, componentes, temas, widgets, aplicativos web | [inir.space/hub](https://inir.space/hub) |
 | [qs-rs](https://github.com/snowarch/qs-rs) | O runtime: Quickshell reescrito em Rust, com o próprio Qt | ![](https://img.shields.io/github/v/release/snowarch/qs-rs?label=&style=flat-square&color=111111) |
 | [inir-accel](https://github.com/snowarch/inir-accel) | O que o shell executa em segundo plano, em Rust: cores, miniaturas, sensores, busca | ![](https://img.shields.io/github/v/release/snowarch/inir-accel?label=&style=flat-square&color=111111) |
 | [inir-cli](https://github.com/snowarch/inir-cli) | O comando `inir`: IPC, doctor, atualização, `inir hub` | ![](https://img.shields.io/github/v/release/snowarch/inir-cli?label=&style=flat-square&color=111111) |

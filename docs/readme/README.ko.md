@@ -27,8 +27,9 @@
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="../shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · 어느 가장자리에나 둘 수 있는 바, 사이드바, 오버뷰, 전역 스타일</sub></td>
-<td width="50%" valign="top"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · Windows 11 작업 표시줄과 작업 센터</sub></td>
+<td width="33%" valign="top"><img src="../shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · 어느 가장자리에나 둘 수 있는 바, 사이드바, 오버뷰, 전역 스타일</sub></td>
+<td width="33%" valign="top"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · Windows 11 작업 표시줄, 시작 메뉴와 패널, Fluent 또는 Liquid 유리 스타일</sub></td>
+<td width="33%" valign="top"><img src="../shots/readme-nihil.webp" alt="NiHiL" width="100%"><br><sub><b>NiHiL</b> · 어느 가장자리에나 둘 수 있는 떠 있는 유리 바와 모든 페이지를 담은 대시보드 하나</sub></td>
 </tr>
 </table>
 
@@ -68,7 +69,7 @@ iNiR은 기반과 그 주변 부품들로 이루어져 있으며, 각 부품은 
 | 저장소 | 내용 | 최신 버전 |
 |---|---|---|
 | **iNiR** (이 저장소) | 기반: 서비스, 설정, Settings, 환영 마법사, setup과 업데이트, 플러그인 호스트 | ![](https://img.shields.io/github/v/release/snowarch/iNiR?label=&style=flat-square&color=111111) |
-| [inir-hub](https://github.com/snowarch/inir-hub) | 모든 플러그인: 세 가지 패밀리, 컴포넌트, 테마, 위젯, 웹 앱 | [inir.space/hub](https://inir.space/hub) |
+| [inir-hub](https://github.com/snowarch/inir-hub) | 모든 플러그인: 네 가지 패밀리, 컴포넌트, 테마, 위젯, 웹 앱 | [inir.space/hub](https://inir.space/hub) |
 | [qs-rs](https://github.com/snowarch/qs-rs) | 런타임: Rust로 다시 쓴 Quickshell, 자체 Qt 포함 | ![](https://img.shields.io/github/v/release/snowarch/qs-rs?label=&style=flat-square&color=111111) |
 | [inir-accel](https://github.com/snowarch/inir-accel) | 셸이 백그라운드에서 실행하는 작업을 Rust로 구현: 색, 썸네일, 센서, 검색 | ![](https://img.shields.io/github/v/release/snowarch/inir-accel?label=&style=flat-square&color=111111) |
 | [inir-cli](https://github.com/snowarch/inir-cli) | `inir` 명령: IPC, 진단, 업데이트, `inir hub` | ![](https://img.shields.io/github/v/release/snowarch/inir-cli?label=&style=flat-square&color=111111) |

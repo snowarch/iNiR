@@ -103,6 +103,11 @@
 						"key": "iris",
 						"label": "iRiS",
 						"family": "iris"
+					},
+					{
+						"key": "nihil",
+						"label": "NiHiL",
+						"family": "nihil"
 					}
 				]
 			}
@@ -179,6 +184,29 @@
 								"ipc",
 								"iris",
 								"settingsClose"
+							]
+						]
+					},
+					{
+						"key": "nihil",
+						"label": "NiHiL",
+						"family": "nihil",
+						"steps": [
+							[
+								"ipc",
+								"settings",
+								"open"
+							],
+							[
+								"wait",
+								3000
+							]
+						],
+						"after": [
+							[
+								"ipc",
+								"settings",
+								"toggle"
 							]
 						]
 					}
@@ -479,6 +507,37 @@
 							[
 								"wait",
 								3000
+							]
+						]
+					},
+					{
+						"key": "nihil",
+						"label": "NiHiL",
+						"family": "nihil",
+						"wallpaper": "wallhaven-k8r7o6.png",
+						"steps": [
+							[
+								"ipc",
+								"nihil",
+								"toggle",
+								"control"
+							],
+							[
+								"pointer",
+								"move",
+								"1915",
+								"1075"
+							],
+							[
+								"wait",
+								3000
+							]
+						],
+						"after": [
+							[
+								"ipc",
+								"nihil",
+								"close"
 							]
 						]
 					},

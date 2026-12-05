@@ -65,7 +65,7 @@ build your own, and choose which apps follow: terminals, browsers, Discord, Spot
 ## More from the Hub
 
 Widgets, colour themes, iRiS themes and web apps made by people who use iNiR, one click to install and one to remove.
-The three families come from there too. See [Hub](HUB.md).
+The four families come from there too. See [Hub](HUB.md).
 
 ## Your own shortcuts
 

@@ -27,8 +27,9 @@
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="../shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · किसी भी किनारे पर बार, साइडबार, ओवरव्यू, और ग्लोबल स्टाइल</sub></td>
-<td width="50%" valign="top"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · Windows 11 का टास्कबार और एक्शन सेंटर</sub></td>
+<td width="33%" valign="top"><img src="../shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · किसी भी किनारे पर बार, साइडबार, ओवरव्यू, और ग्लोबल स्टाइल</sub></td>
+<td width="33%" valign="top"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · Windows 11 का टास्कबार, स्टार्ट और पैनल, Fluent या Liquid ग्लास में</sub></td>
+<td width="33%" valign="top"><img src="../shots/readme-nihil.webp" alt="NiHiL" width="100%"><br><sub><b>NiHiL</b> · किसी भी किनारे पर एक तैरता ग्लास बार और हर पेज के लिए एक डैशबोर्ड</sub></td>
 </tr>
 </table>
 
@@ -68,7 +69,7 @@ iNiR एक आधार है और उसके आसपास के ह�
 | रिपॉज़िटरी | यह क्या है | नवीनतम |
 |---|---|---|
 | **iNiR** (यही रिपॉज़िटरी) | आधार: सर्विसेज़, कॉन्फ़िगरेशन, Settings, स्वागत विज़ार्ड, setup और अपडेट, प्लगइन होस्ट | ![](https://img.shields.io/github/v/release/snowarch/iNiR?label=&style=flat-square&color=111111) |
-| [inir-hub](https://github.com/snowarch/inir-hub) | हर प्लगइन: तीनों परिवार, कंपोनेंट, थीम, विजेट, वेब ऐप्स | [inir.space/hub](https://inir.space/hub) |
+| [inir-hub](https://github.com/snowarch/inir-hub) | हर प्लगइन: चारों परिवार, कंपोनेंट, थीम, विजेट, वेब ऐप्स | [inir.space/hub](https://inir.space/hub) |
 | [qs-rs](https://github.com/snowarch/qs-rs) | रनटाइम: Rust में दोबारा लिखा गया Quickshell, अपने Qt के साथ | ![](https://img.shields.io/github/v/release/snowarch/qs-rs?label=&style=flat-square&color=111111) |
 | [inir-accel](https://github.com/snowarch/inir-accel) | शेल जो बैकग्राउंड में चलाता है, Rust में: रंग, थंबनेल, सेंसर, खोज | ![](https://img.shields.io/github/v/release/snowarch/inir-accel?label=&style=flat-square&color=111111) |
 | [inir-cli](https://github.com/snowarch/inir-cli) | `inir` कमांड: IPC, जाँच, अपडेट, `inir hub` | ![](https://img.shields.io/github/v/release/snowarch/inir-cli?label=&style=flat-square&color=111111) |

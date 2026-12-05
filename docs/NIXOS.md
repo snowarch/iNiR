@@ -1,7 +1,7 @@
 # NixOS
 
 iNiR ships a flake with a package, a NixOS module, a Home Manager module and a starter template. On NixOS you get
-the same iNiR as on Arch: the same three families, the same Hub, the same Settings and the same updates.
+the same iNiR as on Arch: the same four families, the same Hub, the same Settings and the same updates.
 
 ## How it fits together
 

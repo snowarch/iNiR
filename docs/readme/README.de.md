@@ -27,8 +27,9 @@
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="../shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · Eine Leiste an jedem Rand, Seitenleisten, Übersicht, globale Stile</sub></td>
-<td width="50%" valign="top"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · Eine Windows-11-Taskleiste und ein Aktionszentrum</sub></td>
+<td width="33%" valign="top"><img src="../shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · Eine Leiste an jedem Rand, Seitenleisten, Übersicht, globale Stile</sub></td>
+<td width="33%" valign="top"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · Eine Windows 11-Taskleiste, Start und Panels, in Fluent- oder Liquid-Glas</sub></td>
+<td width="33%" valign="top"><img src="../shots/readme-nihil.webp" alt="NiHiL" width="100%"><br><sub><b>NiHiL</b> · Eine schwebende Glasleiste an jedem Rand und ein Dashboard für jede Seite</sub></td>
 </tr>
 </table>
 
@@ -68,7 +69,7 @@ iNiR ist eine Basis und die Teile darum herum, jeder in einem eigenen Repository
 | Repository | Funktion | Neueste Version |
 |---|---|---|
 | **iNiR** (dieses) | Die Basis: Dienste, Konfiguration, Settings, der Willkommensassistent, Setup und Aktualisierung, der Plugin-Host | ![](https://img.shields.io/github/v/release/snowarch/iNiR?label=&style=flat-square&color=111111) |
-| [inir-hub](https://github.com/snowarch/inir-hub) | Alle Plugins: die drei Familien, Komponenten, Themes, Widgets, Web-Apps | [inir.space/hub](https://inir.space/hub) |
+| [inir-hub](https://github.com/snowarch/inir-hub) | Alle Plugins: die vier Familien, Komponenten, Themes, Widgets, Web-Apps | [inir.space/hub](https://inir.space/hub) |
 | [qs-rs](https://github.com/snowarch/qs-rs) | Die Laufzeitumgebung: Quickshell, in Rust neu geschrieben, mit eigenem Qt | ![](https://img.shields.io/github/v/release/snowarch/qs-rs?label=&style=flat-square&color=111111) |
 | [inir-accel](https://github.com/snowarch/inir-accel) | Was die Shell im Hintergrund ausführt, in Rust: Farben, Miniaturen, Sensoren, Suche | ![](https://img.shields.io/github/v/release/snowarch/inir-accel?label=&style=flat-square&color=111111) |
 | [inir-cli](https://github.com/snowarch/inir-cli) | Der Befehl `inir`: IPC, doctor, Aktualisierung, `inir hub` | ![](https://img.shields.io/github/v/release/snowarch/inir-cli?label=&style=flat-square&color=111111) |

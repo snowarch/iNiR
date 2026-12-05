@@ -27,8 +27,9 @@
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="../shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · 可放在任意边缘的栏、侧边栏、概览，以及全局样式</sub></td>
-<td width="50%" valign="top"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · Windows 11 的任务栏和操作中心</sub></td>
+<td width="33%" valign="top"><img src="../shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · 可放在任意边缘的栏、侧边栏、概览，以及全局样式</sub></td>
+<td width="33%" valign="top"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · Windows 11 的任务栏、开始菜单和面板，采用 Fluent 或 Liquid 玻璃风格</sub></td>
+<td width="33%" valign="top"><img src="../shots/readme-nihil.webp" alt="NiHiL" width="100%"><br><sub><b>NiHiL</b> · 可放在任意边缘的悬浮玻璃栏，以及一个包含每个页面的仪表盘</sub></td>
 </tr>
 </table>
 
@@ -68,7 +69,7 @@ iNiR 是一个基础，外加围绕它的各个部分，每个部分都在自己
 | 仓库 | 内容 | 最新版本 |
 |---|---|---|
 | **iNiR**（本仓库） | 基础：服务、配置、Settings、欢迎向导、setup 与更新、插件宿主 | ![](https://img.shields.io/github/v/release/snowarch/iNiR?label=&style=flat-square&color=111111) |
-| [inir-hub](https://github.com/snowarch/inir-hub) | 所有插件：三个系列、组件、主题、小部件、网页应用 | [inir.space/hub](https://inir.space/hub) |
+| [inir-hub](https://github.com/snowarch/inir-hub) | 所有插件：四个系列、组件、主题、小部件、网页应用 | [inir.space/hub](https://inir.space/hub) |
 | [qs-rs](https://github.com/snowarch/qs-rs) | 运行时：用 Rust 重写的 Quickshell，自带 Qt | ![](https://img.shields.io/github/v/release/snowarch/qs-rs?label=&style=flat-square&color=111111) |
 | [inir-accel](https://github.com/snowarch/inir-accel) | 在后台运行的部分，用 Rust 编写：颜色、缩略图、传感器、搜索 | ![](https://img.shields.io/github/v/release/snowarch/inir-accel?label=&style=flat-square&color=111111) |
 | [inir-cli](https://github.com/snowarch/inir-cli) | `inir` 命令：IPC、诊断、更新、`inir hub` | ![](https://img.shields.io/github/v/release/snowarch/inir-cli?label=&style=flat-square&color=111111) |
