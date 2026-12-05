@@ -244,20 +244,9 @@
 						"wallpaper": "wallhaven-jee86m.jpg",
 						"label": "History",
 						"steps": [
-							[
-								"ipc",
-								"notifications",
-								"test"
-							],
-							[
-								"wait",
-								1500
-							],
-							[
-								"ipc",
-								"sidebarRight",
-								"open"
-							]
+							["ipc", "sidebarRight", "open"],
+							["wait", 1200],
+							["run", "notify-send", "-a", "Firefox", "-i", "firefox", "Download complete", "Your wallpaper is ready."]
 						],
 						"after": [
 							[
@@ -430,47 +419,13 @@
 						"family": "iris",
 						"wallpaper": "wallhaven-gw15r3.png",
 						"steps": [
-							[
-								"ipc",
-								"background",
-								"wearPreset",
-								"factory:listening"
-							],
-							[
-								"wait",
-								2500
-							],
-							[
-								"ipc",
-								"iris",
-								"accent",
-								"wallpaper"
-							],
-							[
-								"wait",
-								2500
-							],
-							[
-								"ipc",
-								"iris",
-								"controlCenter",
-								"open"
-							],
-							[
-								"ipc",
-								"notifications",
-								"test"
-							],
-							[
-								"pointer",
-								"move",
-								"1915",
-								"1075"
-							],
-							[
-								"wait",
-								3000
-							]
+							["ipc", "background", "wearPreset", "factory:listening"],
+							["wait", 2500],
+							["ipc", "iris", "accent", "wallpaper"],
+							["wait", 2500],
+							["ipc", "iris", "page", "weather"],
+							["pointer", "move", "1915", "1075"],
+							["wait", 3000]
 						]
 					},
 					{
@@ -545,31 +500,11 @@
 						"family": "nihil",
 						"wallpaper": "wallhaven-8xd991.png",
 						"steps": [
-							[
-								"ipc",
-								"notifications",
-								"test"
-							],
-							[
-								"wait",
-								1500
-							],
-							[
-								"ipc",
-								"nihil",
-								"toggle",
-								"today"
-							],
-							[
-								"pointer",
-								"move",
-								"1915",
-								"1075"
-							],
-							[
-								"wait",
-								3000
-							]
+							["ipc", "nihil", "toggle", "today"],
+							["wait", 1200],
+							["run", "notify-send", "-a", "Firefox", "-i", "firefox", "Download complete", "Your wallpaper is ready."],
+							["pointer", "move", "1915", "1075"],
+							["wait", 3000]
 						],
 						"after": [
 							[
