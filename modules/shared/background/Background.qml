@@ -2030,6 +2030,7 @@ Scope {
 
             WallpaperGlyphs {
                 id: glyphsLoader
+                publishPhase: bgRoot._familyOwnsScreen
                 z: 0.6
                 anchors.fill: wallpaperContainer
                 picture: bgRoot.glyphsActive ? (textureLoader.item ?? wallpaperContainer) : null

@@ -449,6 +449,26 @@ Singleton {
         ? root.stillUrlFor(root.internalPreviewPath) : root.effectiveWallpaperUrl
     // The wallpaper is drawn as glyphs: the shell draws the picture itself, since the effect reads it.
     readonly property bool glyphs: Config.options?.background?.effects?.glyphs?.enable ?? false
+    // One visible wallpaper publishes its phase and scene geometry per output. Render targets stay in their own windows.
+    property var glyphPhases: ({})
+    function publishGlyphPhase(output: string, owner: Item, path: string, subject: string, clock: real,
+            grow: real, moving: bool, scene: rect, frameChanged: bool): void {
+        if (!output || !owner) return
+        const previous = root.glyphPhases[output]
+        if (!frameChanged && previous && previous.owner === owner && previous.path === path && previous.subject === subject
+            && previous.moving === moving && previous.clock === clock && previous.grow === grow
+            && previous.scene.x === scene.x && previous.scene.y === scene.y
+            && previous.scene.width === scene.width && previous.scene.height === scene.height) return
+        const next = Object.assign({}, root.glyphPhases)
+        next[output] = { owner: owner, path: path, subject: subject, clock: clock, grow: grow, moving: moving, scene: scene }
+        root.glyphPhases = next
+    }
+    function clearGlyphPhase(output: string, owner: Item): void {
+        if (root.glyphPhases[output]?.owner !== owner) return
+        const next = Object.assign({}, root.glyphPhases)
+        delete next[output]
+        root.glyphPhases = next
+    }
 
     // An image-safe URL for a wallpaper: the file itself, or a video's cached still frame.
     // Empty until that frame exists, so Image consumers never request a missing file.

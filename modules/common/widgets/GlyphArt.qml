@@ -34,13 +34,16 @@ Item {
     // Kept as one texture between its own frames: a surface that redraws for other reasons (a desktop under its
     // widgets) blits it instead of running the screen pass again.
     property bool cached: false
+    property bool replica: false
+    property real gridScale: 1
+    property bool cacheMipmaps: false
     // A GlyphAtlas to share; without one it paints its own.
     property Item atlas: null
     property string fontFamily: "monospace"
 
     readonly property var demo: Glyphs.demo(root.source)
     readonly property bool ownSubject: root.demo !== null || root.source === "word"
-    readonly property real cellWidth: Math.max(4, Number(root.settings.cell) || 10)
+    readonly property real cellWidth: Math.max(0.25, root.gridScale) * Math.max(4, Number(root.settings.cell) || 10)
     readonly property int columns: Math.max(1, Math.min(480, Math.round(root.width / root.cellWidth)))
     readonly property int rows: Math.max(1, Math.min(300, Math.round(root.height / (root.cellWidth * 9 / 7))))
     readonly property var inks: Glyphs.inks(root.settings.palette, root.theme,
@@ -55,17 +58,28 @@ Item {
         || root.settings.camera || root.settings.sway || root.settings.pulse || root.turning
     readonly property bool seen: root.live && root.visible && root.shown
     readonly property bool moving: root.seen && root.settings.motion && (root.smoothMotion || root.settings.shimmer > 0)
-    readonly property real sway: root.moving && root.settings.sway
-        ? (0.7 * Math.sin(root.clock * 0.7) + 0.3 * Math.sin(root.clock * 1.9 + 1)) * Math.PI / 180 : 0
+    readonly property real sway: root.sceneMoving && root.settings.sway
+        ? (0.7 * Math.sin(root.sceneClock * 0.7) + 0.3 * Math.sin(root.sceneClock * 1.9 + 1)) * Math.PI / 180 : 0
     property real clock: 0
     property real grow: 1
+    property var mirroredPhase: null
+    readonly property real sceneClock: root.mirroredPhase?.clock ?? root.clock
+    readonly property real sceneGrow: root.mirroredPhase?.grow ?? root.grow
+    readonly property bool sceneMoving: root.mirroredPhase?.moving ?? root.moving
+    readonly property Item texture: root.cached ? screenCache : null
+    onMirroredPhaseChanged: {
+        if (root.animated) cells.scheduleUpdate()
+        root.redraw()
+    }
+    onSettingsChanged: root.redraw()
+    onPictureChanged: { cells.scheduleUpdate(); root.redraw() }
     // It is drawing new frames by itself (motion, a video or GIF read, the intro).
     readonly property bool ticking: ticker.running
     // While steps drive it (motion, a video or GIF read) each stage is drawn once per step, by the step. Left live,
     // every stage that redrew asked Qt for one more frame of the whole window after it, and drew itself again in it.
-    readonly property bool paced: (root.moving || (root.animated && root.seen)) && !growing.running
+    readonly property bool paced: ((root.replica && root.mirroredPhase !== null && (root.sceneMoving || root.animated))
+        || root.moving || (root.animated && root.seen)) && !growing.running
     function redraw(): void {
-        stats.scheduleUpdate()
         composed.scheduleUpdate()
         screenCache.scheduleUpdate()
     }
@@ -152,8 +166,8 @@ Item {
         id: formComponent
         ShaderEffect {
             readonly property vector4d view: Qt.vector4d(root.demo?.form < 0 ? 8 : (root.demo?.form ?? 0),
-                root.turning ? root.clock * 0.5 : 0.6,
-                Math.sin(root.clock * 1.6) * (root.demo?.breath ?? 0),
+                root.turning ? root.sceneClock * 0.5 : 0.6,
+                Math.sin(root.sceneClock * 1.6) * (root.demo?.breath ?? 0),
                 root.width / Math.max(1, root.height))
             fragmentShader: Qt.resolvedUrl("GlyphForms.frag.qsb")
         }
@@ -192,7 +206,8 @@ Item {
     }
     ShaderEffectSource {
         id: stats
-        live: !root.paced
+        // Statistics depend on the sampled picture and subject settings, not the animation clock.
+        live: true
         sourceItem: statsStage
         hideSource: true
         smooth: false
@@ -214,8 +229,8 @@ Item {
             root.settings.drift / 100, root.settings.rain / 100)
         readonly property vector4d cut: Qt.vector4d(root.settings.cut / 100 * 0.55, root.settings.cut / 100 * 1.45,
             root.settings.outline ? 1 : 0, ["off", "grow", "scan", "type", "centre", "dissolve"].indexOf(root.settings.intro))
-        readonly property vector4d clock: Qt.vector4d(root.clock, !root.shown ? 0 : root.grow >= 1 ? 2 : root.grow,
-            root.settings.camera && root.settings.motion ? 1 + (Glyphs.cameraAt(root.clock) - 0.6) * 0.875 : 1,
+        readonly property vector4d clock: Qt.vector4d(root.sceneClock, !root.shown ? 0 : root.sceneGrow >= 1 ? 2 : root.sceneGrow,
+            root.settings.camera && root.settings.motion ? 1 + (Glyphs.cameraAt(root.sceneClock) - 0.6) * 0.875 : 1,
             root.width / Math.max(1, root.height))
         readonly property vector4d extra: Qt.vector4d(root.settings.pulse && root.settings.motion ? 1 : 0, 0, 0, 0)
         readonly property color low: root.inks?.ramp[0] ?? "black"       // literal: unused with the picture's colours
@@ -243,7 +258,7 @@ Item {
         readonly property vector4d grid: Qt.vector4d(root.columns, root.rows, root.settings.paper ? 1 : 0, root.plate ? 1 : 0)
         readonly property vector4d screen: Qt.vector4d(root.settings.glow / 100, root.settings.scan / 100,
             root.settings.grain / 100, root.settings.fringe / 100)
-        readonly property vector4d warp: Qt.vector4d(root.settings.curve / 100, root.settings.glitch / 100, root.clock, root.sway)
+        readonly property vector4d warp: Qt.vector4d(root.settings.curve / 100, root.settings.glitch / 100, root.sceneClock, root.sway)
         readonly property color back: root.settings.back
         readonly property var cells: composed
         readonly property var atlas: root.sheet?.texture ?? null
@@ -252,6 +267,7 @@ Item {
     ShaderEffectSource {
         id: screenCache
         anchors.fill: parent
+        mipmap: root.cacheMipmaps
         visible: root.cached
         sourceItem: root.cached ? screenPass : null
         hideSource: root.cached

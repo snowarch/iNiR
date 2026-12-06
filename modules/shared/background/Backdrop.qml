@@ -411,6 +411,7 @@ Variants {
 
         // The glyph wallpaper is the wallpaper here too: the overview's backdrop is the same picture, drawn the same way.
         WallpaperGlyphs {
+            publishPhase: Wallpapers.desktopShowsBackdrop
             anchors.fill: backdropMedia
             picture: backdropWindow.useAuroraStyle ? null : backdropMedia
             path: backdropWindow.wallpaperPathRaw

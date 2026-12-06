@@ -22,6 +22,30 @@ Loader {
     property bool live: true
     // The picture tells each new frame through the item's `pictureFrame()` (a playing video).
     property bool framed: false
+    property bool publishPhase: false
+    property bool replica: false
+    property real cellScale: 1
+    property bool cacheMipmaps: false
+    readonly property rect sceneRect: Qt.rect(root.x, root.y, root.width, root.height)
+    property string publishedOutput: ""
+    function clearPhase(): void {
+        if (root.publishedOutput) Wallpapers.clearGlyphPhase(root.publishedOutput, root)
+        root.publishedOutput = ""
+    }
+    function publish(frameChanged: bool): void {
+        if (!root.publishPhase || !root.active || !root.item || !root.output) return
+        if (root.publishedOutput !== root.output) root.clearPhase()
+        root.publishedOutput = root.output
+        const art = root.item
+        Wallpapers.publishGlyphPhase(root.output, root, root.path, art.subject, art.clock, art.grow,
+            art.moving, root.sceneRect, frameChanged)
+    }
+    onOutputChanged: { root.clearPhase(); root.publish(false) }
+    onPublishPhaseChanged: if (root.publishPhase) root.publish(false); else root.clearPhase()
+    onSceneRectChanged: root.publish(false)
+    onActiveChanged: if (!root.active) root.clearPhase()
+    onLoaded: root.publish(false)
+    Component.onDestruction: root.clearPhase()
     readonly property bool seen: root.live && (Config.options?.background?.enableAnimation ?? true)
         && !GlobalStates.screenLocked && !Appearance._gameModeActive && !Wallpapers.batteryPauseActive
         && Wallpapers.videoMotionAllowedOn(root.output)
@@ -37,19 +61,34 @@ Loader {
         }
         word: String(root.options.word ?? "")
         settings: Glyphs.settings(key => root.options[key])
+        gridScale: root.cellScale
+        replica: root.replica
+        cacheMipmaps: root.cacheMipmaps
         theme: [Qt.darker(Appearance.colors.colPrimary, 2.2), Appearance.colors.colPrimary,
             Qt.lighter(Appearance.colors.colPrimary, 1.7), Appearance.colors.colTertiary]
         fontFamily: Appearance.font.family.monospace
         // The glyphs cover the picture whole: drawing it under them too was a full-screen pass every video frame.
         hidePicture: true
-        live: root.seen
+        live: root.seen && !root.replica
+        mirroredPhase: {
+            if (!root.replica || !root.live) return null
+            const phase = Wallpapers.glyphPhases[root.output]
+            return phase?.subject === art.subject ? phase : null
+        }
         // A video or a GIF is read fifteen times a second, whatever its own rate; the desktop redraws for its
         // widgets far more often than the glyphs change, so their last frame is kept.
-        animated: Wallpapers.isVideoFile(root.path) || /\.(gif|apng)$/i.test(root.path)
+        animated: root.live && (Wallpapers.isVideoFile(root.path) || /\.(gif|apng)$/i.test(root.path))
         cached: true
         framed: root.framed
 
         readonly property string subject: art.source + root.path + art.word
-        onSubjectChanged: if (Appearance.animationsEnabled) art.appear()
+        onSubjectChanged: {
+            if (!root.replica && Appearance.animationsEnabled) art.appear()
+            root.publish(false)
+        }
+        onStepped: root.publish(art.animated)
+        onMovingChanged: root.publish(false)
+        onGrowChanged: if (art.grow === 1) root.publish(false)
+        Component.onCompleted: root.publish(false)
     }
 }
