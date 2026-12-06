@@ -50,6 +50,7 @@ Loader {
         && !GlobalStates.screenLocked && !Appearance._gameModeActive && !Wallpapers.batteryPauseActive
         && Wallpapers.videoMotionAllowedOn(root.output)
     readonly property var options: Config.options?.background?.effects?.glyphs ?? ({})
+    readonly property bool ownSubject: root.options.source === "word" || Glyphs.demo(String(root.options.source ?? "")) !== null
 
     active: Wallpapers.glyphs && root.picture !== null
     sourceComponent: GlyphArt {
@@ -73,11 +74,11 @@ Loader {
         mirroredPhase: {
             if (!root.replica || !root.live) return null
             const phase = Wallpapers.glyphPhases[root.output]
-            return phase?.subject === art.subject ? phase : null
+            return phase?.path === root.path && phase.subject === art.subject ? phase : null
         }
         // A video or a GIF is read fifteen times a second, whatever its own rate; the desktop redraws for its
         // widgets far more often than the glyphs change, so their last frame is kept.
-        animated: root.live && (Wallpapers.isVideoFile(root.path) || /\.(gif|apng)$/i.test(root.path))
+        animated: !root.ownSubject && root.live && (Wallpapers.isVideoFile(root.path) || /\.(gif|apng)$/i.test(root.path))
         cached: true
         framed: root.framed
 

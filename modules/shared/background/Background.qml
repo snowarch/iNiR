@@ -1843,7 +1843,8 @@ Scope {
                     layer.enabled: wallpaperContainer.needsStaticTexture
                         && !wallpaperContainer.showInternalStaticWallpaper
                         && !wallpaper.shaderOverlayHeld
-                    source: (bgRoot.webWallpaperActive || bgRoot.wallpaperSafetyTriggered || !wallpaperContainer.needsStaticTexture)
+                    source: (bgRoot.webWallpaperActive || bgRoot.wallpaperSafetyTriggered || !wallpaperContainer.needsStaticTexture
+                        || (!bgRoot.editStaged && glyphsLoader.active && glyphsLoader.ownSubject))
                         ? "" : bgRoot.wallpaperPath
                     hold: bgRoot.wallpaperIsVideo && !bgRoot.editStaged
                     // NEVER use crossfader transitions when awww is active — awww handles all transitions.
@@ -1883,7 +1884,7 @@ Scope {
                 AnimatedImage {
                     id: gifWallpaper
                     anchors.fill: parent
-                    readonly property string requested: (bgRoot.webWallpaperActive || bgRoot.wallpaperSafetyTriggered || !bgRoot.wallpaperIsGif || bgRoot.backdropActive) ? "" : Wallpapers.stillUrlFor(bgRoot.wallpaperPathRaw)
+                    readonly property string requested: (bgRoot.webWallpaperActive || bgRoot.wallpaperSafetyTriggered || !bgRoot.wallpaperIsGif || bgRoot.backdropActive || (glyphsLoader.active && glyphsLoader.ownSubject)) ? "" : Wallpapers.stillUrlFor(bgRoot.wallpaperPathRaw)
                     property string heldSource: ""
                     property bool leaving: false
                     function follow(): void {
@@ -1971,7 +1972,7 @@ Scope {
                     // pausing it; the transition overlay covers the swap.
                     source: {
                         if (bgRoot.webWallpaperActive || bgRoot.wallpaperSafetyTriggered || bgRoot.backdropActive || bgRoot.rinLiveVideoLayer) return "";
-                        if (!bgRoot._familyOwnsScreen) return "";
+                        if (!bgRoot._familyOwnsScreen || (glyphsLoader.active && glyphsLoader.ownSubject)) return "";
                         return bgRoot.wallpaperIsVideo ? bgRoot.wallpaperPathRaw : "";
                     }
                     linger: bgRoot._familyOwnsScreen ? bgRoot.wallpaperTransitionMs + 450 : 0
@@ -2030,7 +2031,8 @@ Scope {
 
             WallpaperGlyphs {
                 id: glyphsLoader
-                publishPhase: bgRoot._familyOwnsScreen
+                publishPhase: bgRoot._familyOwnsScreen && !bgRoot.backdropActive
+                live: bgRoot._familyOwnsScreen && !bgRoot.backdropActive && bgRoot.visible
                 z: 0.6
                 anchors.fill: wallpaperContainer
                 picture: bgRoot.glyphsActive ? (textureLoader.item ?? wallpaperContainer) : null

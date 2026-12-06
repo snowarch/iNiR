@@ -72,6 +72,9 @@ Item {
         root.redraw()
     }
     onSettingsChanged: root.redraw()
+    onSheetChanged: root.redraw()
+    onSetChanged: root.redraw()
+    onInksChanged: root.redraw()
     onPictureChanged: { cells.scheduleUpdate(); root.redraw() }
     // It is drawing new frames by itself (motion, a video or GIF read, the intro).
     readonly property bool ticking: ticker.running
@@ -94,11 +97,14 @@ Item {
     readonly property int readHeight: root.rows * 4
     readonly property int readFps: 15
     property double _lastFrame: 0
+    property double _lastStep: 0
 
     // Each new frame of the glyphs: what copies them (a widget's glass) copies on these, in the frame already drawn.
     signal stepped()
-    function step(ms: real): void {
-        if (root.moving) root.clock += ms / 1000 * root.pace
+    function step(now: real): void {
+        const elapsed = root._lastStep > 0 ? Math.max(0, Math.min(250, now - root._lastStep)) : 0
+        root._lastStep = now
+        if (root.moving) root.clock += elapsed / 1000 * root.pace
         if (root.animated) cells.scheduleUpdate()
         root.redraw()
         root.stepped()
@@ -106,32 +112,38 @@ Item {
     function pictureFrame(): void {
         if (!root.seen) return
         const now = Date.now()
-        root.step(Math.min(250, now - root._lastFrame))
+        root.step(now)
         root._lastFrame = now
     }
 
     Timer {
         id: ticker
-        interval: root.smoothMotion || root.animated ? 66 : Math.max(66, Math.round(1000 / (7 * Math.max(1, root.settings.shimmer / 100))))
+        interval: growing.running ? 33 : root.smoothMotion || root.animated ? 66 : Math.max(66, Math.round(1000 / (7 * Math.max(1, root.settings.shimmer / 100))))
         repeat: true
-        running: root.moving || (root.animated && root.seen) || growing.running
+        running: root.seen && (root.moving || root.animated || growing.running)
+        onRunningChanged: {
+            root._lastStep = running ? Date.now() : 0
+            if (!running) root._lastFrame = 0
+        }
         onTriggered: {
             // While the picture's frames drive it, this only stands in when they stop coming.
-            if (root.framed && Date.now() - root._lastFrame < 150) return
-            root.step(interval)
+            const now = Date.now()
+            if (root.framed && !growing.running && now - root._lastFrame < 150) return
+            root.step(now)
         }
     }
 
     // A new picture comes in the way `settings.intro` says, once.
     function appear(): void {
         growing.stop()
-        if (root.settings.intro === "off") {
+        if (!root.seen || root.settings.intro === "off") {
             root.grow = 1
             return
         }
         root.grow = 0
         growing.start()
     }
+    onSeenChanged: if (!root.seen && growing.running) root.settle()
     function settle(): void {
         growing.stop()
         root.grow = 1

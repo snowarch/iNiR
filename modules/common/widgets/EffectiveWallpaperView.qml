@@ -28,7 +28,8 @@ Item {
     property bool glyphBackdrop: root.path === Wallpapers.internalPreviewFor(root.monitorName, root.configuredPath)
     property bool gradeBackdrop: root.glyphBackdrop
     readonly property bool wearsGlyphs: root.glyphBackdrop && Wallpapers.glyphs
-    readonly property bool wearsGrade: root.gradeBackdrop && !Wallpapers.desktopShowsBackdrop && root.gradeComponent !== null
+    readonly property bool proceduralGlyphs: root.wearsGlyphs && glyphs.ownSubject
+    readonly property bool wearsGrade: !root.proceduralGlyphs && root.gradeBackdrop && !Wallpapers.desktopShowsBackdrop && root.gradeComponent !== null
     property bool asynchronous: true
     property int fillMode: Wallpapers.imageFillFor(Wallpapers.fillMode)
     property size decodeSize: Qt.size(0, 0)
@@ -58,18 +59,18 @@ Item {
 
     readonly property bool isVideo: !root.stillOverride && Wallpapers.isVideoFile(root.path)
     readonly property bool isGif: !root.stillOverride && root.path.toLowerCase().endsWith(".gif")
-    readonly property string stillUrl: root.ownPicture ? (root.stillOverride || Wallpapers.stillUrlFor(root.path)) : ""
+    readonly property string stillUrl: root.ownPicture && !root.proceduralGlyphs ? (root.stillOverride || Wallpapers.stillUrlFor(root.path)) : ""
     readonly property bool motion: root.shown
         && (Config.options?.background?.enableAnimation ?? true)
         && !GlobalStates.screenLocked && !Appearance._gameModeActive && !Wallpapers.batteryPauseActive
         && Wallpapers.videoMotionAllowedOn(root.monitorName)
     readonly property bool shown: root.live && (root.QsWindow.window?.visible ?? false)
         && (root.provideTexture || (root.visible && root.opacity > 0.001))
-    readonly property bool playsVideo: root.ownPicture && root.isVideo && root.motion
-    readonly property bool animated: root.playsVideo || (root.ownPicture && root.isGif && root.motion)
+    readonly property bool playsVideo: root.ownPicture && !root.proceduralGlyphs && root.isVideo && root.motion
+    readonly property bool animated: root.playsVideo || (root.ownPicture && !root.proceduralGlyphs && root.isGif && root.motion)
     readonly property bool videoFrame: root.playsVideo && (videoLoader.item?.hasFrame ?? false)
-    readonly property bool pictureReady: root.isGif ? gif.status === AnimatedImage.Ready
-        : still.status === Image.Ready || root.videoFrame
+    readonly property bool pictureReady: root.proceduralGlyphs || (root.isGif ? gif.status === AnimatedImage.Ready
+        : still.status === Image.Ready || root.videoFrame)
     readonly property bool ready: root.sharedTexture !== null || (root.pictureReady
         && (!root.wearsGlyphs || root.glyphTextureReady) && (!root.wearsGrade || grade.item !== null)
         && (!root.needsMap || mappedTexture.item !== null))
@@ -121,7 +122,7 @@ Item {
                 id: gif
                 anchors.fill: parent
                 visible: root.isGif && status === AnimatedImage.Ready
-                source: root.ownPicture && root.isGif ? Wallpapers.stillUrlFor(root.path) : ""
+                source: root.ownPicture && !root.proceduralGlyphs && root.isGif ? Wallpapers.stillUrlFor(root.path) : ""
                 fillMode: root.fillMode
                 asynchronous: true
                 cache: false

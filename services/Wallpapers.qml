@@ -1019,14 +1019,15 @@ Singleton {
     // ("show only the backdrop", ii and iRiS), the active family's own when it keeps one (an output's own picture
     // still wins, as on its desktop), the main wallpaper otherwise. Glass, Lume and the rest screens read this one,
     // or they show a wallpaper nobody sees.
-    readonly property bool desktopShowsBackdrop: !root.activeOwnBackground && root.useBackdropWallpaper
+    readonly property bool desktopShowsBackdrop: root.useBackdropWallpaper
+    readonly property var desktopBackdropOptions: (root.activeOwnBackground ?? Config.options?.background)?.backdrop ?? ({})
     readonly property real desktopDim: root.desktopShowsBackdrop
-        ? Math.max(0, Math.min(1, Number(Config.options?.background?.backdrop?.dim ?? 0) / 100)) : 0
-    readonly property real desktopSaturation: root.desktopShowsBackdrop ? Number(Config.options?.background?.backdrop?.saturation ?? 0) : 0
-    readonly property real desktopContrast: root.desktopShowsBackdrop ? Number(Config.options?.background?.backdrop?.contrast ?? 0) : 0
+        ? Math.max(0, Math.min(1, Number(root.desktopBackdropOptions.dim ?? 0) / 100)) : 0
+    readonly property real desktopSaturation: root.desktopShowsBackdrop ? Number(root.desktopBackdropOptions.saturation ?? 0) : 0
+    readonly property real desktopContrast: root.desktopShowsBackdrop ? Number(root.desktopBackdropOptions.contrast ?? 0) : 0
     function desktopWallpaperPath(monitorName = ""): string {
         if (root.desktopShowsBackdrop)
-            return currentWallpaperPathForTarget("backdrop", monitorName)
+            return currentWallpaperPathForTarget(root.activeOwnBackground ? Plugins.active + "-backdrop" : "backdrop", monitorName)
         const own = root.activeOwnBackground
         const outputOwn = WallpaperListener.multiMonitorEnabled && monitorName
             ? (WallpaperListener.effectivePerMonitor[monitorName]?.path ?? "") : ""

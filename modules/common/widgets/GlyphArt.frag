@@ -74,8 +74,8 @@ void main() {
     }
     if (u.screen.x > 0.0) col += bloom(uv) * u.screen.x;
     col = 1.0 - exp(-col * 1.25);
-    col *= 1.0 - u.screen.y * 0.45 * (0.5 - 0.5 * cos(6.2831853 * uv.y * u.grid.y));
-    float grain = (hash(floor(qt_TexCoord0 * u.box.xy) + floor(u.warp.z * 12.0)) - 0.5) * 0.03 * u.screen.z;
+    if (u.screen.y > 0.0) col *= 1.0 - u.screen.y * 0.45 * (0.5 - 0.5 * cos(6.2831853 * uv.y * u.grid.y));
+    float grain = u.screen.z > 0.0 ? (hash(floor(qt_TexCoord0 * u.box.xy) + floor(u.warp.z * 12.0)) - 0.5) * 0.03 * u.screen.z : 0.0;
 
     vec4 result;
     if (u.grid.z > 0.5) {

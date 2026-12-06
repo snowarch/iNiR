@@ -94,21 +94,80 @@ void main() {
 
     // The structure tensor of the light around the cell, smoothed over its eight neighbours: how strong an edge
     // is here, how much it keeps one direction, and which.
-    float a = 0.0, b = 0.0, e = 0.0;
-    for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
-        vec2 n = cell + vec2(float(i), float(j));
-        float gx = (lit(n + vec2(1.0, 0.0), key, levels) - lit(n - vec2(1.0, 0.0), key, levels)) * 0.5;
-        float gy = (lit(n + vec2(0.0, 1.0), key, levels) - lit(n - vec2(0.0, 1.0), key, levels)) * 0.5;
-        float w = (i == 0 && j == 0) ? 1.0 : 0.5;
-        a += w * gx * gx;
-        b += w * gy * gy;
-        e += w * gx * gy;
+    float energy = 0.0, coherence = 0.0, q = 0.0;
+    if (me.a > 0.5 && (u.chars.z > 0.0 || (u.grid.z >= 0.5 && u.grid.z < 1.5))) {
+        float a = 0.0, b = 0.0, e = 0.0;
+        float v10 = lit(cell + vec2(-1.0, -2.0), key, levels);
+        float v20 = lit(cell + vec2(0.0, -2.0), key, levels);
+        float v30 = lit(cell + vec2(1.0, -2.0), key, levels);
+        float v01 = lit(cell + vec2(-2.0, -1.0), key, levels);
+        float v11 = lit(cell + vec2(-1.0, -1.0), key, levels);
+        float v21 = lit(cell + vec2(0.0, -1.0), key, levels);
+        float v31 = lit(cell + vec2(1.0, -1.0), key, levels);
+        float v41 = lit(cell + vec2(2.0, -1.0), key, levels);
+        float v02 = lit(cell + vec2(-2.0, 0.0), key, levels);
+        float v12 = lit(cell + vec2(-1.0, 0.0), key, levels);
+        float v22 = l * me.a;
+        float v32 = lit(cell + vec2(1.0, 0.0), key, levels);
+        float v42 = lit(cell + vec2(2.0, 0.0), key, levels);
+        float v03 = lit(cell + vec2(-2.0, 1.0), key, levels);
+        float v13 = lit(cell + vec2(-1.0, 1.0), key, levels);
+        float v23 = lit(cell + vec2(0.0, 1.0), key, levels);
+        float v33 = lit(cell + vec2(1.0, 1.0), key, levels);
+        float v43 = lit(cell + vec2(2.0, 1.0), key, levels);
+        float v14 = lit(cell + vec2(-1.0, 2.0), key, levels);
+        float v24 = lit(cell + vec2(0.0, 2.0), key, levels);
+        float v34 = lit(cell + vec2(1.0, 2.0), key, levels);
+        float gx00 = (v21 - v01) * 0.5;
+        float gy00 = (v12 - v10) * 0.5;
+        a += 0.5 * gx00 * gx00;
+        b += 0.5 * gy00 * gy00;
+        e += 0.5 * gx00 * gy00;
+        float gx10 = (v31 - v11) * 0.5;
+        float gy10 = (v22 - v20) * 0.5;
+        a += 0.5 * gx10 * gx10;
+        b += 0.5 * gy10 * gy10;
+        e += 0.5 * gx10 * gy10;
+        float gx20 = (v41 - v21) * 0.5;
+        float gy20 = (v32 - v30) * 0.5;
+        a += 0.5 * gx20 * gx20;
+        b += 0.5 * gy20 * gy20;
+        e += 0.5 * gx20 * gy20;
+        float gx01 = (v22 - v02) * 0.5;
+        float gy01 = (v13 - v11) * 0.5;
+        a += 0.5 * gx01 * gx01;
+        b += 0.5 * gy01 * gy01;
+        e += 0.5 * gx01 * gy01;
+        float gx11 = (v32 - v12) * 0.5;
+        float gy11 = (v23 - v21) * 0.5;
+        a += 1.0 * gx11 * gx11;
+        b += 1.0 * gy11 * gy11;
+        e += 1.0 * gx11 * gy11;
+        float gx21 = (v42 - v22) * 0.5;
+        float gy21 = (v33 - v31) * 0.5;
+        a += 0.5 * gx21 * gx21;
+        b += 0.5 * gy21 * gy21;
+        e += 0.5 * gx21 * gy21;
+        float gx02 = (v23 - v03) * 0.5;
+        float gy02 = (v14 - v12) * 0.5;
+        a += 0.5 * gx02 * gx02;
+        b += 0.5 * gy02 * gy02;
+        e += 0.5 * gx02 * gy02;
+        float gx12 = (v33 - v13) * 0.5;
+        float gy12 = (v24 - v22) * 0.5;
+        a += 0.5 * gx12 * gx12;
+        b += 0.5 * gy12 * gy12;
+        e += 0.5 * gx12 * gy12;
+        float gx22 = (v43 - v23) * 0.5;
+        float gy22 = (v34 - v32) * 0.5;
+        a += 0.5 * gx22 * gx22;
+        b += 0.5 * gy22 * gy22;
+        e += 0.5 * gx22 * gy22;
+        a /= 5.0; b /= 5.0; e /= 5.0;
+        energy = min(1.0, sqrt(a + b) * 3.0) * u.chars.z;
+        coherence = sqrt((a - b) * (a - b) + 4.0 * e * e) / (a + b + 0.00001);
+        q = quarter(0.5 * atan(2.0 * e, a - b + 0.0000001));
     }
-    a /= 5.0; b /= 5.0; e /= 5.0;
-    float energy = min(1.0, sqrt(a + b) * 3.0) * u.chars.z;
-    float coherence = sqrt((a - b) * (a - b) + 4.0 * e * e) / (a + b + 0.00001);
-    float q = quarter(0.5 * atan(2.0 * e, a - b + 0.0000001));
-
     float r = hash(cell);
     if (u.chars.w > 0.0) {
         float tick = floor(u.clock.x * 7.0 * max(1.0, u.chars.w));

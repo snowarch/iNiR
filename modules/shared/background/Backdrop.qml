@@ -154,7 +154,7 @@ Variants {
                 cache: false
                 smooth: true
                 mipmap: false
-                visible: !backdropWindow.useAuroraStyle && backdropWindow.wallpaperIsGif
+                visible: !backdropWindow.useAuroraStyle && backdropWindow.wallpaperIsGif && !(glyphs.active && glyphs.ownSubject)
                 playing: visible && backdropWindow.mediaPlays
 
                 layer.enabled: visible && Appearance.effectsEnabled
@@ -195,11 +195,15 @@ Variants {
             }
 
             VideoCrossfader {
+                id: backdropVideo
                 anchors.fill: parent
                 anchors.margins: parent.mediaMargin
-                visible: !backdropWindow.useAuroraStyle && backdropWindow.liveVideo
+                visible: !backdropWindow.useAuroraStyle && backdropWindow.liveVideo && !(glyphs.active && glyphs.ownSubject)
                 source: visible ? backdropWindow.wallpaperPathRaw : ""
-                decodeHeight: backdropWindow.videoDecodeHeight
+                decodeHeight: glyphs.item?.readHeight ?? backdropWindow.videoDecodeHeight
+                decodeFps: glyphs.item?.readFps ?? 0
+                reportFrames: glyphs.active
+                onFrameShown: glyphs.item?.pictureFrame()
                 fillMode: backdropWindow.videoFillMode
                 enableTransitions: false
                 shouldPlay: backdropWindow.mediaPlays
@@ -411,13 +415,15 @@ Variants {
 
         // The glyph wallpaper is the wallpaper here too: the overview's backdrop is the same picture, drawn the same way.
         WallpaperGlyphs {
-            publishPhase: Wallpapers.desktopShowsBackdrop
+            id: glyphs
+            publishPhase: Wallpapers.desktopShowsBackdrop && !Wallpapers.activeOwnBackground
+            framed: backdropVideo.visible && backdropVideo.shouldPlay
             anchors.fill: backdropMedia
             picture: backdropWindow.useAuroraStyle ? null : backdropMedia
             path: backdropWindow.wallpaperPathRaw
             output: WallpaperListener.getMonitorName(backdropWindow.modelData)
             // Seen only through the overview: elsewhere it is drawn once and waits.
-            live: NiriService.inOverview
+            live: Wallpapers.desktopShowsBackdrop || NiriService.inOverview
         }
     }
 }

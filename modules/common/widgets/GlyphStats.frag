@@ -37,6 +37,11 @@ void main() {
     else if (u.mode.x > 1.5) key = vec4(key.a > 0.5 && luma(edge) < 0.4 ? edge : vec3(0.0), 1.0);
     else if (u.mode.x > 0.5) key.a = 0.0;
 
+    if (qt_TexCoord0.x < 0.5) {
+        fragColor = key;
+        return;
+    }
+
     float weight = 0.0, mean = 0.0, square = 0.0;
     for (int j = 0; j < 16; j++) for (int i = 0; i < 16; i++) {
         vec4 s = textureLod(picture, (vec2(float(i), float(j)) + 0.5) / 16.0, 0.0);
@@ -54,5 +59,5 @@ void main() {
     float low = clamp(mean - 1.8 * sigma, 0.0, 0.6);
     float high = clamp(mean + 2.0 * sigma, low + 0.15, 1.0);
     if (fract(u.mode.y) > 0.1) low = max(low - 0.5 * (high - low), 0.0);
-    fragColor = qt_TexCoord0.x < 0.5 ? key : vec4(low, high, mean, 1.0);
+    fragColor = vec4(low, high, mean, 1.0);
 }

@@ -30,12 +30,16 @@ Item {
         if (root.active && root.host) WallpaperMaterialPool.register(root)
         else WallpaperMaterialPool.unregister(root)
     }
-    // Provider election can activate another request; defer registry writes out of binding evaluation.
-    onActiveChanged: Qt.callLater(root.syncRequest)
-    onHostChanged: Qt.callLater(root.syncRequest)
-    onRecipeKeyChanged: Qt.callLater(root.syncRequest)
-    Component.onCompleted: Qt.callLater(root.syncRequest)
+    onActiveChanged: syncTimer.restart()
+    onHostChanged: syncTimer.restart()
+    onRecipeKeyChanged: syncTimer.restart()
+    Component.onCompleted: syncTimer.restart()
     Component.onDestruction: WallpaperMaterialPool.unregister(root)
+    Timer {
+        id: syncTimer
+        interval: 0
+        onTriggered: root.syncRequest()
+    }
     WallpaperMaterialSource {
         id: clear
         active: root.active && root.leader === root
