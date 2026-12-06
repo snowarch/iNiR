@@ -405,19 +405,19 @@ Singleton {
 		const visiblePlayers = displayPlayers ?? [];
 		// Only consider tracked if it survived display filtering
 		const trackedVisible = visiblePlayers.includes(trackedPlayer) ? trackedPlayer : null;
-		if (_manualPlayerSelection && trackedVisible) return trackedVisible;
+		if (trackedVisible && (_manualPlayerSelection || trackedVisible.playbackState === MprisPlaybackState.Playing)) return trackedVisible;
 		// Prefer the same deduped/art-capable player set used by popup surfaces
 		for (let i = 0; i < visiblePlayers.length; i++) {
-			if (visiblePlayers[i]?.isPlaying) return visiblePlayers[i];
+			if (visiblePlayers[i]?.playbackState === MprisPlaybackState.Playing) return visiblePlayers[i];
 		}
 		if (trackedVisible) return trackedVisible;
 		if (visiblePlayers.length > 0) return visiblePlayers[0];
 
 		// Raw fallback only for transient gaps while filtered players rebuild
 		const trackedRaw = players.includes(trackedPlayer) ? trackedPlayer : null;
-		if (_manualPlayerSelection && trackedRaw) return trackedRaw;
+		if (trackedRaw && (_manualPlayerSelection || trackedRaw.playbackState === MprisPlaybackState.Playing)) return trackedRaw;
 		for (let i = 0; i < players.length; i++) {
-			if (players[i]?.isPlaying) return players[i];
+			if (players[i]?.playbackState === MprisPlaybackState.Playing) return players[i];
 		}
 		if (trackedRaw) return trackedRaw;
 		return players[0] ?? null;
@@ -1102,8 +1102,9 @@ Singleton {
 				root._playbackStateVersion++;
 				_streamMetadataRefresh.restart();
 				// Update tracked player if this one started playing
-				if (!root._manualPlayerSelection && modelData.isPlaying && root.trackedPlayer !== modelData && isRealPlayer(modelData)) {
+				if (modelData.playbackState === MprisPlaybackState.Playing && root.trackedPlayer !== modelData && isRealPlayer(modelData)) {
 					root.trackedPlayer = modelData;
+					root._manualPlayerSelection = false;
 				}
 				// Rebuild on playback state change (affects filtering)
 				root._rebuildPlayerList();
