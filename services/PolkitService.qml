@@ -29,9 +29,12 @@ Singleton {
     readonly property string rawMessage: String(flow?.message ?? "").trim()
     readonly property bool batteryChargeLimitRequest: rawMessage.includes("battery-charge-limit")
     readonly property string cleanMessage: {
-        if (batteryChargeLimitRequest)
-            return Translation.tr("Do you want to allow this app to make changes to your device?")
-        return rawMessage.endsWith(".") ? rawMessage.slice(0, -1) : rawMessage
+        const message = batteryChargeLimitRequest
+            ? Translation.tr("Do you want to allow this app to make changes to your device?")
+            : rawMessage.endsWith(".") ? rawMessage.slice(0, -1) : rawMessage
+        const identity = String(flow?.selectedIdentity?.string ?? "")
+        const error = flow?.supplementaryIsError ? String(flow.supplementaryMessage ?? "").trim() : ""
+        return [message, identity, error].filter(part => part.length > 0).join("\n")
     }
     readonly property string cleanPrompt: {
         const prompt = String(flow?.inputPrompt ?? "").trim()

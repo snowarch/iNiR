@@ -11,28 +11,27 @@ Scope {
     property alias agent: polkitAgent
     property alias active: polkitAgent.isActive
     property alias flow: polkitAgent.flow
-    property bool interactionAvailable: false
+    readonly property bool interactionAvailable: root.flow?.isResponseRequired ?? false
 
-    function cancel() {
-        root.flow.cancelAuthenticationRequest()
+    function cancel(): void {
+        root.flow?.cancelAuthenticationRequest()
     }
 
-    function submit(string) {
-        root.flow.submit(string)
-        root.interactionAvailable = false
-    }
-
-    Connections {
-        target: root.flow
-        function onAuthenticationFailed() {
-            root.interactionAvailable = true;
-        }
+    function submit(response: string): void {
+        if (root.interactionAvailable)
+            root.flow.submit(response)
     }
 
     PolkitAgent {
         id: polkitAgent
         onAuthenticationRequestStarted: {
-            root.interactionAvailable = true;
+            // Polkit orders identities according to policy, not necessarily the login user.
+            // Prefer the login account only if the authority actually offered it.
+            const users = root.flow.identities.filter(identity => !identity.isGroup)
+            const username = Quickshell.env("USER") || Quickshell.env("LOGNAME")
+            const preferred = users.find(identity => identity.string === username) ?? users[0]
+            if (preferred && root.flow.selectedIdentity !== preferred)
+                root.flow.selectedIdentity = preferred
         }
     }
 }
