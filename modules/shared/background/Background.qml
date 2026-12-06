@@ -765,10 +765,14 @@ Scope {
                 || bgRoot._widgetEnabled("notes", false)
                 || bgRoot._widgetEnabled("todo", false)
                 || bgRoot._customKeyboardFocus)
-        // A custom widget that takes typing says so in its manifest ("keyboardFocus": true).
-        readonly property bool _customKeyboardFocus: CustomWidgets.ready
-            && CustomWidgets.widgets.some(widget => widget.keyboardFocus
-                && bgRoot._widgetEnabled("custom." + widget.id, false))
+        readonly property bool _customKeyboardFocus: {
+            void Config.revision
+            return CustomWidgets.ready && CustomWidgets.widgets.some(widget => {
+                const key = "custom." + widget.id
+                return widget.keyboardFocus === true && bgRoot._widgetEnabled(key,
+                    Config.getNestedValue("background.widgets." + key + ".enable", false))
+            })
+        }
 
         // Multi-monitor wallpaper support
         // IMPORTANT: Only use WallpaperListener when multi-monitor is enabled.
