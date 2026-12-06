@@ -215,6 +215,63 @@ function inks(name, theme, own) {
     return PALETTES[key] || null
 }
 
+// Stable colour seeds for wallpaper-following UI. Match GlyphCompose's static colour treatment;
+// don't follow spatial rainbow, drift, or per-frame illumination (which would continually retheme the UI).
+function wallpaperInk(colour, options, fromSource) {
+    var rgb = [colour.r, colour.g, colour.b]
+    var clamp = function(v) { return Math.max(0, Math.min(1, v)) }
+    if (fromSource) {
+        var max = Math.max(0.02, rgb[0], rgb[1], rgb[2])
+        rgb = rgb.map(function(v) { return v / max })
+        var grey = rgb[0] * 0.299 + rgb[1] * 0.587 + rgb[2] * 0.114
+        var sat = Number(options.sat ?? 150) / 100
+        rgb = rgb.map(function(v) { return clamp(grey + (v - grey) * sat) })
+    }
+    var angle = Number(options.hue ?? 0) * Math.PI / 180
+    var co = Math.cos(angle), si = Math.sin(angle) / Math.sqrt(3)
+    var average = (rgb[0] + rgb[1] + rgb[2]) / 3 * (1 - co)
+    return Qt.rgba(clamp(rgb[0] * co + (rgb[2] - rgb[1]) * si + average),
+        clamp(rgb[1] * co + (rgb[0] - rgb[2]) * si + average),
+        clamp(rgb[2] * co + (rgb[1] - rgb[0]) * si + average), 1)
+}
+
+function wallpaperPalette(options, samples) {
+    var name = String(options.palette ?? "source")
+    // Theme is intentionally downstream of the shell palette; never feed it back into its own seed.
+    if (name === "theme") return []
+    var fixed = inks(name, null, [options.c1, options.c2, options.c3])
+    if (fixed) return fixed.ramp.map(function(c) { return wallpaperInk(Qt.color(c), options, false) })
+    if (String(options.source ?? "wallpaper") !== "wallpaper") return []
+    return samples.map(function(c) { return wallpaperInk(c, options, true) })
+}
+
+// Median-cut buckets have approximately equal pixel counts. Score hue neighbourhoods, not isolated
+// saturated pixels. Weight by source brightness/chroma so black shadows don't become vivid after normalization.
+function representativeAccent(samples, transformed) {
+    if (!samples.length || samples.length !== transformed.length) return null
+    var weights = samples.map(function(c) {
+        var high = Math.max(c.r, c.g, c.b), low = Math.min(c.r, c.g, c.b)
+        return (high - low) * Math.sqrt(high)
+    })
+    var best = -1, index = 0
+    for (var i = 0; i < transformed.length; i++) {
+        var hue = transformed[i].hslHue
+        if (hue < 0) continue
+        var score = 0
+        for (var j = 0; j < transformed.length; j++) {
+            if (transformed[j].hslHue < 0) continue
+            var d = Math.abs(hue - transformed[j].hslHue)
+            d = Math.min(d, 1 - d)
+            score += weights[j] * Math.max(0, 1 - d * 12)
+        }
+        if (score > best) { best = score; index = i }
+    }
+    if (best <= 0) return transformed.reduce(function(a, b) {
+        return a.hslLightness > b.hslLightness ? a : b
+    })
+    return transformed[index]
+}
+
 // ---------------------------------------------------------------------------------------------- options
 // Every value a person can set, in the units the config holds (whole numbers; a percent where the engine wants a
 // factor). `look: true` marks what a look decides: choosing a look writes those, and each can be tuned after.

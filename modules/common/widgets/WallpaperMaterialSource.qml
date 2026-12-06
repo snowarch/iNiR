@@ -19,8 +19,10 @@ Item {
         || root.wallpaperUrl === Wallpapers.effectiveWallpaperUrl
     readonly property string recipeKey: JSON.stringify(["clear", root.output, root.desktop ? root.path : root.wallpaperUrl, root.live])
     readonly property Item leader: root.active ? WallpaperMaterialPool.leader(root) : null
-    readonly property Item localTexture: renderer.item?.textureItem ?? null
-    readonly property bool localReady: renderer.item?.ready ?? false
+    readonly property var desktopWindow: root.desktop && !Wallpapers.desktopShowsBackdrop ? root.QsWindow.window : null
+    readonly property Item desktopLayer: root.desktopWindow?.wallpaperLayer ?? null
+    readonly property Item localTexture: liveCopy.item ?? renderer.item?.textureItem ?? null
+    readonly property bool localReady: liveCopy.item !== null || (renderer.item?.ready ?? false)
     readonly property Item texture: root.leader?.localTexture ?? null
     readonly property bool ready: root.active && (root.leader?.localReady ?? false) && root.texture !== null
     width: root.screen?.width ?? 0
@@ -43,7 +45,7 @@ Item {
     Loader {
         id: renderer
         anchors.fill: parent
-        active: root.active && root.leader === root && root.width > 0 && root.height > 0
+        active: root.active && root.leader === root && root.desktopLayer === null && root.width > 0 && root.height > 0
         sourceComponent: EffectiveWallpaperView {
             screen: root.screen
             glyphBackdrop: root.desktop
@@ -55,4 +57,39 @@ Item {
             decodeFps: 15
         }
     }
+    Loader {
+        id: liveCopy
+        anchors.fill: parent
+        active: root.active && root.leader === root && root.desktopLayer !== null && root.width > 0 && root.height > 0
+        sourceComponent: ShaderEffectSource {
+            id: copy
+            sourceItem: root.desktopLayer
+            hideSource: false
+            mipmap: true
+            smooth: true
+            live: root.live && Boolean(root.desktopWindow?.wallpaperLayerAnimating)
+            textureSize: Qt.size(Math.max(1, Math.round(root.width)), Math.max(1, Math.round(root.height)))
+            sourceRect: {
+                const item = root.desktopLayer
+                if (!item) return Qt.rect(0, 0, root.width, root.height)
+                void item.x; void item.y; void item.width; void item.height
+                const pos = root.host.mapToItem(item, 0, 0)
+                return Qt.rect(pos.x, pos.y, root.width, root.height)
+            }
+            onSourceRectChanged: scheduleUpdate()
+            Connections {
+                target: root.desktopWindow
+                ignoreUnknownSignals: true
+                function onWallpaperLayerFrameChanged(): void { if (root.live) copy.scheduleUpdate() }
+                function onWallpaperLayerRevisionChanged(): void { copy.scheduleUpdate() }
+            }
+            Connections {
+                target: root.desktopLayer
+                ignoreUnknownSignals: true
+                function onStepped(): void { if (root.live) copy.scheduleUpdate() }
+            }
+            Component.onCompleted: scheduleUpdate()
+        }
+    }
+
 }

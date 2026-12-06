@@ -95,6 +95,10 @@ Rectangle {
     // A lens (LiquidGlass) instead of frost: the Liquid style's every glass surface, or any one by choice.
     // A scrim over the whole screen is no lens: it says `liquid: false`.
     property bool liquid: Appearance.liquidEverywhere && !root.forceNeutralMaterial
+    property bool liquidLight: !Appearance.m3colors.darkmode
+    property bool liquidReadable: true
+    property real liquidBlur: LiquidStyle.blur
+    property real liquidRimStrength: LiquidStyle.rim
     readonly property bool frosted: root.useWallpaperBackdrop && !root.liquid
     readonly property bool backdropReady: !root.useWallpaperBackdrop || root.liquid
         || frost.ready
@@ -198,6 +202,10 @@ Rectangle {
             compositorBacked: root.compositorBacked
             tint: root.overlayColor
             tintOpacity: 1 - root.auroraTransparency
+            light: root.liquidLight
+            readable: root.liquidReadable
+            blur: root.liquidBlur
+            rimStrength: root.liquidRimStrength
         }
     }
 
