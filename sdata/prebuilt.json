@@ -12,9 +12,9 @@
     "qs-rs": {
       "repo": "qs-rs",
       "dest": "runtime",
-      "version": "0.1.15",
-      "file": "qs-rs-0.1.15-x86_64.tar.gz",
-      "sha256": "35cd83b912b2ef086de6a0659733bd49cf0d58960c0029b451db538245cf75ea"
+      "version": "0.1.16",
+      "file": "qs-rs-0.1.16-x86_64.tar.gz",
+      "sha256": "984ed519b31516847d0fb1b3931aa5e0f865e9fc6c284f084c8615754cd16749"
     },
     "inir-accel": {
       "repo": "inir-accel",
@@ -44,8 +44,8 @@
       "with": "qs-rs",
       "when": "material.sidebar.plugins.enable",
       "title": "Qt WebEngine for the Web Apps tab",
-      "file": "qs-rs-webengine-0.1.15-x86_64.tar.gz",
-      "sha256": "390878c5373b74f05b9f3faa46da3b6de6c34df2c264af96b7cd44d8190cff6c"
+      "file": "qs-rs-webengine-0.1.16-x86_64.tar.gz",
+      "sha256": "81e5f84b26996bb09759ae40064ba68e23aef757213a42265e466c16810b9d84"
     }
   }
 }
