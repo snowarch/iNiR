@@ -84,7 +84,7 @@ Item {
         && (root.glassBackend === "wallpaper"
             || (root.glassBackend === "compositor" && !root.nativeBlurActive))
     readonly property bool backdropReady: root.glassRequested
-        && (root.nativeBlurActive || (root.glassActive && glassWallpaper.status === Image.Ready))
+        && (root.nativeBlurActive || (root.glassActive && glassWallpaper.ready))
     readonly property real editorialFaceOpacity: root.editorialGlassActive && root.backdropReady
         ? Math.min(root.fillOpacity, Appearance.editorial.glassOpacity) : 1
     readonly property real editorialBackingOpacity: root.editorialGlassActive && root.backdropReady
@@ -112,34 +112,17 @@ Item {
             }
         }
 
-        Image {
+        WallpaperFrostView {
             id: glassWallpaper
             x: -root.effectiveScreenX
             y: -root.effectiveScreenY
             width: root._screenWidth
             height: root._screenHeight
-            visible: root.glassActive && status === Image.Ready
-            source: root.glassActive ? root.wallpaperUrl : ""
-            fillMode: Image.PreserveAspectCrop
-            cache: true
-            asynchronous: true
-            // Blurred anyway: a quarter of the screen looks the same and every surface kept a full copy (8 MB each).
-            readonly property real grain: blur >= 0.3 ? 0.25 : 1
-            readonly property real blur: root.editorialGlassActive ? Appearance.editorial.glassBlur
-                : (Appearance.island?.glassBlur ?? 1)
-            sourceSize.width: Math.round(root._screenWidth * grain)
-            sourceSize.height: Math.round(root._screenHeight * grain)
-
-            layer.enabled: root.glassActive
-            layer.textureSize: Qt.size(Math.round(width * grain), Math.round(height * grain))
-            layer.effect: MultiEffect {
-                source: glassWallpaper
-                anchors.fill: source
-                saturation: root.editorialGlassActive ? 0.04 : 0.15
-                blurEnabled: true
-                blurMax: 64
-                blur: glassWallpaper.blur
-            }
+            visible: root.glassActive
+            active: root.glassActive
+            wallpaperUrl: root.wallpaperUrl
+            blur: root.editorialGlassActive ? Appearance.editorial.glassBlur : (Appearance.island?.glassBlur ?? 1)
+            saturation: root.editorialGlassActive ? 0.04 : 0.15
         }
     }
 

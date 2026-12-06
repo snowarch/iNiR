@@ -25,6 +25,11 @@ FloatingActionButton 1.0 FloatingActionButton.qml
 FocusedScrollMouseArea 1.0 FocusedScrollMouseArea.qml
 LiquidGlass 1.0 LiquidGlass.qml
 GlassBackground 1.0 GlassBackground.qml
+EffectiveWallpaperView 1.0 EffectiveWallpaperView.qml
+singleton WallpaperMaterialPool 1.0 WallpaperMaterialPool.qml
+WallpaperMaterialSource 1.0 WallpaperMaterialSource.qml
+WallpaperFrostSource 1.0 WallpaperFrostSource.qml
+WallpaperFrostView 1.0 WallpaperFrostView.qml
 Graph 1.0 Graph.qml
 GroupButton 1.0 GroupButton.qml
 IconToolbarButton 1.0 IconToolbarButton.qml
@@ -169,3 +174,4 @@ ScreenColorPicker 1.0 ScreenColorPicker.qml
 SurfaceBlurRegion 1.0 SurfaceBlurRegion.qml
 SurfaceBlurRegions 1.0 SurfaceBlurRegions.qml
 CornerBlurRegion 1.0 CornerBlurRegion.qml
+WallpaperContourMaterial 1.0 WallpaperContourMaterial.qml

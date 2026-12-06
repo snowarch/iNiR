@@ -1,0 +1,199 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell
+import qs
+import qs.services
+import qs.modules.common
+import qs.modules.common.widgets
+
+Item {
+    id: root
+
+    property var screen: null
+    readonly property string monitorName: WallpaperListener.getMonitorName(root.screen)
+    readonly property string configuredPath: Wallpapers.desktopWallpaperPath(root.monitorName)
+    property string path: Wallpapers.internalPreviewFor(root.monitorName, root.configuredPath)
+    property bool active: true
+    property bool live: true
+    property bool provideTexture: false
+    property Item sharedTexture: null
+    property Component gradeComponent: null
+    property bool mipmapped: false
+    property int revealDuration: Appearance.animationsEnabled ? 160 : 0
+    property string stillOverride: ""
+    readonly property Item pictureItem: content
+    readonly property bool ownPicture: root.active && root.sharedTexture === null
+    // A desktop view wears the desktop effects. Explicit alternate images and decode-only warmups do not.
+    property bool glyphBackdrop: root.path === Wallpapers.internalPreviewFor(root.monitorName, root.configuredPath)
+    property bool gradeBackdrop: root.glyphBackdrop
+    readonly property bool wearsGlyphs: root.glyphBackdrop && Wallpapers.glyphs
+    readonly property bool wearsGrade: root.gradeBackdrop && !Wallpapers.desktopShowsBackdrop && root.gradeComponent !== null
+    property bool asynchronous: true
+    property int fillMode: Wallpapers.imageFillFor(Wallpapers.fillMode)
+    property size decodeSize: Qt.size(0, 0)
+    property int decodeFps: 0
+    clip: true
+    // In span, pan and parallax the desktop's glyph grid is larger than the output. Reproduce the grid first,
+    // then cut the output's slice, rather than fitting an independent grid to each surface.
+    readonly property var phase: root.wearsGlyphs ? Wallpapers.glyphPhases[root.monitorName] : null
+    readonly property rect scene: {
+        const w = root.screen?.width ?? root.width
+        const h = root.screen?.height ?? root.height
+        if (root.phase?.path === root.path && root.phase.scene.width > 0 && root.phase.scene.height > 0)
+            return root.phase.scene
+        if (root.screen && root.glyphBackdrop && Wallpapers.fillMode === "span")
+            return Qt.rect(Wallpapers.spanArea.x - root.screen.x, Wallpapers.spanArea.y - root.screen.y,
+                Wallpapers.spanArea.width, Wallpapers.spanArea.height)
+        return Qt.rect(0, 0, w, h)
+    }
+    readonly property bool mappedScene: Math.abs(canvas.x) > 0.5 || Math.abs(canvas.y) > 0.5
+        || Math.abs(canvas.width - root.width) > 0.5 || Math.abs(canvas.height - root.height) > 0.5
+    readonly property bool mappedPicture: root.fillMode !== Image.Stretch
+        && (root.fillMode !== Image.PreserveAspectCrop || Math.abs(still.paintedWidth - canvas.width) > 0.5
+            || Math.abs(still.paintedHeight - canvas.height) > 0.5)
+    readonly property bool needsMap: root.provideTexture && root.ownPicture
+        && (root.mappedScene || (!root.wearsGlyphs && !root.wearsGrade
+            && (root.animated || root.dim > 0 || root.mappedPicture)))
+
+    readonly property bool isVideo: !root.stillOverride && Wallpapers.isVideoFile(root.path)
+    readonly property bool isGif: !root.stillOverride && root.path.toLowerCase().endsWith(".gif")
+    readonly property string stillUrl: root.ownPicture ? (root.stillOverride || Wallpapers.stillUrlFor(root.path)) : ""
+    readonly property bool motion: root.shown
+        && (Config.options?.background?.enableAnimation ?? true)
+        && !GlobalStates.screenLocked && !Appearance._gameModeActive && !Wallpapers.batteryPauseActive
+        && Wallpapers.videoMotionAllowedOn(root.monitorName)
+    readonly property bool shown: root.live && (root.QsWindow.window?.visible ?? false)
+        && (root.provideTexture || (root.visible && root.opacity > 0.001))
+    readonly property bool playsVideo: root.ownPicture && root.isVideo && root.motion
+    readonly property bool animated: root.playsVideo || (root.ownPicture && root.isGif && root.motion)
+    readonly property bool videoFrame: root.playsVideo && (videoLoader.item?.hasFrame ?? false)
+    readonly property bool pictureReady: root.isGif ? gif.status === AnimatedImage.Ready
+        : still.status === Image.Ready || root.videoFrame
+    readonly property bool ready: root.sharedTexture !== null || (root.pictureReady
+        && (!root.wearsGlyphs || root.glyphTextureReady) && (!root.wearsGrade || grade.item !== null)
+        && (!root.needsMap || mappedTexture.item !== null))
+    readonly property bool glyphTextureReady: !!glyphs.item?.texture
+
+    // A still that is cold when its surface opens fades in instead of popping onto a body already drawn; a warm one
+    // (cached, or kept warm by its owner) is there on the first frame. Once shown, a new wallpaper replaces it in place.
+    property bool revealed: false
+    onPictureReadyChanged: if (root.pictureReady) root.revealed = true
+
+    readonly property real dim: Wallpapers.desktopDim
+    // A moving wallpaper is a subtree: sampling it costs a pass per frame, so only samplers ask.
+    readonly property Item textureItem: root.sharedTexture ?? mappedTexture.item ?? glyphs.item?.texture ?? grade.item?.texture ?? still
+    readonly property Item stillItem: still
+
+    Item {
+        id: canvas
+        x: root.scene.x * root.width / Math.max(1, root.screen?.width ?? root.width)
+        y: root.scene.y * root.height / Math.max(1, root.screen?.height ?? root.height)
+        width: root.scene.width * root.width / Math.max(1, root.screen?.width ?? root.width)
+        height: root.scene.height * root.height / Math.max(1, root.screen?.height ?? root.height)
+
+        Item {
+            id: content
+            anchors.fill: parent
+            opacity: root.revealed ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: root.revealDuration; easing.type: Easing.OutCubic } }
+
+            Image {
+                id: still
+                anchors.fill: parent
+                visible: !root.isGif && !root.videoFrame && root.stillUrl.length > 0
+                source: root.stillUrl
+                fillMode: root.fillMode
+                asynchronous: root.asynchronous
+                // A wallpaper change keeps the old still on screen until the new one is decoded, never a blank frame.
+                retainWhileLoading: true
+                // A copy an effect samples keeps its own texture: shared with a mipmapped view it flipped its filtering.
+                cache: !root.provideTexture || root.mipmapped
+                // Mipmapped, 2 px over the asked size: a plain copy elsewhere at that size would share its texture (IrisImage).
+                sourceSize: root.fillMode === Image.Tile || root.fillMode === Image.Pad ? Qt.size(0, 0)
+                    : root.provideTexture ? root.decodeSize
+                    : Qt.size(root.decodeSize.width > 0 ? root.decodeSize.width + 2 : 0, root.decodeSize.height > 0 ? root.decodeSize.height + 2 : 0)
+                // Lenses request mipmaps explicitly; ordinary samplers keep their own unfiltered texture.
+                mipmap: !root.provideTexture || root.mipmapped
+            }
+
+            AnimatedImage {
+                id: gif
+                anchors.fill: parent
+                visible: root.isGif && status === AnimatedImage.Ready
+                source: root.ownPicture && root.isGif ? Wallpapers.stillUrlFor(root.path) : ""
+                fillMode: root.fillMode
+                asynchronous: true
+                cache: false
+                playing: visible && root.motion
+            }
+
+            Loader {
+                id: videoLoader
+                anchors.fill: parent
+                active: root.playsVideo
+                visible: root.videoFrame
+                sourceComponent: VideoCrossfader {
+                    source: root.path
+                    fillMode: Wallpapers.videoFillFor(Wallpapers.fillMode)
+                    shouldPlay: root.motion
+                    enableTransitions: false
+                    decodeHeight: glyphs.item?.readHeight ?? (root.decodeSize.height > 0 ? root.decodeSize.height : -1)
+                    decodeFps: glyphs.item?.readFps ?? root.decodeFps
+                }
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                visible: root.dim > 0
+                color: "black" // Backdrop.qml applies black at the configured opacity
+                opacity: root.dim
+            }
+        }
+
+        // Match Background's order: image/video, grade, then Glyph. Consumers receive the existing cached texture,
+        // rather than capturing a second full-size copy of the Glyph renderer.
+        Loader {
+            id: grade
+            anchors.fill: parent
+            active: root.ownPicture && root.pictureReady && root.wearsGrade && root.width > 0 && root.height > 0
+            sourceComponent: root.gradeComponent
+        }
+        WallpaperGlyphs {
+            id: glyphs
+            anchors.fill: parent
+            picture: root.wearsGlyphs && root.ownPicture && root.pictureReady && root.width > 0 && root.height > 0
+                ? (grade.item ?? content) : null
+            path: root.path
+            output: root.monitorName
+            replica: true
+            live: root.shown
+            cacheMipmaps: root.provideTexture && root.mipmapped
+            cellScale: Math.min(1, Math.max(root.width / Math.max(1, root.screen?.width ?? root.width),
+                root.height / Math.max(1, root.screen?.height ?? root.height)))
+        }
+    }
+
+    ShaderEffect {
+        anchors.fill: parent
+        visible: root.sharedTexture !== null
+        property variant source: root.sharedTexture
+    }
+
+    Loader {
+        id: mappedTexture
+        anchors.fill: parent
+        active: root.needsMap
+        visible: false
+        sourceComponent: ShaderEffectSource {
+            sourceItem: canvas
+            sourceRect: Qt.rect(-canvas.x, -canvas.y, root.width, root.height)
+            live: true
+            hideSource: false
+            mipmap: root.mipmapped
+            smooth: true
+            textureSize: root.decodeSize.width > 0 && root.decodeSize.height > 0 ? root.decodeSize
+                : Qt.size(Math.max(1, Math.round(root.width)), Math.max(1, Math.round(root.height)))
+        }
+    }
+}

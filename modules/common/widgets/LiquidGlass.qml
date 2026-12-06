@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.modules.common
+import qs.modules.common.widgets
 import qs.services
 
 // Liquid glass: the wallpaper behind the surface, softened and bent through a lens the way Rin's liquid bends it, in one
@@ -45,7 +46,7 @@ ShaderEffect {
     property color rimColor: LiquidStyle.rimColor(root.light)
 
     readonly property bool ready: !root.compositorBacked
-        && (root.backdrop !== null || (picture.status !== Image.Error && picture.implicitWidth > 0))
+        && (root.backdrop !== null || picture.ready)
 
     // The shader's uniforms (LiquidGlass.frag).
     readonly property vector4d box: Qt.vector4d(root.width, root.height, 1 / Math.max(0.5, root.QsWindow?.window?.devicePixelRatio ?? Screen.devicePixelRatio), root.bevel)
@@ -57,23 +58,23 @@ ShaderEffect {
     readonly property vector4d rim: Qt.vector4d(root.rimColor.r, root.rimColor.g, root.rimColor.b, root.rimColor.a * root.rimStrength)
     readonly property vector4d place: Qt.vector4d(root.screenX, root.screenY, root.screenWidth, root.screenHeight)
     readonly property vector4d back: Qt.vector4d(root.ready ? 1 : 0, root.blur / 3,
-        root.backdrop ? root.screenWidth : picture.implicitWidth, root.backdrop ? root.screenHeight : picture.implicitHeight)
+        root.screenWidth, root.screenHeight)
     readonly property vector4d read: Qt.vector4d(root.adapt, root.readable ? 1 : 0, root.light ? 1 : 0, 0)
-    readonly property var behind: root.backdrop ?? picture
+    readonly property var behind: root.backdrop ?? picture.texture ?? emptyTexture
 
     fragmentShader: Qt.resolvedUrl("LiquidGlass.frag.qsb")
 
-    // Mipmapped, so a blur of any size is the shader's dozen taps. Its size is one no other Image asks for: the scene
-    // graph shares a texture by source and size, and a copy without mipmaps would be handed here.
-    Image {
+    // One effective picture per window; explicit live crops (desktop widgets) still take precedence.
+    WallpaperMaterialSource {
         id: picture
+        active: root.visible && !root.compositorBacked && root.backdrop === null && root.width > 0 && root.height > 0
+        wallpaperUrl: root.wallpaperUrl
+    }
+    Item {
+        id: emptyTexture
+        width: 1
+        height: 1
         visible: false
-        source: root.compositorBacked || root.backdrop ? "" : root.wallpaperUrl
-        sourceSize.height: root.blur < 10 ? 1082 : 542
-        fillMode: Image.PreserveAspectCrop
-        mipmap: true
-        asynchronous: true
-        cache: true
-        retainWhileLoading: true
+        layer.enabled: true
     }
 }

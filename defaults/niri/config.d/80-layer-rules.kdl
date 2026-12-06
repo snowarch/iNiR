@@ -25,10 +25,12 @@ layer-rule {
     opacity 1.0
 }
 
-// iRiS surfaces. With iRiS glass set to Blur they ask Niri to blur what is
-// below them; xray off makes that the windows, not only the wallpaper.
+// Shell bars and iRiS surfaces request exact regions themselves. Regular blur sees
+// the windows beneath them. Desktop/backdrop layers keep Niri's shared xray cache.
 layer-rule {
     match namespace="^quickshell:iris-"
+    match namespace="^quickshell:(bar|verticalBar|dock|material-frame|m3-popup|popup|controlPanel|dashboard|settingsOverlay|sidebarLeft|sidebarRight|notificationPopup|equalizer)$"
+    match namespace="^quickshell:(nihil-sheet|nihil-dock(-side)?|wStartMenu|wactionCenter|wNotificationCenter|wNotificationPopup)$"
     background-effect {
         xray false
     }

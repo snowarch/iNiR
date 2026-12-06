@@ -209,23 +209,28 @@ Singleton {
             || topology === root.blurTopology.islandsUnion
     }
 
-    function blurBackendFor(area: string, topology): string {
+    function blurBackendFor(area: string, topology, preference = ""): string {
         if (!effectsEnabled)
             return "off"
         const performance = Config.options?.performance ?? ({})
         const override = performance.blurAreas?.[area] ?? "inherit"
-        // Only the wallpaper can be bent: Liquid refracts it, unless its recipe or the area asks for the compositor's blur.
-        const liquid = root.liquidEverywhere && area !== "islands"
-        if (liquid && override === "inherit" && performance.blurBackend !== "off")
-            return !LiquidStyle.refracts && compositorBlurActive && root.blurTopologyExact(topology) ? "compositor" : "wallpaper"
-        const requested = override !== "inherit" ? override : (performance.blurBackend ?? "auto")
         const topologyExact = root.blurTopologyExact(topology)
         const nativeAvailable = compositorBlurActive && topologyExact
             && (!CompositorService.isUmbriel || root._umbrielRuleAreas.includes(area))
+        const requested = override !== "inherit" ? override : (performance.blurBackend ?? "auto")
+        // An explicit backend always wins. Auto follows the Liquid recipe, including the compositor's
+        // per-area eligibility; it never silently replaces an explicitly requested compositor with a lens.
+        const liquid = root.liquidEverywhere && area !== "islands"
+        if (liquid && requested === "auto")
+            return !LiquidStyle.refracts && nativeAvailable ? "compositor" : "wallpaper"
         if (requested === "off" || requested === "wallpaper")
             return requested
         if (requested === "compositor")
             return nativeAvailable ? "compositor" : "wallpaper"
+        if (preference === "compositor")
+            return nativeAvailable ? "compositor" : "wallpaper"
+        if (preference === "wallpaper")
+            return (CompositorService?.isRin ?? false) && nativeAvailable ? "compositor" : "wallpaper"
         // Families can opt into native glass on their ordinary surfaces. Other
         // styles retain their own wallpaper material in Auto.
         const materialGlass = root.familyNativeGlass

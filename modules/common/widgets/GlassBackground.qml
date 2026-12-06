@@ -19,26 +19,27 @@ Rectangle {
     property bool wallpaperBackdropEnabled: true
     property string wallpaperUrl: WallpaperListener.wallpaperUrlForScreen(root.QsWindow?.window?.screen ?? null)
     
-    // Screen-relative position for blur alignment (set by parent)
-    property real screenX: 0
-    property real screenY: 0
-    property real screenWidth: Quickshell.screens[0]?.width ?? 1920
-    property real screenHeight: Quickshell.screens[0]?.height ?? 1080
-
-    // Menus and popups set this instead of screenX/screenY: the plate finds where its window sits (a panel by its
-    // edges, a popup by its anchor) so the wallpaper behind it is the one under it, like the panel it opens from.
+    // Sample in output coordinates. A layout, a moving ancestor or a popup's anchor may change without
+    // changing this plate's own x/y, so track the complete transform instead of a timer or imperative assignments.
+    property real screenX: root.followWindow ? root._place.x : 0
+    property real screenY: root.followWindow ? root._place.y : 0
+    property real screenWidth: root.QsWindow.window?.screen?.width ?? Quickshell.screens[0]?.width ?? 1920
+    property real screenHeight: root.QsWindow.window?.screen?.height ?? Quickshell.screens[0]?.height ?? 1080
     property bool followWindow: false
-    readonly property var _win: root.followWindow && root.useWallpaperBackdrop ? (root.QsWindow?.window ?? null) : null
-    readonly property real _winW: root._win?.width ?? 0
-    readonly property real _winH: root._win?.height ?? 0
-    on_WinWChanged: root.placeOnScreen()
-    on_WinHChanged: root.placeOnScreen()
-    onXChanged: root.placeOnScreen()
-    onYChanged: root.placeOnScreen()
-    Timer {
-        interval: 0
-        running: root._win !== null
-        onTriggered: root.placeOnScreen()
+    readonly property var _win: root.followWindow && root.useWallpaperBackdrop ? (root.QsWindow.window ?? null) : null
+    function _watchTransform(item: Item): void {
+        while (item) {
+            void item.x; void item.y; void item.width; void item.height
+            void item.scale; void item.rotation; void item.transformOrigin
+            item = item.parent
+        }
+    }
+    readonly property point _place: {
+        if (!root._win) return Qt.point(0, 0)
+        root._watchTransform(root)
+        const origin = root._origin(root._win)
+        const local = root.mapToItem(null, 0, 0)
+        return Qt.point(origin.x + local.x, origin.y + local.y)
     }
 
     function _origin(w): point {
@@ -48,6 +49,7 @@ Rectangle {
         if (an?.window && an.window !== w) {
             const p = root._origin(an.window)
             const r = an.rect
+            root._watchTransform(an.item ?? null)
             const tl = an.item ? an.item.mapToItem(null, r.x, r.y) : Qt.point(r.x, r.y)
             const aw = r.width || (an.item?.width ?? 0)
             const ah = r.height || (an.item?.height ?? 0)
@@ -63,18 +65,6 @@ Rectangle {
         return Qt.point(!a ? 0 : a.left ? (m?.left ?? 0) : a.right ? sw - w.width - (m?.right ?? 0) : (sw - w.width) / 2,
             !a ? 0 : a.top ? (m?.top ?? 0) : a.bottom ? sh - w.height - (m?.bottom ?? 0) : (sh - w.height) / 2)
     }
-    function placeOnScreen(): void {
-        const w = root._win
-        if (!w)
-            return
-        const o = root._origin(w)
-        const inWin = root.mapToItem(null, 0, 0)
-        root.screenX = o.x + inWin.x
-        root.screenY = o.y + inWin.y
-        root.screenWidth = w.screen?.width ?? root.screenWidth
-        root.screenHeight = w.screen?.height ?? root.screenHeight
-    }
-
     readonly property bool angelEverywhere: Appearance.angelEverywhere
     readonly property bool auroraEverywhere: Appearance.auroraEverywhere
     readonly property bool inirEverywhere: Appearance.inirEverywhere
@@ -83,25 +73,31 @@ Rectangle {
     // for a backdrop outside aurora — island glass, or a backdrop the user turned
     // on explicitly — silently got nothing. The effects gate still applies.
     property bool forceBackdrop: false
+    property string blurArea: "panels"
     property bool forceNeutralMaterial: false
     // Blur radius as a fraction of blurMax. 1 is the house default every existing
     // caller inherits; lower values are for surfaces that expose it to the user.
     property real blurStrength: Appearance.editorialEverywhere && Appearance.editorial.glassActive
         ? Appearance.editorial.glassBlur : 1
+    property int blurMax: 64
+    property real contrastStrength: Appearance.aurora.backdropContrast
+    property real brightnessStrength: Appearance.aurora.backdropBrightness
     property real saturationStrength: Appearance.editorialEverywhere && Appearance.editorial.glassActive ? 0.04 : Appearance.aurora.backdropSaturation
     // The compositor blurs what is behind this plate (its window publishes the plate's region): the plate keeps its
     // veil and edges, and draws no wallpaper of its own beneath them.
     property bool compositorBacked: false
     readonly property bool useWallpaperBackdrop: !root.compositorBacked && (root.forceBackdrop
-        ? Appearance.effectsEnabled
-        : (Appearance.blurBackendFor("panels", Appearance.blurTopology.unsupported) === "wallpaper"
+        ? Appearance.effectsEnabled && (Config.options?.performance?.blurAreas?.[root.blurArea] ?? "inherit") !== "off"
+            && ((Config.options?.performance?.blurAreas?.[root.blurArea] ?? "inherit") !== "inherit"
+                || (Config.options?.performance?.blurBackend ?? "auto") !== "off")
+        : (Appearance.blurBackendFor(root.blurArea, Appearance.blurTopology.unsupported) === "wallpaper"
             && root.wallpaperBackdropEnabled))
     // A lens (LiquidGlass) instead of frost: the Liquid style's every glass surface, or any one by choice.
     // A scrim over the whole screen is no lens: it says `liquid: false`.
     property bool liquid: Appearance.liquidEverywhere && !root.forceNeutralMaterial
     readonly property bool frosted: root.useWallpaperBackdrop && !root.liquid
     readonly property bool backdropReady: !root.useWallpaperBackdrop || root.liquid
-        || blurredWallpaper.status === Image.Ready
+        || frost.ready
     
     // Never expose a raw transparent hole while the wallpaper is loading or
     // unavailable. Consumers can provide a solid style base as fallback; once
@@ -125,6 +121,18 @@ Rectangle {
 
     clip: true
 
+    WallpaperFrostSource {
+        id: frost
+        active: root.visible && root.frosted && root.width > 0 && root.height > 0
+        wallpaperUrl: root.wallpaperUrl
+        blur: root.angelEverywhere ? Appearance.angel.blurIntensity : root.blurStrength
+        blurMax: root.blurMax
+        saturation: root.angelEverywhere && !root.forceNeutralMaterial
+            ? Appearance.angel.blurSaturation * Appearance.angel.colorStrength : root.saturationStrength
+        contrast: root.contrastStrength
+        brightness: root.brightnessStrength
+    }
+
     // Only the backdrop is masked. The content stays out of every layer: a layer draws its subtree into a texture,
     // and at a fractional size or position that texture is resampled, which blurs each text and icon in it.
     // Hidden persistent surfaces must not retain their mask FBO. The decoded
@@ -147,50 +155,19 @@ Rectangle {
             }
         }
 
-        // Blurred wallpaper backdrop for aurora/angel styles.
-        // OPTIMIZATION: layer.enabled is only active when the GlassBackground is
-        // actually visible, reducing GPU memory when panels are hidden.
-        Image {
-            id: blurredWallpaper
+        // The frost recipe is shared by every plate of this window that asks for it.
+        ShaderEffect {
             x: -root.screenX
             y: -root.screenY
             width: root.screenWidth
             height: root.screenHeight
-            visible: root.frosted && status === Image.Ready
-            source: root.frosted ? root.wallpaperUrl : ""
-            fillMode: Image.PreserveAspectCrop
-            // All GlassBackground instances share the same wallpaper URL and sourceSize,
-            // so Qt's QPixmapCache serves a single decoded pixmap to all of them.
-            cache: true
-            asynchronous: true
-            // Blurred anyway: a quarter of the screen looks the same and every instance kept a full layer.
-            readonly property real blur: Appearance.effectsEnabled
-                ? (root.angelEverywhere ? Appearance.angel.blurIntensity : root.blurStrength) : 0
-            readonly property real grain: blur >= 0.3 ? 0.25 : 1
-            sourceSize.width: Math.round(root.screenWidth * grain)
-            sourceSize.height: Math.round(root.screenHeight * grain)
-            layer.textureSize: Qt.size(Math.round(width * grain), Math.round(height * grain))
-
-            // CRITICAL: Only enable blur layer when VISIBLE AND enabled.
-            // This releases the FBO when the panel is hidden, saving ~16 MiB per instance.
-            layer.enabled: Appearance.effectsEnabled && root.frosted && root.visible
-            layer.effect: MultiEffect {
-                source: blurredWallpaper
-                anchors.fill: source
-                contrast: Appearance.aurora.backdropContrast
-                brightness: Appearance.aurora.backdropBrightness
-                saturation: root.angelEverywhere && !root.forceNeutralMaterial
-                    ? (Appearance.angel.blurSaturation * Appearance.angel.colorStrength)
-                    : (Appearance.effectsEnabled ? root.saturationStrength : 0)
-                blurEnabled: Appearance.effectsEnabled
-                blurMax: 64
-                blur: blurredWallpaper.blur
-            }
+            visible: root.frosted && frost.ready
+            property variant source: frost.texture
         }
 
         Rectangle {
             anchors.fill: parent
-            visible: root.frosted
+            visible: root.frosted && frost.ready
             color: root.veilColor
         }
 
@@ -207,7 +184,7 @@ Rectangle {
 
     Loader {
         anchors.fill: parent
-        active: root.liquid && (root.useWallpaperBackdrop || root.compositorBacked)
+        active: root.visible && root.liquid && (root.useWallpaperBackdrop || root.compositorBacked)
         sourceComponent: LiquidGlass {
             topLeftRadius: root.topLeftRadius
             topRightRadius: root.topRightRadius
