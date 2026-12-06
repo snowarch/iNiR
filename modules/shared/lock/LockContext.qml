@@ -19,6 +19,7 @@ Scope {
     // so all surfaces can share the same state.
     property string currentText: ""
     property bool unlockInProgress: false
+    property bool authenticationAccepted: false
     property bool showFailure: false
     property bool fingerprintsConfigured: false
     property var targetAction: LockContext.ActionEnum.Unlock
@@ -33,16 +34,25 @@ Scope {
     }
 
     function resetClearTimer() {
-        passwordClearTimer.restart();
+        if (!root.unlockInProgress && !root.authenticationAccepted && root.currentText.length > 0)
+            passwordClearTimer.restart();
     }
 
     function reset() {
+        pamTimeoutTimer.stop();
+        passwordClearTimer.stop();
+        if (pam.active)
+            pam.abort();
+        stopFingerPam();
+        root.unlockInProgress = false;
+        root.authenticationAccepted = false;
+        root.alsoInhibitIdle = false;
         root.resetTargetAction();
         root.clearText();
-        root.unlockInProgress = false;
-        stopFingerPam();
+        root.showFailure = false;
+        GlobalStates.screenUnlockFailed = false;
         if (GlobalStates.screenLocked)
-            Qt.callLater(root.tryFingerUnlock);
+            fingerprintRetryTimer.restart();
     }
 
     Timer {
@@ -59,32 +69,56 @@ Scope {
             GlobalStates.screenUnlockFailed = false;
         }
         GlobalStates.screenLockContainsCharacters = currentText.length > 0;
-        passwordClearTimer.restart();
+        if (currentText.length > 0)
+            root.resetClearTimer();
+        else
+            passwordClearTimer.stop();
     }
 
     function tryUnlock(alsoInhibitIdle = false) {
+        if (!GlobalStates.screenLocked || root.authenticationAccepted || root.unlockInProgress || pam.active || !root.currentText.length)
+            return;
+        // Password and fingerprint conversations must not compete for the lock.
+        stopFingerPam();
+        passwordClearTimer.stop();
         root.alsoInhibitIdle = alsoInhibitIdle;
         root.unlockInProgress = true;
         pamTimeoutTimer.restart();
-        pam.start();
+        if (!pam.start() && root.unlockInProgress) {
+            console.warn("[LockContext] PAM could not start");
+            root.failUnlock();
+        }
     }
 
-    // Safety timeout - if PAM doesn't respond in 10 seconds, reset state
+    function failUnlock() {
+        pamTimeoutTimer.stop();
+        if (pam.active)
+            pam.abort();
+        root.unlockInProgress = false;
+        root.alsoInhibitIdle = false;
+        root.clearText();
+        root.showFailure = true;
+        GlobalStates.screenUnlockFailed = true;
+        root.shouldReFocus();
+        if (GlobalStates.screenLocked)
+            fingerprintRetryTimer.restart();
+    }
+
+    // Cancel the actual conversation, not just the progress indicator. A
+    // suspended or stalled PAM helper cannot be reused by the next attempt.
     Timer {
         id: pamTimeoutTimer
         interval: 10000
         onTriggered: {
             if (root.unlockInProgress) {
-                console.warn("[LockContext] PAM timeout - resetting state");
-                root.unlockInProgress = false;
-                root.showFailure = true;
-                GlobalStates.screenUnlockFailed = true;
+                console.warn("[LockContext] PAM timeout - aborting conversation");
+                root.failUnlock();
             }
         }
     }
 
     function tryFingerUnlock() {
-        if (!GlobalStates.screenLocked || !root.fingerprintsConfigured || fingerPam.active)
+        if (!GlobalStates.screenLocked || root.authenticationAccepted || root.unlockInProgress || pam.active || !root.fingerprintsConfigured || fingerPam.active)
             return;
         fingerprintRetryTimer.stop();
         if (!fingerPam.start())
@@ -138,16 +172,17 @@ Scope {
 
         // pam_unix won't send any important messages so all we need is the completion status.
         onCompleted: result => {
+            if (!root.unlockInProgress || !GlobalStates.screenLocked)
+                return;
             pamTimeoutTimer.stop();
             if (result == PamResult.Success) {
+                stopFingerPam();
+                root.authenticationAccepted = root.targetAction === LockContext.ActionEnum.Unlock;
                 root.unlockInProgress = false;
                 root.unlocked(root.targetAction);
-                stopFingerPam();
             } else {
-                root.clearText();
-                root.unlockInProgress = false;
-                GlobalStates.screenUnlockFailed = true;
-                root.showFailure = true;
+                console.warn("[LockContext] PAM authentication completed with result", result);
+                root.failUnlock();
                 Audio.playEvent("error");
             }
         }
@@ -160,8 +195,12 @@ Scope {
         config: "fprintd.conf"
 
         onCompleted: result => {
+            if (!GlobalStates.screenLocked || root.authenticationAccepted || root.unlockInProgress)
+                return;
             if (result == PamResult.Success) {
                 fingerprintRetryTimer.stop();
+                passwordClearTimer.stop();
+                root.authenticationAccepted = root.targetAction === LockContext.ActionEnum.Unlock;
                 root.unlocked(root.targetAction);
             } else if (GlobalStates.screenLocked && root.fingerprintsConfigured) {
                 // Failed scans, PAM errors and max-tries completions are all

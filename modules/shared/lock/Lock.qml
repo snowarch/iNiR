@@ -123,6 +123,8 @@ Scope {
                     SystemInfo.refreshIdentity();
                     lockContext.reset();
                     lockContext.tryFingerUnlock();
+                } else {
+                    lockContext.reset();
                 }
             }
         }
@@ -169,16 +171,12 @@ Scope {
     function finishUnlock(): void {
         // Unlock the screen before exiting, or the compositor will display a
         // fallback lock you can't interact with.
+        const inhibitIdle = lockContext.alsoInhibitIdle;
         GlobalStates.screenLocked = false;
-        
-        // Reset
-        lockContext.reset();
-
-        // Post-unlock actions: activate idle inhibitor if requested
-        if (lockContext.alsoInhibitIdle) {
-            lockContext.alsoInhibitIdle = false;
+        // LockContext resets on screenLockedChanged. Consume the request before
+        // the transition clears the authentication state.
+        if (inhibitIdle)
             Idle.toggleInhibit(true);
-        }
     }
 
     // The lock surface is the active family's (Plugins part "lockSurface", "lockSurface.hyprland" where it differs);
@@ -393,6 +391,8 @@ Scope {
             // focus, broadcast the lifecycle event so persistent layer-shell
             // hosts can renegotiate native focus/input state.
             Idle.notifyResumed();
+            if (GlobalStates.screenLocked && !root.receding)
+                lockContext.reset();
             lockContext.shouldReFocus();
         }
     }
