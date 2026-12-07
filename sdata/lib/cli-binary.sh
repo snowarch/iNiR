@@ -91,3 +91,39 @@ install_inir_cli_binary() {
   [[ -z "$why" ]] || printf '  inir command %s: %s; the copy already here, if any, stays\n' "v${version:-0.2.0}" "$why" >&2
   return $rc
 }
+
+# Stage a candidate for a base transaction without changing the installed CLI.
+# The caller owns the stage until the runtime checkpoint is complete.
+stage_inir_cli_binary() {
+  local dest="$1" previous="$2" stage
+  mkdir -p "$dest" || return 1
+  stage="$(mktemp -d "$dest/.inir-preflight-XXXXXXXX")" || return 1
+  if [[ -n "$previous" ]] && {
+    ! cp -L --reflink=auto "$previous" "$stage/previous" ||
+    ! cp --reflink=auto "$stage/previous" "$stage/inir"
+  }; then
+    rm -rf -- "$stage"; return 1
+  fi
+  # The normal downloader keeps a usable older copy on network failure.
+  INIR_CLI_DEST="$stage" install_inir_cli_binary || true
+  if [[ ! -x "$stage/inir" ]] || ! "$stage/inir" cli version >/dev/null 2>&1; then
+    rm -rf -- "$stage"; return 1
+  fi
+  printf '%s\n' "$stage"
+}
+
+# Publish only the candidate whose Hub plan and snapshot were checked. Refuse a
+# concurrent CLI replacement rather than overwriting another update.
+activate_staged_inir_cli() {
+  local stage="$1" dest="$2" previous="$3" snapshot="$4"
+  [[ "$stage" == "$dest"/.inir-preflight-* && -x "$stage/inir" ]] || return 1
+  if [[ -n "$previous" ]]; then
+    cmp -s "$previous" "$snapshot" || return 1
+    # If the previous CLI was a system binary, a concurrently installed local
+    # binary is also a conflict.
+    [[ "$previous" == "$dest/inir" || ! -e "$dest/inir" ]] || return 1
+  else
+    [[ ! -e "$dest/inir" && ! -L "$dest/inir" ]] || return 1
+  fi
+  mv -Tf "$stage/inir" "$dest/inir"
+}

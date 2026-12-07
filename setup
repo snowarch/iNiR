@@ -2866,24 +2866,26 @@ run_update() {
     # hand before anything is synced, or nothing changes.
     local hub_plugins=() hub_runtime="${XDG_CONFIG_HOME}/quickshell/inir" needed
     [[ ! -f "$hub_runtime/shell.qml" && -f "${XDG_CONFIG_HOME}/quickshell/ii/shell.qml" ]] && hub_runtime="${XDG_CONFIG_HOME}/quickshell/ii"
-    # Preserve the running CLI before the new pin can replace it; the snapshot
-    # needs the old binary, whereas the checkpoint requires the new one.
-    local INIR_SNAPSHOT_CLI_BEFORE="" old_cli="" cli_backup=""
-    if [[ -n "$snapshot_due" && "${INIR_FETCH_CLI:-1}" == 1 && -z "${INIR_CLI:-}" ]]; then
+    # A base update preflights with a staged CLI. The installed executable is
+    # still the old one until a complete snapshot and exact Hub plan exist.
+    local INIR_SNAPSHOT_CLI_BEFORE="" old_cli="" cli_stage=""
+    local INIR_CLI="${INIR_CLI:-}"
+    local cli_dest="${INIR_CLI_DEST:-${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli}"
+    local cli_ready=false
+    if [[ -n "$snapshot_due" && "${INIR_FETCH_CLI:-1}" == 1 && -z "$INIR_CLI" ]]; then
         old_cli="$(inir_cli_binary_path 2>/dev/null)" || old_cli=""
-        if [[ -n "$old_cli" ]]; then
-            cli_backup="$(mktemp -d)" || return 25
-            INIR_SNAPSHOT_CLI_BEFORE="$cli_backup/inir"
-            if ! cp -L --reflink=auto "$old_cli" "$INIR_SNAPSHOT_CLI_BEFORE"; then
-                rm -rf "$cli_backup"; return 25
-            fi
+        if cli_stage="$(stage_inir_cli_binary "$cli_dest" "$old_cli")"; then
+            [[ -z "$old_cli" ]] || INIR_SNAPSHOT_CLI_BEFORE="$cli_stage/previous"
+            INIR_CLI="$cli_stage/inir"
+            cli_ready=true
         fi
+    elif require_inir_cli_binary; then
+        cli_ready=true
     fi
-    # the shell runs the binary (docs/adr/0007): without one that runs, nothing changes
-    if ! require_inir_cli_binary; then
+    if ! $cli_ready; then
         _report_update_failure 25 "Could not get the inir command iNiR runs on, so nothing changed$(_net_cause github.com). inir update tries again"
         tui_error "Could not get the inir command iNiR runs on (the reason is just above), so nothing changed. Run inir update again once it is solved"
-        [[ -z "$cli_backup" ]] || rm -rf "$cli_backup"
+        [[ -z "$cli_stage" ]] || rm -rf -- "$cli_stage"
         return 25
     fi
     if [[ "$(realpath "$REPO_ROOT")" != "$(realpath "$hub_runtime" 2>/dev/null)" ]]; then
@@ -2898,7 +2900,7 @@ run_update() {
                 _report_update_failure 25 "Could not get your families from the hub, so nothing changed. The reason is in the update's output; inir update tries again"
             fi
             tui_error "Could not get your families from the hub (the reason is just above), so nothing changed. Run inir update again once it is solved"
-            [[ -z "$cli_backup" ]] || rm -rf "$cli_backup"
+            [[ -z "$cli_stage" ]] || rm -rf -- "$cli_stage"
             return 25
         fi
         mapfile -t hub_plugins <<<"$needed"
@@ -2909,7 +2911,7 @@ run_update() {
     if [[ -n "$(prebuilt_unpinned)" ]]; then
         _report_update_failure 25 "This version names no build of qs-rs or inir-accel, so nothing changed"
         tui_error "This version names no build of qs-rs or inir-accel, so nothing changed"
-        [[ -z "$cli_backup" ]] || rm -rf "$cli_backup"
+        [[ -z "$cli_stage" ]] || rm -rf -- "$cli_stage"
         return 25
     fi
     if [[ -n "$(prebuilt_behind)" ]]; then
@@ -2917,7 +2919,7 @@ run_update() {
         if ! prebuilt_fetch; then
             _report_update_failure 25 "Could not get qs-rs and inir-accel, so nothing changed$(_net_cause "$(jq -r .manifest "${REPO_ROOT}/sdata/prebuilt.json" 2>/dev/null)" github.com). inir update tries again"
             tui_error "Could not get qs-rs and inir-accel, so nothing changed. inir update tries again once online"
-            [[ -z "$cli_backup" ]] || rm -rf "$cli_backup"
+            [[ -z "$cli_stage" ]] || rm -rf -- "$cli_stage"
             return 25
         fi
     fi
@@ -2926,13 +2928,22 @@ run_update() {
         if ! snapshot_id="$(create_snapshot "update" "$snapshot_due" "$(get_repo_commit)")" || [[ -z "$snapshot_id" ]]; then
             _report_update_failure 25 "Could not create a complete rollback snapshot; runtime files were not changed"
             tui_error "Could not create a complete rollback snapshot; update stopped before sync"
-            [[ -z "$cli_backup" ]] || rm -rf "$cli_backup"
+            [[ -z "$cli_stage" ]] || rm -rf -- "$cli_stage"
             return 25
         fi
         tui_success "Snapshot: $snapshot_id"
     fi
 
-    [[ -z "$cli_backup" ]] || rm -rf "$cli_backup"
+    if [[ -n "$cli_stage" ]]; then
+        if ! activate_staged_inir_cli "$cli_stage" "$cli_dest" "$old_cli" "$SNAPSHOTS_DIR/$snapshot_id/inir-cli"; then
+            rm -rf -- "$cli_stage"
+            _report_update_failure 25 "The installed CLI changed during preflight; no runtime files were changed"
+            tui_error "The installed CLI changed during preflight; retry the update"
+            return 25
+        fi
+        rm -rf -- "$cli_stage"
+        INIR_CLI=""
+    fi
     # Sync files
     local repo_ver=$(get_repo_version)
     local repo_commit=$(get_repo_commit)
