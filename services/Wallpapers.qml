@@ -523,6 +523,8 @@ Singleton {
         const clean = FileUtils.trimFileProtocol(String(path ?? ""))
         if (!clean) return
         delete root._ffFailed[clean]
+        for (const size of ["normal", "large", "x-large", "xx-large"])
+            delete root._failedThumbnailOutputs[root.getExpectedThumbnailPath(clean, size)]
         if (root.unreadablePictures[clean]) {
             const readable = Object.assign({}, root.unreadablePictures)
             delete readable[clean]
@@ -869,31 +871,47 @@ Singleton {
         return !!root._failedThumbnailOutputs[FileUtils.trimFileProtocol(String(outputPath ?? ""))]
     }
 
-    // Whether thumbnails exist is asked for many paths per process, never one process per tile:
-    // a folder of a few hundred wallpapers used to start a few hundred `test -f` at once and ran
-    // the shell out of file descriptors.
+    // Validate visible tiles in one process per batch, not one per image.
+    // Old accelerators return help for unknown commands, so require the JSON
+    // envelope before using the native result.
     signal thumbnailsChecked(var found)
     property var _thumbnailCheckQueue: ({})
     property int _thumbnailCheckRetryMs: 0
-    function requestThumbnailCheck(outputPath: string): void {
+    property bool _thumbnailNativeAvailable: true
+    function requestThumbnailCheck(outputPath: string, sourcePath = ""): void {
         const normalizedPath = FileUtils.trimFileProtocol(String(outputPath ?? ""))
         if (!normalizedPath) return
-        root._thumbnailCheckQueue[normalizedPath] = true
+        let source = FileUtils.trimFileProtocol(String(sourcePath ?? ""))
+        if (source && !source.startsWith("/")) source = Quickshell.env("PWD") + "/" + source
+        root._thumbnailCheckQueue[normalizedPath] = source
         if (!thumbnailCheckProc.running && !thumbnailCheckRetry.running) thumbnailCheckFlush.restart()
     }
     function _runThumbnailCheck(): void {
         if (thumbnailCheckProc.running) return
         const paths = Object.keys(root._thumbnailCheckQueue).slice(0, 400)
         if (paths.length === 0) return
+        const pairs = paths.map(path => [root._thumbnailCheckQueue[path], path])
         paths.forEach(path => delete root._thumbnailCheckQueue[path])
-        thumbnailCheckProc.paths = paths
-        thumbnailCheckProc.lines = []
+        thumbnailCheckProc.pairs = pairs
         thumbnailCheckProc.finished = false
-        thumbnailCheckProc.command = ["sh", "-c", 'for p do [ -s "$p" ] && printf "%s\\n" "$p"; done; echo __done__', "sh"].concat(paths)
+        thumbnailCheckProc.legacy = !root._thumbnailNativeAvailable
+        if (thumbnailCheckProc.legacy)
+            thumbnailCheckProc.command = ["sh", "-c", 'i=0; for p; do [ -s "$p" ] && printf "%s\\n" "$i"; i=$((i+1)); done; echo __done__', "sh"].concat(paths)
+        else {
+            const command = [Quickshell.shellPath("scripts/lib/accel-run"), "thumbgen-check"]
+            pairs.forEach(pair => command.push(pair[0], pair[1]))
+            thumbnailCheckProc.command = command
+        }
         thumbnailCheckProc.running = true
     }
-    function _requeueThumbnailCheck(paths: var): void {
-        paths.forEach(path => root._thumbnailCheckQueue[path] = true)
+    function _restoreThumbnailChecks(pairs: var): void {
+        pairs.forEach(pair => {
+            if (root._thumbnailCheckQueue[pair[1]] === undefined)
+                root._thumbnailCheckQueue[pair[1]] = pair[0]
+        })
+    }
+    function _requeueThumbnailCheck(pairs: var): void {
+        root._restoreThumbnailChecks(pairs)
         root._thumbnailCheckRetryMs = Math.min(8000, Math.max(1000, root._thumbnailCheckRetryMs * 2))
         thumbnailCheckRetry.interval = root._thumbnailCheckRetryMs
         thumbnailCheckRetry.restart()
@@ -902,25 +920,42 @@ Singleton {
     Timer { id: thumbnailCheckRetry; onTriggered: root._runThumbnailCheck() }
     Process {
         id: thumbnailCheckProc
-        property var paths: []
-        property var lines: []
+        property var pairs: []
+        property bool legacy: false
         property bool finished: false
-        stdout: SplitParser {
-            onRead: line => thumbnailCheckProc.lines.push(line)
-        }
+        stdout: StdioCollector { id: thumbnailCheckOutput }
         onExited: (exitCode, exitStatus) => {
             thumbnailCheckProc.finished = true
-            const paths = thumbnailCheckProc.paths
-            if (!thumbnailCheckProc.lines.includes("__done__")) {
-                root._requeueThumbnailCheck(paths)
+            const pairs = thumbnailCheckProc.pairs
+            const paths = pairs.map(pair => pair[1])
+            let found = null
+            if (thumbnailCheckProc.legacy) {
+                const lines = thumbnailCheckOutput.text.split("\n")
+                if (exitCode === 0 && lines.includes("__done__")) {
+                    found = {}
+                    paths.forEach((path, i) => found[path] = lines.includes(String(i)))
+                }
+            } else if (exitCode === 0 || exitCode === 127) {
+                try { found = JSON.parse(thumbnailCheckOutput.text)?.found ?? null } catch (e) {}
+                if (!found || !paths.every(path => typeof found[path] === "string" || found[path] === false)) {
+                    root._thumbnailNativeAvailable = false
+                    root._restoreThumbnailChecks(pairs)
+                    thumbnailCheckFlush.restart()
+                    return
+                }
+            }
+            if (!found) {
+                root._requeueThumbnailCheck(pairs)
                 return
             }
             root._thumbnailCheckRetryMs = 0
-            const existing = new Set(thumbnailCheckProc.lines)
-            const found = {}
             const nextKnown = Object.assign({}, root._knownThumbnailOutputs)
             paths.forEach(path => {
-                found[path] = existing.has(path)
+                // A newer request for this path arrived while the check ran.
+                if (root._thumbnailCheckQueue[path] !== undefined) {
+                    delete found[path]
+                    return
+                }
                 if (found[path]) nextKnown[path] = true
                 else delete nextKnown[path]
             })
@@ -928,14 +963,13 @@ Singleton {
             root.thumbnailsChecked(found)
             if (Object.keys(root._thumbnailCheckQueue).length > 0) thumbnailCheckFlush.restart()
         }
-        // Out of descriptors or processes, the check never starts and never exits: try it later
-        // instead of reading that as "no thumbnail" and queueing generation for every tile.
+        // Out of descriptors or processes, the check never starts and never exits: try it later.
         onRunningChanged: if (!running) thumbnailCheckStartGuard.restart()
     }
     Timer {
         id: thumbnailCheckStartGuard
         interval: 0
-        onTriggered: if (!thumbnailCheckProc.finished) root._requeueThumbnailCheck(thumbnailCheckProc.paths)
+        onTriggered: if (!thumbnailCheckProc.finished) root._requeueThumbnailCheck(thumbnailCheckProc.pairs)
     }
 
     function load() {}
@@ -1776,8 +1810,9 @@ print(json.dumps({"folders": folders}, ensure_ascii=True))
     }
 
     function ensureThumbnailForPath(filePath: string, size = "large", replace = false) {
-        const normalizedPath = FileUtils.trimFileProtocol(String(filePath ?? ""))
+        let normalizedPath = FileUtils.trimFileProtocol(String(filePath ?? ""))
         if (!normalizedPath || normalizedPath.length === 0) return
+        if (!normalizedPath.startsWith("/")) normalizedPath = Quickshell.env("PWD") + "/" + normalizedPath
         if (!["normal", "large", "x-large", "xx-large"].includes(size)) return
 
         const outputPath = root.getExpectedThumbnailPath(normalizedPath, size)
@@ -1800,6 +1835,10 @@ print(json.dumps({"folders": folders}, ensure_ascii=True))
         if (root._singleThumbQueue.length === 0) return
 
         const item = root._singleThumbQueue.shift()
+        root._startSingleThumb(item, !root._thumbnailNativeAvailable)
+    }
+
+    function _startSingleThumb(item: var, legacy: bool): void {
         const maxSize = Images.thumbnailSizes[item.size] ?? 256
         // 0: it was already there · 10: made now · anything else: the source could not be read.
         // Paths go in as arguments, never pasted into the script.
@@ -1811,10 +1850,14 @@ print(json.dumps({"folders": folders}, ensure_ascii=True))
                 : 'magick "$1[0]" -resize "${3}x${3}" "$tmp" >/dev/null 2>&1')
             + ' && [ -s "$tmp" ] && mv -f -- "$tmp" "$2" && exit 10; exit 20'
 
+        _singleThumbProc.item = item
+        _singleThumbProc.legacy = legacy
         _singleThumbProc._key = item.key
         _singleThumbProc._filePath = item.filePath
         _singleThumbProc._outputPath = item.outputPath
-        _singleThumbProc.command = ["sh", "-c", script, "sh", item.filePath, item.outputPath, String(maxSize), item.replace ? "1" : "0"]
+        _singleThumbProc.command = legacy
+            ? ["sh", "-c", script, "sh", item.filePath, item.outputPath, String(maxSize), item.replace ? "1" : "0"]
+            : [Quickshell.shellPath("scripts/lib/accel-run"), "thumbgen-one", item.filePath, item.size].concat(item.replace ? ["--replace"] : [])
         _singleThumbProc.running = true
     }
 
@@ -1830,6 +1873,7 @@ print(json.dumps({"folders": folders}, ensure_ascii=True))
         onTriggered: {
             if (root.thumbnailGenerationRunning || !root._thumbnailBatchPending) return
             root._thumbnailBatchPending = false
+            thumbgenProc.nativeProgress = false
             thumbgenProc.directory = root._pendingThumbnailDir
             thumbgenProc._size = root._pendingThumbnailSize
             thumbgenProc.command = [thumbgenScriptPath, "--size", root._pendingThumbnailSize, "--workers", "4", "--machine_progress", "-d", root._pendingThumbnailDir]
@@ -1842,12 +1886,18 @@ print(json.dumps({"folders": folders}, ensure_ascii=True))
         id: thumbgenProc
         property string directory
         property string _size: ""
+        property bool nativeProgress: false
         stdout: SplitParser {
             onRead: data => {
+                if (data === "THUMB_PROTOCOL 1") { thumbgenProc.nativeProgress = true; return }
+                if (data.startsWith("THUMB_UPDATED ")) {
+                    try { root.thumbnailGeneratedFile(JSON.parse(data.slice(14))) } catch (e) {}
+                    return
+                }
                 let match = data.match(/PROGRESS (\d+)\/(\d+)/)
                 if (match) root.thumbnailGenerationProgress = parseInt(match[1]) / parseInt(match[2])
                 match = data.match(/FILE (.+)/)
-                if (match) root.thumbnailGeneratedFile(match[1])
+                if (match && !thumbgenProc.nativeProgress) root.thumbnailGeneratedFile(match[1])
             }
         }
         onExited: (exitCode, exitStatus) => {
@@ -1871,11 +1921,22 @@ print(json.dumps({"folders": folders}, ensure_ascii=True))
 
     Process {
         id: _singleThumbProc
+        property var item: null
+        property bool legacy: false
+        stdout: StdioCollector { id: singleThumbOutput }
         property string _key: ""
         property string _filePath: ""
         property string _outputPath: ""
         onExited: (exitCode, exitStatus) => {
+            if (!_singleThumbProc.legacy && singleThumbOutput.text.trim() !== "THUMB_ONE") {
+                // Old accelerators print help and return zero for unknown commands.
+                const item = _singleThumbProc.item
+                root._thumbnailNativeAvailable = false
+                root._startSingleThumb(item, true)
+                return
+            }
             if (exitCode === 0 || exitCode === 10) {
+                delete root._failedThumbnailOutputs[_singleThumbProc._outputPath]
                 root.rememberThumbnail(_singleThumbProc._outputPath)
                 root.thumbnailGeneratedFile(_singleThumbProc._filePath)
             }
