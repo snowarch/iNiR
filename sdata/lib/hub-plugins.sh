@@ -6,7 +6,7 @@
 _hub() {
     local cli="${INIR_CLI:-${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli/inir}"
     [[ -x "$cli" ]] || return 127
-    INIR_HUB_FROM_SHELL=1 INIR_REPO_ROOT="${REPO_ROOT:-}" "$cli" hub "$@"
+    INIR_HUB_FROM_SHELL=1 INIR_HUB_CANDIDATE_BASE=1 INIR_REPO_ROOT="${REPO_ROOT:-}" "$cli" hub "$@"
 }
 
 # Why a hub call failed, in the inir command's own words, on stderr: "tries again once online" alone left a tester
