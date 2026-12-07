@@ -252,7 +252,7 @@ Singleton {
     // "no fullscreen" forever.
     function hasFullscreenOnOutput(outputName: string): bool {
         if (CompositorService.isJay) return CompositorService.jayTreeReady && CompositorService.jayWindows.some(w => w.visible && w.fullscreen && (!outputName || w.output === outputName))
-        if (!CompositorService.isNiri) return false
+        if (!CompositorService.isNiri || !NiriService.modelReady) return false
         const windows = NiriService.liveWindows
         if (!Array.isArray(windows)) return false
 
@@ -278,7 +278,7 @@ Singleton {
     // Check if ANY window across all workspaces is fullscreen
     function checkAnyFullscreenWindow(): bool {
         if (CompositorService.isJay) return CompositorService.jayTreeReady && CompositorService.jayWindows.some(w => w.visible && w.fullscreen)
-        if (!CompositorService.isNiri) return false
+        if (!CompositorService.isNiri || !NiriService.modelReady) return false
         const windows = NiriService.liveWindows
         if (!windows || !Array.isArray(windows)) return false
         

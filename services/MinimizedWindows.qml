@@ -55,7 +55,7 @@ Singleton {
     }
 
     function recoverPersistentState() {
-        if (recoveredPersistentState || !Persistent.ready || !CompositorService.isNiri || root.byCompositor) return;
+        if (!NiriService.modelReady || recoveredPersistentState || !Persistent.ready || !CompositorService.isNiri || root.byCompositor) return;
         const entries = Persistent.states.orbit.stashEntries ?? [];
         if (entries.length > 0 && (NiriService.windows ?? []).length === 0) return;
 
@@ -87,6 +87,7 @@ Singleton {
     }
 
     function pruneMissingWindows() {
+        if (!NiriService.modelReady) return;
         if (root.byCompositor) {
             syncNative();
             return;
@@ -316,6 +317,9 @@ Singleton {
         target: NiriService
         function onWindowsChanged() {
             root.pruneMissingWindows();
+        }
+        function onModelReadyChanged() {
+            if (NiriService.modelReady) root.pruneMissingWindows();
         }
     }
 

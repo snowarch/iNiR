@@ -31,7 +31,13 @@ Singleton {
     property string focusedWorkspaceId: ""
     property var currentOutputWorkspaces: []
     property string currentOutput: ""
-    readonly property bool actionReady: root.umbriel || root.hyprland ? eventStreamSocket.isConnected : requestSocket.connected
+    property bool _workspaceSnapshotReady: false
+    property bool _windowSnapshotReady: false
+    property bool _windowSnapshotPending: false
+    // Cached lists remain presentational during a reconnect. No action or
+    // fullscreen decision is based on them until both snapshots are fresh.
+    readonly property bool modelReady: eventStreamSocket.isConnected && _workspaceSnapshotReady && _windowSnapshotReady
+    readonly property bool actionReady: modelReady && (root.umbriel || root.hyprland || requestSocket.socketConnected)
 
     // Config load status (updated from ConfigLoaded event)
     property bool configLoaded: false
@@ -89,8 +95,10 @@ Singleton {
 
         readonly property bool isConnected: socketConnected
         onConnectionStateChanged: {
-            if (!socketConnected)
+            if (!socketConnected) {
+                root.invalidateModel()
                 return
+            }
             if (root.hyprland) {
                 root._hyprRefresh()
                 refreshOverviewHotCorners()
@@ -134,6 +142,43 @@ Singleton {
         id: requestSocket
         path: root.socketPath
         connected: CompositorService.niriNative
+    }
+
+    function invalidateModel(): void {
+        root._workspaceSnapshotReady = false
+        root._windowSnapshotReady = false
+        root._windowSnapshotPending = false
+        windowsUpdateTimer.stop()
+        root._windowsDirty = false
+        root._windowOrderDirty = false
+        root._pendingWindows = []
+        root._latestFocusedWindowId = undefined
+        root.inOverview = false
+        root.casts = []
+        root._autoMaximizedWs = ({})
+        singleWindowCheckTimer.stop()
+        fetchOutputsDebounce.stop()
+        fetchOutputsProcess.running = false
+        root._umbrielWorkspaces = null
+        root._umbrielQueue = []
+        umbrielRequestTimeout.stop()
+        umbrielRequest.current = null
+        umbrielRequest.connected = false
+        hyprRefreshTimer.stop()
+        hyprRequestTimeout.stop()
+        const pending = [hyprRequest.current].concat(root._hyprQueue)
+        root._hyprQueue = []
+        hyprRequest.current = null
+        hyprRequest.reply = ""
+        hyprRequest.connected = false
+        root._hyprSnapshotQueued = false
+        root._hyprSnapshotStale = false
+        root._hyprSeen = ({})
+        // Finish outstanding read callbacks, but never replay old actions
+        // or feed a partial snapshot into the next connection.
+        for (const request of pending)
+            if (typeof request?.answer === "function" && request.text === "j/binds")
+                request.answer("")
     }
 
     // ── Umbriel ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -210,7 +255,7 @@ Singleton {
     }
 
     function _umbrielNext(): void {
-        if (umbrielRequest.current || root._umbrielQueue.length === 0)
+        if (!eventStreamSocket.isConnected || umbrielRequest.current || root._umbrielQueue.length === 0)
             return
         umbrielRequest.current = root._umbrielQueue[0]
         root._umbrielQueue = root._umbrielQueue.slice(1)
@@ -366,7 +411,7 @@ Singleton {
     }
 
     function _hyprNext(): void {
-        if (hyprRequest.current || root._hyprQueue.length === 0)
+        if (!eventStreamSocket.isConnected || hyprRequest.current || root._hyprQueue.length === 0)
             return
         hyprRequest.current = root._hyprQueue[0]
         root._hyprQueue = root._hyprQueue.slice(1)
@@ -380,7 +425,7 @@ Singleton {
         hyprRequest.current = null
         hyprRequest.reply = ""
         hyprRequestTimeout.stop()
-        if (typeof done?.answer === "function")
+        if (eventStreamSocket.isConnected && typeof done?.answer === "function")
             done.answer(text)
         Qt.callLater(root._hyprNext)
     }
@@ -541,6 +586,7 @@ Singleton {
             id: fetchOutputsCollector
             onStreamFinished: {
                 try {
+                    if (!eventStreamSocket.isConnected) return
                     const outputsData = JSON.parse(fetchOutputsCollector.text)
                     if (JSON.stringify(outputsData) === JSON.stringify(outputs))
                         return
@@ -626,7 +672,7 @@ Singleton {
 
     function fetchOutputs() {
         // Umbriel sends its outputs as they change.
-        if (!CompositorService.niriNative)
+        if (!CompositorService.niriNative || !eventStreamSocket.isConnected)
             return
         fetchOutputsDebounce.restart()
     }
@@ -666,7 +712,7 @@ Singleton {
 
     // Schedule a single-window check for a specific workspace after niri settles focus
     function _scheduleSingleWindowCheck(wsId): void {
-        if (!CompositorService.isNiri || !root.singleWindowFullWidthEnabled)
+        if (!root.actionReady || !root.singleWindowFullWidthEnabled)
             return
         if (GameMode.active || root.inOverview)
             return
@@ -676,7 +722,7 @@ Singleton {
 
     // Core logic: count tiling windows on workspace, maximize or un-maximize accordingly
     function _applySingleWindowPolicy(wsId): void {
-        if (!root.singleWindowFullWidthEnabled || wsId < 0)
+        if (!root.actionReady || !root.singleWindowFullWidthEnabled || wsId < 0)
             return
         if (GameMode.active || root.inOverview)
             return
@@ -865,7 +911,7 @@ Singleton {
         const newWorkspaces = {}
 
         for (const ws of data.workspaces) {
-            const oldWs = root.workspaces[ws.id]
+            const oldWs = root._workspaceSnapshotReady ? root.workspaces[ws.id] : null
             const updatedWs = {}
             for (const prop in ws)
                 updatedWs[prop] = ws[prop]
@@ -895,9 +941,11 @@ Singleton {
         } else {
             focusedWorkspaceIndex = 0
             focusedWorkspaceId = ""
+            currentOutput = ""
         }
 
         updateCurrentOutputWorkspaces()
+        root._workspaceSnapshotReady = true
         windowOrderChanged()
     }
 
@@ -1024,6 +1072,11 @@ Singleton {
     function handleWindowsChanged(data) {
         const focused = (data.windows ?? []).find(window => window.is_focused === true)
         root._latestFocusedWindowId = focused ? focused.id : null
+        root._windowSnapshotPending = true
+        if (root.mruWindowIds.length > 0) {
+            const ids = new Set((data.windows ?? []).map(window => window.id))
+            root.mruWindowIds = root.mruWindowIds.filter(id => ids.has(id))
+        }
         scheduleWindowsUpdate(data.windows)
     }
 
@@ -1100,6 +1153,10 @@ Singleton {
                 }
                 _windowsDirty = false
                 _windowOrderDirty = false
+                if (root._windowSnapshotPending) {
+                    root._windowSnapshotPending = false
+                    root._windowSnapshotReady = true
+                }
                 if (orderChanged)
                     windowOrderChanged()
             }
@@ -1295,11 +1352,12 @@ Singleton {
     }
 
     function send(request) {
+        if (!root.actionReady) return false
         if (root.hyprland)
             return root._hyprAct(request)
         if (root.umbriel)
             return root._umbrielSend(root._umbrielRequests(request))
-        if (!CompositorService.isNiri || !requestSocket.connected)
+        if (!CompositorService.isNiri || !requestSocket.socketConnected)
             return false
         requestSocket.send(request)
         return true
@@ -1328,6 +1386,7 @@ Singleton {
     }
 
     function toggleOverview() {
+        if (!root.actionReady) return false
         if (root.hyprland) {
             GlobalStates.toggleOverview(root.currentOutput)
             return true
@@ -1373,6 +1432,7 @@ Singleton {
     signal windowFocusRequested()
 
     function focusWindow(windowId) {
+        if (!root.actionReady) return false
         root.windowFocusRequested()
         return send({
                         "Action": {
@@ -1690,6 +1750,7 @@ Singleton {
     }
 
     function hasWindowsOnActiveWorkspace(outputName: string): bool {
+        if (!root.modelReady) return false
         const active = Object.values(root.workspaces ?? {}).filter(workspace => workspace?.is_active
             && (outputName.length === 0 || workspace.output === outputName))
         if (active.length === 0 || !Array.isArray(root.windows)) return false
@@ -1700,6 +1761,7 @@ Singleton {
     // True when the output's active workspace hides its wallpaper: tiled columns that span its width, or one floating
     // window over nearly all of it; only gaps of the wallpaper remain visible.
     function activeWorkspaceCovers(outputName: string): bool {
+        if (!root.modelReady) return false
         const workspace = Object.values(root.workspaces ?? {}).find(entry => entry?.is_active && entry.output === outputName)
         const width = Number(root.outputs?.[outputName]?.logical?.width ?? 0)
         const height = Number(root.outputs?.[outputName]?.logical?.height ?? 0)

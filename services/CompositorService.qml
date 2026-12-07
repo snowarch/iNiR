@@ -20,7 +20,7 @@ Singleton {
     readonly property bool isJay: compositor === "jay"
     property var jayWindows: []
     property bool jayTreeReady: false
-    readonly property bool fullscreenStateSupported: isNiri || (isJay && jayTreeReady)
+    readonly property bool fullscreenStateSupported: (isNiri && NiriService.modelReady) || (isJay && jayTreeReady)
     readonly property var jayActiveWindow: root.jayWindowForToplevel(ToplevelManager.activeToplevel)
     readonly property string jayFocusedOutput: {
         if (!root.isJay) return ""
@@ -83,7 +83,7 @@ Singleton {
 
     function workspaceEmptyOnOutput(outputName: string): bool {
         if (root.isJay) return root.jayTreeReady && Quickshell.screens.some(screen => screen.name === outputName) && !root.hasWindowsOnOutput(outputName)
-        if (!root.isNiri) return false
+        if (!root.isNiri || !NiriService.modelReady) return false
         const active = (NiriService.allWorkspaces ?? []).find(ws => ws.output === outputName && ws.is_active)
         return active !== undefined && !(NiriService.windows ?? []).some(w => w.workspace_id === active.id)
     }
@@ -121,7 +121,7 @@ Singleton {
             const fullscreen = root.jayWindows.filter(w => w.visible && w.fullscreen && w.output === outputName)
             return fullscreen.length === 1 ? fullscreen[0] : null
         }
-        if (!root.isNiri) return null
+        if (!root.isNiri || !NiriService.modelReady) return null
         const ws = (NiriService.allWorkspaces ?? []).find(w => w.output === outputName && w.is_active)
         return ws ? (NiriService.windows ?? []).find(w => w.workspace_id === ws.id && w.id === ws.active_window_id) ?? null : null
     }

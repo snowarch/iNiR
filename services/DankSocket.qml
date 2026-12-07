@@ -18,6 +18,10 @@ Item {
     signal connectionStateChanged()
 
     onConnectedChanged: {
+        if (!connected) {
+            reconnectTimer.stop()
+            root._reconnectAttempt = 0
+        }
         socket.connected = connected
     }
 
@@ -29,6 +33,7 @@ Item {
             root.socketConnected = connected
             root.connectionStateChanged()
             if (connected) {
+                reconnectTimer.stop()
                 root._reconnectAttempt = 0
                 return
             }
@@ -43,8 +48,9 @@ Item {
         interval: 0
         repeat: false
         onTriggered: {
+            if (!root.connected || root.socketConnected) return
             socket.connected = false
-            Qt.callLater(() => socket.connected = true)
+            Qt.callLater(() => { if (root.connected) socket.connected = true })
         }
     }
 

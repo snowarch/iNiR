@@ -70,6 +70,7 @@ Singleton {
                 return
             root._readingHyprlandBinds = NiriService.readHyprlandBinds(text => {
                 root._readingHyprlandBinds = false
+                if (!text) return
                 try {
                     const binds = JSON.parse(text)
                     if (!Array.isArray(binds))

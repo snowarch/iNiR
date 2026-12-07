@@ -21,11 +21,16 @@ Singleton {
     property bool ready: false
     // The framer is open: pick a window, drag over the part to keep (LivePinFramer).
     property bool framing: false
-    function frame(): void { if (root.supported) root.framing = true }
+    function frame(): void { if (root.supported && NiriService.modelReady) root.framing = true }
+    Connections {
+        target: NiriService
+        function onModelReadyChanged() { if (!NiriService.modelReady) root.framing = false }
+    }
     property var pins: []
     // Pins whose window is open right now, by pin id: { id: window }.
     readonly property var bound: {
         const out = {}
+        if (!NiriService.modelReady) return out
         const wins = NiriService.windows ?? []
         const taken = new Set()
         // A pin keeps the window it was made on while that one lives; then the same app's window with the same
@@ -54,6 +59,7 @@ Singleton {
 
     // A rectangle of window `windowId` in logical pixels of that window, shown at (x, y) of `output` `width` wide.
     function pinWindow(windowId: int, crop: rect, output: string, x: real, y: real, width: real): var {
+        if (!NiriService.modelReady) return null
         const win = (NiriService.windows ?? []).find(w => w.id === windowId)
         if (!win || crop.width < 8 || crop.height < 8) return null
         const size = win.layout?.window_size ?? [crop.x + crop.width, crop.y + crop.height]
@@ -93,8 +99,9 @@ Singleton {
     }
     // Click: to the window wherever it is; a closed app opens again and its pin finds it.
     function activate(pinId: string): bool {
+        if (!NiriService.actionReady) return false
         const win = root.windowOf(pinId)
-        if (win) { NiriService.focusWindow(win.id); return true }
+        if (win) return NiriService.focusWindow(win.id)
         const pin = root.find(pinId)
         const entry = pin ? AppSearch.lookupDesktopEntry(pin.appId) : null
         return entry ? AppSearch.launchEntry(entry) : false
