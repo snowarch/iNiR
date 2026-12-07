@@ -1350,7 +1350,7 @@ Singleton {
         root.revision
         const out = root.output
         if (!out) return false
-        if (root.jayActive) return key === "screen" || (key === "brightness" && out.enabled !== false && root.brightnessOf(out)?.ready === true)
+        if (root.jayActive) return key === "screen" || (out.enabled !== false && (key === "brightness" ? root.brightnessOf(out) !== null : ["resolution", "rate"].includes(key) ? out.resolutions.length > 0 : ["scale", "transform"].includes(key)))
         // Two screens or more are drawn on their desk, the ones turned off waiting under it.
         if (key === "arrange") return root.outputs.length > 1
         // A screen turned off has only its switch.
@@ -1486,7 +1486,7 @@ Singleton {
             if (root.displayHas(key, false)) root.brightnessOf(root.output)?.setBrightness(Number(next))
             return
         }
-        if (root.jayActive) return
+        if (root.jayActive && !root.displayHas(key, false)) return
         if (key === "place") { root.place(String(next)); return }
         const out = root.output
         if (key === "brightness") { root.brightnessOf(out)?.setBrightness(Number(next)); return }
@@ -1507,6 +1507,7 @@ Singleton {
             previous = root.modeOf(out)
         } else previous = String(root.displayValue(key))
         if (wanted === previous) return
+        if (root.jayActive) { root.jay.geometry(out, setting, wanted, previous); return }
         if (key === "limited-range") {
             if (!root.umbriel || !root.umbrielRead) return
             const marked = root.rangeMarked().filter(name => name !== out.configName).concat(next === true || next === "true" ? [out.configName] : [])
@@ -1687,11 +1688,17 @@ Singleton {
         tidyDisplay.path = path
         tidyDisplay.restart()
     }
+    function confirmJayDisplay(change: var): void {
+        root.pending = change
+        root.secondsLeft = root.revertAfter
+        countdown.restart()
+    }
     function keepDisplay(): void {
         const change = root.pending
         if (!change) return
         countdown.stop()
         root.pending = null
+        if (root.jayActive) { root.jay.keepGeometry(change); return }
         if (root.rin || root.hyprland) return
         if (root.umbriel) { root.tidyLater(change.path); return }
         persister.command = [root.accelRun, "niri-config", "persist-output", change.output, `${change.key}=${change.value}`]
@@ -1702,6 +1709,7 @@ Singleton {
         if (!change) return
         countdown.stop()
         root.pending = null
+        if (root.jayActive) { root.jay.runGeometry(change, true); return }
         if (root.rin) { root.setRinDisplay(change.rinKey, change.back); return }
         if (root.hyprland) { root.hypr.restore(change.output, change.before); return }
         if (root.umbriel) {

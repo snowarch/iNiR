@@ -14,6 +14,9 @@ Scope {
     property bool factoryAsked: false
     property var queue: []
     property var writing: null
+    property var geometryChange: null
+    property bool outputRefreshPending: false
+    readonly property bool busy: writing !== null || queue.length > 0 || geometryChange !== null
 
     readonly property var keys: ({
         "spacing": "theme.border-width",
@@ -133,16 +136,50 @@ Scope {
         root.next()
     }
     function next(): void {
-        if (writer.running || outputWriter.running || root.writing || root.queue.length === 0) return
+        if (writer.running || outputWriter.running || root.writing || root.geometryChange || root.queue.length === 0) return
         root.writing = root.queue[0]
         root.queue = root.queue.slice(1)
         if (root.writing.output) {
+            if (root.writing.persistOnly) {
+                if (!root.ready) {
+                    root.writing = null
+                    root.fail(Translation.tr("Applied for this session. Updating the iNiR accelerator is required to save monitor settings."))
+                    root.next()
+                    return
+                }
+                writer.command = [root.config.accelRun, "jay-config", "set-output", root.path, root.writing.output, root.writing.serial, root.writing.policy, root.writing.value]
+                writer.running = true
+                return
+            }
             outputWriter.command = ["jay", "randr", "output", root.writing.output, root.writing.policy, "set-mode", root.writing.value]
             outputWriter.running = true
             return
         }
         writer.command = [root.config.accelRun, "jay-config", "set", root.path, root.writing.key, JSON.stringify(root.writing.value)]
         writer.running = true
+    }
+    function nativeTransform(value: string): string {
+        return value === "normal" ? "none" : value === "flipped" ? "flip" : value.startsWith("flipped-") ? "flip-rotate-" + value.slice(8) : "rotate-" + value
+    }
+    function geometry(out: var, key: string, wanted: string, previous: string): void {
+        if (root.busy || !out?.enabled || root.config.pending || !["mode", "scale", "transform"].includes(key)) return
+        if (key === "mode" && !out.resolutions.some(res => res.rates.some(rate => `${res.width}x${res.height}@${rate.rate_string}` === wanted))) return
+        if (key === "scale" && (!Number.isFinite(Number(wanted)) || Number(wanted) <= 0)) return
+        if (key === "transform" && !["normal", "90", "180", "270", "flipped", "flipped-90", "flipped-180", "flipped-270"].includes(wanted)) return
+        const value = key === "transform" ? root.nativeTransform(wanted) : wanted
+        const back = key === "transform" ? root.nativeTransform(previous) : previous
+        root.runGeometry({ output: out.name, serial: out.serial ?? "", key: key, value: value, previous: back }, false)
+    }
+    function runGeometry(change: var, reverting: bool): void {
+        const value = reverting ? change.previous : change.value
+        const args = change.key === "mode" ? value.split(/[x@]/) : [value]
+        root.geometryChange = { change: change, reverting: reverting }
+        geometryWriter.command = ["jay", "randr", "output", change.output, change.key].concat(args)
+        geometryWriter.running = true
+    }
+    function keepGeometry(change: var): void {
+        root.queue = root.queue.concat([{ output: change.output, serial: change.serial, key: change.key, policy: change.key, value: change.value, persistOnly: true }])
+        root.next()
     }
     function load(): void {
         if (!root.factoryAsked) { root.factoryAsked = true; factoryReader.running = true }
@@ -171,7 +208,8 @@ Scope {
         root.config.revision++
     }
     function readOutputs(): void {
-        if (!outputsReader.running) outputsReader.running = true
+        if (outputsReader.running) root.outputRefreshPending = true
+        else outputsReader.running = true
     }
     function outputList(data: var): var {
         const result = []
@@ -190,7 +228,7 @@ Scope {
                 enabled: connector.enabled !== false, powered: connector.enabled !== false,
                 physical_size: [out.width_mm ?? 0, out.height_mm ?? 0], position: { x: out.x ?? 0, y: out.y ?? 0 },
                 current_resolution: `${out.mode?.width ?? 0}x${out.mode?.height ?? 0}`, current_rate: rate, current_rate_string: rate.toFixed(3),
-                resolutions: resolutions, scale: out.scale ?? 1, transform: String(out.transform ?? "none").replace("rotate-", "").replace("none", "normal"),
+                resolutions: resolutions, scale: out.scale ?? 1, transform: String(out.transform ?? "none").replace("flip-rotate-", "flipped-").replace(/^flip$/, "flipped").replace(/^rotate-/, "").replace("none", "normal"),
                 vrr_supported: out.vrr_capable === true, vrr_enabled: out.vrr_enabled === true,
                 vrr_mode: out.vrr_mode === "never" ? "off" : out.vrr_mode === "always" ? "on" : "on-demand",
                 jay_vrr_mode: out.vrr_mode ?? "", tearing_mode: out.tearing_mode ?? "", flip_margin_ms: Number(out.flip_margin_ns ?? 0) / 1000000,
@@ -263,16 +301,32 @@ Scope {
         }
     }
     Process {
+        id: geometryWriter
+        stderr: StdioCollector { id: geometryError }
+        onExited: code => {
+            const task = root.geometryChange
+            root.geometryChange = null
+            if (code === 0 && !task.reverting) root.config.confirmJayDisplay(task.change)
+            else if (code !== 0) root.fail(geometryError.text.trim())
+            root.readOutputs()
+            root.next()
+        }
+    }
+    Process {
         id: outputsReader
-        command: ["jay", "--all-json-fields", "--json", "randr", "show"]
+        command: ["jay", "--all-json-fields", "--json", "randr", "show", "--modes"]
         stdout: StdioCollector { id: outputsText }
         onExited: code => {
-            if (code !== 0) { root.fail(Translation.tr("Could not read Jay monitor information.")); return }
-            try {
+            if (code !== 0) root.fail(Translation.tr("Could not read Jay monitor information."))
+            else try {
                 const parsed = JSON.parse(outputsText.text)
                 if (!Array.isArray(parsed.drm_devices)) throw new Error("Unexpected reply")
                 root.config.takeOutputs(root.outputList(parsed))
             } catch (e) { root.fail(Translation.tr("Jay did not return valid monitor information.")) }
+            if (root.outputRefreshPending) {
+                root.outputRefreshPending = false
+                outputsReader.running = true
+            }
         }
     }
 }
