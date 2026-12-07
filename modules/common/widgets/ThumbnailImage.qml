@@ -29,18 +29,7 @@ StyledImage {
         if (sourcePath.length === 0) return ""
         if (root._ownsStill) return Wallpapers.videoFramePath(sourcePath)
 
-        let cleanPath = FileUtils.trimFileProtocol(String(sourcePath ?? ""))
-        if (!cleanPath.startsWith("/"))
-            cleanPath = Quickshell.env("PWD") + "/" + cleanPath
-
-        const encodedParts = cleanPath.split("/").map(part => {
-            return encodeURIComponent(part).replace(/[!'()*]/g, function(c) {
-                return '%' + c.charCodeAt(0).toString(16)
-            })
-        })
-
-        const md5Hash = Qt.md5("file://" + encodedParts.join("/"))
-        return `${Directories.genericCache}/thumbnails/${thumbnailSizeName}/${md5Hash}.png`
+        return FileUtils.fileUrl(Wallpapers.getExpectedThumbnailPath(sourcePath, thumbnailSizeName))
     }
     source: resolvedThumbnailSource
 

@@ -802,22 +802,11 @@ Singleton {
         let cleanPath = FileUtils.trimFileProtocol(filePath)
         if (!cleanPath.startsWith("/")) cleanPath = Quickshell.env("PWD") + "/" + cleanPath
         
-        // Encode URI path segments (similar to python urllib.parse.quote(p, safe=""))
-        // JS encodeURIComponent encodes everything except A-Za-z0-9-_.!~*'()
-        // We need to match Python's behavior for strict path encoding
-        const parts = cleanPath.split("/")
-        const encodedParts = parts.map(p => {
-            // Manual encoding for characters that encodeURIComponent misses or handles differently if needed
-            // But standard encodeURIComponent is usually close enough for file paths
-            return encodeURIComponent(p).replace(/[!'()*]/g, function(c) {
-                return '%' + c.charCodeAt(0).toString(16);
-            });
-        })
-        const url = "file://" + encodedParts.join("/")
-        
-        const md5Hash = MD5.hash(url)
-        const cacheDir = Quickshell.env("HOME") + "/.cache/thumbnails/" + size
-        return cacheDir + "/" + md5Hash + ".png"
+        // Freedesktop hashes the URI with uppercase percent-encoded UTF-8 bytes.
+        const encodedParts = cleanPath.split("/").map(part =>
+            encodeURIComponent(part).replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase()))
+        const md5Hash = Qt.md5("file://" + encodedParts.join("/"))
+        return `${Directories.genericCachePath}/thumbnails/${size}/${md5Hash}.png`
     }
 
     property alias directory: folderModel.folder
@@ -843,7 +832,7 @@ Singleton {
     property list<string> wallpapers: []
     property list<string> folders: []
     property int _wallpaperCacheIndex: 0
-    readonly property bool thumbnailGenerationRunning: thumbgenProc.running
+    readonly property bool thumbnailGenerationRunning: thumbgenProc.running || thumbgenFallbackProc.running
     property real thumbnailGenerationProgress: 0
     property var _knownThumbnailOutputs: ({})
 
@@ -1769,6 +1758,7 @@ print(json.dumps({"folders": folders}, ensure_ascii=True))
 
     property string _pendingThumbnailSize: ""
     property string _pendingThumbnailDir: ""
+    property bool _thumbnailBatchPending: false
     property var _singleThumbPending: ({})
     property var _singleThumbQueue: []
     
@@ -1776,6 +1766,7 @@ print(json.dumps({"folders": folders}, ensure_ascii=True))
         if (!["normal", "large", "x-large", "xx-large"].includes(size)) throw new Error("Invalid thumbnail size")
         root._pendingThumbnailSize = size
         root._pendingThumbnailDir = FileUtils.trimFileProtocol(root.directory)
+        root._thumbnailBatchPending = true
         thumbgenDebounce.restart()
     }
 
@@ -1810,15 +1801,15 @@ print(json.dumps({"folders": folders}, ensure_ascii=True))
 
         const item = root._singleThumbQueue.shift()
         const maxSize = Images.thumbnailSizes[item.size] ?? 256
-        const outputDir = FileUtils.parentDirectory(item.outputPath)
         // 0: it was already there · 10: made now · anything else: the source could not be read.
         // Paths go in as arguments, never pasted into the script.
         const script = 'mkdir -p "$(dirname "$2")" || exit 20; '
-            + 'if [ "$4" != 1 ] && [ -s "$2" ]; then exit 0; fi; rm -f "$2"; '
+            + 'if [ "$4" != 1 ] && [ -s "$2" ]; then exit 0; fi; '
+            + 'tmp=$(mktemp "${2}.tmp.XXXXXXXX.png") || exit 20; trap \'rm -f "$tmp"\' EXIT; '
             + (root.isVideoFile(item.filePath)
-                ? 'ffmpeg -hide_banner -loglevel error -y -i "$1" -vf "thumbnail=n=100,scale=\'min($3,iw)\':\'min($3,ih)\':force_original_aspect_ratio=decrease" -frames:v 1 -update 1 "$2" >/dev/null 2>&1'
-                : 'magick "$1[0]" -resize "${3}x${3}" "$2" >/dev/null 2>&1')
-            + ' && [ -s "$2" ] && exit 10; rm -f "$2"; exit 20'
+                ? 'ffmpeg -hide_banner -loglevel error -y -i "$1" -vf "thumbnail=n=100,scale=\'min($3,iw)\':\'min($3,ih)\':force_original_aspect_ratio=decrease" -frames:v 1 -update 1 "$tmp" >/dev/null 2>&1'
+                : 'magick "$1[0]" -resize "${3}x${3}" "$tmp" >/dev/null 2>&1')
+            + ' && [ -s "$tmp" ] && mv -f -- "$tmp" "$2" && exit 10; exit 20'
 
         _singleThumbProc._key = item.key
         _singleThumbProc._filePath = item.filePath
@@ -1837,7 +1828,8 @@ print(json.dumps({"folders": folders}, ensure_ascii=True))
         id: thumbgenDebounce
         interval: 300
         onTriggered: {
-            if (thumbgenProc.running) return
+            if (root.thumbnailGenerationRunning || !root._thumbnailBatchPending) return
+            root._thumbnailBatchPending = false
             thumbgenProc.directory = root._pendingThumbnailDir
             thumbgenProc._size = root._pendingThumbnailSize
             thumbgenProc.command = [thumbgenScriptPath, "--size", root._pendingThumbnailSize, "--workers", "4", "--machine_progress", "-d", root._pendingThumbnailDir]
@@ -1865,12 +1857,16 @@ print(json.dumps({"folders": folders}, ensure_ascii=True))
                 return
             }
             root.thumbnailGenerated(thumbgenProc.directory)
+            if (root._thumbnailBatchPending) thumbgenDebounce.restart()
         }
     }
 
     Process {
         id: thumbgenFallbackProc
-        onExited: root.thumbnailGenerated(thumbgenProc.directory)
+        onExited: {
+            root.thumbnailGenerated(thumbgenProc.directory)
+            if (root._thumbnailBatchPending) thumbgenDebounce.restart()
+        }
     }
 
     Process {
@@ -1879,10 +1875,10 @@ print(json.dumps({"folders": folders}, ensure_ascii=True))
         property string _filePath: ""
         property string _outputPath: ""
         onExited: (exitCode, exitStatus) => {
-            if (exitCode === 0 || exitCode === 10)
+            if (exitCode === 0 || exitCode === 10) {
                 root.rememberThumbnail(_singleThumbProc._outputPath)
-            if (exitCode === 10)
                 root.thumbnailGeneratedFile(_singleThumbProc._filePath)
+            }
             if (exitCode === 20) {
                 const failed = Object.assign({}, root._failedThumbnailOutputs)
                 failed[_singleThumbProc._outputPath] = true

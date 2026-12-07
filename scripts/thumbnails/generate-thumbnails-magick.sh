@@ -52,7 +52,11 @@ urlencode() {
 generate_thumbnail() {
     local src="$1"
     local abs_path
-    abs_path="$(realpath "$src")"
+    # Match the requested path's identity, including symlink components.
+    case "$src" in
+        /*) abs_path="$src" ;;
+        *) abs_path="$PWD/$src" ;;
+    esac
     # Skip files with multiple frames (GIFs, videos, etc.)
     case "${abs_path,,}" in
         *.gif|*.mp4|*.webm|*.mkv|*.avi|*.mov)
@@ -97,12 +101,12 @@ while [[ $# -gt 0 ]]; do
             usage
             ;;
     esac
-    # Only one mode allowed
-    [[ -n "$MODE" ]] && break
 done
 
 THUMBNAIL_SIZE="$(get_thumbnail_size "$SIZE_NAME")"
-CACHE_DIR="$HOME/.cache/thumbnails/$SIZE_NAME"
+cache_home="${XDG_CACHE_HOME:-}"
+[[ "$cache_home" = /* ]] || cache_home="$HOME/.cache"
+CACHE_DIR="$cache_home/thumbnails/$SIZE_NAME"
 
 if [ -z "$MODE" ] || [ -z "$TARGET" ]; then
     usage
