@@ -396,12 +396,56 @@ Singleton {
     }
     // Where people talk about an item and where they report it: its hub repo on GitHub.
     function _repo(item: var): string {
-        return String(item?.page ?? "").match(/^https:\/\/github\.com\/[^/]+\/[^/]+/)?.[0] ?? ""
+        const page = String(item?.page ?? "")
+        return page.match(/^https:\/\/github\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+(?=\/|$)/)?.[0] ?? ""
+    }
+    function authorLinks(item: var): var {
+        const seen = new Set()
+        return Array.from(item?.authors ?? []).filter(author => {
+            const key = String(author).toLowerCase()
+            if (!/^[a-z0-9][a-z0-9-]{0,38}$/.test(key) || seen.has(key)) return false
+            seen.add(key)
+            return true
+        }).map(author => ({ text: "@" + author, url: "https://github.com/" + author, icon: "person" }))
+    }
+    function _issueItem(item: var): string {
+        const folders = { widget: "widgets", component: "components", design: "designs", theme: "themes", "iris-theme": "iris-themes", webapp: "webapps", family: "families" }
+        const id = String(item?.id ?? "")
+        const folder = folders[String(item?.kind ?? "")]
+        return typeof folder === "string" && /^[a-z0-9][a-z0-9-]{0,46}[a-z0-9]$/.test(id) ? folder + "/" + id : ""
+    }
+    function _itemIssueUrl(item: var, template: string): string {
+        const repo = root._repo(item)
+        const identity = root._issueItem(item)
+        if (!repo || !identity) return ""
+        const version = item?.installed || item?.version || ""
+        const title = "[" + item.id + "] "
+        const detail = [identity, version].filter(Boolean).join(" ")
+        if (repo.toLowerCase() !== "https://github.com/snowarch/inir-hub")
+            return `${repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent("Item: " + detail + "\n\n")}`
+        const context = [root.inirVersion, Config.options?.panelFamily, CompositorService.compositor].filter(Boolean).join(" · ")
+        return `${repo}/issues/new?template=${template}&title=${encodeURIComponent(title)}&item=${encodeURIComponent(detail)}&version=${encodeURIComponent(context)}`
+    }
+    function supportLinks(item: var): var {
+        const repo = root._repo(item)
+        const identity = root._issueItem(item)
+        if (!repo || !identity) return []
+        const official = repo.toLowerCase() === "https://github.com/snowarch/inir-hub"
+        const prefixes = { widget: "w", component: "c", design: "d", theme: "t", "iris-theme": "s", webapp: "a", family: "f" }
+        const label = identity.length <= 50 ? identity : `${prefixes[item.kind]}/${item.id}`
+        const query = official ? `is:issue label:"${label}"` : `is:issue "${identity}" in:body`
+        const links = [
+            { text: Translation.tr("Item issues"), icon: "list_alt", url: `${repo}/issues?q=${encodeURIComponent(query)}` },
+            { text: Translation.tr("Report a bug"), icon: "bug_report", url: root._itemIssueUrl(item, "bug.yml") }
+        ]
+        if (official) {
+            links.push({ text: Translation.tr("Suggest an improvement"), icon: "lightbulb", url: root._itemIssueUrl(item, "idea.yml") })
+            links.push({ text: Translation.tr("Report a concern"), icon: "flag", url: root.reportUrl(item) })
+        }
+        return links.filter(link => link.url.length > 0)
     }
     function reportUrl(item: var): string {
-        const repo = root._repo(item)
-        const version = item?.installed || item?.version || ""
-        return repo ? `${repo}/issues/new?template=report.yml&item=${encodeURIComponent([item.id, version].filter(Boolean).join(" "))}` : ""
+        return root._itemIssueUrl(item, "report.yml")
     }
     function sizeText(bytes: real): string {
         return bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`
