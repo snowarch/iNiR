@@ -1565,7 +1565,10 @@ Singleton {
 		if (root._streamIsBound(node)) {
 			node.audio.volume = clamped;
 			const nodeId = Number(node.id ?? 0);
-			if (Number.isFinite(nodeId) && nodeId > 0)
+			// Native PipeWire writes channel volumes directly; do not race them
+			// with a wpctl process per slider movement. Retain the legacy fallback
+			// when native stream state or channel volumes are unavailable.
+			if ((!root._nativeStreamMetadata || !node.audio.volumes?.length) && Number.isFinite(nodeId) && nodeId > 0)
 				Quickshell.execDetached(["wpctl", "set-volume", String(nodeId), String(clamped)]);
 			return;
 		}
