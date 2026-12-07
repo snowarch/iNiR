@@ -196,8 +196,8 @@ for id in "${windows_to_capture[@]}"; do
         [[ -s "$tmp" ]] && break
         sleep 0.05
       done
-      if [[ -s "$tmp" ]]; then
-        mv -f "$tmp" "$path"
+      if [[ -s "$tmp" ]] && mv -f "$tmp" "$path"; then
+        touch "$state_dir/captured-$id"
         exit 0
       fi
     fi
@@ -223,7 +223,7 @@ done
 preview_hashes=()
 for id in "${windows_to_capture[@]}"; do
   path="$preview_dir/window-$id.png"
-  if [[ -s "$path" ]]; then
+  if [[ -f "$state_dir/captured-$id" && -s "$path" ]]; then
     preview_hashes+=("$("$sha256_bin" "$path" | cut -d' ' -f1)")
   fi
 done
@@ -265,15 +265,15 @@ if [[ -n "$current_clip_hash" ]] && hash_matches_preview "$current_clip_hash"; t
   restore_saved_clipboard
 fi
 
-missing=0
+# Report only images published by this batch, after clipboard cleanup.
+# An older cache file is not evidence that the current capture succeeded.
+captured=0
 for id in "${windows_to_capture[@]}"; do
-  path="$preview_dir/window-$id.png"
-  if [[ ! -s "$path" ]]; then
-    echo "[capture-windows] missing output file: $path" >&2
-    missing=1
+  if [[ -f "$state_dir/captured-$id" ]]; then
+    printf 'captured %s\n' "$id"
+    captured=1
+  else
+    echo "[capture-windows] capture failed: $id" >&2
   fi
 done
-
-if [[ $missing -ne 0 ]]; then
-  exit 1
-fi
+exit "$((1 - captured))"

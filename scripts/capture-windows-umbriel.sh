@@ -15,8 +15,9 @@ for pair in "$@"; do
   [[ "$num" =~ ^[0-9]+$ && "$id" =~ ^[A-Za-z0-9_-]+$ ]] || continue
   {
     tmp="$preview_dir/.window-$num.part.png"
-    if grim -l 1 -T "$id" "$tmp" 2>/dev/null && [[ -s "$tmp" ]]; then
-      mv -f "$tmp" "$preview_dir/window-$num.png"
+    if grim -l 1 -T "$id" "$tmp" 2>/dev/null && [[ -s "$tmp" ]] &&
+        mv -f "$tmp" "$preview_dir/window-$num.png"; then
+      printf 'captured %s\n' "$num"
     else
       rm -f "$tmp"
       exit 1

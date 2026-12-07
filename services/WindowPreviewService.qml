@@ -356,6 +356,7 @@ Singleton {
         Cliphist.suppressRefresh = true
         
         captureProcess.discardResult = false
+        captureProcess.capturedIds = []
         captureProcess.idsToCapture = idsToCapture
         captureProcess.command = root._captureCommand(idsToCapture, false)
         captureProcess.running = true
@@ -377,6 +378,7 @@ Singleton {
         
         const ids = windows.map(w => w.id)
         captureProcess.discardResult = false
+        captureProcess.capturedIds = []
         captureProcess.idsToCapture = ids
         captureProcess.command = root._captureCommand(ids, true)
         captureProcess.running = true
@@ -385,10 +387,20 @@ Singleton {
     Process {
         id: captureProcess
         property var idsToCapture: []
+        property var capturedIds: []
         property bool discardResult: false
 
         stdout: SplitParser {
-            onRead: (line) => _log("[WindowPreviewService:capture]", line)
+            onRead: line => {
+                const match = line.trim().match(/^captured (\d+)$/)
+                if (match) {
+                    const id = Number(match[1])
+                    if (captureProcess.idsToCapture.includes(id) && !captureProcess.capturedIds.includes(id))
+                        captureProcess.capturedIds.push(id)
+                } else {
+                    root._log("[WindowPreviewService:capture]", line)
+                }
+            }
         }
         stderr: SplitParser {
             onRead: (line) => _log("[WindowPreviewService:capture][err]", line)
@@ -403,7 +415,9 @@ Singleton {
                 console.log("[WindowPreviewService] capture process failed", exitCode, exitStatus)
             } else if (!discardResult && NiriService.modelReady) {
                 const timestamp = Date.now()
-                for (const id of idsToCapture) {
+                const currentIds = new Set((NiriService.windows ?? []).map(window => window.id))
+                for (const id of capturedIds) {
+                    if (!currentIds.has(id)) continue
                     const path = root.previewDir + "/window-" + id + ".png"
                     root.previewCache[id] = {
                         path: path,
@@ -417,6 +431,7 @@ Singleton {
             }
             
             idsToCapture = []
+            capturedIds = []
             // The capture script has already removed only its own entries and
             // conditionally restored the clipboard before returning.
             Cliphist.suppressRefresh = false
