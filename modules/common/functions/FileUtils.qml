@@ -14,7 +14,9 @@ Singleton {
         if (typeof s !== "string") s = str.toString(); // Convert to string if it's an url or whatever
         if (!s.startsWith("file:")) return s;
         return s.replace(/^file:\/\//, "").replace(/^file:/, "")
-            .replace(/%(23|25|3F)/gi, code => decodeURIComponent(code));
+            // QUrl's pretty-decoded form keeps reserved characters and ASCII
+            // controls escaped. Decode once, including literal percent signs.
+            .replace(/%(23|25|3F|0[1-9A-F]|1[0-9A-F]|7F)/gi, code => decodeURIComponent(code));
     }
 
     /**
@@ -26,7 +28,7 @@ Singleton {
     function fileUrl(str) {
         const s = String(str ?? "");
         if (!s.startsWith("/")) return s;
-        return "file://" + s.replace(/[%#?]/g, encodeURIComponent);
+        return "file://" + s.replace(/[%#?\u0001-\u001f\u007f]/g, encodeURIComponent);
     }
 
     /**

@@ -1388,13 +1388,33 @@ Singleton {
         Config.setNestedValue("background.wallpapersByMonitor", newArray)
     }
 
+    property int _pickGeneration: 0
+    property var _pendingPick: null
+
+    function _cancelPick(): void {
+        root._pickGeneration++
+        root._pendingPick = null
+        if (folderProbe.running) folderProbe.running = false
+    }
+
+    function _runPickProbe(): void {
+        if (folderProbe.running || !root._pendingPick) return
+        folderProbe.pick = root._pendingPick
+        root._pendingPick = null
+        folderProbe.command = ["test", "-d", folderProbe.pick.path]
+        folderProbe.running = true
+    }
+
     Process {
         id: folderProbe
         property var pick: null
-        onExited: exitCode => {
+        onExited: (code, status) => {
             const pick = folderProbe.pick
-            if (exitCode === 0) root.setDirectory(pick.path)
-            else root.applySelectionTarget(pick.path, pick.target, pick.darkMode, pick.monitorName)
+            if (pick && pick.generation === root._pickGeneration && status === 0) {
+                if (code === 0) root.setDirectory(pick.path)
+                else root.applySelectionTarget(pick.path, pick.target, pick.darkMode, pick.monitorName)
+            }
+            if (root._pendingPick) Qt.callLater(root._runPickProbe)
         }
     }
 
@@ -1425,12 +1445,19 @@ Singleton {
         const perMonitor = (Config.options?.background?.multiMonitor?.enable ?? false) ? monitorName : ""
         // Where it lands is what the picker aims at now: closing it forgets that.
         const landing = root.resolveSelectionTarget(target, perMonitor)
+        root._cancelPick()
+        root._cancelDirectoryRequest()
+        root._scheduleFolderModelTransitionEnd()
+        if (root.folders.includes(path)) {
+            root.setDirectory(path)
+            return
+        }
         if (root.extensions.includes(path.split(".").pop().toLowerCase())) {
             root.applySelectionTarget(path, landing, darkMode, perMonitor)
             return
         }
-        folderProbe.pick = { path: path, target: landing, darkMode: darkMode, monitorName: perMonitor }
-        folderProbe.exec(["test", "-d", path])
+        root._pendingPick = { path: path, target: landing, darkMode: darkMode, monitorName: perMonitor, generation: root._pickGeneration }
+        root._runPickProbe()
     }
 
     function randomFromCurrentFolder(darkMode = Appearance.m3colors.darkmode, monitorName = "", target = "") {
@@ -1468,50 +1495,70 @@ Singleton {
         }
     }
 
+    property int _directoryRequestGeneration: 0
+    property var _pendingDirectoryRequest: null
+
+    function _cancelDirectoryRequest(): void {
+        root._directoryRequestGeneration++
+        root._pendingDirectoryRequest = null
+        defaultFolderMove.stop()
+        if (validateDirProc.running) validateDirProc.running = false
+    }
+
+    function _runDirectoryRequest(): void {
+        if (validateDirProc.running || !root._pendingDirectoryRequest) return
+        const request = root._pendingDirectoryRequest
+        root._pendingDirectoryRequest = null
+        validateDirProc.request = request
+        validateDirProc.command = ["sh", "-c", 'if [ -d "$1" ]; then exit 0; elif [ -f "$1" ]; then exit 1; else exit 2; fi', "_", request.path]
+        validateDirProc.running = true
+    }
+
     Process {
         id: validateDirProc
-        property string nicePath: ""
-        property bool _pendingFileCheck: false
-        function setDirectoryIfValid(path) {
-            validateDirProc.nicePath = FileUtils.trimFileProtocol(path).replace(/\/+$/, "")
-            if (/^\/*$/.test(validateDirProc.nicePath)) validateDirProc.nicePath = "/"
-            validateDirProc._pendingFileCheck = false
-            validateDirProc.exec(["test", "-d", validateDirProc.nicePath])
-        }
-        onExited: (exitCode, exitStatus) => {
-            if (!validateDirProc._pendingFileCheck) {
-                if (exitCode === 0) {
-                    root._setFolderModelDirectory(FileUtils.fileUrl(validateDirProc.nicePath))
-                    return
+        property var request: null
+        onExited: (code, status) => {
+            const request = validateDirProc.request
+            if (request && request.generation === root._directoryRequestGeneration) {
+                if (status === 0 && (code === 0 || code === 1)) {
+                    const path = code === 0 ? request.path : (FileUtils.parentDirectory(request.path) || "/")
+                    root._setFolderModelDirectory(FileUtils.fileUrl(path))
+                } else {
+                    root._atStart = false
+                    root._scheduleFolderModelTransitionEnd()
                 }
-                validateDirProc._pendingFileCheck = true
-                validateDirProc.exec(["test", "-f", validateDirProc.nicePath])
-                return
             }
-            if (exitCode === 0) {
-                root._setFolderModelDirectory(FileUtils.fileUrl(FileUtils.parentDirectory(validateDirProc.nicePath)))
-            } else {
-                root._atStart = false
-                root._scheduleFolderModelTransitionEnd()
-            }
+            if (root._pendingDirectoryRequest) Qt.callLater(root._runDirectoryRequest)
         }
     }
 
     function setDirectory(path) {
+        const raw = FileUtils.trimFileProtocol(String(path ?? ""))
+        if (!raw) return
+        const nicePath = raw.replace(/\/+$/, "") || "/"
+        root._cancelPick()
+        root._cancelDirectoryRequest()
         root._beginFolderModelTransition()
-        validateDirProc.setDirectoryIfValid(path)
+        root._pendingDirectoryRequest = { path: nicePath, generation: root._directoryRequestGeneration }
+        root._runDirectoryRequest()
     }
     function navigateUp() {
+        root._cancelPick()
+        root._cancelDirectoryRequest()
         root._beginFolderModelTransition()
         folderModel.navigateUp()
         root._scheduleFolderModelTransitionEnd()
     }
     function navigateBack() {
+        root._cancelPick()
+        root._cancelDirectoryRequest()
         root._beginFolderModelTransition()
         folderModel.navigateBack()
         root._scheduleFolderModelTransitionEnd()
     }
     function navigateForward() {
+        root._cancelPick()
+        root._cancelDirectoryRequest()
         root._beginFolderModelTransition()
         folderModel.navigateForward()
         root._scheduleFolderModelTransitionEnd()
@@ -1543,46 +1590,130 @@ Singleton {
     readonly property var places: root._placeCandidates.filter((place, i) => place.path.length > 0
         && root._existingPlaces.includes(place.path)
         && root._placeCandidates.findIndex(other => other.path === place.path) === i)
+    property int _placeGeneration: 0
+    property bool _placePending: false
+
     function checkPlaces(): void {
         root._placesAsked = true
-        placeCheck.running = false
-        placeCheck.command = ["bash", "-c", 'for p; do [ -d "$p" ] && printf "%s\\n" "$p"; done', "_"].concat(root._placeCandidates.map(place => place.path))
+        root._placeGeneration++
+        root._placePending = true
+        root._runPlaceCheck()
+    }
+    function _runPlaceCheck(): void {
+        if (!root._placePending || placeCheck.running) return
+        root._placePending = false
+        placeCheck.generation = root._placeGeneration
+        placeCheck.paths = root._placeCandidates.map(place => place.path)
+        placeCheck.command = ["sh", "-c", 'i=0; for p; do [ -d "$p" ] && printf "%s\\n" "$i"; i=$((i+1)); done', "_"].concat(placeCheck.paths)
         placeCheck.running = true
     }
     on_PlaceCandidatesChanged: if (root._placesAsked) root.checkPlaces()
     Process {
         id: placeCheck
-        stdout: StdioCollector { onStreamFinished: root._existingPlaces = text.split("\n").filter(line => line.length > 0) }
+        property int generation: -1
+        property var paths: []
+        stdout: StdioCollector { id: placeOutput }
+        onExited: code => {
+            if (code === 0 && generation === root._placeGeneration) {
+                root._existingPlaces = placeOutput.text.split("\n").filter(line => /^\d+$/.test(line))
+                    .map(line => placeCheck.paths[Number(line)]).filter(path => path !== undefined)
+            }
+            if (root._placePending) Qt.callLater(root._runPlaceCheck)
+        }
     }
 
     property var folderInfo: ({})
+    property int _folderScanGeneration: 0
+    property bool _folderScanPending: false
+
     function scanFolders(): void {
+        root._folderScanGeneration++
         folderScanDelay.restart()
     }
-    onDirectoryChanged: root.folderInfo = ({})
+
+    onEffectiveDirectoryChanged: {
+        root._folderScanGeneration++
+        root.folderInfo = ({})
+        if (folderScan?.running) folderScan.running = false
+    }
+
+    function _runFolderScan(): void {
+        if (!root._folderScanPending || folderScan.running) return
+        root._folderScanPending = false
+        root._startFolderScan(false, root._folderScanGeneration)
+    }
+
+    function _startFolderScan(legacy: bool, generation: int): void {
+        if (generation !== root._folderScanGeneration || folderScan.running) return
+        folderScan.generation = generation
+        folderScan.legacy = legacy
+        const path = root.effectiveDirectory.replace(/\/+$/, "") || "/"
+        // Older published accelerators do not implement this command. Keep the
+        // same JSON contract with a single existing Python interpreter, not a
+        // shell pipeline and several child processes per directory.
+        folderScan.command = (legacy ? ["python3", "-c", `
+import json, os, sys
+root, *extensions = sys.argv[1:]
+extensions = {ext.lower() for ext in extensions}
+def entries(path):
+    try:
+        with os.scandir(path) as listing:
+            for item in listing:
+                if not item.name.startswith(".") and not any(0xD800 <= ord(c) <= 0xDFFF for c in item.name):
+                    yield item
+    except OSError:
+        return
+folders = {}
+for folder in entries(root):
+    try:
+        if not folder.is_dir(follow_symlinks=False):
+            continue
+    except OSError:
+        continue
+    count, cover = 0, ""
+    for file in entries(folder.path):
+        try:
+            if not file.is_file(follow_symlinks=False) or os.path.splitext(file.name)[1][1:].lower() not in extensions:
+                continue
+        except OSError:
+            continue
+        count += 1
+        if not cover or file.path < cover:
+            cover = file.path
+    folders[folder.path] = {"count": count, "cover": cover}
+print(json.dumps({"folders": folders}, ensure_ascii=True))
+`, path] : [Quickshell.shellPath("scripts/lib/accel-run"), "scan-wallpaper-folders", path]).concat(Array.from(root.extensions))
+        folderScan.running = true
+    }
+
     Timer {
         id: folderScanDelay
         interval: 120
         onTriggered: {
-            folderScan.running = false
-            folderScan.running = true
+            root._folderScanPending = true
+            if (folderScan.running) folderScan.running = false
+            else root._runFolderScan()
         }
     }
+
     Process {
         id: folderScan
-        command: ["bash", "-c", 'find "$1" -mindepth 1 -maxdepth 1 -type d ! -name ".*" -print0 2>/dev/null | while IFS= read -r -d "" d; do '
-            + 'files=$(find "$d" -maxdepth 1 -type f \\( ' + root.extensions.map(ext => "-iname '*." + ext + "'").join(" -o ") + ' \\) ! -name ".*" 2>/dev/null | sort); '
-            + 'n=$(printf "%s" "$files" | grep -c .); printf "%s\\t%s\\t%s\\n" "$d" "$n" "$(printf "%s" "$files" | head -n1)"; done', "_", root.effectiveDirectory.replace(/\/+$/, "") || "/"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const info = {}
-                for (const line of text.split("\n")) {
-                    const [path, count, cover] = line.split("\t")
-                    if (path)
-                        info[path] = { count: Number(count) || 0, cover: cover ?? "" }
+        property int generation: -1
+        property bool legacy: false
+        stdout: StdioCollector { id: folderScanOutput }
+        onExited: code => {
+            const generation = folderScan.generation
+            if (generation === root._folderScanGeneration) {
+                let result = null
+                if (code === 0) {
+                    try { result = JSON.parse(folderScanOutput.text) } catch (e) {}
                 }
-                root.folderInfo = info
+                if (result?.folders && typeof result.folders === "object" && !Array.isArray(result.folders))
+                    root.folderInfo = result.folders
+                else if (!folderScan.legacy)
+                    Qt.callLater(() => root._startFolderScan(true, generation))
             }
+            if (root._folderScanPending) Qt.callLater(root._runFolderScan)
         }
     }
 
