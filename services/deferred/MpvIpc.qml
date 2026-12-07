@@ -18,6 +18,10 @@ Item {
     property string rejectPath: ""
     property bool running: false
     property bool connected: false
+    property bool musicOnly: false
+    property bool paused: false
+    property bool eofReached: false
+    property real volume: 100
     property double position: 0
     property double duration: 0
     // Subtitle tracks as mpv sees them. ani-cli hands it a single external track
@@ -46,6 +50,9 @@ Item {
         root.stop()
         root.position = 0
         root.duration = 0
+        root.paused = false
+        root.eofReached = false
+        root.volume = 100
         root.subTracks = []
         root.subId = 0
         root.audioTracks = []
@@ -120,6 +127,12 @@ Item {
             root.position = message.data
         else if (message.name === "duration" && typeof message.data === "number")
             root.duration = message.data
+        else if (message.name === "pause" && typeof message.data === "boolean")
+            root.paused = message.data
+        else if (message.name === "eof-reached" && typeof message.data === "boolean")
+            root.eofReached = message.data
+        else if (message.name === "volume" && typeof message.data === "number")
+            root.volume = message.data
         else if (message.name === "track-list") {
             const all = Array.isArray(message.data) ? message.data : []
             root.subTracks = all.filter(track => track?.type === "sub")
@@ -169,6 +182,10 @@ Item {
     function quit(): void {
         if (!root.connected) return
         root._send(["quit"])
+    }
+
+    function send(command: var): void {
+        if (root.connected) root._send(command)
     }
 
     function _send(command: var): void {
@@ -229,11 +246,17 @@ Item {
                         root._established = true
                         root._send(["observe_property", 1, "time-pos"])
                         root._send(["observe_property", 2, "duration"])
-                        root._send(["observe_property", 3, "track-list"])
-                        root._send(["observe_property", 4, "sid"])
-                        root._send(["observe_property", 5, "media-title"])
-                        root._send(["observe_property", 6, "aid"])
-                        root._send(["observe_property", 7, "sub-delay"])
+                        if (root.musicOnly) {
+                            root._send(["observe_property", 8, "pause"])
+                            root._send(["observe_property", 9, "eof-reached"])
+                            root._send(["observe_property", 10, "volume"])
+                        } else {
+                            root._send(["observe_property", 3, "track-list"])
+                            root._send(["observe_property", 4, "sid"])
+                            root._send(["observe_property", 5, "media-title"])
+                            root._send(["observe_property", 6, "aid"])
+                            root._send(["observe_property", 7, "sub-delay"])
+                        }
                         return
                     }
                     root._established = false

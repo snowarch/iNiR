@@ -84,7 +84,8 @@ These are not installed by default. Without them the feature stays hidden or say
 | whisper.cpp (`whisper-cli`) | Local speech-to-text | Settings › AI, Local Whisper |
 | `easyeffects` and `lsp-plugins-lv2` | 10-band equalizer | Settings › Modules › EasyEffects Equalizer |
 | `cava` | Bar audio spectrum | Settings › Bar › Audio spectrum |
-| `yt-dlp`, `mpv`, `socat`, `deno` | YTMusic playback | Left sidebar, YTMusic |
+| `yt-dlp`, `mpv`, `deno` | YTMusic playback | Left sidebar, YTMusic |
+| `socat` | EasyEffects equalizer socket | Settings › Modules › EasyEffects Equalizer |
 | Qt WebEngine | Web apps in Material's left sidebar | On qs-rs, `inir webengine` downloads it; on Quickshell, `qt6-webengine` |
 | `qt6-webengine` and `layer-shell-qt` | Interactive web wallpaper | Settings › Wallpaper › Source |
 

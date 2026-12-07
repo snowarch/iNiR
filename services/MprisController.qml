@@ -512,26 +512,20 @@ Singleton {
 		}
 	}
 	
-	// Cache for mpv instance check to avoid repeated iteration
-	property var _mpvInstanceCache: ({ hasMpvInstance: false, hasMpvBase: false })
-	
 	Connections {
 		target: Config
 		function onConfigChanged() {
-			root._updateMpvCache();
 			root._rebuildPlayerList();
 		}
 	}
 	
 	onHasPlasmaIntegrationChanged: {
-		root._updateMpvCache();
 		root._rebuildPlayerList();
 	}
 	
 	Connections {
 		target: YtMusic
 		function onMpvPlayerChanged() {
-			root._updateMpvCache();
 			root._rebuildPlayerList();
 		}
 		function onCurrentVideoIdChanged() {
@@ -542,16 +536,6 @@ Singleton {
 		}
 	}
 	
-	function _updateMpvCache(): void {
-		let hasMpvInstance = false;
-		let hasMpvBase = false;
-		for (const p of Mpris.players.values) {
-			const name = p?.dbusName ?? "";
-			if (name.startsWith("org.mpris.MediaPlayer2.mpv.instance")) hasMpvInstance = true;
-			if (name === "org.mpris.MediaPlayer2.mpv") hasMpvBase = true;
-		}
-		_mpvInstanceCache = { hasMpvInstance, hasMpvBase };
-	}
 
 	// Check if a URL belongs to a known streaming/media site (not just YouTube)
 	function _isStreamingSite(url): bool {
@@ -634,18 +618,6 @@ Singleton {
 		if (isBrowserPlayerName) {
 			if (lowerTitle.includes(" on x:") || lowerTitle.includes(" / x")) {
 				return false;
-			}
-		}
-		
-		// mpv handling - prefer YtMusic.mpvPlayer when available
-		if (name === "org.mpris.MediaPlayer2.mpv" || name.startsWith("org.mpris.MediaPlayer2.mpv.instance")) {
-			if (YtMusic.mpvPlayer) return player === YtMusic.mpvPlayer;
-			// Use cached values instead of iterating
-			if (name === "org.mpris.MediaPlayer2.mpv" && _mpvInstanceCache.hasMpvInstance) return false;
-			// Drop ghost mpv.instance entries when base mpv exists
-			if (name.startsWith("org.mpris.MediaPlayer2.mpv.instance")) {
-				const hasAnyMeta = !!(player.trackTitle || player.trackArtist || (player.metadata?.["xesam:url"] ?? ""));
-				if (_mpvInstanceCache.hasMpvBase && !player.isPlaying && !hasAnyMeta) return false;
 			}
 		}
 		
@@ -787,21 +759,7 @@ Singleton {
 	property var activeTrack;
 
 	function _isYtMusicMpvRaw(player): bool {
-		if (!player) return false;
-		if (YtMusic.mpvPlayer && player === YtMusic.mpvPlayer) return true;
-		const id = (player.identity ?? "").toLowerCase();
-		const entry = (player.desktopEntry ?? "").toLowerCase();
-		const isMpv = (id === "mpv" || id.includes("mpv") || entry === "mpv" || entry.includes("mpv"));
-		if (!isMpv) return false;
-		const trackUrl = player.metadata?.["xesam:url"] ?? "";
-		if (trackUrl.includes("youtube.com") || trackUrl.includes("youtu.be")) return true;
-		// Fallback: match by title when YtMusic is active
-		if (YtMusic.currentVideoId || YtMusic.currentTitle) {
-			const ytTitle = _normTitle(YtMusic.currentTitle);
-			const pTitle = _normTitle(player.trackTitle);
-			if (ytTitle && pTitle && (pTitle.includes(ytTitle) || ytTitle.includes(pTitle))) return true;
-		}
-		return false;
+		return !!player && YtMusic._isOurMpv(player);
 	}
 
 	function _isYtMusicMpv(player): bool {
@@ -1001,6 +959,7 @@ Singleton {
 		if (!player) return false;
 		if (!(Config.options?.ytmusic?.enable ?? false)) return false;
 		if (_isYtMusicMpv(player)) return true;
+		if (!root._isBrowserPlayer(player)) return false;
 		// Only consider browser YouTube players as YtMusic-related if titles match closely
 		if (!YtMusic.currentVideoId && !YtMusic.currentTitle) return false;
 		const trackUrl = player.metadata?.["xesam:url"] ?? "";
@@ -1074,7 +1033,6 @@ Singleton {
 					root.trackedPlayer = modelData;
 				}
 				// Rebuild player list when new player is added
-				root._updateMpvCache();
 				root._rebuildPlayerList();
 			}
 			Component.onDestruction: {
@@ -1095,7 +1053,6 @@ Singleton {
 				}
 				// Rebuild player list when player is removed (deferred to avoid accessing destroyed object)
 				Qt.callLater(() => {
-					root._updateMpvCache();
 					root._rebuildPlayerList();
 				});
 			}
