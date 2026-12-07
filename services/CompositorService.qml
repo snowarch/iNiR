@@ -76,6 +76,21 @@ Singleton {
         return matches.length === 1 ? matches[0] : null
     }
 
+    // wlr-foreign-toplevel handles and Jay's ext-foreign-toplevel IDs are
+    // separate protocols. Only match a uniquely identified visible window;
+    // never guess among same-app/title twins (including hidden ones).
+    function jayCaptureId(toplevel: var): string {
+        if (!root.isJay || !root.jayTreeReady || !toplevel) return ""
+        const app = String(toplevel.appId ?? "").toLowerCase()
+        const title = String(toplevel.title ?? "")
+        if (!app) return ""
+        const matches = root.jayWindows.filter(w => w.title === title
+            && [w.app_id, w.xClass, w.xInstance].some(id => id.toLowerCase() === app))
+        if (matches.length !== 1 || !matches[0].visible) return ""
+        const screens = (toplevel.screens ?? []).map(screen => screen.name)
+        return screens.length === 0 || screens.includes(matches[0].output) ? matches[0].id : ""
+    }
+
     function hasWindowsOnOutput(outputName: string): bool {
         if (root.isNiri) return NiriService.hasWindowsOnActiveWorkspace(outputName)
         return root.isJay && root.jayTreeReady && root.jayWindows.some(w => w.visible && (!outputName || w.output === outputName))
@@ -203,6 +218,9 @@ Singleton {
     // niri's ScreenCast); an older one streams niri windows only. Umbriel, Rin and Hyprland use foreign-toplevel ids
     // (NiriService.umbrielWindowKey), which only the newer runtime takes.
     readonly property bool toplevelIds: isUmbriel || isRin || isHyprland
+    // Jay supports exact visible-window capture, but not the Niri-shaped
+    // workspace/action model needed by overview and live pins.
+    readonly property bool jayWindowCapture: isJay && SystemInfo.runtimeHas(["toplevel-image-copy"]) && ToplevelManager.canCaptureWindows
     readonly property bool windowCapture: SystemInfo.runtimeHas(["toplevel-image-copy"])
         ? (niriNative || toplevelIds) && ToplevelManager.canCaptureWindows
         : niriNative && SystemInfo.runtimeHas(["niri-window-capture"])

@@ -9,6 +9,9 @@ import qs.services
 Item {
     id: root
     property int windowId: -1
+    property var jayToplevel: null
+    readonly property string jayCaptureId: root.active && CompositorService.jayWindowCapture
+        ? CompositorService.jayCaptureId(root.jayToplevel) : ""
     property bool active: true
     property bool live: true
     property int fillMode: Image.PreserveAspectCrop
@@ -22,15 +25,16 @@ Item {
     property int settleMs: 250
     // A capture reads this instead of `live`: a recording freezes the streams without closing them. A window Rin draws
     // itself costs no copy, so it has nothing to freeze.
-    readonly property bool effectiveLive: root.live && !RecorderStatus.isRecording
+    readonly property bool effectiveLive: root.live && !CompositorService.isJay && !RecorderStatus.isRecording
     // Whether a stream is drawing: a caller may stop refreshing its still while it is.
     readonly property bool streaming: capture.item?.streaming ?? false
 
     // The view sets properties only qs-rs has, so it lives in its own file and is compiled only where they exist.
     readonly property bool viewed: CompositorService.windowViews && !root.masked
-    readonly property bool supported: CompositorService.windowCapture || root.viewed
+    readonly property bool supported: CompositorService.windowCapture || root.viewed || root.jayCaptureId.length > 0
     // A game gets the GPU to itself: the still stays.
-    readonly property bool wanted: root.supported && NiriService.modelReady && root.active && root.windowId >= 0 && !GameMode.active
+    readonly property bool wanted: root.active && !GameMode.active
+        && (root.jayCaptureId.length > 0 || (root.supported && NiriService.modelReady && root.windowId >= 0))
     property bool settled: false
 
     onWantedChanged: {
