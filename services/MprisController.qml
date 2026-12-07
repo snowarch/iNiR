@@ -344,8 +344,18 @@ Singleton {
 	property MprisPlayer trackedPlayer: null;
 	property bool _manualPlayerSelection: false;
 	property var _streamMetadataById: ({})
+	readonly property bool _nativeStreamMetadata: SystemInfo.runtimeHas(["pipewire-node-state"])
 	property bool _streamMetadataPending: false
+	function _streamMeta(node): var {
+		if (!node) return undefined
+		if (!root._nativeStreamMetadata) return root._streamMetadataById[Number(node.id ?? 0)]
+		const props = node.properties ?? {}
+		return { appName: props["application.name"] ?? "", appId: props["application.id"] ?? "",
+			binary: props["application.process.binary"] ?? "", nodeName: props["node.name"] ?? "",
+			mediaName: props["media.name"] ?? "", state: node.state ?? "" }
+	}
 	function _refreshStreamMetadata(): void {
+		if (root._nativeStreamMetadata) return
 		if ((Audio.outputAppNodes ?? []).length === 0) {
 			root._streamMetadataPending = false
 			_streamMetadataRefresh.stop()
@@ -365,7 +375,7 @@ Singleton {
 		interval: 120
 		repeat: false
 		onTriggered: {
-			if ((Audio.outputAppNodes ?? []).length === 0) return
+			if (root._nativeStreamMetadata || (Audio.outputAppNodes ?? []).length === 0) return
 			if (_streamMetadataProc.running) root._streamMetadataPending = true
 			else _streamMetadataProc.running = true
 		}
@@ -1252,7 +1262,7 @@ Singleton {
 	function _streamMatchScore(player: MprisPlayer, node): var {
 		if (!player || !node) return {identity: 0, total: 0};
 		const props = node.properties ?? {};
-		const meta = root._streamMetadataById[Number(node.id ?? 0)] ?? {};
+		const meta = root._streamMeta(node) ?? {};
 		const mediaName = String(meta.mediaName ?? props["media.name"] ?? "");
 		const title = String(player.trackTitle ?? "");
 		const titleKey = root._volumeKey(title);
@@ -1329,8 +1339,8 @@ Singleton {
 		const curBound = root._streamIsBound(current);
 		if (cBound !== curBound)
 			return cBound;
-		const cMeta = root._streamMetadataById[Number(candidate?.id ?? 0)] ?? {};
-		const curMeta = root._streamMetadataById[Number(current?.id ?? 0)] ?? {};
+		const cMeta = root._streamMeta(candidate) ?? {};
+		const curMeta = root._streamMeta(current) ?? {};
 		const cRunning = cMeta.state === "running";
 		const curRunning = curMeta.state === "running";
 		if (cRunning !== curRunning)
@@ -1344,7 +1354,7 @@ Singleton {
 
 	function _streamAppKey(node): string {
 		const props = node?.properties ?? {};
-		const meta = root._streamMetadataById[Number(node?.id ?? 0)] ?? {};
+		const meta = root._streamMeta(node) ?? {};
 		const key = root._volumeKey(meta.binary || props["application.process.binary"]
 			|| meta.appId || props["application.id"]
 			|| meta.appName || props["application.name"]
@@ -1354,8 +1364,8 @@ Singleton {
 
 	function streamIsActive(node): bool {
 		if (!root._streamIsBound(node)) return false;
-		const meta = root._streamMetadataById[Number(node?.id ?? 0)];
-		return !meta || meta.state === "running";
+		const meta = root._streamMeta(node);
+		return !meta || (root._nativeStreamMetadata && !meta.state) || meta.state === "running";
 	}
 
 	readonly property var mixerAppNodes: {
