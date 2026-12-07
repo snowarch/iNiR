@@ -6,6 +6,12 @@ compositor_name() {
     local desktop="${XDG_CURRENT_DESKTOP:-}"
     if [[ ":${desktop,,}:" == *:jay:* ]] && [ -n "${WAYLAND_DISPLAY:-}" ] && command -v jay >/dev/null 2>&1; then
         echo jay
+    elif [[ ":${desktop,,}:" == *:hyprland:* ]] && [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && command -v hyprctl >/dev/null 2>&1; then
+        echo hyprland
+    elif [[ ":${desktop,,}:" == *:niri:* ]] && [ -n "${NIRI_SOCKET:-}" ] && command -v niri >/dev/null 2>&1; then
+        echo niri
+    elif [[ ":${desktop,,}:" == *:umbriel:* ]] && [ -n "${UMBRIEL_SOCKET:-}" ] && [ -S "$UMBRIEL_SOCKET" ] && command -v umbriel >/dev/null 2>&1; then
+        echo umbriel
     elif [ -n "${RIN_SOCKET:-}" ] && [ -S "$RIN_SOCKET" ] && command -v rin >/dev/null 2>&1; then
         echo rin
     elif [ -n "${UMBRIEL_SOCKET:-}" ] && [ -S "$UMBRIEL_SOCKET" ] && command -v umbriel >/dev/null 2>&1; then
@@ -64,17 +70,34 @@ compositor_choice_file() {
 
 compositor_choice() {
     local v; v="$(head -n1 "$(compositor_choice_file)" 2>/dev/null | tr -d '[:space:]')"
-    case "$v" in niri|umbriel|both|jay) echo "$v" ;; esac
+    case "$v" in niri|umbriel|both|jay|hyprland) echo "$v" ;; esac
 }
 
 compositor_set_choice() {
-    case "$1" in niri|umbriel|both|jay) ;; *) return 2 ;; esac
+    case "$1" in niri|umbriel|both|jay|hyprland) ;; *) return 2 ;; esac
     local f; f="$(compositor_choice_file)"
     mkdir -p "$(dirname "$f")" && printf '%s\n' "$1" > "$f"
 }
 
 # Whether iNiR may set itself up on Umbriel (config, colours, the shell at login).
-compositor_umbriel_wanted() { case "$(compositor_choice)" in niri|jay) return 1 ;; *) return 0 ;; esac; }
+compositor_umbriel_wanted() { case "$(compositor_choice)" in niri|jay|hyprland) return 1 ;; *) return 0 ;; esac; }
+
+compositor_hyprland_supported() {
+    local version major minor
+    version="$(Hyprland --version 2>/dev/null | head -1)" || return 1
+    [[ "$version" =~ Hyprland[[:space:]]+([0-9]+)\.([0-9]+) ]] || return 1
+    major="${BASH_REMATCH[1]}" minor="${BASH_REMATCH[2]}"
+    (( major > 0 || minor >= 55 ))
+}
+
+compositor_install_hyprland_package() {
+    compositor_hyprland_supported && return 0
+    if command -v pacman >/dev/null 2>&1 && pacman -Si hyprland >/dev/null 2>&1; then
+        sudo pacman -S --needed --noconfirm hyprland && compositor_hyprland_supported && return 0
+    fi
+    echo "Install Hyprland 0.55 or newer from your distribution, then run: inir compositor add hyprland" >&2
+    return 1
+}
 
 compositor_install_jay_package() {
     command -v jay >/dev/null 2>&1 && jay version >/dev/null 2>&1 && return 0

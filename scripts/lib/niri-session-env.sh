@@ -4,6 +4,13 @@ inir_resolve_niri_service_environment() {
     INIR_RESOLVED_NIRI_SOCKET=""
     INIR_RESOLVED_WAYLAND_DISPLAY=""
 
+    local desktop="${XDG_CURRENT_DESKTOP:-}"
+    case ":${desktop,,}:" in
+        *:jay:*|*:hyprland:*|*:umbriel:*|*:rin:*) return 1 ;;
+        *:niri:*) ;;
+        *) [[ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}${UMBRIEL_SOCKET:-}${RIN_SOCKET:-}" ]] || return 1 ;;
+    esac
+
     command -v systemctl >/dev/null 2>&1 || return 1
     [[ -S "${XDG_RUNTIME_DIR:-}/systemd/private" ]] || return 1
     timeout 3s systemctl --user show-environment >/dev/null 2>&1 || return 1

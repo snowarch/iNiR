@@ -1,6 +1,36 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+_inir_desktop="${XDG_CURRENT_DESKTOP:-}"
+if [[ ":${_inir_desktop,,}:" == *:jay:* ]]; then
+    _jay_display="${WAYLAND_DISPLAY:-}"
+    _jay_socket="${_jay_display%.jay}.jay"
+    [[ "$_jay_socket" == /* ]] || _jay_socket="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/$_jay_socket"
+    if [[ -n "$_jay_display" && -S "$_jay_socket" ]]; then
+        if [[ "${1:-}" == run && "${2:-}" == --session ]]; then
+            export WAYLAND_DISPLAY="${_jay_display%.jay}.jay"
+            unset NIRI_SOCKET UMBRIEL_SOCKET RIN_SOCKET HYPRLAND_INSTANCE_SIGNATURE
+            if [[ -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/systemd/private" ]] \
+                && ! grep -q '/inir\.service' /proc/$$/cgroup \
+                && _jay_manager_env="$(timeout 3 systemctl --user show-environment 2>/dev/null)" \
+                && grep -Eiq '^XDG_CURRENT_DESKTOP=([^:]+:)*jay(:[^:]+)*$' <<< "$_jay_manager_env" \
+                && grep -Fxq "WAYLAND_DISPLAY=${_jay_display%.jay}" <<< "$_jay_manager_env"; then
+                exec systemctl --user start inir.service
+            fi
+        elif [[ "${1:-}" == ipc || "${1:-}" == settings-window || "${1:-}" == waffle-settings-window || "${1:-}" == welcome || "${1:-}" == kill-dialog ]]; then
+            export WAYLAND_DISPLAY="${_jay_display%.jay}.jay"
+        elif [[ $# -ge 2 && "$_jay_display" != *.jay ]]; then
+            _jay_registry="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/inir/scripts/lib/ipc.json"
+            if [[ -r "$_jay_registry" ]] && jq -e --arg t "$1" --arg f "$2" 'any(.targets[]; .name == $t and any(.functions[]; .name == $f))' "$_jay_registry" >/dev/null 2>&1; then
+                export WAYLAND_DISPLAY="${_jay_display%.jay}.jay"
+            fi
+            unset _jay_registry
+        fi
+    fi
+    unset _jay_display _jay_socket _jay_manager_env
+fi
+unset _inir_desktop
+
 # The inir binary (snowarch/inir-cli) is the front door when it is installed: it does
 # what it knows and hands the rest back to this file (INIR_CLI_DELEGATED set). Nothing
 # here changes without it. INIR_NO_CLI=1 skips it; a binary that cannot run is skipped too.
@@ -1751,7 +1781,12 @@ _niri_app_environment_value() {
 apply_niri_app_environment() {
     # Umbriel publishes its own [environment] to the user manager before inir.service starts; Niri's file is not
     # this session's.
-    [[ -n "${UMBRIEL_SOCKET:-}" ]] && return 0
+    local desktop="${XDG_CURRENT_DESKTOP:-}"
+    case ":${desktop,,}:" in
+        *:jay:*|*:hyprland:*|*:rin:*|*:umbriel:*) return 0 ;;
+        *:niri:*) ;;
+        *) [[ -z "${UMBRIEL_SOCKET:-}${RIN_SOCKET:-}${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] || return 0 ;;
+    esac
     local cfg
     cfg="$(_niri_app_environment_file)"
     [[ -n "$cfg" ]] || return 0
@@ -1893,7 +1928,6 @@ apply_qt_runtime_env() {
     # inir.service is started by systemd, not as a direct Niri child. Mirror
     # Niri's app-facing policy so Quickshell and apps launched through it see
     # the same Qt platform/style values as direct compositor spawns.
-    apply_niri_app_environment
 
     # Scene graph texture atlas.  Qt allocates one atlas per QQuickWindow, and
     # the shell runs ~9 of them (bar, background, backdrop, dock, strip, pill,
@@ -1971,7 +2005,7 @@ apply_qt_runtime_env() {
     _qs_sys_env="$(_get_systemd_user_env)"
     if [[ -n "$_qs_sys_env" ]]; then
         local _qs_var _qs_val
-        for _qs_var in WAYLAND_DISPLAY NIRI_SOCKET UMBRIEL_SOCKET DISPLAY \
+        for _qs_var in WAYLAND_DISPLAY NIRI_SOCKET UMBRIEL_SOCKET RIN_SOCKET HYPRLAND_INSTANCE_SIGNATURE DISPLAY \
                        XDG_SESSION_TYPE XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP DESKTOP_SESSION \
                        XCURSOR_THEME XCURSOR_SIZE \
                        LANG LC_ALL XDG_MENU_PREFIX \
@@ -2008,6 +2042,15 @@ apply_qt_runtime_env() {
         export NIRI_SOCKET="$INIR_RESOLVED_NIRI_SOCKET"
         export WAYLAND_DISPLAY="$INIR_RESOLVED_WAYLAND_DISPLAY"
     fi
+    if [[ ":${XDG_CURRENT_DESKTOP:-}:" =~ :(jay|Jay): && -n "${WAYLAND_DISPLAY:-}" ]]; then
+        local jay_socket="${WAYLAND_DISPLAY%.jay}.jay"
+        [[ "$jay_socket" == /* ]] || jay_socket="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/$jay_socket"
+        if [[ -S "$jay_socket" ]]; then
+            export WAYLAND_DISPLAY="${WAYLAND_DISPLAY%.jay}.jay"
+            unset NIRI_SOCKET UMBRIEL_SOCKET RIN_SOCKET HYPRLAND_INSTANCE_SIGNATURE
+        fi
+    fi
+    apply_niri_app_environment
 
     # Electron Wayland hint for the shell's startup environment and legacy
     # internal child paths. User-facing apps take the live user-manager value
@@ -2323,6 +2366,30 @@ restart_shell() {
     local dir="$1"
     local quiet="${2:-}"
 
+    local desktop="${XDG_CURRENT_DESKTOP:-}"
+    if [[ ":${desktop,,}:" == *:jay:* ]] && ! is_using_runit_supervisor; then
+        if [[ "${WAYLAND_DISPLAY:-}" != *.jay ]]; then
+            echo "Jay privileged display is unavailable; refusing to restart another session's shell." >&2
+            return 1
+        fi
+        local manager_env
+        manager_env="$(_get_systemd_user_env)"
+        if ! grep -Eiq '^XDG_CURRENT_DESKTOP=([^:]+:)*jay(:[^:]+)*$' <<< "$manager_env" \
+                || ! grep -Fxq "WAYLAND_DISPLAY=${WAYLAND_DISPLAY%.jay}" <<< "$manager_env"; then
+            echo "This Jay display is not the systemd login session; refusing to restart another session's shell." >&2
+            return 1
+        fi
+        if has_instances "$dir" && ! is_inir_service_active; then
+            kill_shell "$dir"
+            if ! wait_for_stop "$dir"; then
+                echo "Timed out waiting for the previous Jay shell to stop" >&2
+                return 1
+            fi
+        fi
+        [[ -z "$quiet" ]] && printf 'Restarting iNiR service on Jay... '
+        restart_inir_service_or_fail "$dir" "$quiet"
+        return 0
+    fi
     if is_inir_service_enabled; then
         if ! is_using_runit_supervisor; then
             ensure_service_unit_available
@@ -2902,7 +2969,11 @@ restart_inir_service_or_fail() {
 
     ensure_service_unit_available
     systemctl --user reset-failed inir.service >/dev/null 2>&1 || true
-    systemctl --user restart inir.service >/dev/null 2>&1 || true
+    if ! systemctl --user restart inir.service >/dev/null 2>&1; then
+        echo "Unable to restart iNiR service" >&2
+        report_inir_service_failure
+        return 1
+    fi
 
     if ! wait_for_start "$dir"; then
         echo "Timed out waiting for iNiR to start" >&2
@@ -3032,6 +3103,7 @@ run_compositor_command() {
                 niri) echo "Your pick: Niri alone; Umbriel is left as it is ('inir compositor add umbriel' changes it)" ;;
                 umbriel|both) echo "Your pick: Niri and Umbriel" ;;
                 jay) echo "Your pick: Niri and Jay" ;;
+                hyprland) echo "Your pick: Niri and Hyprland" ;;
                 *) echo "Your pick: none yet; iNiR sets itself up on Umbriel the first time you log into it" ;;
             esac
             for name in niri umbriel hyprland; do
@@ -3125,10 +3197,7 @@ run_compositor_command() {
                         && echo "Your Niri keys and keyboard layout are on Umbriel too (config.d/60-from-niri.toml)"
                     ;;
                 hyprland)
-                    if ! command -v Hyprland >/dev/null 2>&1; then
-                        echo "Hyprland is not installed: install it (0.55 or newer) from your distribution, then run this again." >&2
-                        return 1
-                    fi
+                    compositor_install_hyprland_package || return 1
                     rm -f "$(compositor_hyprland_off_file)"
                     resolve_config_dir
                     if ! compositor_install_hyprland_config "$config_dir/defaults/hyprland" "" take; then
@@ -4550,6 +4619,10 @@ case "$command_name" in
         apply_qt_runtime_env
         apply_qt_logging_rules
         check_qs_abi
+        if [[ ":${XDG_CURRENT_DESKTOP:-}:" =~ :(jay|Jay): ]]; then
+            restart_shell "$config_dir" "$restart_quiet"
+            exit $?
+        fi
         if restart_inir_service_if_active; then
             [[ -z "$restart_quiet" ]] && printf 'Restarting iNiR service... '
             restart_inir_service_or_fail "$config_dir" "$restart_quiet"

@@ -347,9 +347,10 @@ Singleton {
             isHyprland = false
             return
         }
-        const rin = root.rinSocket.length > 0
-        const umbriel = root.umbrielSocket.length > 0
-        const niri = !!niriSocket && niriSocket.length > 0
+        const named = ["niri", "umbriel", "rin", "hyprland"].some(name => root._desktopIs(name))
+        const rin = root.rinSocket.length > 0 && (!named || root._desktopIs("rin"))
+        const umbriel = root.umbrielSocket.length > 0 && (!named || root._desktopIs("umbriel"))
+        const niri = !!niriSocket && niriSocket.length > 0 && (!named || root._desktopIs("niri"))
         if (rin && (!niri || !root._desktopIs("niri")) && (!umbriel || !root._desktopIs("umbriel"))) {
             compositor = "rin"
             isRin = true
@@ -370,7 +371,7 @@ Singleton {
             return
         }
 
-        if (root.hyprlandSocketDir.length > 0 && (!niri || !root._desktopIs("niri"))) {
+        if (root.hyprlandSocketDir.length > 0 && (!named || root._desktopIs("hyprland")) && (!niri || !root._desktopIs("niri"))) {
             compositor = "hyprland"
             isRin = false
             isUmbriel = false

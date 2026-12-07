@@ -19,7 +19,7 @@ Options:
   --skip-files        Skip config file installation
   --skip-quickshell   Skip Quickshell config sync
   --skip-niri         Skip Niri config installation
-  --compositor NAME   niri, umbriel, both or jay. Jay adds its native session alongside Niri;
+  --compositor NAME   niri, umbriel, both, hyprland or jay. Hyprland and Jay add their native sessions alongside Niri;
                       niri leaves Umbriel alone; no pick allows Umbriel on first login
   --skip-backup       Skip backup of existing configs
   --no-audio          Skip audio dependencies
@@ -102,15 +102,15 @@ while [[ $# -gt 0 ]]; do
       ;;
     --compositor)
       case "${2:-}" in
-        niri|umbriel|both|jay) INSTALL_COMPOSITOR="$2" ;;
-        *) echo "--compositor takes niri, umbriel, both or jay" >&2; exit 2 ;;
+        niri|umbriel|both|jay|hyprland) INSTALL_COMPOSITOR="$2" ;;
+        *) echo "--compositor takes niri, umbriel, both, hyprland or jay" >&2; exit 2 ;;
       esac
       shift 2
       ;;
     --compositor=*)
       case "${1#*=}" in
-        niri|umbriel|both|jay) INSTALL_COMPOSITOR="${1#*=}" ;;
-        *) echo "--compositor takes niri, umbriel, both or jay" >&2; exit 2 ;;
+        niri|umbriel|both|jay|hyprland) INSTALL_COMPOSITOR="${1#*=}" ;;
+        *) echo "--compositor takes niri, umbriel, both, hyprland or jay" >&2; exit 2 ;;
       esac
       shift
       ;;

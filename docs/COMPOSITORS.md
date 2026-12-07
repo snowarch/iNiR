@@ -1,6 +1,8 @@
 # Compositors
 
-iNiR supports **Niri** and **Umbriel**. Support for **Hyprland** 0.55 or newer with Lua configuration is experimental. iNiR detects the compositor when you log in, and you can have all three installed. Jay 1.15.1 support is experimental. Other compositors are not supported.
+iNiR supports **Niri** and **Umbriel**. Support for **Hyprland** 0.55 or newer with Lua configuration and **Jay** 1.15.1 is experimental. iNiR detects the compositor when you log in, and you can have all four installed. Other compositors are not supported.
+
+`inir restart` restarts the shell, not the compositor. On systemd, Jay's startup uses the same shell service as the other compositors when its login session is published to the user manager. Shell IPC uses Jay's privileged display; the normal session display remains available for applications.
 
 Compositor blur needs Niri 26.04 or newer. On older versions the **Allow compositor blur** switch is hidden.
 
@@ -85,7 +87,7 @@ Experimental. Settings and shell surfaces were tested in a Hyprland 0.57 nest. F
 
 ### Add it
 
-Install Hyprland 0.55 or newer from your distribution, log out and pick **Hyprland** at the login screen. With no config in `~/.config/hypr/`, or the one Hyprland writes for itself, iNiR puts its own there on that first login and the shell starts with Hyprland's session (`hyprland-session.target`). A `hyprland.lua` of your own is never touched: `inir compositor add hyprland` moves it to `hyprland.lua.inir-old-<date>` (and your `config.d/` to `config.d.inir-old-<date>`), puts iNiR's in, brings your Niri keys and keyboard along and wires `inir.service` to Hyprland. `inir compositor remove hyprland` takes iNiR off Hyprland again.
+For a fresh install, select Hyprland in the installer or use `./setup install --compositor=hyprland`. On Arch, setup installs the distribution's Hyprland package if needed; elsewhere, install Hyprland 0.55 or newer first. Then log out and pick **Hyprland** at the login screen. The installer keeps your existing custom configuration. With no config in `~/.config/hypr/`, or the one Hyprland writes for itself, iNiR puts its own there and wires `inir.service` to Hyprland's session (`hyprland-session.target`). To adopt iNiR's configuration explicitly, `inir compositor add hyprland` backs up your existing `hyprland.lua` as `hyprland.lua.inir-old-<date>` (and your untracked `config.d/` as `config.d.inir-old-<date>`), installs iNiR's files and brings your Niri keys and keyboard along. `inir compositor remove hyprland` takes iNiR off Hyprland again.
 
 ### Where Hyprland settings live
 

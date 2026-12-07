@@ -1009,6 +1009,14 @@ check_niri_running() {
         fi
         return 0
     fi
+    if [[ ":${desktop,,}:" == *:hyprland:* || -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+        if timeout 5 hyprctl -j monitors >/dev/null 2>&1; then
+            doctor_pass "Hyprland compositor running"
+        else
+            doctor_fail "Hyprland session detected but its compositor did not respond"
+        fi
+        return 0
+    fi
 
     # Umbriel is the other compositor iNiR runs on.
     if [[ -n "${UMBRIEL_SOCKET:-}" && -S "${UMBRIEL_SOCKET}" ]] \

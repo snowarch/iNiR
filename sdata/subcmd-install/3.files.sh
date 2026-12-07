@@ -446,6 +446,24 @@ if compositor_umbriel_wanted && { [[ "${INSTALL_COMPOSITOR:-niri}" != niri || "$
   fi
 fi
 
+if [[ "${INSTALL_COMPOSITOR:-}" == hyprland || "$(compositor_choice)" == hyprland ]]; then
+  if ! compositor_hyprland_supported; then
+    if is_packaged_setup || [[ "${SKIP_ALLDEPS:-false}" == true ]]; then
+      log_error "Hyprland 0.55 or newer must be installed first."
+      return 1
+    fi
+    compositor_install_hyprland_package || return 1
+  fi
+  compositor_install_hyprland_config "defaults/hyprland" "${XDG_CONFIG_HOME}/hypr" || return 1
+  if [[ "$COMPOSITOR_CONFIG_RESULT" == foreign ]]; then
+    log_warning "Your own Hyprland config is kept; use 'inir compositor add hyprland' to opt into iNiR's configuration."
+  else
+    rm -f "$(compositor_hyprland_off_file)"
+    log_success "Hyprland configuration ready ($COMPOSITOR_CONFIG_RESULT)"
+    compositor_sync_hyprland_from_niri "${XDG_CONFIG_HOME}/hypr" >/dev/null 2>&1 || true
+  fi
+fi
+
 if [[ "${INSTALL_COMPOSITOR:-}" == jay || "$(compositor_choice)" == jay ]]; then
   if ! command -v jay >/dev/null 2>&1; then
     if is_packaged_setup || [[ "${SKIP_ALLDEPS:-false}" == true ]]; then

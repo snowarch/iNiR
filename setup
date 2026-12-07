@@ -1703,8 +1703,12 @@ show_reboot_notice() {
     fi
     echo ""
     local session=Niri
-    if declare -F compositor_choice >/dev/null && [[ "$(compositor_choice)" == jay ]]; then
-        session="Niri or Jay"
+    if declare -F compositor_choice >/dev/null; then
+        case "$(compositor_choice)" in
+            jay) session="Niri or Jay" ;;
+            hyprland) session="Niri or Hyprland" ;;
+            both|umbriel) session="Niri or Umbriel" ;;
+        esac
     fi
     echo -e "    Then pick ${STY_BOLD}${session}${STY_RST} at the login screen and you're in."
     echo -e "    ${STY_FAINT}Reboot now:${STY_RST} ${STY_BOLD}${reboot_cmd}${STY_RST}"
@@ -2563,7 +2567,8 @@ run_update() {
             # WAYLAND_DISPLAY alone is not enough — KDE/GNOME set it too.
             # The shipped unit belongs to the compositor session (PartOf niri.service and umbriel.service).
             if has_usable_systemd_user_manager \
-                    && { [[ -n "${NIRI_SOCKET:-}" || -n "${UMBRIEL_SOCKET:-}" ]] \
+                    && { [[ -n "${NIRI_SOCKET:-}" || -n "${UMBRIEL_SOCKET:-}" || -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] \
+                        || { [[ ":${XDG_CURRENT_DESKTOP:-}:" =~ :(jay|Jay): ]] && timeout 5 jay pid >/dev/null 2>&1; } \
                         || systemctl --user is-active --quiet niri.service >/dev/null 2>&1 \
                         || systemctl --user is-active --quiet umbriel.service >/dev/null 2>&1; }; then
                 systemctl --user reset-failed inir.service >/dev/null 2>&1 || true
