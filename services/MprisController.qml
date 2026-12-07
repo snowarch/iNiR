@@ -1014,9 +1014,22 @@ Singleton {
 		return pTitle.includes(ytTitle) || ytTitle.includes(pTitle);
 	}
 	
+	function _sameBrowserSession(bridge, player): bool {
+		if (!root._isBrowserPlayer(player) || player.dbusName === bridge.dbusName) return false;
+		const url = String(bridge.metadata?.["xesam:url"] ?? "");
+		const peerUrl = String(player.metadata?.["xesam:url"] ?? "");
+		if (url.length && peerUrl.length) return url === peerUrl;
+		const title = root._normTitle(bridge.trackTitle);
+		return title.length > 0 && title === root._normTitle(player.trackTitle)
+			&& bridge.length > 0 && player.length > 0
+			&& Math.abs(bridge.length - player.length) <= 3
+			&& Math.abs(bridge.position - player.position) <= 3;
+	}
+
 	// Filter YtMusic duplicates - keep only one YtMusic-related player
 	function _filterYtMusicDuplicates(playerList) {
 		if (!playerList || playerList.length === 0) return [];
+		if (!Config.options?.media?.filterDuplicatePlayers) return playerList.filter(player => player);
 		
 		let nonYtMusic = [];
 		let ytMusic = [];
@@ -1039,51 +1052,12 @@ Singleton {
 			ytMusic = [chosen];
 		}
 		
-		// Filter title/position duplicates from non-YtMusic players
-		let filtered = [];
-		let used = new Set();
-		
 		const allPlayers = [...ytMusic, ...nonYtMusic].filter(player => player);
-		for (let i = 0; i < allPlayers.length; i++) {
-			if (used.has(i)) continue;
-			const p1 = allPlayers[i];
-			if (!p1) continue;
-			let group = [i];
-			
-			for (let j = i + 1; j < allPlayers.length; j++) {
-				if (used.has(j)) continue;
-				const p2 = allPlayers[j];
-				if (!p2) continue;
-				
-				// Title similarity check
-				const titleMatch = p1.trackTitle && p2.trackTitle &&
-					(p1.trackTitle.includes(p2.trackTitle) || p2.trackTitle.includes(p1.trackTitle));
-
-				// Position/length similarity (same content, different players)
-				const posMatch = p1.length > 0 && p2.length > 0 &&
-					Math.abs(p1.position - p2.position) <= 3 &&
-					Math.abs(p1.length - p2.length) <= 3;
-
-				// Same source URL (e.g. a browser's native MPRIS player and
-				// plasma-browser-integration both registering the same Twitch/
-				// live-TV tab under different titles and no shared duration).
-				const url1 = p1.metadata?.["xesam:url"] ?? "";
-				const url2 = p2.metadata?.["xesam:url"] ?? "";
-				const urlMatch = url1.length > 0 && url1 === url2;
-
-				if (titleMatch || posMatch || urlMatch) {
-					group.push(j);
-				}
-			}
-			
-			// Choose player with cover art, or first one
-			let chosenIdx = group.find(idx => allPlayers[idx].trackArtUrl?.length > 0);
-			if (chosenIdx === undefined) chosenIdx = group[0];
-			filtered.push(allPlayers[chosenIdx]);
-			group.forEach(idx => used.add(idx));
-		}
-
-		return filtered;
+		return allPlayers.filter(player => {
+			if (player.dbusName !== "org.mpris.MediaPlayer2.plasma-browser-integration") return true;
+			const peers = allPlayers.filter(peer => root._sameBrowserSession(player, peer));
+			return peers.length !== 1 || (player.isPlaying && !peers[0].isPlaying);
+		});
 	}
 
 	Instantiator {
@@ -1144,7 +1118,10 @@ Singleton {
 				root._notePageTrack(modelData);
 				root._rebuildPlayerList();
 			}
-			function onMetadataChanged() { root._notePageTrack(modelData) }
+			function onMetadataChanged() {
+				root._notePageTrack(modelData)
+				root._rebuildPlayerList()
+			}
 
 			function onTrackArtUrlChanged() {
 				root._rebuildPlayerList();
