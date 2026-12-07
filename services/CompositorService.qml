@@ -16,6 +16,7 @@ Singleton {
     property bool isNiri: false
     property bool isUmbriel: false
     property bool isRin: false
+    readonly property bool isJay: compositor === "jay"
     // Niri itself runs: its binary, `niri msg` and its KDL config are there. Gate those on this, never on isNiri.
     readonly property bool niriNative: compositor === "niri"
     // ext-background-effect-v1 blur regions: Niri 26.04, Rin and Hyprland take them; Umbriel blurs by its layer rules.
@@ -171,6 +172,14 @@ Singleton {
 
     function detectCompositor() {
         // A compositor started inside another inherits the outer one's socket too: the desktop it names wins.
+        if (root._desktopIs("jay")) {
+            compositor = "jay"
+            isRin = false
+            isUmbriel = false
+            isNiri = false
+            isHyprland = false
+            return
+        }
         const rin = root.rinSocket.length > 0
         const umbriel = root.umbrielSocket.length > 0
         const niri = !!niriSocket && niriSocket.length > 0

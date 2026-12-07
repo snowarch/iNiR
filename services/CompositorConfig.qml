@@ -24,8 +24,9 @@ Singleton {
     readonly property bool umbriel: CompositorService.isUmbriel
     readonly property bool rin: CompositorService.isRin
     readonly property bool hyprland: CompositorService.isHyprland
-    readonly property bool available: root.niri || root.umbriel || root.rin || root.hyprland
-    readonly property string compositorName: root.niri ? "Niri" : root.umbriel ? "Umbriel" : root.rin ? "Rin" : root.hyprland ? "Hyprland" : ""
+    readonly property bool jayActive: CompositorService.isJay
+    readonly property bool available: root.niri || root.umbriel || root.rin || root.hyprland || root.jayActive
+    readonly property string compositorName: root.niri ? "Niri" : root.umbriel ? "Umbriel" : root.rin ? "Rin" : root.hyprland ? "Hyprland" : root.jayActive ? "Jay" : ""
     // The arrangements the compositor in use offers, in the shell's words.
     readonly property var layoutModes: root.rin ? ["scrolling", "dwindle", "stacking"] : root.hyprland ? ["dwindle", "master", "scrolling", "monocle"] : ["scrolling", "dwindle", "master", "stacking"]
     // A fullscreen window stays above the Top layer at rest on both; in the overview both draw Top above it (Niri
@@ -459,6 +460,7 @@ Singleton {
     property bool settingsAsked: false
     function ask(): void {
         root.asked = true
+        if (root.jayActive) { root.jay.load(); return }
         if (root.umbriel && !root.umbrielRead) root.readUmbriel()
         if (root.rin && !root.rinBindsRead) root.readRinBinds()
         if (root.hyprland && !root.hypr.read) root.hypr.load()
@@ -466,6 +468,7 @@ Singleton {
     onUmbrielChanged: if (root.asked) root.ask()
     onHyprlandChanged: if (root.asked) root.ask()
     onRinChanged: if (root.asked) root.ask()
+    onJayActiveChanged: if (root.asked && root.jayActive) root.ensure()
 
     function entryOf(section: string, key: string): var {
         const entry = root.umbrielKeys[section + ":" + key]
@@ -474,6 +477,8 @@ Singleton {
     // Can the compositor in use do this? A row asks before it is shown.
     function has(section: string, key: string): bool {
         if (!root.available) return false
+        if (section === "jay") { root.revision; return root.jayActive && root.jay.has(key) }
+        if (root.jayActive) return section === "display" && root.displayHas(key, false)
         if (section === "display") return root.displayHas(key, false)
         if (root.hyprland) {
             root.revision
@@ -498,6 +503,7 @@ Singleton {
         root.asked = true
         root.settingsAsked = true
         if (!root.available) return
+        if (root.jayActive) { root.jay.load(); root.jay.readOutputs(); return }
         if (!devices.running) devices.running = true
         if (!cursorReader.running) cursorReader.running = true
         if (root.rin) { root.readRin(); root.readRinBinds(); root.reload(["outputs"]); return }
@@ -529,6 +535,11 @@ Singleton {
         onTriggered: root.reload(Object.keys(root.stale).filter(part => root.stale[part] && !(writer.running && writer.section === part) && root.queue.every(item => item.section !== part)))
     }
     function reload(parts: var): void {
+        if (root.jayActive) {
+            if (parts.includes("outputs")) root.jay.readOutputs()
+            if (parts.some(part => part !== "outputs")) root.jay.load()
+            return
+        }
         for (const part of parts) {
             if (root.rin) {
                 if (part === "outputs" && !rinOutputsReader.running) rinOutputsReader.running = true
@@ -565,6 +576,7 @@ Singleton {
     }
     function value(spec: var): var {
         root.revision
+        if (spec.comp === "jay") return root.jay.value(spec)
         if (spec.comp === "display") return root.displayValue(spec.key)
         const id = spec.comp + ":" + spec.key
         if (id in root.local) return root.local[id]
@@ -585,6 +597,7 @@ Singleton {
     // Umbriel the files below Settings' own and Umbriel's defaults, under Niri iNiR's own files as shipped.
     function factory(spec: var): var {
         root.revision
+        if (spec.comp === "jay") return undefined
         if (spec.comp === "display") return undefined
         if (root.hyprland) return root.hypr.factory(spec)
         if (root.rin) {
@@ -622,6 +635,11 @@ Singleton {
         return entry.dash && typeof found === "string" ? found.replace(/_/g, "-") : found
     }
     function set(spec: var, next: var): void {
+        if (spec.comp === "jay" && !root.jayActive) return
+        if (root.jayActive && spec.comp !== "display") {
+            if (spec.comp === "jay") root.jay.set(spec, next)
+            return
+        }
         if (spec.comp === "display") { root.applyDisplay(spec.key, next); return }
         const local = Object.assign({}, root.local)
         local[spec.comp + ":" + spec.key] = next
@@ -971,6 +989,7 @@ Singleton {
     // Each app's own rule (where and how its windows open): CompositorRules.qml.
     readonly property CompositorRules appRules: CompositorRules { config: root }
     readonly property CompositorHyprland hypr: CompositorHyprland { config: root }
+    readonly property CompositorJay jay: CompositorJay { config: root }
     Process {
         id: linker
         onExited: (code) => {
@@ -1120,6 +1139,14 @@ Singleton {
         if (!out || out.enabled === false) return []
         const facts = []
         const add = (key, label, value, more) => facts.push(Object.assign({ key: key, label: label, value: value, state: "", status: "", note: "" }, more ?? {}))
+        if (root.jayActive) {
+            add("resolution", Translation.tr("Resolution"), String(out.current_resolution).replace("x", " × "))
+            add("rate", Translation.tr("Refresh rate"), root.rateLabel(out.current_rate))
+            add("scale", Translation.tr("Scale"), `${Math.round(out.scale * 100)} %`)
+            add("vrr", Translation.tr("Variable refresh"), out.vrr_supported ? (out.vrr_enabled ? Translation.tr("On now") : Translation.tr("Off")) : Translation.tr("Not offered"))
+            if (out.renderer) add("renderer", Translation.tr("Active graphics API"), out.renderer)
+            return facts
+        }
         const sizes = out.resolutions ?? []
         const best = sizes.find(entry => entry.preferred) ?? sizes.slice().sort((a, b) => b.width * b.height - a.width * a.height)[0]
         if (best) {
@@ -1318,6 +1345,7 @@ Singleton {
         root.revision
         const out = root.output
         if (!out) return false
+        if (root.jayActive) return key === "screen"
         // Two screens or more are drawn on their desk, the ones turned off waiting under it.
         if (key === "arrange") return root.outputs.length > 1
         // A screen turned off has only its switch.
@@ -1449,6 +1477,7 @@ Singleton {
     }
     function applyDisplay(key: string, next: var): void {
         if (key === "screen") { root.selectedOutput = String(next); root.revision++; return }
+        if (root.jayActive) return
         if (key === "place") { root.place(String(next)); return }
         const out = root.output
         if (key === "brightness") { root.brightnessOf(out)?.setBrightness(Number(next)); return }
@@ -1575,6 +1604,7 @@ Singleton {
     }
     // Moves the chosen screen to one side of the other, edges aligned, and saves every position at once.
     function place(side: string): void {
+        if (root.jayActive) return
         const out = root.output, other = root.neighbour(out)
         if (!out || !other || side === root.placeOf(out, other)) return
         const a = root.logicalRect(out), b = root.logicalRect(other)
@@ -1620,6 +1650,7 @@ Singleton {
     }
     // Saves where every screen sits ({ name: { x, y } }, logical pixels). Both compositors apply it by themselves.
     function arrange(layout: var): void {
+        if (root.jayActive) return
         if (Object.keys(layout).length === 0) return
         root.outputs = root.outputs.map(out => layout[out.name] ? Object.assign({}, out, { position: layout[out.name] }) : out)
         root.revision++

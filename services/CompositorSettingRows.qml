@@ -25,6 +25,57 @@ Singleton {
         return data.rows.filter(row => row.group === group && data.shown(row))
     }
 
+    function jayRow(group, key, label, description, kind, fallback, extra) {
+        return Object.assign({ group, comp: "jay", key, label, description, kind, fallback }, extra ?? {})
+    }
+    function picks(entries) {
+        return entries.map(entry => ({ value: entry[0], label: entry[1] }))
+    }
+    function jayOn(key) {
+        return () => CompositorConfig.value(data.jayRows.find(row => row.key === key)) === true
+    }
+    readonly property var jayRows: [
+        jayRow("Layout", "spacing", Translation.tr("Window spacing"), Translation.tr("Width of the separators and, with full borders, the outer margin. Transparent borders show the wallpaper."), "range", 4, { min: 0, max: 64, step: 1, unit: " px" }),
+        jayRow("Layout", "border-style", Translation.tr("Outer margin"), Translation.tr("Choose which containers receive an outer border. Its width is shared with the inner separators."), "choice", "separators", { choices: picks([["separators", Translation.tr("Between windows only")], ["full", Translation.tr("All sides")], ["full-smart", Translation.tr("All sides, except single windows")]]) }),
+        jayRow("Layout", "reuse-split", Translation.tr("Reuse a single-window container"), Translation.tr("Splitting a lone window changes its existing container instead of nesting another one."), "switch", false),
+        jayRow("Layout", "drag-tiles", Translation.tr("Drag windows to rearrange"), Translation.tr("Move tiles with the pointer instead of relying only on shortcuts."), "switch", true),
+        jayRow("Layout", "drag-threshold", Translation.tr("Drag distance"), Translation.tr("How far the pointer must move before rearranging starts. Larger values avoid accidental drags."), "range", 10, { min: 0, max: 40, step: 1, unit: " px", when: jayOn("drag-tiles") }),
+        jayRow("Layout", "workspace-order", Translation.tr("Workspace order"), Translation.tr("Sort workspace names automatically or keep their creation order."), "choice", "manual", { choices: picks([["manual", Translation.tr("Manual")], ["sorted", Translation.tr("Sorted")]]) }),
+        jayRow("Borders", "border-color", Translation.tr("Separator colour"), Translation.tr("Jay uses RGB or RGBA hex colours. Use #00000000 for invisible separators."), "text", "#3f474a"),
+        jayRow("Borders", "focused-border-color", Translation.tr("Focused border colour"), Translation.tr("Colour around the focused window; alpha is written last in RGBA."), "text", "#3f474a"),
+        jayRow("Title bars", "titles", Translation.tr("Show window titles"), Translation.tr("Draw Jay's own title bars. Turn off for a cleaner, minimal layout."), "switch", true),
+        jayRow("Title bars", "title-size", Translation.tr("Title bar height"), Translation.tr("Space reserved for the title and its controls."), "range", 17, { min: 0, max: 64, step: 1, unit: " px", when: jayOn("titles") }),
+        jayRow("Title bars", "title-font", Translation.tr("Title font"), Translation.tr("Font description, including size, for Jay's window titles."), "text", "monospace 8", { when: jayOn("titles") }),
+        jayRow("Title bars", "title-icons", Translation.tr("Window icons"), Translation.tr("Show application icons in title bars."), "switch", true, { when: jayOn("titles") }),
+        jayRow("Title bars", "grayscale-icons", Translation.tr("Grayscale title icons"), Translation.tr("Render title bar icons in grayscale. Requires the Vulkan renderer."), "switch", false, { when: () => data.jayOn("titles")() && data.jayOn("title-icons")() }),
+        jayRow("Title bars", "focused-title-color", Translation.tr("Active title colour"), Translation.tr("Background of the title of the focused window."), "text", "#285577", { when: jayOn("titles") }),
+        jayRow("Title bars", "unfocused-title-color", Translation.tr("Inactive title colour"), Translation.tr("Background of other window titles."), "text", "#222222", { when: jayOn("titles") }),
+        jayRow("Title bars", "pin-icon", Translation.tr("Floating window pin"), Translation.tr("Show the pin icon in floating window decorations."), "switch", false),
+        jayRow("Movement", "same-workspace", Translation.tr("Focus history stays on this workspace"), Translation.tr("Cycling recent windows does not jump to another workspace."), "switch", false),
+        jayRow("Movement", "visible-history", Translation.tr("Only cycle visible windows"), Translation.tr("Skip hidden windows when moving through focus history."), "switch", false),
+        jayRow("Movement", "session-management", Translation.tr("Remember application sessions"), Translation.tr("Expose the session management protocol to newly connected applications."), "switch", true),
+        jayRow("Movement", "transaction-timeout", Translation.tr("Layout transaction wait"), Translation.tr("Maximum wait for windows to redraw together after a layout change. Lower values respond faster; higher values can reduce incomplete transitions."), "range", 50, { min: 0, max: 200, step: 5, unit: " ms" }),
+        jayRow("Movement", "configure-timeout", Translation.tr("Window configure wait"), Translation.tr("Maximum wait for a client to acknowledge a resize. This affects layout changes, not the refresh rate."), "range", 50, { min: 0, max: 200, step: 5, unit: " ms" }),
+        jayRow("Movement", "transaction-common", Translation.tr("Layout and configure wait"), Translation.tr("A shared timeout for both layout transactions and window configuration acknowledgements."), "range", 50, { min: 0, max: 200, step: 5, unit: " ms" }),
+        jayRow("Pointer", "focus-pointer", Translation.tr("Focus follows the pointer"), Translation.tr("Moving the pointer over a window gives it keyboard focus without clicking."), "switch", true),
+        jayRow("Pointer", "pointer-focus", Translation.tr("Move pointer to focused window"), Translation.tr("Experimental Jay option: keyboard focus changes also move the pointer."), "switch", false),
+        jayRow("Pointer", "output-focus", Translation.tr("Default monitor for actions"), Translation.tr("Choose whether actions without a specified output follow the pointer or keyboard focus."), "choice", "cursor", { choices: picks([["cursor", Translation.tr("Pointer")], ["focus", Translation.tr("Keyboard focus")]]) }),
+        jayRow("Pointer", "cursor-size", Translation.tr("Cursor size"), Translation.tr("Size of the cursor in logical pixels."), "range", 16, { min: 8, max: 64, step: 2, unit: " px" }),
+        jayRow("Mouse", "middle-paste", Translation.tr("Middle-click paste"), Translation.tr("Let newly connected applications paste the primary selection with the middle button."), "switch", true),
+        jayRow("Keyboard", "simple-im", Translation.tr("Simple input method"), Translation.tr("Enable Jay's built-in input method for entering composed characters."), "switch", true),
+        jayRow("Keyboard", "repeat-rate", Translation.tr("Key repeat rate"), Translation.tr("How many times a held key repeats each second."), "range", 25, { min: 1, max: 100, step: 1, unit: " Hz" }),
+        jayRow("Keyboard", "repeat-delay", Translation.tr("Key repeat delay"), Translation.tr("How long a key must be held before it starts repeating."), "range", 250, { min: 100, max: 1000, step: 25, unit: " ms" }),
+        jayRow("Graphics", "graphics-api", Translation.tr("Renderer at startup"), Translation.tr("Default graphics API for newly initialized DRM devices. Vulkan is preferred; OpenGL is a compatibility fallback. Re-login to change existing devices."), "choice", "Vulkan", { choices: picks([["Vulkan", Translation.tr("Vulkan")], ["OpenGl", Translation.tr("OpenGL")]]) }),
+        jayRow("Graphics", "direct-scanout", Translation.tr("Direct scanout"), Translation.tr("Allow eligible fullscreen surfaces to bypass composition, reducing GPU work and latency. Device-specific overrides take precedence."), "switch", true),
+        jayRow("Graphics", "explicit-sync", Translation.tr("Explicit GPU synchronization"), Translation.tr("Coordinate rendering with applications to avoid out-of-order frames. Keep enabled unless troubleshooting. Applies at next login."), "switch", true),
+        jayRow("Graphics", "hardware-cursor", Translation.tr("Hardware cursor"), Translation.tr("Use the display's cursor plane when possible, reducing compositing work. Turn off only to troubleshoot cursor issues."), "switch", true),
+        jayRow("Graphics", "tearing", Translation.tr("Tearing policy"), Translation.tr("Allow asynchronous presentation for lower latency, potentially showing a visible seam. This is the default for outputs without their own override."), "choice", "variant3", { choices: picks([["never", Translation.tr("Never")], ["always", Translation.tr("Always")], ["variant1", Translation.tr("Any fullscreen window")], ["variant2", Translation.tr("Single fullscreen window")], ["variant3", Translation.tr("Single fullscreen window requesting tearing")]]) }),
+        jayRow("Graphics", "vrr", Translation.tr("Variable refresh policy"), Translation.tr("Match the display refresh to content when supported. This is the default for outputs without their own override."), "choice", "never", { choices: picks([["never", Translation.tr("Off")], ["always", Translation.tr("Always")], ["variant1", Translation.tr("Any fullscreen window")], ["variant2", Translation.tr("Single fullscreen window")], ["variant3", Translation.tr("Single fullscreen video or game")]]) }),
+        jayRow("Graphics", "xwayland-scaling", Translation.tr("Xwayland scaling"), Translation.tr("Downscaled mode renders legacy X11 applications at higher resolution and scales them down; improves clarity at the cost of GPU work."), "choice", "default", { choices: picks([["default", Translation.tr("Default")], ["downscaled", Translation.tr("Downscaled")]]) }),
+        jayRow("Colour", "color-management", Translation.tr("Wayland colour management"), Translation.tr("Expose colour management to newly connected applications. This does not force HDR or alter the monitor's capabilities."), "switch", false),
+        jayRow("Graphics", "auto-reload", Translation.tr("Apply configuration changes automatically"), Translation.tr("Jay reloads its config when it changes. If off, reload from Jay's Control Center to apply saved settings, including turning this back on."), "switch", false)
+    ]
+
     readonly property var rows: [
         { group: "Layout", comp: "layout", key: "gaps", label: Translation.tr("Inner gaps"), description: Translation.tr("Space between windows."), kind: "range", fallback: 16, min: 0, max: 64, unit: " px" },
         { group: "Layout", comp: "layout", key: "gap-outer", label: Translation.tr("Outer margin"), description: Translation.tr("Space between windows and the screen edge or shell."), kind: "range", fallback: 25, min: 0, max: 64, unit: " px" },
@@ -161,5 +212,5 @@ Singleton {
         { group: "Touch screen", comp: "input", key: "touch.output", label: Translation.tr("Touch belongs to"), kind: "choice", fallback: "", choicesFrom: "compositor" },
         { group: "Screen", comp: "power", key: "lid-screen-off", label: Translation.tr("Closing the lid turns the laptop's screen off"), description: Translation.tr("Its windows move to the other screen; opening it brings it back."), kind: "switch", fallback: false },
         { group: "Screen", comp: "apps", key: "gpu-sync", label: Translation.tr("Wait for the graphics card"), description: Translation.tr("For NVIDIA cards: prevents flicker and stale frames. Off can be smoother where it is not needed."), kind: "switch", fallback: true }
-    ]
+    ].concat(data.jayRows)
 }
