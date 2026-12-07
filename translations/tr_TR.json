@@ -2895,8 +2895,6 @@
   "Updated": "Güncellendi",
   "License": "Lisans",
   "What it can do": "Neler yapabilir",
-  "Nothing beyond the shell": "Kabuğun dışında hiçbir şey",
-  "It only draws inside the shell: it runs no commands, reaches no websites and reads no files of yours.": "Yalnızca kabuğun içinde çizer: komut çalıştırmaz, sitelere bağlanmaz ve dosyalarını okumaz.",
   "Not in the catalogue": "Katalog dışında",
   "It isn't in the catalogue, so nobody checked what it can do.": "Katalogda yok, bu yüzden neler yapabildiğini kimse denetlemedi.",
   "Update all": "Tümünü güncelle",
@@ -4214,5 +4212,11 @@
   "Gray": "Gri",
   "Portrait": "Dikey",
   "NiHiL": "NiHiL",
-  "Widgets, themes and web apps made by people who use iNiR": "iNiR kullananların yaptığı widget'lar, temalar ve web uygulamaları"
+  "Widgets, themes and web apps made by people who use iNiR": "iNiR kullananların yaptığı widget'lar, temalar ve web uygulamaları",
+  "Review update": "Güncellemeyi incele",
+  "Approve update": "Güncellemeyi onayla",
+  "This update requests additional access.": "Bu güncelleme ek erişim istiyor.",
+  "The installed version's permissions are unknown.": "Yüklü sürümün izinleri bilinmiyor.",
+  "Permission information is unavailable. The installed version will be kept.": "İzin bilgileri mevcut değil. Yüklü sürüm korunacak.",
+  "No additional access is declared. Hub items are not sandboxed.": "Ek erişim belirtilmemiş. Hub öğeleri korumalı alanda çalışmaz."
 }

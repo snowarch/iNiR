@@ -2895,8 +2895,6 @@
   "Updated": "Оновлено",
   "License": "Ліцензія",
   "What it can do": "Що вміє",
-  "Nothing beyond the shell": "Нічого поза оболонкою",
-  "It only draws inside the shell: it runs no commands, reaches no websites and reads no files of yours.": "Лише малює всередині оболонки: не запускає команд, не звертається до сайтів і не читає ваших файлів.",
   "Not in the catalogue": "Немає в каталозі",
   "It isn't in the catalogue, so nobody checked what it can do.": "Його немає в каталозі, тому ніхто не перевіряв, що він може робити.",
   "Update all": "Оновити все",
@@ -4214,5 +4212,11 @@
   "Gray": "Сірий",
   "Portrait": "Портретні",
   "NiHiL": "NiHiL",
-  "Widgets, themes and web apps made by people who use iNiR": "Віджети, теми та вебзастосунки від тих, хто користується iNiR"
+  "Widgets, themes and web apps made by people who use iNiR": "Віджети, теми та вебзастосунки від тих, хто користується iNiR",
+  "Review update": "Перевірити оновлення",
+  "Approve update": "Схвалити оновлення",
+  "This update requests additional access.": "Це оновлення запитує додатковий доступ.",
+  "The installed version's permissions are unknown.": "Дозволи встановленої версії невідомі.",
+  "Permission information is unavailable. The installed version will be kept.": "Інформація про дозволи недоступна. Встановлену версію буде збережено.",
+  "No additional access is declared. Hub items are not sandboxed.": "Додатковий доступ не заявлено. Елементи Hub не ізольовані."
 }

@@ -2894,8 +2894,6 @@
   "Updated": "Nutarterneqarpoq",
   "License": "Akuersissut",
   "What it can do": "Sunik pisinnaanersoq",
-  "Nothing beyond the shell": "Shell-ip avataani sumik peqanngilaq",
-  "It only draws inside the shell: it runs no commands, reaches no websites and reads no files of yours.": "Shell-ip iluani kisimi titartaasarpoq: komandonik aallartitsisanngilaq, nittartakkanut anngutanngilaq fiilinillu pigisannik atuaasanngilaq.",
   "Not in the catalogue": "Not in the catalogue",
   "It isn't in the catalogue, so nobody checked what it can do.": "It isn't in the catalogue, so nobody checked what it can do.",
   "Update all": "Tamaasa nutarterikkit",
@@ -4213,5 +4211,11 @@
   "Gray": "Qasertoq",
   "Portrait": "Portusoq",
   "NiHiL": "NiHiL",
-  "Widgets, themes and web apps made by people who use iNiR": "Widget-it, tema-t web apps-illu inunnit iNiR atortunit sanaat"
+  "Widgets, themes and web apps made by people who use iNiR": "Widget-it, tema-t web apps-illu inunnit iNiR atortunit sanaat",
+  "Review update": "Nutarterineq misissoruk",
+  "Approve update": "Nutarterineq akuersaaruk",
+  "This update requests additional access.": "Nutarterinerup isersinnaanermut pisinnaatitaaffiit amerlanerusut piumavai.",
+  "The installed version's permissions are unknown.": "Versionip ikkussimasup pisinnaatitaaffii ilisimaneqanngillat.",
+  "Permission information is unavailable. The installed version will be kept.": "Pisinnaatitaaffiit pillugit paasissutissat pissarsiarineqarsinnaanngillat. Versioni ikkussimasoq allanngortinneqassanngilaq.",
+  "No additional access is declared. Hub items are not sandboxed.": "Isersinnaanermut pisinnaatitaaffiit amerlanerusut nalunaarutigineqanngillat. Hub-imi immikkoortut avissaartitaanngillat."
 }

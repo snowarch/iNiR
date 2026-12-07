@@ -2991,8 +2991,6 @@
   "Updated": "Actualizado",
   "License": "Licencia",
   "What it can do": "Qué puede hacer",
-  "Nothing beyond the shell": "Nada fuera del shell",
-  "It only draws inside the shell: it runs no commands, reaches no websites and reads no files of yours.": "Solo dibuja dentro del shell: no ejecuta comandos, no se conecta a sitios web y no lee tus archivos.",
   "Not in the catalogue": "Fuera del catálogo",
   "It isn't in the catalogue, so nobody checked what it can do.": "No está en el catálogo, así que nadie revisó qué puede hacer.",
   "Update all": "Actualizar todo",
@@ -4310,5 +4308,11 @@
   "Gray": "Gris",
   "Portrait": "Vertical",
   "NiHiL": "NiHiL",
-  "Widgets, themes and web apps made by people who use iNiR": "Widgets, temas y apps web hechos por gente que usa iNiR"
+  "Widgets, themes and web apps made by people who use iNiR": "Widgets, temas y apps web hechos por gente que usa iNiR",
+  "Review update": "Revisar actualización",
+  "Approve update": "Aprobar actualización",
+  "This update requests additional access.": "Esta actualización solicita acceso adicional.",
+  "The installed version's permissions are unknown.": "Se desconocen los permisos de la versión instalada.",
+  "Permission information is unavailable. The installed version will be kept.": "La información de permisos no está disponible. Se conservará la versión instalada.",
+  "No additional access is declared. Hub items are not sandboxed.": "No se declara acceso adicional. Los elementos del Hub no están aislados."
 }

@@ -2895,8 +2895,6 @@
   "Updated": "अपडेट हुआ",
   "License": "लाइसेंस",
   "What it can do": "यह क्या कर सकता है",
-  "Nothing beyond the shell": "शेल के बाहर कुछ नहीं",
-  "It only draws inside the shell: it runs no commands, reaches no websites and reads no files of yours.": "यह सिर्फ़ शेल के अंदर दिखता है: कोई कमांड नहीं चलाता, किसी साइट से नहीं जुड़ता और आपकी फ़ाइलें नहीं पढ़ता।",
   "Not in the catalogue": "कैटलॉग से बाहर",
   "It isn't in the catalogue, so nobody checked what it can do.": "यह कैटलॉग में नहीं है, इसलिए किसी ने नहीं जाँचा कि यह क्या कर सकता है।",
   "Update all": "सब अपडेट करें",
@@ -4214,5 +4212,11 @@
   "Gray": "धूसर",
   "Portrait": "पोर्ट्रेट",
   "NiHiL": "NiHiL",
-  "Widgets, themes and web apps made by people who use iNiR": "iNiR इस्तेमाल करने वालों के बनाए विजेट, थीम और वेब ऐप"
+  "Widgets, themes and web apps made by people who use iNiR": "iNiR इस्तेमाल करने वालों के बनाए विजेट, थीम और वेब ऐप",
+  "Review update": "अपडेट की समीक्षा करें",
+  "Approve update": "अपडेट स्वीकृत करें",
+  "This update requests additional access.": "यह अपडेट अतिरिक्त पहुँच माँगता है।",
+  "The installed version's permissions are unknown.": "इंस्टॉल किए गए संस्करण की अनुमतियाँ अज्ञात हैं।",
+  "Permission information is unavailable. The installed version will be kept.": "अनुमति की जानकारी उपलब्ध नहीं है। इंस्टॉल किया गया संस्करण रखा जाएगा।",
+  "No additional access is declared. Hub items are not sandboxed.": "कोई अतिरिक्त पहुँच घोषित नहीं है। Hub आइटम सैंडबॉक्स में नहीं चलते।"
 }

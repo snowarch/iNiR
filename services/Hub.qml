@@ -22,6 +22,7 @@ Singleton {
     property var items: []
     property var sources: []
     property int updates: 0
+    readonly property int readyUpdates: root.items.filter(item => root.canUpdate(item) && !root.reviewOf(item)).length
     property string inirVersion: ""
     property bool loaded: false
     property bool loading: statusProcess.running
@@ -111,11 +112,41 @@ Singleton {
     // What a page says an item can do. An orphan left the catalogue and its audit with it: nothing is claimed.
     function reachTitle(item: var): string {
         if (item?.orphan) return Translation.tr("Not in the catalogue")
-        return Array.from(item?.permissions ?? []).length > 0 ? Translation.tr("What it can do") : Translation.tr("Nothing beyond the shell")
+        return Translation.tr("What it can do")
     }
     function reachText(item: var): string {
         return item?.orphan ? Translation.tr("It isn't in the catalogue, so nobody checked what it can do.")
-            : Translation.tr("It only draws inside the shell: it runs no commands, reaches no websites and reads no files of yours.")
+            : Translation.tr("No additional access is declared. Hub items are not sandboxed.")
+    }
+    function canUpdate(item: var): bool {
+        return Boolean(item?.update && item.compatible && !item.conflict && !item.blocked && !item.installedBlocked && !item.sourceOffline)
+    }
+    function reviewOf(item: var): var {
+        if (!item || !item.reachReview || item.conflict || !item.compatible || item.blocked || item.installedBlocked || item.sourceOffline)
+            return null
+        return item.reachReview
+    }
+    function reviewText(item: var): string {
+        const review = root.reviewOf(item)
+        if (!review) return ""
+        const lines = [review.reason === "unknown-candidate" ? Translation.tr("Permission information is unavailable. The installed version will be kept.")
+            : review.reason === "unknown-baseline" ? Translation.tr("The installed version's permissions are unknown.")
+            : Translation.tr("This update requests additional access.")]
+        if (review.token) {
+            lines.push(Translation.tr("Version") + ": " + (item.installed || "—") + " → " + item.version)
+            for (const permission of Array.from(review.permissions ?? []))
+                lines.push(Translation.tr(root.permissionText[permission] ?? permission))
+            for (const host of Array.from(review.hosts ?? []))
+                lines.push(Translation.tr("Reaches") + ": " + host)
+            if (review.url) lines.push(Translation.tr("Reaches") + ": " + review.url)
+        }
+        return lines.join("\n")
+    }
+    function approveUpdate(item: var): void {
+        const review = root.reviewOf(item)
+        const current = root.reviewOf(root.find(String(item?.id ?? "")))
+        if (!review?.token || review.token !== current?.token) return
+        root._enqueue(item.installed ? "update" : "install", item.id, review.token)
     }
     function find(id: string): var {
         return root.items.find(item => item.id === id) ?? null
@@ -163,6 +194,8 @@ Singleton {
             return "pulled"
         if (item.blocked && item.installed !== item.version)
             return item.installed ? "installed" : "blocked"
+        if (item.sourceOffline && (item.update || !item.installed))
+            return "offline"
         // A family the shell already has (shipped inside inir, linked, or from the hub) is never a name clash: it is
         // the one in use or one to switch to (10-29: all three read "Name taken", the one in use too).
         if (item.kind === "family" && Plugins.families.includes(item.id))
@@ -482,13 +515,13 @@ Singleton {
         root.readCounts()
     }
 
-    function install(id: string): void { root._enqueue("install", id) }
-    function update(id: string): void { root._enqueue("update", id) }
-    function remove(id: string): void { root._enqueue("remove", id) }
+    function install(id: string): void { root._enqueue("install", id, "") }
+    function update(id: string): void { root._enqueue("update", id, "") }
+    function remove(id: string): void { root._enqueue("remove", id, "") }
     function updateAll(): void {
         for (const item of root.items)
-            if (item.update && item.compatible)
-                root._enqueue("update", item.id)
+            if (root.canUpdate(item) && !root.reviewOf(item))
+                root._enqueue("update", item.id, "")
     }
 
     function addSource(url: string): void {
@@ -534,7 +567,12 @@ Singleton {
         return Boolean(CustomWidgets.getConfigValue(id, "enable", false))
     }
 
-    function _enqueue(verb: string, id: string): void {
+    function _enqueue(verb: string, id: string, approval: string): void {
+        const review = root.reviewOf(root.find(id))
+        if (verb !== "remove" && review && (!review.token || review.token !== approval)) {
+            root.navigateToItem(id)
+            return
+        }
         if (root.busy[id] !== undefined)
             return
         const busy = Object.assign({}, root.busy)
@@ -543,7 +581,7 @@ Singleton {
         const failures = Object.assign({}, root.failures)
         delete failures[id]
         root.failures = failures
-        root._queue = root._queue.concat([{ verb: verb, id: id }])
+        root._queue = root._queue.concat([{ verb: verb, id: id, approval: approval }])
         root._next()
     }
     function _next(): void {
@@ -552,6 +590,7 @@ Singleton {
         root._current = root._queue[0]
         root._queue = root._queue.slice(1)
         const command = [root.launcher, "hub", root._current.verb, root._current.id, "--json"]
+        if (root._current.approval) command.push("--accept-reach", root._current.approval)
         // A plugin with its own choices undoes what they did before it goes (`run leave`: the person's files back).
         const script = root._current.verb === "remove" ? Plugins.path(root._current.id, String(Plugins.manifests[root._current.id]?.choices?.run ?? "")) : ""
         actionProcess.command = script.length > 0

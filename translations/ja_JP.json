@@ -2895,8 +2895,6 @@
   "Updated": "更新日",
   "License": "ライセンス",
   "What it can do": "できること",
-  "Nothing beyond the shell": "シェルの外では何もしません",
-  "It only draws inside the shell: it runs no commands, reaches no websites and reads no files of yours.": "シェルの中で描画するだけです: コマンドを実行せず、サイトにアクセスせず、あなたのファイルを読みません。",
   "Not in the catalogue": "カタログ外",
   "It isn't in the catalogue, so nobody checked what it can do.": "カタログに載っていないため、何ができるかは確認されていません。",
   "Update all": "すべて更新",
@@ -4214,5 +4212,11 @@
   "Gray": "グレー",
   "Portrait": "縦長",
   "NiHiL": "NiHiL",
-  "Widgets, themes and web apps made by people who use iNiR": "iNiR ユーザーが作ったウィジェット、テーマ、Web アプリ"
+  "Widgets, themes and web apps made by people who use iNiR": "iNiR ユーザーが作ったウィジェット、テーマ、Web アプリ",
+  "Review update": "更新を確認",
+  "Approve update": "更新を承認",
+  "This update requests additional access.": "この更新は追加のアクセスを要求します。",
+  "The installed version's permissions are unknown.": "インストール済みバージョンの権限は不明です。",
+  "Permission information is unavailable. The installed version will be kept.": "権限情報がありません。現在のバージョンを維持します。",
+  "No additional access is declared. Hub items are not sandboxed.": "追加アクセスは宣言されていません。Hub の項目はサンドボックス化されていません。"
 }

@@ -2369,9 +2369,14 @@ _update_hub_plugins() {
     local cli="${INIR_CLI:-${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli/inir}" plugins="${XDG_DATA_HOME:-$HOME/.local/share}/inir/plugins"
     local state="${XDG_STATE_HOME:-$HOME/.local/state}/inir/hub" pending id kind name names=() code=() keep verified
     [[ -x "$cli" ]] || return 0
-    pending="$("$cli" hub status --max-age 0 --json 2>/dev/null | jq -r '
-        (.items // [])[] | select(.update and .compatible) | [.id // "", .kind // "", (.name // .id // "")] | @tsv
-    ' 2>/dev/null)" || return 0
+    local catalogue held
+    catalogue="$("$cli" hub status --max-age 0 --json 2>/dev/null)" || return 0
+    held="$(jq -r '[.items[]? | select(.update and .compatible and (.reachReview != null or .sourceOffline == true)) | .id] | join(", ")' <<<"$catalogue")"
+    [[ -z "$held" ]] || tui_warn "Hub updates held for review or an unavailable source: $held (see inir hub info ID)"
+    pending="$(jq -r '
+        (.items // [])[] | select(.update and .compatible and (.reachReview == null) and (.sourceOffline != true)
+            and (.conflict != true) and ((.blocked // "") == "")) | [.id // "", .kind // "", (.name // .id // "")] | @tsv
+    ' <<<"$catalogue")" || return 0
     [[ -n "$pending" ]] || return 0
     local ids=()
     while IFS=$'\t' read -r id kind name; do

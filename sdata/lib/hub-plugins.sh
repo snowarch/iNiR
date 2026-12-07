@@ -38,7 +38,7 @@ _hub_worn() {
 # config wears (a Design picked before it came from the hub). Nothing else: a component or Design comes only when the
 # person installs it.
 hub_plugins_needed() {
-    local catalogue runtime="$1" tree="$2" id provides installed kind errors worn rc=0
+    local catalogue runtime="$1" tree="$2" id provides installed kind errors worn rc=0 blocked
     if [[ ! -x "${INIR_CLI:-${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli/inir}" ]]; then
         printf '  %s\n' "the inir command is not installed, and the hub lives in it" >&2
         return 1
@@ -52,6 +52,21 @@ hub_plugins_needed() {
     fi
     rm -f "$errors"
     worn=" $(_hub_worn "$runtime" | tr '\n' ' ') "
+    # A required family, component or selected Design cannot be safely replaced from a stale
+    # source or an orphan. Preserve the runtime and its config instead of guessing a substitute.
+    if jq -e '.sources[]? | select(.source == "https://inir.space/hub/index.json" and (.error // "") != "")' >/dev/null <<<"$catalogue"; then
+        printf '  The official Hub catalogue is unavailable; keeping the current runtime.\n' >&2
+        return 1
+    fi
+    blocked="$(jq -r --arg worn "$worn" '
+        [.items[]? | select((.provides // "") != "" and
+            ((.installed // "") != "" or .kind == "family" or (.id as $id | $worn | contains(" " + $id + " "))) and
+            (.orphan == true or .sourceOffline == true or .reachReview != null)) | .id] | join(", ")
+    ' <<<"$catalogue")" || return 1
+    if [[ -n "$blocked" ]]; then
+        printf '  Hub items require review or a reachable source before updating: %s\n' "$blocked" >&2
+        return 1
+    fi
     # a unit separator, not a tab: bash folds empty tab-separated fields away
     while IFS=$'\x1f' read -r id provides installed kind; do
         [[ -n "$provides" && ! -e "$tree/$provides" ]] || continue

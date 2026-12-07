@@ -2895,8 +2895,6 @@
   "Updated": "更新于",
   "License": "许可证",
   "What it can do": "它能做什么",
-  "Nothing beyond the shell": "不超出 Shell",
-  "It only draws inside the shell: it runs no commands, reaches no websites and reads no files of yours.": "它只在 Shell 内绘制：不运行命令、不访问网站，也不读取你的文件。",
   "Not in the catalogue": "不在目录中",
   "It isn't in the catalogue, so nobody checked what it can do.": "它不在目录中，因此没有人检查过它能做什么。",
   "Update all": "全部更新",
@@ -4214,5 +4212,11 @@
   "Gray": "灰色",
   "Portrait": "竖版",
   "NiHiL": "NiHiL",
-  "Widgets, themes and web apps made by people who use iNiR": "由 iNiR 用户制作的小组件、主题和网页应用"
+  "Widgets, themes and web apps made by people who use iNiR": "由 iNiR 用户制作的小组件、主题和网页应用",
+  "Review update": "审查更新",
+  "Approve update": "批准更新",
+  "This update requests additional access.": "此更新请求额外访问权限。",
+  "The installed version's permissions are unknown.": "已安装版本的权限未知。",
+  "Permission information is unavailable. The installed version will be kept.": "权限信息不可用，将保留已安装的版本。",
+  "No additional access is declared. Hub items are not sandboxed.": "未声明额外访问权限。Hub 项目不在沙箱中运行。"
 }

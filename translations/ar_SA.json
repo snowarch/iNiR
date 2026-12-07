@@ -2895,8 +2895,6 @@
   "Updated": "تاريخ التحديث",
   "License": "الترخيص",
   "What it can do": "ما يمكنه فعله",
-  "Nothing beyond the shell": "لا شيء خارج الواجهة",
-  "It only draws inside the shell: it runs no commands, reaches no websites and reads no files of yours.": "يرسم داخل الواجهة فقط: لا يشغّل أوامر ولا يتصل بمواقع ولا يقرأ ملفاتك.",
   "Not in the catalogue": "خارج الكتالوج",
   "It isn't in the catalogue, so nobody checked what it can do.": "ليس في الكتالوج، لذا لم يتحقق أحد مما يمكنه فعله.",
   "Update all": "تحديث الكل",
@@ -4214,5 +4212,11 @@
   "Gray": "رمادي",
   "Portrait": "طولي",
   "NiHiL": "NiHiL",
-  "Widgets, themes and web apps made by people who use iNiR": "أدوات وسمات وتطبيقات ويب من صنع مستخدمي iNiR"
+  "Widgets, themes and web apps made by people who use iNiR": "أدوات وسمات وتطبيقات ويب من صنع مستخدمي iNiR",
+  "Review update": "مراجعة التحديث",
+  "Approve update": "الموافقة على التحديث",
+  "This update requests additional access.": "يطلب هذا التحديث وصولاً إضافياً.",
+  "The installed version's permissions are unknown.": "أذونات الإصدار المثبت غير معروفة.",
+  "Permission information is unavailable. The installed version will be kept.": "معلومات الأذونات غير متاحة. سيُحتفظ بالإصدار المثبت.",
+  "No additional access is declared. Hub items are not sandboxed.": "لم يُعلن عن وصول إضافي. عناصر Hub لا تعمل في بيئة معزولة."
 }
