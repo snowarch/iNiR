@@ -1000,6 +1000,15 @@ _try_install_font_package() {
 
 check_niri_running() {
     local current_socket="${NIRI_SOCKET:-}"
+    local desktop="${XDG_CURRENT_DESKTOP:-}"
+    if [[ ":${desktop,,}:" == *:jay:* ]]; then
+        if timeout 5 jay pid >/dev/null 2>&1; then
+            doctor_pass "Jay compositor running"
+        else
+            doctor_fail "Jay session detected but its compositor did not respond"
+        fi
+        return 0
+    fi
 
     # Umbriel is the other compositor iNiR runs on.
     if [[ -n "${UMBRIEL_SOCKET:-}" && -S "${UMBRIEL_SOCKET}" ]] \
