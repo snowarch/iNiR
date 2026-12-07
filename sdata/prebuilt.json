@@ -2,34 +2,34 @@
   "manifest": "https://inir.space/releases/manifest.json",
   "fallback": "https://github.com/snowarch/{repo}/releases/download/v{version}/{file}",
   "cli": {
-    "version": "0.2.22",
+    "version": "0.2.23",
     "sha256": {
-      "amd64": "73f9494ffad7d187755522e038e0bd32c0a316dd22f69ac40217e66ffc2ecfd3",
-      "arm64": "a1cda8ef5e766ba02e684ec6e75ee99a9609f28712c412c31805f8fee56aced4"
+      "amd64": "2cca48e1f7f5f1e1645ec97500dc5e85bee50bcdc3babda513ac79e9b1f6b159",
+      "arm64": "769eb9e2f7d6bef9193a4b8ceddf829a7a5d96921c0986b084e8dffccebe95c2"
     }
   },
   "parts": {
     "qs-rs": {
       "repo": "qs-rs",
       "dest": "runtime",
-      "version": "0.1.16",
-      "file": "qs-rs-0.1.16-x86_64.tar.gz",
-      "sha256": "984ed519b31516847d0fb1b3931aa5e0f865e9fc6c284f084c8615754cd16749"
+      "version": "0.1.17",
+      "file": "qs-rs-0.1.17-x86_64.tar.gz",
+      "sha256": "9efd52dfa5ace9cf6bb1dc2da97cf030f4a7c54af0f43c6324e959975f01b0c3"
     },
     "inir-accel": {
       "repo": "inir-accel",
       "dest": "accel",
-      "version": "0.1.6",
-      "file": "inir-accel-0.1.6-x86_64.tar.gz",
-      "sha256": "b3b5d07b0bea4b1fc984e3f2b8a9d86eb6668612154e6f816e811bf83679f370"
+      "version": "0.1.7",
+      "file": "inir-accel-0.1.7-x86_64.tar.gz",
+      "sha256": "99a9d8addef15d24cadc77d289c4559668df35d5fe1f4f5d509fbae1cb0b546f"
     },
     "inir-accel-aarch64": {
       "repo": "inir-accel",
       "dest": "accel",
       "arch": "aarch64",
-      "version": "0.1.6",
-      "file": "inir-accel-0.1.6-aarch64.tar.gz",
-      "sha256": "22e5224f295e18a4c75ba3dae83f209693575546f196134d8612aead42a5b143"
+      "version": "0.1.7",
+      "file": "inir-accel-0.1.7-aarch64.tar.gz",
+      "sha256": "c1e1048c6815943c0cd88e1f3175bbc3b7e1a433620c0458f5a632c8fd975bdd"
     },
     "inir-files": {
       "repo": "inir-files",
@@ -44,8 +44,8 @@
       "with": "qs-rs",
       "when": "material.sidebar.plugins.enable",
       "title": "Qt WebEngine for the Web Apps tab",
-      "file": "qs-rs-webengine-0.1.16-x86_64.tar.gz",
-      "sha256": "81e5f84b26996bb09759ae40064ba68e23aef757213a42265e466c16810b9d84"
+      "file": "qs-rs-webengine-0.1.17-x86_64.tar.gz",
+      "sha256": "0cfad15482c2b7eb8b830c7ec7f0542dd31347b5cf418a36ee48515c91fa3983"
     }
   }
 }
