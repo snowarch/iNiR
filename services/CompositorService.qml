@@ -20,6 +20,31 @@ Singleton {
     readonly property bool isJay: compositor === "jay"
     property var jayWindows: []
     property bool jayTreeReady: false
+    // ext-workspace-v1 is optional; keep the geometry tree and older runtimes working.
+    readonly property var jayWorkspaceManager: root.isJay && SystemInfo.runtimeHas(["workspace-manager"])
+        && typeof WorkspaceManager !== "undefined" ? WorkspaceManager : null
+    readonly property bool jayWorkspaceReady: !!root.jayWorkspaceManager?.available && !!root.jayWorkspaceManager?.snapshot
+    readonly property var jayWorkspaceSnapshot: root.jayWorkspaceReady ? JSON.parse(root.jayWorkspaceManager.snapshot) : ({})
+    readonly property var jayWorkspaces: root.jayWorkspaceSnapshot.workspaces ?? []
+    readonly property var jayWorkspaceGroups: root.jayWorkspaceSnapshot.groups ?? []
+
+    function createJayWorkspace(outputName: string, name: string): bool {
+        if (!root.jayWorkspaceReady || !outputName || !name.trim()) return false
+        const matches = root.jayWorkspaceGroups.filter(g => g.canCreate && g.outputs.includes(outputName))
+        return matches.length === 1 && root.jayWorkspaceManager.create(matches[0].key, name)
+    }
+
+    function jayActiveWorkspaceOnOutput(outputName: string): var {
+        if (!root.jayWorkspaceReady || !outputName) return null
+        const matches = root.jayWorkspaces.filter(w => w.active && !w.hidden && w.outputs.includes(outputName))
+        return matches.length === 1 ? matches[0] : null
+    }
+
+    function activateJayWorkspace(key: int): bool {
+        if (!root.jayWorkspaceReady) return false
+        const workspace = root.jayWorkspaces.find(w => w.key === key)
+        return !!workspace && !workspace.hidden && workspace.canActivate && root.jayWorkspaceManager.activate(key)
+    }
     readonly property bool fullscreenStateSupported: (isNiri && NiriService.modelReady) || (isJay && jayTreeReady)
     readonly property var jayActiveWindow: root.jayWindowForToplevel(ToplevelManager.activeToplevel)
     readonly property string jayFocusedOutput: {
@@ -196,7 +221,14 @@ Singleton {
     Connections {
         target: Quickshell
         enabled: root.isJay
-        function onScreensChanged() { root.refreshJayTree() }
+        function onScreensChanged() {
+            root.jayWorkspaceManager?.refresh()
+            root.refreshJayTree()
+        }
+    }
+    Connections {
+        target: root.jayWorkspaceManager
+        function onSnapshotChanged() { root.refreshJayTree() }
     }
     Instantiator {
         model: root.isJay ? ToplevelManager.toplevels.values : []
