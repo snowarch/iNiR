@@ -48,6 +48,12 @@ Loader {
         root.active = true
     }
 
+    function activateAction(action): void {
+        if (!root.active || root.item?.closing) return;
+        root.close();
+        if (action) action();
+    }
+
     function updateAnchor(): void {
         item?.anchor.updateAnchor();
     }
@@ -69,7 +75,7 @@ Loader {
     sourceComponent: PopupWindow {
         id: popupWindow
         visible: true
-        grabFocus: CompositorService.isNiri
+        grabFocus: false
         property bool closing: false
         property bool popupWasHovered: false
 
@@ -87,6 +93,7 @@ Loader {
             id: clickOutsideBackdrop
             visible: CompositorService.isNiri && popupWindow.visible
                 && (root.closeOnFocusLost || root.closeOnOutsideClick)
+            screen: popupWindow.screen
             color: "transparent"
             exclusiveZone: 0
             WlrLayershell.layer: WlrLayer.Top
@@ -102,6 +109,31 @@ Loader {
             MouseArea {
                 anchors.fill: parent
                 onClicked: root.close()
+            }
+        }
+
+        // A layer-anchored xdg-popup on Niri does not acquire seat keyboard
+        // focus just by setting Qt.Popup. Keep pointer placement and outside
+        // dismissal independent of an input-transparent keyboard surface.
+        PanelWindow {
+            visible: CompositorService.isNiri && popupWindow.visible
+            screen: popupWindow.screen
+            color: "transparent"
+            implicitWidth: 1
+            implicitHeight: 1
+            exclusionMode: ExclusionMode.Ignore
+            anchors { top: true; left: true }
+            mask: Region {}
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.namespace: "quickshell:contextMenuKeyboard"
+            WlrLayershell.keyboardFocus: PolkitService.active ? WlrKeyboardFocus.None : WlrKeyboardFocus.Exclusive
+            Item {
+                anchors.fill: parent
+                focus: true
+                Keys.onEscapePressed: event => {
+                    event.accepted = true
+                    root.close()
+                }
             }
         }
 
@@ -369,12 +401,9 @@ Loader {
 
                                 onClicked: {
                                     if (!enabled) return;
-                                    // Some actions remove the delegate that owns this menu.
-                                    // Close first so the follow-up does not dereference a
-                                    // context-menu loader destroyed by its own action.
-                                    const action = modelData.action;
-                                    root.close();
-                                    if (action) action();
+                                    // Leave the clicked delegate's event handler before
+                                    // closing its Loader. Actions may also destroy the owner.
+                                    Qt.callLater(root.activateAction, modelData.action);
                                 }
 
                                 HoverHandler {
