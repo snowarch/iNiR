@@ -253,10 +253,11 @@ Singleton {
     }
 
     function check(): void {
-        if (!enabled || isChecking || isUpdating || simulated) return
+        if (!enabled || isChecking || hubCheck.running || isUpdating || simulated) return
         root._clock = Date.now()
         root.waitingForNetwork = !Network.online
         if (root.waitingForNetwork) return
+        root.hubPending = []
         // A package brings the base (Nix, a distro package): only the hub's items are this shell's to check
         if (managedExternally) {
             hubCheck.running = true
@@ -270,8 +271,13 @@ Singleton {
 
     // Families, themes and widgets carry their own versions in the hub: the base can be current while they are not.
     property var hubPending: []
+    onIsCheckingChanged: if (!isChecking) root.maybeNotifyHub()
     readonly property string lastNotifiedHub: Config.options?.shellUpdates?.lastNotifiedHub ?? ""
     readonly property real lastNotifiedHubAt: Number(Config.options?.shellUpdates?.lastNotifiedHubAt ?? 0)
+
+    function readyHubUpdates(items: var): var {
+        return items.filter(item => Hub.canUpdate(item) && !Hub.reviewOf(item))
+    }
 
     Process {
         id: hubCheck
@@ -284,7 +290,7 @@ Singleton {
                 } catch (e) {
                     return
                 }
-                root.hubPending = items.filter(item => item.update === true && item.compatible === true)
+                root.hubPending = root.readyHubUpdates(items)
                 root.maybeNotifyHub()
             }
         }
@@ -292,7 +298,7 @@ Singleton {
 
     // A base update brings the hub's too, so its notice covers both.
     function maybeNotifyHub(): void {
-        if (root.hubPending.length === 0 || root.hasUpdate) return
+        if (root.isChecking || root.hubPending.length === 0 || root.hasUpdate) return
         const key = root.hubPending.map(item => item.id + "@" + item.version).sort().join(" ")
         const now = Date.now()
         if (key === root.lastNotifiedHub
@@ -302,11 +308,12 @@ Singleton {
         const only = root.hubPending.length === 1 ? root.hubPending[0] : null
         const news = Array.from(only?.news?.[0]?.notes ?? [])
         const what = news.length > 0 ? `${names} ${only.version}: ${news.slice(0, 2).join("; ")}` : names
-        root.postUpdateNotice(Translation.tr("Hub updates ready"), Translation.tr("%1. Update them in Settings › Hub, or run `inir update`.").arg(what))
         Config.setNestedValues({
             "shellUpdates.lastNotifiedHub": key,
             "shellUpdates.lastNotifiedHubAt": now
         })
+        Config.flushWrites()
+        root.postUpdateNotice(Translation.tr("Hub updates ready"), Translation.tr("%1. Update them in Settings › Hub, or run `inir update`.").arg(what))
     }
 
     // Fetch detailed info for the overlay (commit log, changelog, local mods)
