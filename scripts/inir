@@ -1065,14 +1065,14 @@ _inir_perf_open_media() {
     done | sort -k2
 }
 
-_inir_perf_layer_names() {
-    local pid="$1" socket_entry socket
-    command -v niri >/dev/null 2>&1 || return 0
-    socket_entry="$(_inir_perf_proc_env_entry "$pid" NIRI_SOCKET)"
-    socket="${socket_entry#*=}"
-    [[ -n "$socket_entry" && -n "$socket" ]] || return 0
-    env NIRI_SOCKET="$socket" niri msg layers 2>/dev/null | awk -F'"' '/Namespace:/ { print $2 }'
-}
+_inir_perf_layer_names() (
+    local pid="$1" key entry
+    for key in XDG_RUNTIME_DIR XDG_CURRENT_DESKTOP WAYLAND_DISPLAY NIRI_SOCKET UMBRIEL_SOCKET HYPRLAND_INSTANCE_SIGNATURE; do
+        entry="$(_inir_perf_proc_env_entry "$pid" "$key")"
+        export "$key=${entry#*=}"
+    done
+    source_compositor_helper && compositor_layers "$pid"
+)
 
 # Print a runtime perf snapshot of the running shell. Used by support triage
 # when users report "shell uses too much RAM / CPU / heats up the laptop".
@@ -1129,13 +1129,20 @@ _inir_doctor_perf() {
         qt_ver="$(readlink /usr/lib/libQt6Core.so.6 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)"
         [[ -z "$qt_ver" ]] && qt_ver="(unknown)"
     fi
-    local compositor="unknown"
-    if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then compositor="hyprland"
-    elif [[ -n "${NIRI_SOCKET:-}" ]]; then compositor="niri"
-    elif [[ -n "${XDG_CURRENT_DESKTOP:-}" ]]; then compositor="$XDG_CURRENT_DESKTOP"
-    fi
+    local compositor="unknown" key
+    compositor="$(
+        for key in XDG_RUNTIME_DIR XDG_CURRENT_DESKTOP WAYLAND_DISPLAY NIRI_SOCKET UMBRIEL_SOCKET HYPRLAND_INSTANCE_SIGNATURE; do
+            entry="$(_inir_perf_proc_env_entry "$pid" "$key")"
+            export "$key=${entry#*=}"
+        done
+        source_compositor_helper && compositor_name
+    )"
     printf 'Version:    %s (%s)\n' "$inir_version" "$inir_commit"
-    printf 'Quickshell: %s | Qt: %s | Compositor: %s\n' "$qs_ver" "$qt_ver" "$compositor"
+    printf 'Quickshell: %s | Qt: %s | Compositor: %s\n' "$qs_ver" "$qt_ver" "${compositor:-unknown}"
+    printf '\n=== System pressure (10/60/300 seconds) ===\n'
+    for key in cpu memory io; do
+        [[ -r "/proc/pressure/$key" ]] && printf '  %s: %s\n' "$key" "$(head -1 "/proc/pressure/$key")"
+    done
     printf '\n'
 
     printf '=== Shell process (PID %s) ===\n' "$pid"
@@ -1366,7 +1373,7 @@ _inir_doctor_perf() {
         layer_count="$(printf '%s\n' "$layer_names" | awk 'NF {count++} END {print count+0}')"
         printf '    %s total: %s\n' "$layer_count" "$(printf '%s\n' "$layer_names" | awk 'NF { value = value (value ? ", " : "") $0 } END { print value }')"
     else
-        printf '    unavailable (not Niri, missing socket, or compositor query failed)\n'
+        printf '    unavailable (compositor query failed or no mapped surfaces)\n'
     fi
     printf '\n'
 
@@ -3097,8 +3104,22 @@ run_compositor_command() {
         status|"")
             resolve_config_dir
             local running unit name bin state wired
+            compositor_resolve_environment
             running="$(compositor_name)"
             printf 'Running now: %s\n' "${running:-none iNiR drives (start Niri, Umbriel, Hyprland or Jay)}"
+            if [[ -n "$running" ]]; then
+                printf 'Session display: %s\n' "${WAYLAND_DISPLAY:-unknown}"
+                if compositor_alive; then printf 'Native compositor IPC: responding\n'; else printf 'Native compositor IPC: not responding\n'; fi
+                if [[ "$running" == jay ]]; then
+                    local private_display="${WAYLAND_DISPLAY%.jay}.jay" socket
+                    socket="$private_display"; [[ "$socket" == /* ]] || socket="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/$socket"
+                    [[ -S "$socket" ]] && printf 'Shell display: %s\n' "$private_display"
+                fi
+            fi
+            if ! is_using_runit_supervisor; then
+                printf 'iNiR service: %s\n' "$(systemctl --user show inir.service -p ActiveState --value 2>/dev/null || true)"
+                printf 'iNiR service PID: %s\n' "$(systemctl --user show inir.service -p MainPID --value 2>/dev/null || true)"
+            fi
             case "$(compositor_choice)" in
                 niri) echo "Your pick: Niri alone; Umbriel is left as it is ('inir compositor add umbriel' changes it)" ;;
                 umbriel|both) echo "Your pick: Niri and Umbriel" ;;
@@ -3910,6 +3931,14 @@ Niri reloads its config by itself; a bind you add replaces iNiR's default for th
 USAGE
             return 0 ;;
     esac
+    if source_compositor_helper; then
+        local compositor
+        compositor_resolve_environment
+        compositor="$(compositor_name)"
+        case "$compositor" in
+            jay|hyprland|umbriel|rin) printf 'inir bind currently edits Niri KDL only. Use %s native shortcuts or compositor Settings.\n' "$compositor" >&2; return 1 ;;
+        esac
+    fi
     local file; file="$(_bind_file)"
     case "$mode" in
         list)

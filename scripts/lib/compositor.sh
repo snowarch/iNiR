@@ -4,15 +4,14 @@
 # niri, umbriel, hyprland or nothing. Umbriel first: a nested one inherits the outer NIRI_SOCKET.
 compositor_name() {
     local desktop="${XDG_CURRENT_DESKTOP:-}"
-    if [[ ":${desktop,,}:" == *:jay:* ]] && [ -n "${WAYLAND_DISPLAY:-}" ] && command -v jay >/dev/null 2>&1; then
-        echo jay
-    elif [[ ":${desktop,,}:" == *:hyprland:* ]] && [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && command -v hyprctl >/dev/null 2>&1; then
-        echo hyprland
-    elif [[ ":${desktop,,}:" == *:niri:* ]] && [ -n "${NIRI_SOCKET:-}" ] && command -v niri >/dev/null 2>&1; then
-        echo niri
-    elif [[ ":${desktop,,}:" == *:umbriel:* ]] && [ -n "${UMBRIEL_SOCKET:-}" ] && [ -S "$UMBRIEL_SOCKET" ] && command -v umbriel >/dev/null 2>&1; then
-        echo umbriel
-    elif [ -n "${RIN_SOCKET:-}" ] && [ -S "$RIN_SOCKET" ] && command -v rin >/dev/null 2>&1; then
+    local token
+    local -a desktops
+    IFS=: read -ra desktops <<< "${desktop,,}"
+    for token in "${desktops[@]}"; do
+        case "$token" in niri|umbriel|hyprland|jay|rin) echo "$token"; return 0 ;; esac
+    done
+    [[ -z "$desktop" ]] || return 0
+    if [ -n "${RIN_SOCKET:-}" ] && [ -S "$RIN_SOCKET" ] && command -v rin >/dev/null 2>&1; then
         echo rin
     elif [ -n "${UMBRIEL_SOCKET:-}" ] && [ -S "$UMBRIEL_SOCKET" ] && command -v umbriel >/dev/null 2>&1; then
         echo umbriel
@@ -23,6 +22,27 @@ compositor_name() {
     fi
 }
 
+compositor_resolve_environment() {
+    [[ -z "${WAYLAND_DISPLAY:-}${DISPLAY:-}${XDG_CURRENT_DESKTOP:-}${NIRI_SOCKET:-}${UMBRIEL_SOCKET:-}${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] || return 0
+    local key value
+    while IFS='=' read -r key value; do
+        case "$key" in
+            XDG_RUNTIME_DIR|XDG_CURRENT_DESKTOP|WAYLAND_DISPLAY|DISPLAY|NIRI_SOCKET|UMBRIEL_SOCKET|HYPRLAND_INSTANCE_SIGNATURE) [[ -n "$value" ]] && export "$key=$value" ;;
+        esac
+    done < <(timeout 3 systemctl --user show-environment 2>/dev/null || true)
+    return 0
+}
+
+compositor_alive() {
+    case "$(compositor_name)" in
+        niri) timeout 5 niri msg -j outputs | jq -e 'type == "object"' >/dev/null ;;
+        umbriel) timeout 5 umbriel outputs --json | jq -e 'type == "array"' >/dev/null ;;
+        hyprland) timeout 5 hyprctl -j monitors | jq -e 'type == "array"' >/dev/null ;;
+        jay) timeout 5 jay pid | grep -Eq '^[1-9][0-9]*$' ;;
+        *) return 1 ;;
+    esac
+}
+
 # The output the pointer and keyboard are on, by its connector name (DP-1).
 compositor_focused_output() {
     case "$(compositor_name)" in
@@ -30,6 +50,7 @@ compositor_focused_output() {
         umbriel) umbriel outputs --json 2>/dev/null | jq -r 'map(select(.focused))[0].name // ""' ;;
         niri) niri msg -j focused-output 2>/dev/null | jq -r '.name // ""' ;;
         hyprland) hyprctl monitors -j 2>/dev/null | jq -r 'map(select(.focused))[0].name // ""' ;;
+        jay) jay --json randr show 2>/dev/null | jq -r '[.drm_devices[].connectors[] | select(.output != null) | .name] | if length == 1 then .[0] else "" end' ;;
     esac
 }
 
@@ -41,6 +62,7 @@ compositor_workspace_range() {
         umbriel) umbriel workspaces --json 2>/dev/null | jq -r --arg o "$output" '[.[] | select(.output == $o) | .index] | sort | "\(first // "") \(last // "")"' ;;
         niri) niri msg -j workspaces 2>/dev/null | jq -r --arg o "$output" '[.[] | select(.output == $o) | .idx] | sort | "\(first // "") \(last // "")"' ;;
         hyprland) hyprctl workspaces -j 2>/dev/null | jq -r --arg o "$output" '[.[] | select(.monitor == $o and .id > 0) | .id] | sort | "\(first // "") \(last // "")"' ;;
+        jay) jay --json tree query -r root 2>/dev/null | jq -r --arg o "$output" '[.. | objects | select(.type? == "workspace" and .output == $o and .workspace_type == "normal") | .workspace | select(test("^[1-9][0-9]*$")) | tonumber] | sort | "\(first // "") \(last // "")"' ;;
     esac
 }
 
@@ -51,6 +73,16 @@ compositor_max_resolution() {
         umbriel) umbriel outputs --json 2>/dev/null | jq -r '[.[] | .modes[]? | select(.current)] | max_by(.width * .height) // empty | "\(.width)x\(.height)"' ;;
         niri) niri msg -j outputs 2>/dev/null | jq -r '[.[] | .current_mode as $c | .modes[$c]? // empty] | max_by(.width * .height) // empty | "\(.width)x\(.height)"' ;;
         hyprland) hyprctl monitors -j 2>/dev/null | jq -r 'max_by(.width * .height) // empty | "\(.width)x\(.height)"' ;;
+        jay) jay --json randr show 2>/dev/null | jq -r '[.drm_devices[].connectors[] | .output.mode? // empty] | max_by(.width * .height) // empty | "\(.width)x\(.height)"' ;;
+    esac
+}
+
+compositor_layers() {
+    case "$(compositor_name)" in
+        niri) niri msg layers 2>/dev/null | awk -F'"' '/Namespace:/ { print $2 }' ;;
+        umbriel) umbriel layers --json 2>/dev/null | jq -r '.. | objects | .namespace? // empty' ;;
+        hyprland) hyprctl -j layers 2>/dev/null | jq -r '.. | objects | .namespace? // empty' ;;
+        jay) jay --json tree query -r --all-clients root 2>/dev/null | jq -r --argjson pid "$1" '.. | objects | select(.type? == "layer-surface" and .client.pid == $pid) | "layer-surface (\(.position.width)x\(.position.height))"' ;;
     esac
 }
 

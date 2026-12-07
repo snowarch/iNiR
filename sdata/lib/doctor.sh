@@ -999,30 +999,21 @@ _try_install_font_package() {
 }
 
 check_niri_running() {
-    local current_socket="${NIRI_SOCKET:-}"
-    local desktop="${XDG_CURRENT_DESKTOP:-}"
-    if [[ ":${desktop,,}:" == *:jay:* ]]; then
-        if timeout 5 jay pid >/dev/null 2>&1; then
-            doctor_pass "Jay compositor running"
-        else
-            doctor_fail "Jay session detected but its compositor did not respond"
-        fi
-        return 0
-    fi
-    if [[ ":${desktop,,}:" == *:hyprland:* || -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
-        if timeout 5 hyprctl -j monitors >/dev/null 2>&1; then
-            doctor_pass "Hyprland compositor running"
-        else
-            doctor_fail "Hyprland session detected but its compositor did not respond"
-        fi
-        return 0
-    fi
-
-    # Umbriel is the other compositor iNiR runs on.
-    if [[ -n "${UMBRIEL_SOCKET:-}" && -S "${UMBRIEL_SOCKET}" ]] \
-            || { declare -F has_usable_systemd_user_manager >/dev/null 2>&1 && has_usable_systemd_user_manager \
-                && systemctl --user is-active --quiet umbriel.service >/dev/null 2>&1; }; then
-        doctor_pass "Umbriel compositor running"
+    source "${REPO_ROOT:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)}/scripts/lib/compositor.sh" || return 1
+    compositor_resolve_environment
+    local current_socket="${NIRI_SOCKET:-}" compositor
+    compositor="$(compositor_name)"
+    case "$compositor" in
+        jay|hyprland|umbriel)
+            if compositor_alive; then
+                doctor_pass "${compositor^} compositor running"
+            else
+                doctor_fail "${compositor^} session detected but its native IPC did not respond"
+            fi
+            return 0 ;;
+    esac
+    if [[ -n "${XDG_CURRENT_DESKTOP:-}" && "$compositor" != niri ]]; then
+        doctor_fail "No supported compositor session detected"
         return 0
     fi
 
@@ -1062,7 +1053,7 @@ check_niri_running() {
     if [[ -n "$current_socket" && -S "$current_socket" ]]; then
         doctor_pass "Niri compositor running"
     else
-        doctor_fail "Neither Niri nor Umbriel detected (run inside a Niri or Umbriel session)"
+        doctor_fail "No supported compositor session detected (Niri, Umbriel, Hyprland or Jay)"
     fi
 }
 
@@ -1504,63 +1495,40 @@ check_quickshell_loads() {
     # `qs -p <symlink>` won't match the running instance.
     target="$(readlink -f "$target")"
 
-    # Skip if no graphical session
-    if [[ -z "$WAYLAND_DISPLAY" && -z "$DISPLAY" && -z "$NIRI_SOCKET" ]]; then
+    source "${REPO_ROOT:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)}/scripts/lib/compositor.sh" || return 1
+    compositor_resolve_environment
+    local compositor display socket
+    compositor="$(compositor_name)"
+    if [[ -z "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]]; then
         doctor_pass "Quickshell (skipped - no display)"
         return 0
     fi
-    
-    # If already running, just check it's responsive
+    display="${WAYLAND_DISPLAY:-}"
+    if [[ "$compositor" == jay ]]; then
+        display="${display%.jay}.jay"
+        socket="$display"
+        [[ "$socket" == /* ]] || socket="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/$socket"
+        if [[ ! -S "$socket" ]]; then
+            doctor_fail "Jay privileged Wayland socket is missing"
+            return 1
+        fi
+    fi
     qs_bin="$(_doctor_qs)"
-    running_output="$("$qs_bin" -p "$target" list 2>/dev/null || true)"
-    if [[ -n "$running_output" && "$running_output" != No\ running\ instances* ]]; then
+    running_output="$(WAYLAND_DISPLAY="$display" "$qs_bin" -p "$target" list 2>/dev/null || true)"
+    if [[ -n "$running_output" && "$running_output" != *"No running instances"* ]]; then
         doctor_pass "Quickshell running"
         return 0
     fi
-    
-    # Not running - try to start and check for errors
-    echo -e "${STY_FAINT}Starting quickshell...${STY_RST}"
-    
-    # Start in background and capture initial output
-    local logfile="${TMPDIR:-/tmp}/qs-doctor-$$.log"
-    nohup "$qs_bin" -p "$target" >"$logfile" 2>&1 &
-    local qs_pid=$!
-    disown
-    
-    # Wait a bit for startup
-    sleep 2
-    
-    # Check if it's still running
-    if ! kill -0 "$qs_pid" 2>/dev/null; then
-        # Crashed - check why
-        local output=$(cat "$logfile" 2>/dev/null)
-        rm -f "$logfile"
-        
-        if echo "$output" | grep -qE "(could not connect to display|no Qt platform plugin)"; then
-            doctor_fail "Quickshell cannot connect to display"
-            return 1
-        fi
-        
-        # The Qt warning prints on every start of a mismatched build, so it is a lead, not the cause.
-        if echo "$output" | grep -qiE "built against Qt|Qt.*mismatch|incompatible Qt"; then
-            doctor_fail "Quickshell failed to load, and it was built for another Qt version"
-            echo -e "  ${STY_YELLOW}Rebuild it first (inir doctor --fix-abi), then run inir doctor again.${STY_RST}"
-            return 1
-        fi
-        
-        local errors=$(echo "$output" | grep -E "(ERROR|error:)" | head -1)
-        if [[ -n "$errors" ]]; then
-            doctor_fail "Quickshell crashed: $errors"
-            return 1
-        fi
-        
-        doctor_fail "Quickshell crashed on startup"
+    if ! compositor_alive; then
+        doctor_fail "Cannot start iNiR: supported compositor IPC unavailable"
         return 1
     fi
-    
-    rm -f "$logfile"
-    doctor_pass "Quickshell started"
-    return 0
+    if [[ -x "$XDG_BIN_HOME/inir" ]] && "$XDG_BIN_HOME/inir" start; then
+        doctor_pass "iNiR started through its launcher"
+        return 0
+    fi
+    doctor_fail "iNiR could not start through its launcher"
+    return 1
 }
 
 check_matugen_colors() {
