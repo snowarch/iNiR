@@ -61,6 +61,10 @@ Scope {
         return value
     }
     function has(key: string): bool {
+        if (key === "output-tearing" || key === "output-vrr") {
+            const out = root.config.output
+            return Boolean(out?.enabled && (key === "output-tearing" ? out.tearing_mode : out.vrr_supported && out.jay_vrr_mode))
+        }
         if (!root.ready || !(key in root.keys)) return false
         if (key === "repeat-rate" || key === "repeat-delay")
             return root.readKey("repeat-rate.rate") !== undefined && root.readKey("repeat-rate.delay") !== undefined
@@ -71,6 +75,13 @@ Scope {
         return true
     }
     function value(spec: var): var {
+        if (spec.key === "output-tearing" || spec.key === "output-vrr") {
+            const out = root.config.output
+            const queued = root.queue.find(item => item.output === out?.name && item.key === spec.key)
+            if (queued) return queued.value
+            if (root.writing?.output === out?.name && root.writing?.key === spec.key) return root.writing.value
+            return spec.key === "output-tearing" ? out?.tearing_mode ?? "never" : out?.jay_vrr_mode ?? "never"
+        }
         const key = root.keys[spec.key]
         const queued = root.queue.find(item => item.key === key)
         if (queued) return queued.value
@@ -83,6 +94,14 @@ Scope {
     }
     function set(spec: var, next: var): void {
         if (!root.has(spec.key)) return
+        if (spec.key === "output-tearing" || spec.key === "output-vrr") {
+            if (!spec.choices?.some(pick => pick.value === next) || root.value(spec) === next) return
+            const out = root.config.output
+            root.queue = root.queue.filter(item => item.key !== spec.key || item.output !== out.name).concat([{ key: spec.key, value: next, output: out.name, serial: out.serial ?? "", policy: spec.key.slice(7) }])
+            root.config.revision++
+            root.next()
+            return
+        }
         const key = root.keys[spec.key]
         if (spec.kind === "range") {
             next = Number(next)
@@ -105,9 +124,14 @@ Scope {
         root.next()
     }
     function next(): void {
-        if (writer.running || root.writing || root.queue.length === 0) return
+        if (writer.running || outputWriter.running || root.writing || root.queue.length === 0) return
         root.writing = root.queue[0]
         root.queue = root.queue.slice(1)
+        if (root.writing.output) {
+            outputWriter.command = ["jay", "randr", "output", root.writing.output, root.writing.policy, "set-mode", root.writing.value]
+            outputWriter.running = true
+            return
+        }
         writer.command = [root.config.accelRun, "jay-config", "set", root.path, root.writing.key, JSON.stringify(root.writing.value)]
         writer.running = true
     }
@@ -115,16 +139,21 @@ Scope {
         if (root.writing || root.queue.length > 0 || reader.running || pathReader.running) return
         pathReader.running = true
     }
-    function take(text: string): void {
+    function take(text: string): bool {
         try {
-            root.settings = JSON.parse(text)
+            const parsed = JSON.parse(text)
+            if (!parsed || Array.isArray(parsed) || typeof parsed !== "object") throw new Error("Unexpected reply")
+            root.settings = parsed
             root.ready = true
             root.config.error = ""
             root.config.errorFile = ""
         } catch (e) {
-            root.fail(String(e))
+            root.ready = false
+            root.fail(String(text).trim().startsWith("inir-accel") ? Translation.tr("Jay configuration needs a newer iNiR accelerator. Monitor settings still work for this session.") : Translation.tr("The iNiR accelerator did not return valid Jay configuration data."))
+            return false
         }
         root.config.revision++
+        return true
     }
     function fail(message: string): void {
         root.config.error = message.length ? message : Translation.tr("Jay's configuration could not be read or saved.")
@@ -147,13 +176,14 @@ Scope {
                 res.rates.push({ rate: rate, rate_string: rate.toFixed(3) })
             }
             const rate = Number(out.mode?.refresh_rate_millihz ?? 0) / 1000
-            result.push({ name: connector.name, configName: connector.name, make: out.manufacturer ?? "", model: out.product ?? "",
+            result.push({ name: connector.name, configName: connector.name, make: out.manufacturer ?? "", model: out.product ?? "", serial: out.serial_number ?? "",
                 enabled: connector.enabled !== false, powered: connector.enabled !== false,
                 physical_size: [out.width_mm ?? 0, out.height_mm ?? 0], position: { x: out.x ?? 0, y: out.y ?? 0 },
                 current_resolution: `${out.mode?.width ?? 0}x${out.mode?.height ?? 0}`, current_rate: rate, current_rate_string: rate.toFixed(3),
                 resolutions: resolutions, scale: out.scale ?? 1, transform: String(out.transform ?? "none").replace("rotate-", "").replace("none", "normal"),
                 vrr_supported: out.vrr_capable === true, vrr_enabled: out.vrr_enabled === true,
                 vrr_mode: out.vrr_mode === "never" ? "off" : out.vrr_mode === "always" ? "on" : "on-demand",
+                jay_vrr_mode: out.vrr_mode ?? "", tearing_mode: out.tearing_mode ?? "", flip_margin_ms: Number(out.flip_margin_ns ?? 0) / 1000000,
                 renderer: card.gfx_api ?? "", hdr_supported: (out.supported_eotfs ?? []).length > 0 })
         }
         return result
@@ -185,12 +215,31 @@ Scope {
         stdout: StdioCollector { id: writeOutput }
         stderr: StdioCollector { id: writeError }
         onExited: code => {
+            const output = root.writing?.output
             root.writing = null
             if (code === 0) {
                 const wasAutoReload = root.settings["auto-reload"] === true
-                root.take(writeOutput.text)
-                if (!wasAutoReload || root.settings["auto-reload"] !== true) root.fail(Translation.tr("Saved. Reload the configuration in Jay's Control Center to apply it."))
-            } else root.fail(writeError.text.trim())
+                if (root.take(writeOutput.text) && !output && (!wasAutoReload || root.settings["auto-reload"] !== true)) root.fail(Translation.tr("Saved. Reload the configuration in Jay's Control Center to apply it."))
+            } else root.fail(output ? Translation.tr("Applied for this session, but could not save the monitor setting: %1").arg(writeError.text.trim()) : writeError.text.trim())
+            if (output) root.readOutputs()
+            root.next()
+        }
+    }
+    Process {
+        id: outputWriter
+        stderr: StdioCollector { id: outputError }
+        onExited: code => {
+            const change = root.writing
+            if (code === 0 && root.ready) {
+                writer.command = [root.config.accelRun, "jay-config", "set-output", root.path, change.output, change.serial, change.policy, change.value]
+                writer.running = true
+                return
+            }
+            root.writing = null
+            if (code !== 0) root.fail(outputError.text.trim())
+            else root.fail(Translation.tr("Applied for this session. Updating the iNiR accelerator is required to save monitor settings."))
+            root.readOutputs()
+            root.config.revision++
             root.next()
         }
     }
@@ -199,8 +248,12 @@ Scope {
         command: ["jay", "--all-json-fields", "--json", "randr", "show"]
         stdout: StdioCollector { id: outputsText }
         onExited: code => {
-            if (code !== 0) return
-            try { root.config.takeOutputs(root.outputList(JSON.parse(outputsText.text))) } catch (e) { root.fail(String(e)) }
+            if (code !== 0) { root.fail(Translation.tr("Could not read Jay monitor information.")); return }
+            try {
+                const parsed = JSON.parse(outputsText.text)
+                if (!Array.isArray(parsed.drm_devices)) throw new Error("Unexpected reply")
+                root.config.takeOutputs(root.outputList(parsed))
+            } catch (e) { root.fail(Translation.tr("Jay did not return valid monitor information.")) }
         }
     }
 }

@@ -1144,6 +1144,7 @@ Singleton {
             add("rate", Translation.tr("Refresh rate"), root.rateLabel(out.current_rate))
             add("scale", Translation.tr("Scale"), `${Math.round(out.scale * 100)} %`)
             add("vrr", Translation.tr("Variable refresh"), out.vrr_supported ? (out.vrr_enabled ? Translation.tr("On now") : Translation.tr("Off")) : Translation.tr("Not offered"))
+            if (out.flip_margin_ms > 0) add("flip-margin", Translation.tr("Current flip margin"), `${Number(out.flip_margin_ms).toFixed(2)} ms`)
             if (out.renderer) add("renderer", Translation.tr("Active graphics API"), out.renderer)
             return facts
         }
