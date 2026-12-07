@@ -143,7 +143,7 @@ Singleton {
 
     Process {
         id: jayTreeReader
-        command: ["jay", "--all-json-fields", "--json", "tree", "query", "-r", "--all-clients", "root"]
+        command: ["jay", "--json", "tree", "query", "-r", "--all-clients", "root"]
         stdout: StdioCollector { id: jayTreeOutput }
         onExited: code => {
             if (!root.isJay) return
