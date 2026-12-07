@@ -19,87 +19,80 @@ SNAPSHOT_PATHS=(
 ###############################################################################
 # Create snapshot
 ###############################################################################
-create_snapshot() {
-    local reason="${1:-manual}"
-    local description="${2:-}"
-    local commit_after="${3:-}"
-    
-    local timestamp=$(date +%Y%m%d-%H%M%S)
-    # the commit the runtime's files came from, not the checkout's: an update snapshots after its pull, and a
-    # restore that wrote the new commit beside the old version read as up to date from then on (#331)
-    local commit_before
-    commit_before=$(get_installed_commit 2>/dev/null)
+create_snapshot() (
+    set -o pipefail
+    local reason="${1:-manual}" description="${2:-}" commit_after="${3:-}"
+    local commit_before version_before snapshot_id snapshot_dir staging
+    commit_before="$(get_installed_commit 2>/dev/null)"
     [[ -n "$commit_before" && "$commit_before" != unknown ]] \
-        || commit_before=$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || echo "unknown")
-    local version_before=$(get_installed_version 2>/dev/null || echo "unknown")
-    local snapshot_id="${timestamp}-${commit_before}"
-    local snapshot_dir="${SNAPSHOTS_DIR}/${snapshot_id}"
+        || commit_before="$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+    version_before="$(get_installed_version 2>/dev/null || echo unknown)"
+    [[ "$commit_before" =~ ^([a-fA-F0-9]{7,64}|unknown)$ ]] || return 1
+    snapshot_id="$(date +%Y%m%d-%H%M%S-%N)-$commit_before"
+    snapshot_dir="$SNAPSHOTS_DIR/$snapshot_id"
+    mkdir -p "$SNAPSHOTS_DIR" || return 1
+    staging="$(mktemp -d "$SNAPSHOTS_DIR/.snapshot-XXXXXXXX")" || return 1
+    trap '[[ -n "$staging" && "$staging" == "$SNAPSHOTS_DIR"/.snapshot-* ]] && rm -rf -- "$staging"' EXIT
 
-    mkdir -p "$snapshot_dir"
-
-    # Copy QML code, with its manifest: without it the next update takes every older file for a change of the person's
-    if [[ -d "${XDG_CONFIG_HOME}/quickshell/inir" ]]; then
-        rsync -a "${XDG_CONFIG_HOME}/quickshell/inir/" "${snapshot_dir}/inir/"
+    if [[ -d "$XDG_CONFIG_HOME/quickshell/inir" ]]; then
+        rsync -a "$XDG_CONFIG_HOME/quickshell/inir/" "$staging/inir/" || return 1
+    elif [[ -d "$XDG_CONFIG_HOME/quickshell/ii" ]]; then
+        rsync -a --exclude='.ii-manifest' "$XDG_CONFIG_HOME/quickshell/ii/" "$staging/ii/" || return 1
+    else
+        log_error "No installed runtime to snapshot"
+        return 1
     fi
 
-    # The hub plugins the runtime links to (sdata/lib/hub-plugins.sh) change with the base, so they go back with it:
-    # an old base wearing the new families loads none of them (#331). The hub replaces a plugin's folder whole, never
-    # a file in place, so hard links keep the old one at no cost.
-    local plugins_dir="${XDG_DATA_HOME:-$HOME/.local/share}/inir/plugins"
+    # The same Hub lock protects registry and every managed package, including data
+    # items outside the plugin store. Do not publish a partial snapshot on failure.
     local hub_installed="${XDG_STATE_HOME:-$HOME/.local/state}/inir/hub/installed.json"
-    if [[ -d "$plugins_dir" ]]; then
-        cp -al "$plugins_dir" "${snapshot_dir}/plugins" 2>/dev/null \
-            || { rm -rf "${snapshot_dir}/plugins"; cp -a "$plugins_dir" "${snapshot_dir}/plugins"; }
+    local cli
+    cli="$(inir_cli_binary_path 2>/dev/null)" || cli=""
+    if [[ -n "$cli" ]]; then
+        local expect=()
+        [[ -z "${HUB_PREPARED_REGISTRY:-}" ]] || expect=(--expect "$HUB_PREPARED_REGISTRY")
+        INIR_HUB_FROM_SHELL=1 "$cli" hub checkpoint "$staging/hub" "${expect[@]}" >/dev/null || return 1
+    elif [[ -e "$hub_installed" ]]; then
+        log_error "The Hub registry cannot be backed up without its CLI"
+        return 1
     fi
-    [[ -f "$hub_installed" ]] && cp "$hub_installed" "${snapshot_dir}/hub-installed.json"
 
-    if [[ -d "${XDG_CONFIG_HOME}/quickshell/ii" ]]; then
-        rsync -a --exclude='.ii-manifest' "${XDG_CONFIG_HOME}/quickshell/ii/" "${snapshot_dir}/ii/"
+    if [[ -f "$INIR_CONFIG_DIR/config.json" ]]; then
+        cp "$INIR_CONFIG_DIR/config.json" "$staging/" || return 1
     fi
-    
-    # Copy user config
-    if [[ -f "${INIR_CONFIG_DIR}/config.json" ]]; then
-        cp "${INIR_CONFIG_DIR}/config.json" "${snapshot_dir}/"
+    if [[ -f "$INIR_CONFIG_DIR/version" ]]; then
+        cp "$INIR_CONFIG_DIR/version" "$staging/installed-version-legacy" || return 1
     fi
-    
-    # Copy niri config
-    if [[ -f "${XDG_CONFIG_HOME}/niri/config.kdl" ]]; then
-        cp "${XDG_CONFIG_HOME}/niri/config.kdl" "${snapshot_dir}/niri-config.kdl"
+    if [[ -f "$INIR_CONFIG_DIR/version.json" ]]; then
+        cp "$INIR_CONFIG_DIR/version.json" "$staging/installed-version.json" || return 1
     fi
-    # the update edits the split files too
-    if [[ -d "${XDG_CONFIG_HOME}/niri/config.d" ]]; then
-        cp -a "${XDG_CONFIG_HOME}/niri/config.d" "${snapshot_dir}/niri-config.d"
+    if [[ -f "$XDG_CONFIG_HOME/niri/config.kdl" ]]; then
+        cp "$XDG_CONFIG_HOME/niri/config.kdl" "$staging/niri-config.kdl" || return 1
     fi
-    
-    # which qs-rs and inir-accel versions are switched on (sdata/lib/prebuilt.sh)
-    prebuilt_links >"${snapshot_dir}/prebuilt-links"
-
-
-    # Copy managed desktop-item state. It lives in XDG state, not the config
-    # tree, so include it explicitly in snapshots and restores.
+    if [[ -d "$XDG_CONFIG_HOME/niri/config.d" ]]; then
+        cp -a "$XDG_CONFIG_HOME/niri/config.d" "$staging/niri-config.d" || return 1
+    fi
+    prebuilt_links > "$staging/prebuilt-links" || return 1
     local desktop_items_state="${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/user/desktop-items.json"
     if [[ -f "$desktop_items_state" ]]; then
-        cp "$desktop_items_state" "${snapshot_dir}/desktop-items.json"
+        cp "$desktop_items_state" "$staging/desktop-items.json" || return 1
     fi
-    
-    # Create metadata
-    cat > "${snapshot_dir}/snapshot.json" << EOF
-{
-  "id": "${snapshot_id}",
-  "created_at": "$(date -Iseconds)",
-  "commit_before": "${commit_before}",
-  "commit_after": "${commit_after:-pending}",
-  "version_before": "${version_before}",
-  "reason": "${reason}",
-  "description": "${description:-Auto snapshot before ${reason}}"
-}
-EOF
-    
-    # Cleanup old snapshots
-    cleanup_old_snapshots
-    
-    echo "$snapshot_id"
-}
+    # Retain the actual executable, not the mutable current symlink.
+    local cli_before="${INIR_SNAPSHOT_CLI_BEFORE:-$cli}"
+    if [[ -n "$cli_before" && -f "$cli_before" ]]; then
+        cp -L --reflink=auto "$cli_before" "$staging/inir-cli" || return 1
+        chmod 0755 "$staging/inir-cli" || return 1
+    fi
+    jq -n --arg id "$snapshot_id" --arg date "$(date -Iseconds)" --arg before "$commit_before" \
+        --arg after "${commit_after:-pending}" --arg version "$version_before" --arg reason "$reason" \
+        --arg description "${description:-Auto snapshot before $reason}" \
+        '{schema:2,id:$id,created_at:$date,commit_before:$before,commit_after:$after,version_before:$version,reason:$reason,description:$description}' \
+        > "$staging/snapshot.json" || return 1
+    mv -T "$staging" "$snapshot_dir" || return 1
+    staging=""
+    cleanup_old_snapshots >&2
+    printf '%s\n' "$snapshot_id"
+)
 
 ###############################################################################
 # List snapshots
@@ -149,11 +142,12 @@ show_snapshots() {
 # and the caller restarts the shell and checks it loaded.
 restore_snapshot() {
     local snapshot_id="$1" auto="${2:-false}"
+    [[ "$snapshot_id" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]] || { log_error "Invalid snapshot id"; return 1; }
     local snapshot_dir="${SNAPSHOTS_DIR}/${snapshot_id}"
     local installed_strategy
     installed_strategy=$(get_installed_update_strategy)
 
-    if [[ "$installed_strategy" == "package-manager" ]]; then
+    if [[ "$installed_strategy" == "package-manager" && "$auto" != true ]]; then
         log_error "Snapshot rollback is unavailable for package-managed installs"
         local update_hint
         update_hint=$(get_installed_package_update_hint)
@@ -167,9 +161,41 @@ restore_snapshot() {
     fi
     
     local meta="${snapshot_dir}/snapshot.json"
-    local commit_before=""
-    if [[ -f "$meta" ]] && command -v jq &>/dev/null; then
-        commit_before=$(jq -r '.commit_before' "$meta")
+    local commit_before="" schema
+    [[ -f "$meta" ]] && jq -e 'type == "object" and (.version_before|type == "string")' "$meta" >/dev/null || {
+        log_error "Snapshot metadata is missing or invalid"; return 1;
+    }
+    commit_before="$(jq -r '.commit_before // "unknown"' "$meta")"
+    schema="$(jq -r '.schema // 1' "$meta")"
+    local backup_runtime="$snapshot_dir/inir"
+    [[ -d "$backup_runtime" ]] || backup_runtime="$snapshot_dir/ii"
+    [[ -f "$backup_runtime/scripts/inir" ]] || { log_error "Snapshot runtime is incomplete"; return 1; }
+    # Never rsync --delete through a symlink to someone's development checkout.
+    if [[ -L "$XDG_CONFIG_HOME/quickshell/inir" ]]; then
+        log_error "Rollback refuses to overwrite a linked runtime checkout"
+        return 1
+    fi
+    if [[ -f "$snapshot_dir/prebuilt-links" ]]; then
+        prebuilt_validate_links "$snapshot_dir/prebuilt-links" || return 1
+    fi
+    local cli=""
+    if [[ -d "$snapshot_dir/hub" ]]; then
+        cli="$(inir_cli_binary_path 2>/dev/null)" || { log_error "Hub rollback needs the inir CLI"; return 1; }
+    elif [[ "$schema" == 2 && -f "$snapshot_dir/hub-installed.json" ]]; then
+        log_error "Snapshot has an incomplete Hub checkpoint"
+        return 1
+    fi
+    # Old snapshots did not keep data items. Refuse to restore their registry over
+    # a changed data package rather than manufacture a matching record.
+    if [[ -f "$snapshot_dir/hub-installed.json" ]]; then
+        local current_hub="${XDG_STATE_HOME:-$HOME/.local/state}/inir/hub/installed.json"
+        if [[ -f "$current_hub" ]] && ! jq -e -s '
+            def data: (.items // {} | with_entries(select(.value.kind != "family" and .value.kind != "component" and .value.kind != "design")));
+            (.[0]|data) == (.[1]|data)
+        ' "$snapshot_dir/hub-installed.json" "$current_hub" >/dev/null; then
+            log_error "This legacy snapshot lacks the changed Hub data packages; restore refused"
+            return 1
+        fi
     fi
     
     echo -e "${STY_CYAN}Restoring snapshot: ${snapshot_id}${STY_RST}"
@@ -187,13 +213,26 @@ restore_snapshot() {
         return 1
     fi
     
+    # Restore the whole managed Hub set before replacing the base. The CLI's journal
+    # makes this step recoverable; no raw registry overwrite for new snapshots.
+    if [[ -n "$cli" ]]; then
+        local expect=()
+        if [[ "$auto" == true && -n "${HUB_INSTALLED_REGISTRY:-}" ]]; then
+            expect=(--expect "$HUB_INSTALLED_REGISTRY")
+        fi
+        if ! INIR_HUB_FROM_SHELL=1 "$cli" hub restore-checkpoint "$snapshot_dir/hub" "${expect[@]}" >/dev/null; then
+            log_error "Hub checkpoint could not be restored; the base was not replaced"
+            [[ "$auto" == true ]] || bash "$runtime_launcher" restart -c "$runtime_target" || true
+            return 1
+        fi
+    fi
     # Restore QML code
     if [[ -d "${snapshot_dir}/inir" ]]; then
         log_info "Restoring QML code..."
-        rsync -a --delete "${snapshot_dir}/inir/" "${XDG_CONFIG_HOME}/quickshell/inir/"
+        rsync -a --delete "${snapshot_dir}/inir/" "${XDG_CONFIG_HOME}/quickshell/inir/" || return 1
     elif [[ -d "${snapshot_dir}/ii" ]]; then
         log_info "Restoring QML code..."
-        rsync -a --delete "${snapshot_dir}/ii/" "${XDG_CONFIG_HOME}/quickshell/inir/"
+        rsync -a --delete "${snapshot_dir}/ii/" "${XDG_CONFIG_HOME}/quickshell/inir/" || return 1
     fi
 
     if [[ -d "${snapshot_dir}/plugins" ]]; then
@@ -201,62 +240,70 @@ restore_snapshot() {
         local plugins_dir="${XDG_DATA_HOME:-$HOME/.local/share}/inir/plugins"
         local hub_state="${XDG_STATE_HOME:-$HOME/.local/state}/inir/hub"
         mkdir -p "$plugins_dir"
-        rsync -a --delete "${snapshot_dir}/plugins/" "${plugins_dir}/"
+        rsync -a --delete "${snapshot_dir}/plugins/" "${plugins_dir}/" || return 1
         if [[ -f "${snapshot_dir}/hub-installed.json" ]]; then
             mkdir -p "$hub_state"
-            cp "${snapshot_dir}/hub-installed.json" "${hub_state}/installed.json"
+            cp "${snapshot_dir}/hub-installed.json" "${hub_state}/installed.json" || return 1
         fi
     fi
 
     # ~/.local/bin/inir is a copy of the runtime's own launcher: it goes back with it
     local bin_launcher="${XDG_BIN_HOME:-$HOME/.local/bin}/inir"
     if [[ -f "$bin_launcher" && ! -L "$bin_launcher" && -f "$runtime_launcher" ]]; then
-        install -m 0755 "$runtime_launcher" "$bin_launcher"
+        install -m 0755 "$runtime_launcher" "$bin_launcher" || return 1
     fi
 
     # Restore user config
     if [[ -f "${snapshot_dir}/config.json" ]]; then
         log_info "Restoring user config..."
         mkdir -p "${INIR_CONFIG_DIR}"
-        cp "${snapshot_dir}/config.json" "${INIR_CONFIG_DIR}/"
+        cp "${snapshot_dir}/config.json" "${INIR_CONFIG_DIR}/" || return 1
     fi
     
     # Restore niri config
     if [[ -f "${snapshot_dir}/niri-config.kdl" ]]; then
         log_info "Restoring niri config..."
-        cp "${snapshot_dir}/niri-config.kdl" "${XDG_CONFIG_HOME}/niri/config.kdl"
+        mkdir -p "$XDG_CONFIG_HOME/niri" || return 1
+        cp "${snapshot_dir}/niri-config.kdl" "${XDG_CONFIG_HOME}/niri/config.kdl" || return 1
     fi
     if [[ -d "${snapshot_dir}/niri-config.d" ]]; then
         mkdir -p "${XDG_CONFIG_HOME}/niri/config.d"
-        cp -a "${snapshot_dir}/niri-config.d/." "${XDG_CONFIG_HOME}/niri/config.d/"
+        rsync -a --delete "${snapshot_dir}/niri-config.d/" "${XDG_CONFIG_HOME}/niri/config.d/" || return 1
     fi
     
-    prebuilt_restore_links "${snapshot_dir}/prebuilt-links"
+    prebuilt_restore_links "${snapshot_dir}/prebuilt-links" || return 1
 
 
     if [[ -f "${snapshot_dir}/desktop-items.json" ]]; then
         log_info "Restoring managed desktop items..."
         mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/user"
         cp "${snapshot_dir}/desktop-items.json" \
-            "${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/user/desktop-items.json"
+            "${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/user/desktop-items.json" || return 1
     fi
     
-    # Checkout git to that commit (stay on branch if possible)
-    if [[ "$auto" != true && -n "$commit_before" && "$commit_before" != "unknown" ]]; then
-        log_info "Checking out commit ${commit_before}..."
-        # Try to find a branch containing this commit to avoid detached HEAD
-        local branch=$(git -C "$REPO_ROOT" branch --contains "$commit_before" 2>/dev/null | grep -v "HEAD detached" | head -1 | sed 's/^[* ]*//')
-        if [[ -n "$branch" ]]; then
-            git -C "$REPO_ROOT" checkout "$branch" 2>/dev/null || true
-            git -C "$REPO_ROOT" reset --hard "$commit_before" 2>/dev/null || true
-        else
-            git -C "$REPO_ROOT" checkout "$commit_before" 2>/dev/null || true
+    # A snapshot restores the installed copy, not the person's Git checkout.
+    # In particular never reset a branch or discard local work during rollback.
+    local version
+    version="$(jq -r '.version_before // "unknown"' "$meta")"
+    if [[ -f "$snapshot_dir/installed-version.json" ]]; then
+        mkdir -p "$INIR_CONFIG_DIR" || return 1
+        cp "$snapshot_dir/installed-version.json" "$INIR_CONFIG_DIR/version.json" || return 1
+        if [[ -f "$snapshot_dir/installed-version-legacy" ]]; then
+            cp "$snapshot_dir/installed-version-legacy" "$INIR_CONFIG_DIR/version" || return 1
+        fi
+    else
+        set_installed_version "$version" "$commit_before" "rollback" || return 1
+    fi
+    # Use the new CLI for journal recovery, then restore the prior installed binary.
+    if [[ -f "$snapshot_dir/inir-cli" && "${INIR_FETCH_CLI:-1}" == 1 && -z "${INIR_CLI:-}" ]]; then
+        local cli_dest="${INIR_CLI_DEST:-${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli}"
+        mkdir -p "$cli_dest" || return 1
+        local cli_tmp
+        cli_tmp="$(mktemp "$cli_dest/.inir-rollback-XXXXXXXX")" || return 1
+        if ! install -m 0755 "$snapshot_dir/inir-cli" "$cli_tmp" || ! mv -Tf "$cli_tmp" "$cli_dest/inir"; then
+            rm -f "$cli_tmp"; return 1
         fi
     fi
-    
-    # Update version tracking
-    local version=$(jq -r '.version_before // "unknown"' "$meta" 2>/dev/null || echo "unknown")
-    set_installed_version "$version" "$commit_before" "rollback"
     [[ "$auto" == true ]] && return 0
 
     # Restart shell (only if we have access to the session)
@@ -270,6 +317,7 @@ restore_snapshot() {
         else
             tui_warn "Snapshot restored, but the shell did not restart cleanly"
             tui_info "Run: inir logs"
+            return 1
         fi
     else
         tui_warn "Not in graphical session - shell restart skipped"
@@ -281,6 +329,11 @@ restore_snapshot() {
 # The snapshot this update took before pulling (its commit_after is the checkout now), restored in place
 # and the shell restarted on it: 0 only when the old version loaded again.
 restore_update_snapshot() {
+    if [[ -n "${1:-}" ]]; then
+        restore_snapshot "$1" true || return 1
+        restart_shell_and_verify 30 >/dev/null
+        return
+    fi
     local head snap after
     head=$(git -C "$REPO_ROOT" rev-parse HEAD 2>/dev/null) || return 1
     for snap in $(list_snapshots); do

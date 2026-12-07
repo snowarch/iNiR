@@ -13,7 +13,8 @@
 
 # the base's pins; a local INIR_PREBUILT_FROM (VMs, before the releases) may carry its own beside the files
 _prebuilt_pins() {
-    local from="${INIR_PREBUILT_FROM#file://}"
+    local from="${INIR_PREBUILT_FROM:-}"
+    from="${from#file://}"
     if [[ -n "${INIR_PREBUILT_FROM:-}" && -f "$from/prebuilt.json" ]]; then
         printf '%s' "$from/prebuilt.json"
     else
@@ -165,6 +166,21 @@ prebuilt_fetch() {
     done < <(prebuilt_parts)
 }
 
+# A retained rollback snapshot owns its runtime generation. Never prune it
+# merely because two newer generations were activated since the snapshot.
+prebuilt_snapshot_uses() {
+    local dest="$1" version="$2" file part target home
+    home="$(_prebuilt_home)"
+    for file in "${XDG_STATE_HOME:-$HOME/.local/state}"/quickshell/snapshots/*/prebuilt-links; do
+        [[ -f "$file" && -f "${file%/*}/snapshot.json" ]] || continue
+        while read -r part target; do
+            [[ "$part" == "$dest" ]] || continue
+            [[ "$target" == "$version" || "$target" == "$home/$dest/$version" ]] && return 0
+        done < "$file"
+    done
+    return 1
+}
+
 # prebuilt_activate: each part's `current` link on its pinned version, accel's hooks, and of the older versions
 # only the one current pointed at before (what a rollback goes back to)
 prebuilt_activate() {
@@ -173,11 +189,13 @@ prebuilt_activate() {
     while IFS=$'\t' read -r part dest ver file sha repo with; do
         [[ -z "$with" && -f "$home/$dest/$ver/.sha256" ]] || continue
         prev="$(readlink "$home/$dest/current" 2>/dev/null)"
-        ln -sfn "$ver" "$home/$dest/current"
+        ln -sfn "$ver" "$home/$dest/current" || return 1
         for old in "$home/$dest"/*/; do
             old="${old%/}"
             old="${old##*/}"
-            [[ "$old" == "$ver" || "$old" == "$prev" || "$old" == current ]] || rm -rf "${home:?}/$dest/$old"
+            [[ "$old" == "$ver" || "$old" == "$prev" || "$old" == current ]] && continue
+            prebuilt_snapshot_uses "$dest" "$old" && continue
+            rm -rf "${home:?}/$dest/$old"
         done
         [[ "$dest" == accel ]] && prebuilt_accel_hooks
         [[ "$dest" == files ]] && prebuilt_files_hooks
@@ -334,22 +352,42 @@ shell_qs_own_qt() {
 
 # prebuilt_links / prebuilt_restore_links FILE: the current links, saved with a snapshot and put back with it
 prebuilt_links() {
-    local dest
+    local dest destinations
+    destinations="$(jq -er '[.parts[].dest] | unique[]' "$(_prebuilt_pins)")" || return 1
     while read -r dest; do
-        printf '%s %s\n' "$dest" "$(readlink "$(_prebuilt_home)/$dest/current" 2>/dev/null)"
-    done < <(jq -r '[.parts[].dest] | unique[]' "$(_prebuilt_pins)")
+        [[ "$dest" =~ ^[a-zA-Z0-9_-]+$ ]] || return 1
+        printf '%s %s\n' "$dest" "$(readlink "$(_prebuilt_home)/$dest/current" 2>/dev/null || true)"
+    done <<< "$destinations"
+}
+# Validate every target before changing any link. Absolute development overrides
+# are valid too; a missing pinned runtime must not silently erase current.
+prebuilt_validate_links() {
+    local dest target home path
+    home="$(_prebuilt_home)"
+    [[ -f "$1" ]] || return 0
+    while read -r dest target; do
+        [[ "$dest" =~ ^[a-zA-Z0-9_-]+$ ]] || return 1
+        [[ -n "$target" ]] || continue
+        path="$home/$dest/$target"
+        [[ "$target" != /* ]] || path="$target"
+        if [[ ! -d "$path" ]]; then
+            printf '  Missing snapshot runtime: %s\n' "$path" >&2
+            return 1
+        fi
+    done < "$1"
 }
 prebuilt_restore_links() {
     local dest target home
     home="$(_prebuilt_home)"
     [[ -f "$1" ]] || return 0
+    prebuilt_validate_links "$1" || return 1
     while read -r dest target; do
-        if [[ -n "$target" && -d "$home/$dest/$target" ]]; then
-            ln -sfn "$target" "$home/$dest/current"
+        if [[ -n "$target" ]]; then
+            ln -sfn "$target" "$home/$dest/current" || return 1
         else
-            rm -f "$home/$dest/current"
+            [[ ! -L "$home/$dest/current" ]] || rm -f "$home/$dest/current" || return 1
         fi
-    done <"$1"
+    done < "$1"
     prebuilt_accel_hooks
     prebuilt_files_hooks
 }

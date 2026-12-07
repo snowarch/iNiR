@@ -1631,7 +1631,7 @@ run_backup() {
         local current_ver=$(get_installed_version)
         local current_commit=$(get_installed_commit)
         local snapshot_id
-        snapshot_id=$(create_snapshot "manual" "Manual backup via setup TUI" "$current_commit")
+        snapshot_id=$(create_snapshot "manual" "Manual backup via setup TUI" "$current_commit") || snapshot_id=""
 
         if [[ -n "$snapshot_id" ]]; then
             tui_alert "success" "Snapshot created" "ID: $snapshot_id\nVersion: $current_ver ($current_commit)\nRestore with: inir rollback"
@@ -2369,7 +2369,7 @@ _update_hub_plugins() {
     local cli="${INIR_CLI:-${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli/inir}" plugins="${XDG_DATA_HOME:-$HOME/.local/share}/inir/plugins"
     local state="${XDG_STATE_HOME:-$HOME/.local/state}/inir/hub" pending id kind name names=() code=() keep verified
     [[ -x "$cli" ]] || return 0
-    local catalogue held
+    local catalogue held baseline reply registry
     catalogue="$("$cli" hub status --max-age 0 --json 2>/dev/null)" || return 0
     held="$(jq -r '[.items[]? | select(.update and .compatible and (.reachReview != null or .sourceOffline == true)) | .id] | join(", ")' <<<"$catalogue")"
     [[ -z "$held" ]] || tui_warn "Hub updates held for review or an unavailable source: $held (see inir hub info ID)"
@@ -2387,31 +2387,69 @@ _update_hub_plugins() {
         ids+=("$id"); names+=("$name")
     done <<<"$pending"
     ((${#ids[@]})) || return 0
-    keep="$(mktemp -d)" || return 1
-    for id in "${code[@]}"; do [[ -d "$plugins/$id" ]] && cp -a "$plugins/$id" "$keep/$id"; done
-    [[ -f "$state/installed.json" ]] && cp -a "$state/installed.json" "$keep/"
-    if ! "$cli" hub update "${ids[@]}" >/dev/null 2>&1; then
-        tui_warn "Could not update ${names[*]} from the hub; inir update tries again"
+    mkdir -p "$state" || return 1
+    keep="$(mktemp -d "$state/.update-XXXXXXXX")" || return 1
+    if ! reply="$(INIR_HUB_FROM_SHELL=1 "$cli" hub checkpoint "$keep/hub" --json)" \
+        || ! baseline="$(jq -er 'select(.ok == true) | .registry | strings | select(. == "absent" or test("^[a-f0-9]{64}$"))' <<<"$reply")"; then
+        tui_warn "Could not save a complete Hub rollback checkpoint; no Hub update was applied"
         rm -rf "$keep"; return 1
     fi
+    if [[ "$only" == data && -n "${HUB_INSTALLED_REGISTRY:-}" && "$baseline" != "$HUB_INSTALLED_REGISTRY" ]]; then
+        tui_warn "Hub registry changed during the base update; leaving data updates untouched"
+        rm -rf "$keep"; return 1
+    fi
+    if ! reply="$("$cli" hub update "${ids[@]}" --expect "$baseline" --json)" \
+        || ! registry="$(jq -er 'select(.ok == true) | .registry | strings | select(. == "absent" or test("^[a-f0-9]{64}$"))' <<<"$reply")"; then
+        tui_warn "Could not update ${names[*]} from the hub; inir update tries again"
+        # A failed batch is recovered by the CLI. Keep the checkpoint if the
+        # journal is still pending instead of deleting the only known old copy.
+        [[ -e "$state/pending.json" ]] || rm -rf "$keep"
+        return 1
+    fi
+    [[ "$only" != data ]] || HUB_INSTALLED_REGISTRY="$registry"
     tui_success "Updated from the hub: ${names[*]}"
     if ((${#code[@]})) && [[ -n "${NIRI_SOCKET:-}${WAYLAND_DISPLAY:-}" ]] && ! inir_user_service_is_masked; then
         if has_usable_systemd_user_manager && systemctl --user cat inir.service >/dev/null 2>&1; then
             restart_shell_and_verify 30; verified=$?
             ((verified == 2)) && tui_warn "Shell restart not confirmed; 'inir logs' shows how it went"
             if ((verified == 1)); then
-                for id in "${code[@]}"; do [[ -d "$keep/$id" ]] && rm -rf "${plugins:?}/$id" && cp -a "$keep/$id" "$plugins/$id"; done
-                [[ -f "$keep/installed.json" ]] && cp -a "$keep/installed.json" "$state/installed.json"
-                restart_shell_and_verify 30 || true
-                _report_update_failure 24 "The new ${names[*]} did not load, so iNiR went back to the one you had. inir update tries again"
-                tui_warn "The new ${names[*]} did not load; went back to the one you had"
+                if INIR_HUB_FROM_SHELL=1 "$cli" hub restore-checkpoint "$keep/hub" --expect "$registry" >/dev/null && restart_shell_and_verify 30; then
+                    _report_update_failure 24 "The new ${names[*]} did not load, so iNiR went back to the one you had. inir update tries again"
+                    tui_warn "The new ${names[*]} did not load; went back to the one you had"
+                    rm -rf "$keep"
+                else
+                    _report_update_failure 24 "Hub rollback could not be verified; checkpoint retained at $keep/hub"
+                    tui_warn "Hub rollback could not be verified; checkpoint retained at $keep/hub"
+                fi
+                return 24
             fi
         elif [[ -x "${II_TARGET}/scripts/inir" ]]; then
-            nohup bash "${II_TARGET}/scripts/inir" restart -c "${II_TARGET}" >/dev/null 2>&1 &
-            disown
+            # Non-systemd launchers cannot prove a new shell is healthy here.
+            bash "${II_TARGET}/scripts/inir" restart -c "${II_TARGET}" >/dev/null 2>&1 || true
+            verified=2
         fi
     fi
-    rm -rf "$keep"
+    # Retain one complete previous generation. Do not discard it until a new
+    # checkpoint exists. Keep unconfirmed restart checkpoints separately.
+    if [[ "${verified:-0}" == 2 ]]; then
+        tui_warn "Hub rollback checkpoint retained at $keep/hub"
+        return 0
+    fi
+    local previous="$state/last-good"
+    if [[ -e "$previous" ]]; then
+        local retired
+        retired="$(mktemp -d "$state/.previous-XXXXXXXX")" || return 1
+        if ! mv -T "$previous" "$retired/hub"; then rmdir "$retired"; return 1; fi
+        if ! mv -T "$keep/hub" "$previous"; then
+            mv -T "$retired/hub" "$previous" || true
+            tui_warn "Hub checkpoint retained at $keep/hub"
+            return 1
+        fi
+        rm -rf "$retired"
+    else
+        mv -T "$keep/hub" "$previous" || return 1
+    fi
+    rmdir "$keep"
 }
 
 _update_dependencies() {
@@ -2502,6 +2540,19 @@ run_webengine() {
         bash "${REPO_ROOT}/scripts/inir" restart >/dev/null 2>&1 || rc=1
     fi
     ((rc != 1))
+}
+
+# Recover the exact snapshot taken by this update, not a guessed recent snapshot.
+_update_rollback_failure() {
+    local snapshot="$1" reason="$2" code="${3:-25}"
+    if [[ -n "$snapshot" ]] && restore_update_snapshot "$snapshot" >/dev/null; then
+        _report_update_failure "$code" "$reason; previous version restored"
+        tui_warn "$reason; previous version restored"
+    else
+        _report_update_failure "$code" "$reason; rollback was not verified"
+        tui_warn "Rollback was not verified. Snapshot retained: $snapshot"
+    fi
+    return "$code"
 }
 
 run_update() {
@@ -2602,7 +2653,7 @@ run_update() {
     # A sync without a pull takes its snapshot once everything it needs is downloaded (below): a retry that fails to
     # download changes nothing, and its snapshot of the same state pushed an older one out of the ten kept (11-08,
     # while GitHub answered 504).
-    local snapshot_due="" packaged=false
+    local snapshot_due="" snapshot_id="" packaged=false
     if is_packaged_setup; then
         # A package (Nix, `make install`) brings the base read-only: the update keeps the person's copy of it in step
         # with the package and brings what no package carries (the Hub's items). The launcher runs this at the
@@ -2815,10 +2866,24 @@ run_update() {
     # hand before anything is synced, or nothing changes.
     local hub_plugins=() hub_runtime="${XDG_CONFIG_HOME}/quickshell/inir" needed
     [[ ! -f "$hub_runtime/shell.qml" && -f "${XDG_CONFIG_HOME}/quickshell/ii/shell.qml" ]] && hub_runtime="${XDG_CONFIG_HOME}/quickshell/ii"
+    # Preserve the running CLI before the new pin can replace it; the snapshot
+    # needs the old binary, whereas the checkpoint requires the new one.
+    local INIR_SNAPSHOT_CLI_BEFORE="" old_cli="" cli_backup=""
+    if [[ -n "$snapshot_due" && "${INIR_FETCH_CLI:-1}" == 1 && -z "${INIR_CLI:-}" ]]; then
+        old_cli="$(inir_cli_binary_path 2>/dev/null)" || old_cli=""
+        if [[ -n "$old_cli" ]]; then
+            cli_backup="$(mktemp -d)" || return 25
+            INIR_SNAPSHOT_CLI_BEFORE="$cli_backup/inir"
+            if ! cp -L --reflink=auto "$old_cli" "$INIR_SNAPSHOT_CLI_BEFORE"; then
+                rm -rf "$cli_backup"; return 25
+            fi
+        fi
+    fi
     # the shell runs the binary (docs/adr/0007): without one that runs, nothing changes
     if ! require_inir_cli_binary; then
         _report_update_failure 25 "Could not get the inir command iNiR runs on, so nothing changed$(_net_cause github.com). inir update tries again"
         tui_error "Could not get the inir command iNiR runs on (the reason is just above), so nothing changed. Run inir update again once it is solved"
+        [[ -z "$cli_backup" ]] || rm -rf "$cli_backup"
         return 25
     fi
     if [[ "$(realpath "$REPO_ROOT")" != "$(realpath "$hub_runtime" 2>/dev/null)" ]]; then
@@ -2833,6 +2898,7 @@ run_update() {
                 _report_update_failure 25 "Could not get your families from the hub, so nothing changed. The reason is in the update's output; inir update tries again"
             fi
             tui_error "Could not get your families from the hub (the reason is just above), so nothing changed. Run inir update again once it is solved"
+            [[ -z "$cli_backup" ]] || rm -rf "$cli_backup"
             return 25
         fi
         mapfile -t hub_plugins <<<"$needed"
@@ -2843,6 +2909,7 @@ run_update() {
     if [[ -n "$(prebuilt_unpinned)" ]]; then
         _report_update_failure 25 "This version names no build of qs-rs or inir-accel, so nothing changed"
         tui_error "This version names no build of qs-rs or inir-accel, so nothing changed"
+        [[ -z "$cli_backup" ]] || rm -rf "$cli_backup"
         return 25
     fi
     if [[ -n "$(prebuilt_behind)" ]]; then
@@ -2850,16 +2917,22 @@ run_update() {
         if ! prebuilt_fetch; then
             _report_update_failure 25 "Could not get qs-rs and inir-accel, so nothing changed$(_net_cause "$(jq -r .manifest "${REPO_ROOT}/sdata/prebuilt.json" 2>/dev/null)" github.com). inir update tries again"
             tui_error "Could not get qs-rs and inir-accel, so nothing changed. inir update tries again once online"
+            [[ -z "$cli_backup" ]] || rm -rf "$cli_backup"
             return 25
         fi
     fi
     if [[ -n "$snapshot_due" ]]; then
         tui_info "Creating snapshot..."
-        local snapshot_id
-        snapshot_id=$(create_snapshot "update" "$snapshot_due" "$(get_repo_commit)")
+        if ! snapshot_id="$(create_snapshot "update" "$snapshot_due" "$(get_repo_commit)")" || [[ -z "$snapshot_id" ]]; then
+            _report_update_failure 25 "Could not create a complete rollback snapshot; runtime files were not changed"
+            tui_error "Could not create a complete rollback snapshot; update stopped before sync"
+            [[ -z "$cli_backup" ]] || rm -rf "$cli_backup"
+            return 25
+        fi
         tui_success "Snapshot: $snapshot_id"
     fi
 
+    [[ -z "$cli_backup" ]] || rm -rf "$cli_backup"
     # Sync files
     local repo_ver=$(get_repo_version)
     local repo_commit=$(get_repo_commit)
@@ -2945,7 +3018,7 @@ run_update() {
         echo ""
         tui_info "Syncing files..."
 
-        runtime_payload copy --root "$II_SOURCE" --target "$II_TARGET" --delete || return 1
+        runtime_payload copy --root "$II_SOURCE" --target "$II_TARGET" --delete || { _update_rollback_failure "$snapshot_id" "Runtime sync failed"; return 25; }
 
         # Cleanup deprecated files
         [[ -f "${II_TARGET}/requirements.txt" ]] && rm -f "${II_TARGET}/requirements.txt"
@@ -2959,16 +3032,14 @@ run_update() {
     fi
 
     # Generate manifest
-    generate_manifest "$II_SOURCE" "${II_TARGET}/.inir-manifest" || return 1
+    generate_manifest "$II_SOURCE" "${II_TARGET}/.inir-manifest" || { _update_rollback_failure "$snapshot_id" "Runtime manifest failed"; return 25; }
 
     # Remove orphan files left from previous versions
-    cleanup_orphans "$II_TARGET" "${II_TARGET}/.inir-manifest" || return 1
+    cleanup_orphans "$II_TARGET" "${II_TARGET}/.inir-manifest" || { _update_rollback_failure "$snapshot_id" "Runtime cleanup failed"; return 25; }
 
     # Already in the cache: this only fails on a full disk or something sitting at a plugin's path
     if ((${#hub_plugins[@]})) && ! hub_install_plugins "${hub_plugins[@]}"; then
-        _report_update_failure 25 "Your families could not be installed, so iNiR went back to the version you had"
-        tui_error "Your families could not be installed; going back to the version you had"
-        restore_update_snapshot >/dev/null || tui_warn "Run './setup rollback' to go back to the previous version"
+        _update_rollback_failure "$snapshot_id" "Hub installation failed"
         return 25
     fi
 
@@ -3140,7 +3211,7 @@ run_update() {
     _step_phase_header 6 "YT Music runtime"
     install-ytdlp || tui_warn "YT Music needs yt-dlp; run 'inir doctor' once online"
     ensure-ytmusic-js-runtime || tui_warn "YT Music needs Deno; run 'inir doctor' once online"
-    prebuilt_activate
+    prebuilt_activate || { _update_rollback_failure "$snapshot_id" "Runtime activation failed"; return 25; }
     # themes, widgets and web apps: the families came with the base, before the sync
     _update_hub_plugins data || true
 
@@ -3171,8 +3242,9 @@ run_update() {
                    retire_python_venv ;;
                 1) _step_phase_fail "The shell did not load the new version"
                    # the old shell reads this when it starts again and shows it on its update indicator
-                   _report_update_failure 24 "The new version did not load, so iNiR went back to the one you had. inir update tries again"
-                   if [[ "$src_real" != "$tgt_real" ]] && restore_update_snapshot; then
+                   _report_update_failure 24 "The new version did not load; attempting rollback"
+                   if [[ "$src_real" != "$tgt_real" ]] && [[ -n "$snapshot_id" ]] && restore_update_snapshot "$snapshot_id"; then
+                       _report_update_failure 24 "The new version did not load; the previous version was restored"
                        tui_warn "Went back to the version you had; your checkout keeps the new one for the next try"
                        not_loaded="iNiR went back to the version you had. inir update tries again."
                    else

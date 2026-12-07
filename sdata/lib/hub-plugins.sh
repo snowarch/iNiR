@@ -61,7 +61,7 @@ hub_plugins_needed() {
     blocked="$(jq -r --arg worn "$worn" '
         [.items[]? | select((.provides // "") != "" and
             ((.installed // "") != "" or .kind == "family" or (.id as $id | $worn | contains(" " + $id + " "))) and
-            (.orphan == true or .sourceOffline == true or .reachReview != null)) | .id] | join(", ")
+            (.orphan == true or .sourceOffline == true or (.reachReview != null and (.kind != "component" or (.installed // "") == "")))) | .id] | join(", ")
     ' <<<"$catalogue")" || return 1
     if [[ -n "$blocked" ]]; then
         printf '  Hub items require review or a reachable source before updating: %s\n' "$blocked" >&2
@@ -79,15 +79,26 @@ hub_plugins_needed() {
     done < <(jq -r '.items[] | [.id, (.provides // ""), (if (.installed // "") != "" then "yes" else "" end), (.kind // "")] | map(tostring) | join("\u001f")' <<<"$catalogue")
 }
 
-# hub_fetch_plugins VERSION ID...: into the hub cache, checked against the iNiR version being installed
+# Carry the exact checked candidate set across the base sync. An older CLI that cannot
+# provide a preparation token must fail before the sync, not silently bypass the gate.
 hub_fetch_plugins() {
-    local version="$1"; shift
+    local version="$1" reply; shift
+    HUB_PREPARED_TOKEN="" HUB_PREPARED_REGISTRY="" HUB_INSTALLED_REGISTRY=""
     (($#)) || return 0
-    _hub fetch "$@" --for "$version" >/dev/null
+    reply="$(_hub fetch "$@" --for "$version" --preserve-held --json)" || return 1
+    HUB_PREPARED_TOKEN="$(jq -er 'select(.ok == true) | .prepared | strings | select(test("^[a-f0-9]{64}$"))' <<<"$reply")" || {
+        printf '  The installed inir command cannot prepare an exact Hub update; update the CLI first.\n' >&2
+        return 1
+    }
+    HUB_PREPARED_REGISTRY="$(jq -er '.registry | strings | select(. == "absent" or test("^[a-f0-9]{64}$"))' <<<"$reply")" || return 1
+    HUB_INSTALLED_REGISTRY="$HUB_PREPARED_REGISTRY"
 }
 
-# hub_install_plugins ID...: from the cache once the runtime is synced; relinks what a rollback unlinked
+# Install exactly the prepared packages; the CLI refuses changed metadata or cache bytes.
 hub_install_plugins() {
     (($#)) || return 0
-    _hub install "$@" >/dev/null
+    [[ "${HUB_PREPARED_TOKEN:-}" =~ ^[a-f0-9]{64}$ ]] || return 1
+    local reply
+    reply="$(_hub install "$@" --prepared "$HUB_PREPARED_TOKEN" --preserve-held --expect "$HUB_PREPARED_REGISTRY" --json)" || return 1
+    HUB_INSTALLED_REGISTRY="$(jq -er 'select(.ok == true) | .registry | strings | select(. == "absent" or test("^[a-f0-9]{64}$"))' <<<"$reply")" || return 1
 }
