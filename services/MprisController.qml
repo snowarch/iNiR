@@ -344,14 +344,30 @@ Singleton {
 	property MprisPlayer trackedPlayer: null;
 	property bool _manualPlayerSelection: false;
 	property var _streamMetadataById: ({})
+	property bool _streamMetadataPending: false
+	function _refreshStreamMetadata(): void {
+		if ((Audio.outputAppNodes ?? []).length === 0) {
+			root._streamMetadataPending = false
+			_streamMetadataRefresh.stop()
+			if (Object.keys(root._streamMetadataById).length > 0) root._streamMetadataById = ({})
+			return
+		}
+		if (_streamMetadataProc.running) {
+			root._streamMetadataPending = true
+			return
+		}
+		root._streamMetadataPending = false
+		_streamMetadataRefresh.restart()
+	}
 
 	Timer {
 		id: _streamMetadataRefresh
 		interval: 120
 		repeat: false
 		onTriggered: {
-			if (!_streamMetadataProc.running)
-				_streamMetadataProc.running = true
+			if ((Audio.outputAppNodes ?? []).length === 0) return
+			if (_streamMetadataProc.running) root._streamMetadataPending = true
+			else _streamMetadataProc.running = true
 		}
 	}
 
@@ -360,16 +376,19 @@ Singleton {
 		command: ["pw-dump"]
 		stdout: StdioCollector { id: _streamMetadataCollector }
 		onExited: (exitCode, _exitStatus) => {
+			if (root._streamMetadataPending) Qt.callLater(root._refreshStreamMetadata)
+			if ((Audio.outputAppNodes ?? []).length === 0) return
 			if (exitCode !== 0) return
 			try {
 				const data = JSON.parse(_streamMetadataCollector.text ?? "[]")
+				const liveIds = new Set((Audio.outputAppNodes ?? []).map(node => Number(node.id)))
 				const next = {}
 				for (const item of data) {
 					if (item?.type !== "PipeWire:Interface:Node") continue
 					const props = item?.info?.props ?? {}
 					if (props["media.class"] !== "Stream/Output/Audio") continue
 					const id = Number(item?.id ?? 0)
-					if (!Number.isFinite(id) || id <= 0) continue
+					if (!Number.isFinite(id) || id <= 0 || !liveIds.has(id)) continue
 					next[id] = {
 						appName: props["application.name"] ?? "",
 						appId: props["application.id"] ?? "",
@@ -379,7 +398,7 @@ Singleton {
 						state: item?.info?.state ?? ""
 					}
 				}
-				root._streamMetadataById = next
+				if (JSON.stringify(next) !== JSON.stringify(root._streamMetadataById)) root._streamMetadataById = next
 			} catch (e) {
 				console.warn("[MprisController] Failed to parse PipeWire stream metadata:", e)
 			}
@@ -388,7 +407,7 @@ Singleton {
 
 	Connections {
 		target: Audio
-		function onOutputAppNodesChanged(): void { _streamMetadataRefresh.restart() }
+		function onOutputAppNodesChanged(): void { root._refreshStreamMetadata() }
 	}
 	
 	// Reactive counter that forces re-evaluation when any player's state changes
@@ -452,7 +471,7 @@ Singleton {
 	}
 
 	Component.onCompleted: {
-		_streamMetadataRefresh.start()
+		root._refreshStreamMetadata()
 		plasmaCheckDefer.start()
 	}
 
@@ -1100,7 +1119,7 @@ Singleton {
 			function onPlaybackStateChanged() {
 				// Increment version to force activePlayer re-evaluation
 				root._playbackStateVersion++;
-				_streamMetadataRefresh.restart();
+				root._refreshStreamMetadata();
 				// Update tracked player if this one started playing
 				if (modelData.playbackState === MprisPlaybackState.Playing && root.trackedPlayer !== modelData && isRealPlayer(modelData)) {
 					root.trackedPlayer = modelData;
@@ -1132,7 +1151,7 @@ Singleton {
 
 		function onTrackTitleChanged() {
 			root.updateTrack();
-			_streamMetadataRefresh.restart();
+			root._refreshStreamMetadata();
 		}
 
 		function onTrackArtistChanged() {
@@ -1563,7 +1582,7 @@ Singleton {
 				Quickshell.execDetached(["wpctl", "set-volume", String(nodeId), String(clamped)]);
 			return;
 		}
-		_streamMetadataRefresh.restart();
+		root._refreshStreamMetadata();
 		if (root.activePlayer && root.activePlayer.volumeSupported && root.activePlayer.canControl)
 			root.activePlayer.volume = clamped;
 	}
