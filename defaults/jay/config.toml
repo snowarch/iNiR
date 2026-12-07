@@ -1,0 +1,117 @@
+show-bar = false
+show-titles = false
+focus-follows-mouse = false
+split-reuses-container = true
+window-management-key = "Super_L"
+fallback-output-mode = "focus"
+workspace-display-order = "sorted"
+auto-reload = true
+tearing.mode = "never"
+vrr.mode = "never"
+explicit-sync = true
+repeat-rate = { rate = 25, delay = 250 }
+on-graphics-initialized = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir run --session' }
+
+[theme]
+container-borders = "full"
+border-width = 16
+border-color = "#00000000"
+focused-border-color = "#00000000"
+separator-color = "#00000000"
+show-window-icons = false
+
+[focus-history]
+same-workspace = true
+only-visible = true
+
+[shortcuts]
+logo-q = "close"
+logo-f = "toggle-fullscreen"
+logo-a = "toggle-floating"
+logo-d = "toggle-mono"
+alt-Tab = "focus-prev"
+alt-shift-Tab = "focus-next"
+logo-alt-h = "split-horizontal"
+logo-alt-v = "split-vertical"
+logo-alt-r = "split-major"
+logo-r = "toggle-split"
+logo-shift-v = "focus-tiles"
+logo-ctrl-p = "toggle-float-pinned"
+logo-ctrl-c = "open-control-center"
+alt-c = "open-control-center"
+alt-shift-r = "reload-config-toml"
+logo-ctrl-shift-r = "reload-config-toml"
+logo-ctrl-b = "toggle-bar"
+logo-ctrl-t = "toggle-titles"
+logo-shift-e = "quit"
+logo-Left = "focus-left"
+logo-shift-Left = "move-left"
+logo-Right = "focus-right"
+logo-shift-Right = "move-right"
+logo-Up = "focus-up"
+logo-shift-Up = "move-up"
+logo-Down = "focus-down"
+logo-shift-Down = "move-down"
+logo-h = "focus-left"
+logo-shift-h = "move-left"
+logo-l = "focus-right"
+logo-shift-l = "move-right"
+logo-k = "focus-up"
+logo-shift-k = "move-up"
+logo-j = "focus-down"
+logo-shift-j = "move-down"
+logo-1 = { type = "show-workspace", name = "1" }
+logo-ctrl-1 = { type = "move-to-workspace", name = "1" }
+logo-2 = { type = "show-workspace", name = "2" }
+logo-ctrl-2 = { type = "move-to-workspace", name = "2" }
+logo-3 = { type = "show-workspace", name = "3" }
+logo-ctrl-3 = { type = "move-to-workspace", name = "3" }
+logo-4 = { type = "show-workspace", name = "4" }
+logo-ctrl-4 = { type = "move-to-workspace", name = "4" }
+logo-5 = { type = "show-workspace", name = "5" }
+logo-ctrl-5 = { type = "move-to-workspace", name = "5" }
+logo-6 = { type = "show-workspace", name = "6" }
+logo-ctrl-6 = { type = "move-to-workspace", name = "6" }
+logo-7 = { type = "show-workspace", name = "7" }
+logo-ctrl-7 = { type = "move-to-workspace", name = "7" }
+logo-8 = { type = "show-workspace", name = "8" }
+logo-ctrl-8 = { type = "move-to-workspace", name = "8" }
+logo-9 = { type = "show-workspace", name = "9" }
+logo-ctrl-9 = { type = "move-to-workspace", name = "9" }
+ctrl-alt-F1 = { type = "switch-to-vt", num = 1 }
+ctrl-alt-F2 = { type = "switch-to-vt", num = 2 }
+ctrl-alt-F3 = { type = "switch-to-vt", num = 3 }
+ctrl-alt-F4 = { type = "switch-to-vt", num = 4 }
+ctrl-alt-F5 = { type = "switch-to-vt", num = 5 }
+ctrl-alt-F6 = { type = "switch-to-vt", num = 6 }
+ctrl-alt-F7 = { type = "switch-to-vt", num = 7 }
+ctrl-alt-F8 = { type = "switch-to-vt", num = 8 }
+ctrl-alt-F9 = { type = "switch-to-vt", num = 9 }
+ctrl-alt-F10 = { type = "switch-to-vt", num = 10 }
+ctrl-alt-F11 = { type = "switch-to-vt", num = 11 }
+ctrl-alt-F12 = { type = "switch-to-vt", num = 12 }
+logo-Return = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir terminal' }
+logo-t = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir terminal' }
+logo-w = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir browser' }
+logo-space = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir overview toggle' }
+logo-Tab = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir overview toggle' }
+logo-s = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir settings' }
+logo-v = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir clipboard toggle' }
+logo-slash = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir cheatsheet toggle' }
+logo-shift-q = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir session toggle' }
+logo-shift-w = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir panelFamily cycle' }
+logo-shift-s = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir region screenshot' }
+logo-Print = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir region screen' }
+logo-alt-l = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir lock activate' }
+XF86AudioRaiseVolume = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir audio volumeUp' }
+XF86AudioLowerVolume = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir audio volumeDown' }
+XF86AudioMute = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir audio mute' }
+XF86AudioMicMute = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir audio micMute' }
+XF86MonBrightnessUp = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir brightness increment' }
+XF86MonBrightnessDown = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir brightness decrement' }
+XF86AudioPlay = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir mpris playPause' }
+XF86AudioPause = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir mpris playPause' }
+XF86AudioNext = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir mpris next' }
+XF86AudioPrev = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir mpris previous' }
+logo-e = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec inir-files' }
+logo-ctrl-space = { type = "exec", exec = "fuzzel" }

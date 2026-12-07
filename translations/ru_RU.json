@@ -1,4 +1,7 @@
 {
+  "Jay uses native tiling and separators, not true window gaps or rounded corners. Compositor blur is unavailable; iNiR's own glass and solid materials still work.": "Jay использует встроенную тайловую раскладку и разделители, а не настоящие отступы между окнами или скруглённые углы. Размытие композитора недоступно; собственные стеклянные и сплошные материалы iNiR продолжают работать.",
+  "Key repeat rate": "Ключевая частота повторения",
+  "Key repeat delay": "Задержка повтора клавиши",
   "Search settings": "Поиск по настройкам",
   "Disable grid snap": "Отключить привязку к сетке",
   "Enable grid snap": "Включить привязку к сетке",
@@ -4195,5 +4198,9 @@
   "Information": "Информация",
   "Showcase": "Витрина",
   "Divider": "Разделитель",
-  "Deep": "Deep"
+  "Deep": "Deep",
+  "No media playing": "Нет воспроизведения мультимедиа",
+  "Media controls": "Управление медиа",
+  "Control Center": "Пункт управления",
+  "Switch": "Переключить"
 }

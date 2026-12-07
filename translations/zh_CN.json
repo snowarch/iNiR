@@ -1,4 +1,7 @@
 {
+  "Jay uses native tiling and separators, not true window gaps or rounded corners. Compositor blur is unavailable; iNiR's own glass and solid materials still work.": "Jay 使用原生平铺布局和分隔线，不支持真正的窗口间距或圆角。合成器模糊不可用，但 iNiR 自身的玻璃和纯色材质仍可使用。",
+  "Key repeat rate": "按键重复率",
+  "Key repeat delay": "按键重复延迟",
   "Search settings": "搜索设置",
   "Disable grid snap": "禁用网格吸附",
   "Enable grid snap": "启用网格吸附",
@@ -4195,5 +4198,9 @@
   "Information": "信息",
   "Showcase": "展示",
   "Divider": "分隔线",
-  "Deep": "Deep"
+  "Deep": "Deep",
+  "No media playing": "没有媒体播放",
+  "Media controls": "媒体控件",
+  "Control Center": "控制中心",
+  "Switch": "切换"
 }

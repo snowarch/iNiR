@@ -3027,10 +3027,11 @@ run_compositor_command() {
             resolve_config_dir
             local running unit name bin state wired
             running="$(compositor_name)"
-            printf 'Running now: %s\n' "${running:-none iNiR drives (start Niri, Umbriel or Hyprland)}"
+            printf 'Running now: %s\n' "${running:-none iNiR drives (start Niri, Umbriel, Hyprland or Jay)}"
             case "$(compositor_choice)" in
                 niri) echo "Your pick: Niri alone; Umbriel is left as it is ('inir compositor add umbriel' changes it)" ;;
                 umbriel|both) echo "Your pick: Niri and Umbriel" ;;
+                jay) echo "Your pick: Niri and Jay" ;;
                 *) echo "Your pick: none yet; iNiR sets itself up on Umbriel the first time you log into it" ;;
             esac
             for name in niri umbriel hyprland; do
@@ -3047,6 +3048,9 @@ run_compositor_command() {
                 [[ -e "$systemd_user_dir/$unit.wants/inir.service" || -L "$systemd_user_dir/$unit.wants/inir.service" ]] && wired="yes"
                 printf '%-8s %s; starts iNiR: %s\n' "${name^}" "$state" "$wired"
             done
+            if command -v jay >/dev/null 2>&1; then
+                printf 'Jay: %s; config: %s\n' "$(jay version)" "$(compositor_jay_config_path)"
+            fi
             case "$(compositor_umbriel_config_state)" in
                 inir) echo "Umbriel config: iNiR's, in ~/.config/umbriel" ;;
                 old) echo "Umbriel config: the early iNiR-Umbriel port's, which today's Umbriel refuses: replaced at your next Umbriel login, or now with 'inir compositor add umbriel'" ;;
@@ -3090,6 +3094,17 @@ run_compositor_command() {
         add)
             local which="${1:-}"
             case "$which" in
+                jay)
+                    compositor_install_jay_package || return 1
+                    resolve_config_dir
+                    compositor_install_jay_config "$config_dir/defaults/jay" || return 1
+                    case "$COMPOSITOR_CONFIG_RESULT" in
+                        installed) echo "Jay config installed in $(compositor_jay_config_path)" ;;
+                        current) echo "Jay config already current" ;;
+                        foreign) echo "Your Jay config is kept; see $config_dir/defaults/jay/config.toml for iNiR's startup and shortcuts" ;;
+                    esac
+                    return 0
+                    ;;
                 umbriel)
                     compositor_install_umbriel_package || return 1
                     compositor_set_choice both
@@ -3142,7 +3157,7 @@ run_compositor_command() {
                     [[ "$(compositor_choice)" == umbriel ]] && compositor_set_choice both
                     ;;
                 *)
-                    echo "Usage: inir compositor add <niri|umbriel|hyprland>" >&2
+                    echo "Usage: inir compositor add <niri|umbriel|hyprland|jay>" >&2
                     return 2
                     ;;
             esac
@@ -3175,10 +3190,10 @@ run_compositor_command() {
                 && echo "iNiR's Umbriel config is still in ~/.config/umbriel; delete it to get Umbriel's own back."
             ;;
         -h|--help|help)
-            echo "Usage: inir compositor [status|add <niri|umbriel|hyprland>|remove <umbriel|hyprland>|sync]"
+            echo "Usage: inir compositor [status|add <niri|umbriel|hyprland|jay>|remove <umbriel|hyprland>|sync]"
             ;;
         *)
-            echo "Usage: inir compositor [status|add <niri|umbriel|hyprland>|remove <umbriel|hyprland>|sync]" >&2
+            echo "Usage: inir compositor [status|add <niri|umbriel|hyprland|jay>|remove <umbriel|hyprland>|sync]" >&2
             return 2
             ;;
     esac

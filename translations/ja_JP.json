@@ -1,4 +1,7 @@
 {
+  "Jay uses native tiling and separators, not true window gaps or rounded corners. Compositor blur is unavailable; iNiR's own glass and solid materials still work.": "Jay はネイティブのタイル配置と区切り線を使い、実際のウィンドウ間隔や角丸には対応していません。コンポジターのぼかしは利用できませんが、iNiR 独自のガラスと不透明なマテリアルは引き続き使用できます。",
+  "Key repeat rate": "キーリピート率",
+  "Key repeat delay": "キーリピート遅延",
   "Search settings": "設定を検索",
   "Disable grid snap": "グリッドスナップを無効化",
   "Enable grid snap": "グリッドスナップを有効化",
@@ -4195,5 +4198,9 @@
   "Information": "情報",
   "Showcase": "ショーケース",
   "Divider": "区切り線",
-  "Deep": "Deep"
+  "Deep": "Deep",
+  "No media playing": "メディアが再生されていません",
+  "Media controls": "メディア操作",
+  "Control Center": "コントロールセンター",
+  "Switch": "切り替え"
 }

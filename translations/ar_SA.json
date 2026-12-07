@@ -1,4 +1,7 @@
 {
+  "Jay uses native tiling and separators, not true window gaps or rounded corners. Compositor blur is unavailable; iNiR's own glass and solid materials still work.": "يستخدم Jay التبليط والفواصل الأصلية، وليس فجوات حقيقية بين النوافذ أو زوايا مستديرة. تمويه المؤلف غير متاح؛ وتظل مواد الزجاج والمواد المصمتة الخاصة بـ iNiR تعمل.",
+  "Key repeat rate": "معدل تكرار المفتاح",
+  "Key repeat delay": "تأخير تكرار المفتاح",
   "Search settings": "البحث في الإعدادات",
   "Disable grid snap": "تعطيل المحاذاة إلى الشبكة",
   "Enable grid snap": "تفعيل المحاذاة إلى الشبكة",
@@ -4195,5 +4198,9 @@
   "Information": "معلومات",
   "Showcase": "واجهة عرض",
   "Divider": "فاصل",
-  "Deep": "Deep"
+  "Deep": "Deep",
+  "No media playing": "لا يوجد تشغيل للوسائط",
+  "Media controls": "عناصر تحكم الوسائط",
+  "Control Center": "مركز التحكم",
+  "Switch": "تبديل"
 }

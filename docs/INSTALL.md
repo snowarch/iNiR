@@ -12,7 +12,7 @@ cd inir
 ./setup install
 ```
 
-Before anything changes it asks, in one short list you tick, what goes in: where iNiR runs (Niri, or Umbriel too), the login screen theme, icons and wallpapers. `./setup install -y` takes the defaults without asking.
+Before anything changes it asks, in one short list you tick, what goes in: where iNiR runs (Niri, Umbriel or Jay alongside Niri where available), the login screen theme, icons and wallpapers. `./setup install -y` takes the defaults without asking. On Arch, `./setup install -y --compositor=jay` selects the stable Jay package from the distribution or AUR. On other distributions install Jay from its upstream guide first, then use the same option.
 
 When it finishes, restart the computer. Logging out is not enough, because Niri's environment and your new groups only load at login. Then pick Niri, or Umbriel if you set iNiR up there too, at the login screen.
 

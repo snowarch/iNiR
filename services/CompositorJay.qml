@@ -10,6 +10,8 @@ Scope {
     property string path: ""
     property bool ready: false
     property var settings: ({})
+    property var factorySettings: null
+    property bool factoryAsked: false
     property var queue: []
     property var writing: null
 
@@ -56,9 +58,16 @@ Scope {
     })
 
     function readKey(key: string): var {
-        let value = root.settings
+        return root.lookup(root.settings, key)
+    }
+    function lookup(data: var, key: string): var {
+        let value = data
         for (const part of key.split(".")) value = value?.[part]
         return value
+    }
+    function factory(spec: var): var {
+        if (!root.factorySettings || !root.keys[spec.key]) return undefined
+        return root.lookup(root.factorySettings, root.keys[spec.key])
     }
     function has(key: string): bool {
         if (key === "output-tearing" || key === "output-vrr") {
@@ -136,6 +145,7 @@ Scope {
         writer.running = true
     }
     function load(): void {
+        if (!root.factoryAsked) { root.factoryAsked = true; factoryReader.running = true }
         if (root.writing || root.queue.length > 0 || reader.running || pathReader.running) return
         pathReader.running = true
     }
@@ -189,6 +199,15 @@ Scope {
         return result
     }
 
+    Process {
+        id: factoryReader
+        command: [root.config.accelRun, "jay-config", "read", Quickshell.shellPath("defaults/jay/config.toml")]
+        stdout: StdioCollector { id: factoryOutput }
+        onExited: code => {
+            if (code !== 0) return
+            try { root.factorySettings = JSON.parse(factoryOutput.text); root.config.revision++ } catch (e) {}
+        }
+    }
     Process {
         id: pathReader
         command: ["jay", "config", "path"]

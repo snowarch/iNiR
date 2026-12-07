@@ -1,4 +1,7 @@
 {
+  "Jay uses native tiling and separators, not true window gaps or rounded corners. Compositor blur is unavailable; iNiR's own glass and solid materials still work.": "Jay sử dụng bố cục lát ô và đường phân cách gốc, không có khoảng cách thực giữa các cửa sổ hoặc góc bo tròn. Hiệu ứng làm mờ của trình tổng hợp không khả dụng; vật liệu kính và đặc của iNiR vẫn hoạt động.",
+  "Key repeat rate": "Tỷ lệ lặp lại chính",
+  "Key repeat delay": "Độ trễ lặp lại phím",
   "Search settings": "Tìm trong cài đặt",
   "Disable grid snap": "Tắt bám lưới",
   "Enable grid snap": "Bật bám lưới",
@@ -4195,5 +4198,9 @@
   "Information": "Thông tin",
   "Showcase": "Trưng bày",
   "Divider": "Đường phân cách",
-  "Deep": "Deep"
+  "Deep": "Deep",
+  "No media playing": "Không phát phương tiện",
+  "Media controls": "Điều khiển phương tiện",
+  "Control Center": "Trung tâm điều khiển",
+  "Switch": "Chuyển"
 }

@@ -1,4 +1,6 @@
 {
+  "Key repeat rate": "Key repeat rate-i",
+  "Key repeat delay": "Key repeat utaqqineq",
   "Search settings": "Inissititernerni ujarlerit",
   "Disable grid snap": "Grid snap disabled-iguk",
   "Enable grid snap": "Grid snap enable-guk",
@@ -4195,5 +4197,9 @@
   "Information": "Paasissutissat",
   "Showcase": "Takutigucase",
   "Divider": "Avissaartuut",
-  "Deep": "Deep"
+  "Deep": "Deep",
+  "No media playing": "Media playing-eqanngilaq",
+  "Media controls": "Media control-it",
+  "Control Center": "Control Center",
+  "Switch": "Taarsiguk"
 }

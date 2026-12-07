@@ -3,7 +3,10 @@
 
 # niri, umbriel, hyprland or nothing. Umbriel first: a nested one inherits the outer NIRI_SOCKET.
 compositor_name() {
-    if [ -n "${RIN_SOCKET:-}" ] && [ -S "$RIN_SOCKET" ] && command -v rin >/dev/null 2>&1; then
+    local desktop="${XDG_CURRENT_DESKTOP:-}"
+    if [[ ":${desktop,,}:" == *:jay:* ]] && [ -n "${WAYLAND_DISPLAY:-}" ] && command -v jay >/dev/null 2>&1; then
+        echo jay
+    elif [ -n "${RIN_SOCKET:-}" ] && [ -S "$RIN_SOCKET" ] && command -v rin >/dev/null 2>&1; then
         echo rin
     elif [ -n "${UMBRIEL_SOCKET:-}" ] && [ -S "$UMBRIEL_SOCKET" ] && command -v umbriel >/dev/null 2>&1; then
         echo umbriel
@@ -61,17 +64,57 @@ compositor_choice_file() {
 
 compositor_choice() {
     local v; v="$(head -n1 "$(compositor_choice_file)" 2>/dev/null | tr -d '[:space:]')"
-    case "$v" in niri|umbriel|both) echo "$v" ;; esac
+    case "$v" in niri|umbriel|both|jay) echo "$v" ;; esac
 }
 
 compositor_set_choice() {
-    case "$1" in niri|umbriel|both) ;; *) return 2 ;; esac
+    case "$1" in niri|umbriel|both|jay) ;; *) return 2 ;; esac
     local f; f="$(compositor_choice_file)"
     mkdir -p "$(dirname "$f")" && printf '%s\n' "$1" > "$f"
 }
 
 # Whether iNiR may set itself up on Umbriel (config, colours, the shell at login).
-compositor_umbriel_wanted() { [[ "$(compositor_choice)" != niri ]]; }
+compositor_umbriel_wanted() { case "$(compositor_choice)" in niri|jay) return 1 ;; *) return 0 ;; esac; }
+
+compositor_install_jay_package() {
+    command -v jay >/dev/null 2>&1 && jay version >/dev/null 2>&1 && return 0
+    if command -v pacman >/dev/null 2>&1; then
+        if pacman -Si jay >/dev/null 2>&1; then
+            sudo pacman -S --needed --noconfirm jay && jay version >/dev/null 2>&1 && return 0
+        fi
+        local helper
+        for helper in paru yay; do
+            command -v "$helper" >/dev/null 2>&1 || continue
+            "$helper" -S --needed --noconfirm jay && jay version >/dev/null 2>&1 && return 0
+            break
+        done
+    fi
+    echo "Install Jay from your distribution or https://github.com/mahkoh/jay, then run: inir compositor add jay" >&2
+    return 1
+}
+
+compositor_jay_config_path() {
+    if command -v jay >/dev/null 2>&1; then jay config path; else printf '%s/config.toml\n' "${JAY_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/jay}"; fi
+}
+
+compositor_install_jay_config() {
+    local src="$1" dest="${2:-$(compositor_jay_config_path)}" tmp
+    [[ -f "$src/config.toml" && "$dest" == /* ]] || return 1
+    COMPOSITOR_CONFIG_RESULT=""
+    if [[ -e "$dest" || -L "$dest" ]]; then
+        if cmp -s "$src/config.toml" "$dest"; then COMPOSITOR_CONFIG_RESULT=current
+        else COMPOSITOR_CONFIG_RESULT=foreign; fi
+        return 0
+    fi
+    mkdir -p "$(dirname "$dest")" || return 1
+    tmp=$(mktemp "$(dirname "$dest")/.inir-jay.XXXXXX") || return 1
+    if ! cat "$src/config.toml" > "$tmp" || ! chmod 644 "$tmp" || ! ln -T "$tmp" "$dest"; then
+        rm -f "$tmp"
+        return 1
+    fi
+    rm -f "$tmp"
+    COMPOSITOR_CONFIG_RESULT=installed
+}
 
 compositor_hyprland_off_file() { printf '%s/hyprland-off\n' "$(dirname "$(compositor_choice_file)")"; }
 compositor_hyprland_wanted() { [[ ! -f "$(compositor_hyprland_off_file)" && "$(compositor_hyprland_config_state)" != foreign ]]; }

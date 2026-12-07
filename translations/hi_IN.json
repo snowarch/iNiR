@@ -1,4 +1,7 @@
 {
+  "Jay uses native tiling and separators, not true window gaps or rounded corners. Compositor blur is unavailable; iNiR's own glass and solid materials still work.": "Jay मूल टाइलिंग और विभाजकों का उपयोग करता है, वास्तविक विंडो अंतराल या गोल कोनों का नहीं। कंपोजिटर ब्लर उपलब्ध नहीं है; iNiR की अपनी ग्लास और ठोस सामग्री काम करती रहती हैं।",
+  "Key repeat rate": "कुंजी दोहराव दर",
+  "Key repeat delay": "कुंजी दोहराव में देरी",
   "Search settings": "सेटिंग्स खोजें",
   "Disable grid snap": "ग्रिड स्नैप अक्षम करें",
   "Enable grid snap": "ग्रिड स्नैप सक्षम करें",
@@ -4195,5 +4198,9 @@
   "Information": "जानकारी",
   "Showcase": "प्रदर्शन",
   "Divider": "विभाजक",
-  "Deep": "Deep"
+  "Deep": "Deep",
+  "No media playing": "कोई मीडिया नहीं चल रहा",
+  "Media controls": "मीडिया नियंत्रण",
+  "Control Center": "कंट्रोल सेंटर",
+  "Switch": "बदलें"
 }

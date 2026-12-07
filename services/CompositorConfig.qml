@@ -27,6 +27,10 @@ Singleton {
     readonly property bool jayActive: CompositorService.isJay
     readonly property bool available: root.niri || root.umbriel || root.rin || root.hyprland || root.jayActive
     readonly property string compositorName: root.niri ? "Niri" : root.umbriel ? "Umbriel" : root.rin ? "Rin" : root.hyprland ? "Hyprland" : root.jayActive ? "Jay" : ""
+    readonly property string jayCompatibility: Translation.tr("Jay uses native tiling and separators, not true window gaps or rounded corners. Compositor blur is unavailable; iNiR's own glass and solid materials still work.")
+    function openJayControlCenter(): void {
+        if (root.jayActive) Quickshell.execDetached(["jay", "control-center"])
+    }
     // The arrangements the compositor in use offers, in the shell's words.
     readonly property var layoutModes: root.rin ? ["scrolling", "dwindle", "stacking"] : root.hyprland ? ["dwindle", "master", "scrolling", "monocle"] : ["scrolling", "dwindle", "master", "stacking"]
     // A fullscreen window stays above the Top layer at rest on both; in the overview both draw Top above it (Niri
@@ -597,7 +601,7 @@ Singleton {
     // Umbriel the files below Settings' own and Umbriel's defaults, under Niri iNiR's own files as shipped.
     function factory(spec: var): var {
         root.revision
-        if (spec.comp === "jay") return undefined
+        if (spec.comp === "jay") return root.jay.factory(spec)
         if (spec.comp === "display") return undefined
         if (root.hyprland) return root.hypr.factory(spec)
         if (root.rin) {
@@ -1346,7 +1350,7 @@ Singleton {
         root.revision
         const out = root.output
         if (!out) return false
-        if (root.jayActive) return key === "screen"
+        if (root.jayActive) return key === "screen" || (key === "brightness" && out.enabled !== false && root.brightnessOf(out)?.ready === true)
         // Two screens or more are drawn on their desk, the ones turned off waiting under it.
         if (key === "arrange") return root.outputs.length > 1
         // A screen turned off has only its switch.
@@ -1478,6 +1482,10 @@ Singleton {
     }
     function applyDisplay(key: string, next: var): void {
         if (key === "screen") { root.selectedOutput = String(next); root.revision++; return }
+        if (key === "brightness" && root.jayActive) {
+            if (root.displayHas(key, false)) root.brightnessOf(root.output)?.setBrightness(Number(next))
+            return
+        }
         if (root.jayActive) return
         if (key === "place") { root.place(String(next)); return }
         const out = root.output

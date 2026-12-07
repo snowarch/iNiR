@@ -1,6 +1,6 @@
 # Compositors
 
-iNiR supports **Niri** and **Umbriel**. Support for **Hyprland** 0.55 or newer with Lua configuration is experimental. iNiR detects the compositor when you log in, and you can have all three installed. Other compositors are not supported.
+iNiR supports **Niri** and **Umbriel**. Support for **Hyprland** 0.55 or newer with Lua configuration is experimental. iNiR detects the compositor when you log in, and you can have all three installed. Jay 1.15.1 support is experimental. Other compositors are not supported.
 
 Compositor blur needs Niri 26.04 or newer. On older versions the **Allow compositor blur** switch is hidden.
 
@@ -107,3 +107,9 @@ Install Hyprland 0.55 or newer from your distribution, log out and pick **Hyprla
 Settings shows Hyprland's own options: **Settings › Hyprland** in Material, the **Hyprland** group in iRiS, **Windows & layout** in Waffle. Screens (scale, resolution, refresh rate, rotation, variable refresh), the layout and its options, gaps, borders, corners, shadows, blur, opacity, keyboard, mouse, touchpad and pointer apply at once through `hyprctl reload`; a display change goes back by itself after 15 seconds unless you keep it. A `hyprland.lua` of your own loads Settings' file with `pcall(require, "./config.d/95-settings")` at its end; Settings says so when it is missing, and iRiS adds it for you.
 
 `inir update` and every Hyprland login refresh the files of iNiR's you never changed and keep the ones you did. Colours for borders follow your theme through `~/.local/state/quickshell/user/generated/hyprland-colors.lua`. Check a change with `hyprctl configerrors`.
+
+## Jay (experimental)
+
+On Arch, use `./setup install --compositor=jay` or `./setup install -y --compositor=jay`. With iNiR already installed, use `inir compositor add jay`. The stable distribution package is preferred; an existing AUR helper can install `jay` if necessary. On other distributions, install Jay following [upstream’s installation guide](https://github.com/mahkoh/jay/blob/v1.15.1/book/src/installation.md) first. Niri remains installed. Pick Jay at the login screen. Existing Jay configurations are preserved; `jay config path` reports the actual file. The supplied `defaults/jay/config.toml` starts iNiR through Jay’s privileged session, with tearing and VRR disabled by default, click focus and transparent separators.
+
+Every family exposes supported Jay settings through the shared backend. Monitor tearing and VRR are native; use Jay’s Control Center for output geometry and controls not yet integrated. Jay has separators, not native gaps, rounded corners or compositor blur. iNiR’s own materials remain available. Window/workspace integration is not yet at parity with Niri. Saving Jay settings requires an accelerator release containing `jay-config`; older releases cannot persist those changes.

@@ -1,4 +1,7 @@
 {
+  "Jay uses native tiling and separators, not true window gaps or rounded corners. Compositor blur is unavailable; iNiR's own glass and solid materials still work.": "Jay використовує вбудоване мозаїчне розташування й роздільники, а не справжні проміжки між вікнами чи заокруглені кути. Розмиття композитора недоступне; власні скляні та суцільні матеріали iNiR працюють.",
+  "Key repeat rate": "Частота повторення клавіш",
+  "Key repeat delay": "Затримка повторення клавіші",
   "Search settings": "Пошук у параметрах",
   "Disable grid snap": "Вимкнути прив'язку до сітки",
   "Enable grid snap": "Увімкнути прив'язку до сітки",
@@ -4195,5 +4198,9 @@
   "Information": "Інформація",
   "Showcase": "Вітрина",
   "Divider": "Роздільник",
-  "Deep": "Deep"
+  "Deep": "Deep",
+  "No media playing": "Медіа не відтворюється",
+  "Media controls": "Керування медіа",
+  "Control Center": "Центр керування",
+  "Switch": "Перемкнути"
 }

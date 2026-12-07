@@ -1,4 +1,5 @@
 {
+  "Jay uses native tiling and separators, not true window gaps or rounded corners. Compositor blur is unavailable; iNiR's own glass and solid materials still work.": "Jay utiliza mosaicos y separadores nativos, no espacios reales entre ventanas ni esquinas redondeadas. El desenfoque del compositor no está disponible; el cristal y los materiales sólidos de iNiR siguen funcionando.",
   "Jay configuration": "Configuración de Jay",
   "Jay configuration needs a newer iNiR accelerator. Monitor settings still work for this session.": "La configuración de Jay requiere una versión más reciente del acelerador de iNiR. Los ajustes del monitor siguen disponibles durante esta sesión.",
   "The iNiR accelerator did not return valid Jay configuration data.": "El acelerador de iNiR no devolvió datos válidos de configuración de Jay.",
@@ -4293,5 +4294,9 @@
   "Information": "Información",
   "Showcase": "Escaparate",
   "Divider": "Divisor",
-  "Deep": "Profunda"
+  "Deep": "Profunda",
+  "No media playing": "No hay reproducción multimedia",
+  "Media controls": "Controles multimedia",
+  "Control Center": "Centro de control",
+  "Switch": "Cambiar"
 }

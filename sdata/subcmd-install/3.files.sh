@@ -446,6 +446,22 @@ if compositor_umbriel_wanted && { [[ "${INSTALL_COMPOSITOR:-niri}" != niri || "$
   fi
 fi
 
+if [[ "${INSTALL_COMPOSITOR:-}" == jay || "$(compositor_choice)" == jay ]]; then
+  if ! command -v jay >/dev/null 2>&1; then
+    if is_packaged_setup || [[ "${SKIP_ALLDEPS:-false}" == true ]]; then
+      log_error "Jay must be installed first; run 'inir compositor add jay' after installing it."
+      return 1
+    fi
+    compositor_install_jay_package || return 1
+  fi
+  compositor_install_jay_config "defaults/jay" || return 1
+  case "$COMPOSITOR_CONFIG_RESULT" in
+    installed) log_success "Jay config installed (defaults)" ;;
+    current) log_success "Jay config current" ;;
+    foreign) log_warning "Your Jay configuration is kept; see defaults/jay/config.toml for iNiR's startup and shortcuts" ;;
+  esac
+fi
+
 # Render the startup supervisor and service after the Niri config has been installed.
 source "$REPO_ROOT/sdata/lib/functions.sh" 2>/dev/null || true
 local _selected_supervisor

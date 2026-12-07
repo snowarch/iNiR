@@ -1,4 +1,7 @@
 {
+  "Jay uses native tiling and separators, not true window gaps or rounded corners. Compositor blur is unavailable; iNiR's own glass and solid materials still work.": "Jay menggunakan tata letak ubin dan pemisah bawaan, bukan celah antarjendela atau sudut membulat. Efek buram kompositor tidak tersedia; material kaca dan solid milik iNiR tetap berfungsi.",
+  "Key repeat rate": "Laju pengulangan tombol",
+  "Key repeat delay": "Jeda pengulangan tombol",
   "Search settings": "Cari pengaturan",
   "Disable grid snap": "Nonaktifkan snap kisi",
   "Enable grid snap": "Aktifkan snap kisi",
@@ -4195,5 +4198,9 @@
   "Information": "Informasi",
   "Showcase": "Showcase",
   "Divider": "Pemisah",
-  "Deep": "Deep"
+  "Deep": "Deep",
+  "No media playing": "Tidak ada media yang diputar",
+  "Media controls": "Kontrol media",
+  "Control Center": "Pusat Kontrol",
+  "Switch": "Ganti"
 }

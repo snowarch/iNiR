@@ -1,4 +1,7 @@
 {
+  "Jay uses native tiling and separators, not true window gaps or rounded corners. Compositor blur is unavailable; iNiR's own glass and solid materials still work.": "Jay는 기본 타일링과 구분선을 사용하며 실제 창 간격이나 둥근 모서리는 지원하지 않습니다. 컴포지터 블러는 사용할 수 없지만 iNiR 자체의 유리 및 단색 소재는 계속 작동합니다.",
+  "Key repeat rate": "키 반복률",
+  "Key repeat delay": "키 반복 지연",
   "Search settings": "설정 검색",
   "Disable grid snap": "격자 맞춤 비활성화",
   "Enable grid snap": "격자 맞춤 활성화",
@@ -4195,5 +4198,9 @@
   "Information": "정보",
   "Showcase": "쇼케이스",
   "Divider": "구분선",
-  "Deep": "Deep"
+  "Deep": "Deep",
+  "No media playing": "재생 중인 미디어 없음",
+  "Media controls": "미디어 컨트롤",
+  "Control Center": "제어 센터",
+  "Switch": "전환"
 }

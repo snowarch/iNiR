@@ -1,4 +1,7 @@
 {
+  "Jay uses native tiling and separators, not true window gaps or rounded corners. Compositor blur is unavailable; iNiR's own glass and solid materials still work.": "Jay usa il tiling e i separatori nativi, non veri spazi tra finestre o angoli arrotondati. La sfocatura del compositore non è disponibile; i materiali in vetro e solidi di iNiR continuano a funzionare.",
+  "Key repeat rate": "Frequenza ripetizione tasto",
+  "Key repeat delay": "Ritardo ripetizione tasto",
   "Search settings": "Cerca nelle impostazioni",
   "Disable grid snap": "Disattiva aggancio alla griglia",
   "Enable grid snap": "Attiva aggancio alla griglia",
@@ -4195,5 +4198,9 @@
   "Information": "Informazioni",
   "Showcase": "Vetrina",
   "Divider": "Divisore",
-  "Deep": "Profondo"
+  "Deep": "Profondo",
+  "No media playing": "Nessun media in riproduzione",
+  "Media controls": "Controlli multimediali",
+  "Control Center": "Centro di controllo",
+  "Switch": "Cambia"
 }

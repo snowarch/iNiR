@@ -52,7 +52,7 @@ cd inir
 ./setup install
 ```
 
-Arch, Fedora, Debian, Ubuntu, Void, AerynOS and NixOS. The [install guide](https://inir.space/docs/install/) has what each one needs. It runs on Niri and Umbriel; Hyprland support is experimental. [Compositors](https://inir.space/docs/compositors/) shows how to add each.
+Arch, Fedora, Debian, Ubuntu, Void, AerynOS and NixOS. The [install guide](https://inir.space/docs/install/) has what each one needs. It runs on Niri and Umbriel; Hyprland and Jay support are experimental. [Compositors](https://inir.space/docs/compositors/) shows how to add each.
 
 ## Update
 
