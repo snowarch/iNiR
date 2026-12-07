@@ -161,6 +161,9 @@ Scope {
     function nativeTransform(value: string): string {
         return value === "normal" ? "none" : value === "flipped" ? "flip" : value.startsWith("flipped-") ? "flip-rotate-" + value.slice(8) : "rotate-" + value
     }
+    function randrFailed(code: int, stderr: string): bool {
+        return code !== 0 || /\bERROR jay::/.test(stderr)
+    }
     function geometry(out: var, key: string, wanted: string, previous: string): void {
         if (root.busy || !out?.enabled || root.config.pending || !["mode", "scale", "transform"].includes(key)) return
         if (key === "mode" && !out.resolutions.some(res => res.rates.some(rate => `${res.width}x${res.height}@${rate.rate_string}` === wanted))) return
@@ -287,13 +290,14 @@ Scope {
         stderr: StdioCollector { id: outputError }
         onExited: code => {
             const change = root.writing
-            if (code === 0 && root.ready) {
+            const failed = root.randrFailed(code, outputError.text)
+            if (!failed && root.ready) {
                 writer.command = [root.config.accelRun, "jay-config", "set-output", root.path, change.output, change.serial, change.policy, change.value]
                 writer.running = true
                 return
             }
             root.writing = null
-            if (code !== 0) root.fail(outputError.text.trim())
+            if (failed) root.fail(outputError.text.trim())
             else root.fail(Translation.tr("Applied for this session. Updating the iNiR accelerator is required to save monitor settings."))
             root.readOutputs()
             root.config.revision++
@@ -306,8 +310,9 @@ Scope {
         onExited: code => {
             const task = root.geometryChange
             root.geometryChange = null
-            if (code === 0 && !task.reverting) root.config.confirmJayDisplay(task.change)
-            else if (code !== 0) root.fail(geometryError.text.trim())
+            const failed = root.randrFailed(code, geometryError.text)
+            if (!failed && !task.reverting) root.config.confirmJayDisplay(task.change)
+            else if (failed) root.fail(geometryError.text.trim())
             root.readOutputs()
             root.next()
         }
