@@ -785,6 +785,19 @@ ShellRoot {
             GlobalStates.openSettingsAt(key, "")
             return key
         }
+        /// Open a Hub item in the active Settings host, including a separate Settings process.
+        function openHubItem(id: string): string {
+            if (!/^[a-z0-9][a-z0-9-]{0,46}[a-z0-9]$/.test(id))
+                return "invalid item id"
+            if (GlobalStates._settingsInShell()) {
+                Hub.requestedId = id
+                Hub.ensureLoaded()
+                GlobalStates.openSettingsAt("hub", "")
+            } else {
+                Quickshell.execDetached(["env", "QS_SETTINGS_PAGE=hub", `QS_SETTINGS_HUB_ITEM=${id}`, Directories.inir, "settings-window"])
+            }
+            return id
+        }
         /// Number of settings pages
         function count(): int { return GlobalStates.settingsPageKeys.length }
         /// Current page index, or `-1` when no page is open

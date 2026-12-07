@@ -2499,6 +2499,21 @@ open_detached_qml_window() {
 
     if has_qml_window_instance "$qml_path"; then
         if [[ "$mode" != "toggle" ]]; then
+            if [[ "$entry" == settings.qml && -n "${QS_SETTINGS_HUB_ITEM:-}" ]]; then
+                local -a matching=()
+                local pid
+                while IFS= read -r pid; do
+                    [[ "$pid" =~ ^[0-9]+$ && -n "${WAYLAND_DISPLAY:-}" ]] || continue
+                    if grep -qzFx "WAYLAND_DISPLAY=$WAYLAND_DISPLAY" "/proc/$pid/environ" 2>/dev/null; then
+                        matching+=("$pid")
+                    fi
+                done < <(qml_window_pids "$qml_path")
+                if (( ${#matching[@]} != 1 )); then
+                    echo "Cannot uniquely route Hub item to Settings on this display" >&2
+                    return 1
+                fi
+                "$qs_bin" ipc --pid "${matching[0]}" call settingsWindow openHubItem "$QS_SETTINGS_HUB_ITEM"
+            fi
             exec 9>&-
             return 0
         fi
@@ -4025,10 +4040,10 @@ run_hub_command() {
     case "$verb" in
         open)
             if [[ -n "${2:-}" ]]; then
-                require_qs
-                "$qs_bin" -p "$config_dir" ipc call hub openItem "$2" >/dev/null 2>&1 || true
+                run_ipc_target_command settingsNav openHubItem "$2"
+            else
+                run_ipc_target_command settingsNav open hub
             fi
-            run_ipc_target_command settingsNav open hub
             ;;
         ""|-h|--help|help|status|sources|sync|list|search|info|install|update|remove|fetch|link|rate|social|counts|check|validate|audit|bumps|new|build|preview|stats|submit|--json)
             local msg="inir hub needs the inir binary; inir update fetches it"

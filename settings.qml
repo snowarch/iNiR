@@ -8,6 +8,7 @@
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.modules.common
 import qs.services
 
@@ -31,7 +32,21 @@ ShellRoot {
     onSettledChanged: root._quitIfNone()
     Component.onCompleted: {
         if (root.configReady) ThemeService.applyCurrentTheme()
+        const item = Quickshell.env("QS_SETTINGS_HUB_ITEM") ?? ""
+        if (item.length > 0) Hub.navigateToItem(item)
         root._quitIfNone()
+    }
+
+    // Private, process-scoped IPC: the window launcher addresses this instance by PID, not the shell registry.
+    /// Navigate an already-running Settings window to an extension.
+    IpcHandler {
+        target: "settingsWindow"
+        /// Open the requested Hub item.
+        function openHubItem(id: string): string {
+            if (!/^[a-z0-9][a-z0-9-]{0,46}[a-z0-9]$/.test(id)) return "invalid item id"
+            Hub.navigateToItem(id)
+            return id
+        }
     }
 
     FamilyPartLoader { id: app; family: Plugins.settingsFamily; part: "settingsApp"; when: Config.ready }

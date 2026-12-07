@@ -40,6 +40,14 @@ Singleton {
     signal changed(string kind, string id)
     // An item someone asked to see (`inir hub open <id>`); the Hub page that is showing takes it and clears it.
     property string requestedId: ""
+    // A separate Settings window must navigate before its Hub page takes the item.
+    signal navigationRequested()
+    function navigateToItem(id: string): void {
+        root.requestedId = ""
+        root.navigationRequested()
+        root.requestedId = id
+        root.ensureLoaded()
+    }
     // A shelf someone asked to open on (a family's "More in the Hub" for its Designs), taken the same way.
     property string requestedKind: ""
     function takeKind(): string {

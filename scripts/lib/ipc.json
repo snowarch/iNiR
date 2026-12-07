@@ -3655,6 +3655,14 @@
      "values": []
     },
     {
+     "name": "openHubItem",
+     "args": [
+      "id"
+     ],
+     "description": "Open a Hub item in the active Settings host, including a separate Settings process.",
+     "values": []
+    },
+    {
      "name": "count",
      "args": [],
      "description": "Number of settings pages",
