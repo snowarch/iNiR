@@ -2,6 +2,7 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.modules.common
 import "root:"
 import qs.services
@@ -79,6 +80,49 @@ Singleton {
     property bool loadingTop: false
     property bool loading: loadingSchedule || loadingSeasonal || loadingTop
     property string lastError: ""
+
+    // Never hand an unbounded remote cover to Qt's shared pixmap decoder.
+    // One worker serves all cards/bubbles; pending and failed covers use a
+    // placeholder, and successful ones are small, locally decoded PNGs.
+    property var _coverSources: ({})
+    property var _coverQueue: []
+    property string _coverActive: ""
+    function coverSource(url: string): string {
+        if (!url || !url.startsWith("https://")) return ""
+        if (Object.prototype.hasOwnProperty.call(root._coverSources, url))
+            return root._coverSources[url]
+        Qt.callLater(() => root._requestCover(url))
+        return ""
+    }
+    function _requestCover(url: string): void {
+        if (Object.prototype.hasOwnProperty.call(root._coverSources, url)
+            || root._coverActive === url || root._coverQueue.includes(url)
+            || root._coverQueue.length >= 64) return
+        root._coverQueue.push(url)
+        root._nextCover()
+    }
+    function _nextCover(): void {
+        if (coverWorker.running || root._coverActive || !root._coverQueue.length) return
+        root._coverActive = root._coverQueue.shift()
+        coverWorker.command = ["bash", Directories.scriptPath + "/thumbnails/anime-cover.sh",
+            root._coverActive, Directories.cachePath + "/anime-covers-v1"]
+        coverWorker.running = true
+    }
+    Process {
+        id: coverWorker
+        stdout: StdioCollector { id: coverOutput }
+        onExited: code => {
+            const url = root._coverActive
+            const path = coverOutput.text.trim()
+            const sources = Object.assign({}, root._coverSources)
+            sources[url] = code === 0 && path.startsWith(Directories.cachePath + "/anime-covers-v1/") && path.endsWith(".png")
+                ? Qt.resolvedUrl("file://" + path).toString() : ""
+            root._coverSources = sources
+            root._coverActive = ""
+            Qt.callLater(root._nextCover)
+        }
+    }
+
     
     property var _cacheTimestamps: ({})
     property var _scheduleCache: ({})
