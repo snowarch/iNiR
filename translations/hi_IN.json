@@ -3412,7 +3412,6 @@
   "Every screen": "हर स्क्रीन",
   "Wait for the graphics card": "ग्राफ़िक्स कार्ड की प्रतीक्षा करें",
   "Turn the tablet around": "टैबलेट को घुमाएँ",
-  "Works in Material, iRiS and Waffle": "Material, iRiS और Waffle में चलता है",
   "Draw the wallpaper as glyphs": "वॉलपेपर को ग्लिफ़ से बनाएँ",
   "Pictures, GIFs and videos are redrawn as glowing characters.": "चित्र, GIF और वीडियो चमकते अक्षरों से दोबारा बनाए जाते हैं।",
   "Phosphor": "फ़ॉस्फ़र",
@@ -4206,5 +4205,14 @@
   "No media playing": "कोई मीडिया नहीं चल रहा",
   "Media controls": "मीडिया नियंत्रण",
   "Control Center": "कंट्रोल सेंटर",
-  "Switch": "बदलें"
+  "Switch": "बदलें",
+  "Color": "रंग",
+  "Queue": "कतार",
+  "Add to desktop": "डेस्कटॉप में जोड़ें",
+  "On your desktop": "आपके डेस्कटॉप पर",
+  "Paper": "कागज़",
+  "Gray": "धूसर",
+  "Portrait": "पोर्ट्रेट",
+  "NiHiL": "NiHiL",
+  "Widgets, themes and web apps made by people who use iNiR": "iNiR इस्तेमाल करने वालों के बनाए विजेट, थीम और वेब ऐप"
 }

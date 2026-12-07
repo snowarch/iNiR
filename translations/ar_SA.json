@@ -3412,7 +3412,6 @@
   "Every screen": "كل الشاشات",
   "Wait for the graphics card": "انتظار بطاقة الرسوميات",
   "Turn the tablet around": "اقلب اللوحة الرسومية",
-  "Works in Material, iRiS and Waffle": "يعمل في Material و iRiS و Waffle",
   "Draw the wallpaper as glyphs": "رسم الخلفية بالرموز",
   "Pictures, GIFs and videos are redrawn as glowing characters.": "يُعاد رسم الصور وملفات GIF والفيديو بأحرف متوهجة.",
   "Phosphor": "فوسفور",
@@ -4206,5 +4205,14 @@
   "No media playing": "لا يوجد تشغيل للوسائط",
   "Media controls": "عناصر تحكم الوسائط",
   "Control Center": "مركز التحكم",
-  "Switch": "تبديل"
+  "Switch": "تبديل",
+  "Color": "اللون",
+  "Queue": "قائمة الانتظار",
+  "Add to desktop": "إضافة إلى سطح المكتب",
+  "On your desktop": "على سطح مكتبك",
+  "Paper": "الورق",
+  "Gray": "رمادي",
+  "Portrait": "طولي",
+  "NiHiL": "NiHiL",
+  "Widgets, themes and web apps made by people who use iNiR": "أدوات وسمات وتطبيقات ويب من صنع مستخدمي iNiR"
 }

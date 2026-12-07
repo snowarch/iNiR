@@ -122,9 +122,15 @@ Singleton {
     }
     // Whether an item does something in the family that is showing it.
     function fits(item: var, family: string): bool {
-        // None listed is every family (a component: the hub's check asks to leave it out).
-        const families = Array.from(item?.families ?? [])
+        const families = root.familiesOf(item)
         return families.length === 0 || families.includes(family)
+    }
+    function familiesOf(item: var): var {
+        const families = Array.from(item?.families ?? [])
+        // Older catalogues omitted NiHiL even though its desktop loads the shared widget entry point.
+        if (families.length > 0 && item?.kind === "widget" && Array.from(item.surfaces ?? []).includes("desktop") && !families.includes("nihil"))
+            families.push("nihil")
+        return families
     }
 
     // What a page lists: one kind or all ("" ), a search over name, summary, tags and authors,
@@ -189,8 +195,8 @@ Singleton {
         return root.fits(item, family) ? root.whereText(item, family) : Translation.tr("For %1").arg(root.familyNames(item))
     }
     function familyNames(item: var): string {
-        const names = { material: "Material", iris: "iRiS", waffle: "Waffle" }
-        const families = Array.from(item?.families ?? [])
+        const names = { material: "Material", iris: "iRiS", waffle: "Waffle", nihil: "NiHiL" }
+        const families = root.familiesOf(item)
         return (families.length > 0 ? families : Object.keys(names)).map(family => names[family] ?? family).join(" · ")
     }
     // Where it shows once installed, in the family that is looking.
@@ -203,10 +209,9 @@ Singleton {
         if (item.kind === "iris-theme" || item.kind === "design")
             return family === "iris" ? Translation.tr("Redesigns iRiS") : Translation.tr("Works in iRiS")
         if (item.kind === "component") {
-            // A component says the families it declares; none declared is all three.
+            // A component says the families it declares; none declared means every family.
             const families = Array.from(item.families ?? [])
-            return families.length === 0 || families.length >= 3 ? Translation.tr("Works in Material, iRiS and Waffle")
-                : families.length === 1 && families[0] === "iris" ? Translation.tr("Works in iRiS")
+            return families.length === 1 && families[0] === "iris" ? Translation.tr("Works in iRiS")
                 : Translation.tr("For %1").arg(root.familyNames(item))
         }
         if (item.kind === "webapp")

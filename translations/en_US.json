@@ -3508,7 +3508,6 @@
   "Every screen": "Every screen",
   "Wait for the graphics card": "Wait for the graphics card",
   "Turn the tablet around": "Turn the tablet around",
-  "Works in Material, iRiS and Waffle": "Works in Material, iRiS and Waffle",
   "Draw the wallpaper as glyphs": "Draw the wallpaper as glyphs",
   "Pictures, GIFs and videos are redrawn as glowing characters.": "Pictures, GIFs and videos are redrawn as glowing characters.",
   "Phosphor": "Phosphor",
@@ -4302,5 +4301,14 @@
   "No media playing": "No media playing",
   "Media controls": "Media controls",
   "Control Center": "Control Center",
-  "Switch": "Switch"
+  "Switch": "Switch",
+  "Color": "Color",
+  "Queue": "Queue",
+  "Add to desktop": "Add to desktop",
+  "On your desktop": "On your desktop",
+  "Paper": "Paper",
+  "Gray": "Gray",
+  "Portrait": "Portrait",
+  "NiHiL": "NiHiL",
+  "Widgets, themes and web apps made by people who use iNiR": "Widgets, themes and web apps made by people who use iNiR"
 }

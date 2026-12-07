@@ -3412,7 +3412,6 @@
   "Every screen": "모든 화면",
   "Wait for the graphics card": "그래픽 카드 대기",
   "Turn the tablet around": "태블릿 뒤집기",
-  "Works in Material, iRiS and Waffle": "Material, iRiS, Waffle에서 작동",
   "Draw the wallpaper as glyphs": "배경화면을 글리프로 그리기",
   "Pictures, GIFs and videos are redrawn as glowing characters.": "이미지, GIF, 동영상을 빛나는 문자로 다시 그립니다.",
   "Phosphor": "형광 녹색",
@@ -4206,5 +4205,14 @@
   "No media playing": "재생 중인 미디어 없음",
   "Media controls": "미디어 컨트롤",
   "Control Center": "제어 센터",
-  "Switch": "전환"
+  "Switch": "전환",
+  "Color": "색상",
+  "Queue": "대기열",
+  "Add to desktop": "데스크톱에 추가",
+  "On your desktop": "데스크톱에 있음",
+  "Paper": "종이",
+  "Gray": "회색",
+  "Portrait": "세로",
+  "NiHiL": "NiHiL",
+  "Widgets, themes and web apps made by people who use iNiR": "iNiR 사용자들이 만든 위젯, 테마, 웹 앱"
 }

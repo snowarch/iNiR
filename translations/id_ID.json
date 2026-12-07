@@ -3412,7 +3412,6 @@
   "Every screen": "Semua layar",
   "Wait for the graphics card": "Tunggu kartu grafis",
   "Turn the tablet around": "Putar tablet",
-  "Works in Material, iRiS and Waffle": "Berjalan di Material, iRiS, dan Waffle",
   "Draw the wallpaper as glyphs": "Gambar wallpaper sebagai glif",
   "Pictures, GIFs and videos are redrawn as glowing characters.": "Gambar, GIF, dan video digambar ulang dengan karakter berpendar.",
   "Phosphor": "Fosfor",
@@ -4206,5 +4205,14 @@
   "No media playing": "Tidak ada media yang diputar",
   "Media controls": "Kontrol media",
   "Control Center": "Pusat Kontrol",
-  "Switch": "Ganti"
+  "Switch": "Ganti",
+  "Color": "Warna",
+  "Queue": "Antrean",
+  "Add to desktop": "Tambahkan ke desktop",
+  "On your desktop": "Di desktop kamu",
+  "Paper": "Kertas",
+  "Gray": "Abu-abu",
+  "Portrait": "Potret",
+  "NiHiL": "NiHiL",
+  "Widgets, themes and web apps made by people who use iNiR": "Widget, tema, dan aplikasi web buatan pengguna iNiR"
 }

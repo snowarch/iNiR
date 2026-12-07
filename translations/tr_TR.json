@@ -3412,7 +3412,6 @@
   "Every screen": "Tüm ekranlar",
   "Wait for the graphics card": "Ekran kartını bekle",
   "Turn the tablet around": "Tableti çevir",
-  "Works in Material, iRiS and Waffle": "Material, iRiS ve Waffle'da çalışır",
   "Draw the wallpaper as glyphs": "Duvar kâğıdını gliflerle çiz",
   "Pictures, GIFs and videos are redrawn as glowing characters.": "Resimler, GIF’ler ve videolar parlayan karakterlerle yeniden çizilir.",
   "Phosphor": "Fosfor",
@@ -4206,5 +4205,14 @@
   "No media playing": "Medya oynatılmıyor",
   "Media controls": "Medya denetimleri",
   "Control Center": "Denetim Merkezi",
-  "Switch": "Değiştir"
+  "Switch": "Değiştir",
+  "Color": "Renk",
+  "Queue": "Sıra",
+  "Add to desktop": "Masaüstüne ekle",
+  "On your desktop": "Masaüstünde",
+  "Paper": "Kâğıt",
+  "Gray": "Gri",
+  "Portrait": "Dikey",
+  "NiHiL": "NiHiL",
+  "Widgets, themes and web apps made by people who use iNiR": "iNiR kullananların yaptığı widget'lar, temalar ve web uygulamaları"
 }

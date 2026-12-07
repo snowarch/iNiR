@@ -3412,7 +3412,6 @@
   "Every screen": "Alle Bildschirme",
   "Wait for the graphics card": "Auf die Grafikkarte warten",
   "Turn the tablet around": "Grafiktablett drehen",
-  "Works in Material, iRiS and Waffle": "Läuft in Material, iRiS und Waffle",
   "Draw the wallpaper as glyphs": "Hintergrund als Glyphen zeichnen",
   "Pictures, GIFs and videos are redrawn as glowing characters.": "Bilder, GIFs und Videos werden als leuchtende Zeichen neu gezeichnet.",
   "Phosphor": "Phosphor",
@@ -4206,5 +4205,14 @@
   "No media playing": "Es werden keine Medien abgespielt",
   "Media controls": "Mediensteuerung",
   "Control Center": "Kontrollzentrum",
-  "Switch": "Umschalten"
+  "Switch": "Umschalten",
+  "Color": "Farbe",
+  "Queue": "Warteschlange",
+  "Add to desktop": "Zum Desktop hinzufügen",
+  "On your desktop": "Auf deinem Desktop",
+  "Paper": "Papier",
+  "Gray": "Grau",
+  "Portrait": "Hochformat",
+  "NiHiL": "NiHiL",
+  "Widgets, themes and web apps made by people who use iNiR": "Widgets, Themes und Web-Apps von Leuten, die iNiR nutzen"
 }

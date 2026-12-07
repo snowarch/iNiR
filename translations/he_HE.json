@@ -3412,7 +3412,6 @@
   "Every screen": "כל המסכים",
   "Wait for the graphics card": "המתנה לכרטיס המסך",
   "Turn the tablet around": "הפיכת לוח הציור",
-  "Works in Material, iRiS and Waffle": "עובד ב־Material, ב־iRiS וב־Waffle",
   "Draw the wallpaper as glyphs": "ציור הרקע בגליפים",
   "Pictures, GIFs and videos are redrawn as glowing characters.": "תמונות, קובצי GIF וסרטונים מצוירים מחדש בתווים זוהרים.",
   "Phosphor": "זרחן",
@@ -4206,5 +4205,14 @@
   "No media playing": "לא מתנגנת מדיה",
   "Media controls": "פקדי מדיה",
   "Control Center": "מרכז הבקרה",
-  "Switch": "החלפה"
+  "Switch": "החלפה",
+  "Color": "צבע",
+  "Queue": "תור",
+  "Add to desktop": "הוספה לשולחן העבודה",
+  "On your desktop": "בשולחן העבודה שלך",
+  "Paper": "נייר",
+  "Gray": "אפור",
+  "Portrait": "לאורך",
+  "NiHiL": "NiHiL",
+  "Widgets, themes and web apps made by people who use iNiR": "ווידג'טים, ערכות נושא ואפליקציות רשת ממשתמשי iNiR"
 }

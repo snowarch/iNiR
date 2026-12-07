@@ -3412,7 +3412,6 @@
   "Every screen": "すべての画面",
   "Wait for the graphics card": "グラフィックカードを待つ",
   "Turn the tablet around": "タブレットを回転",
-  "Works in Material, iRiS and Waffle": "Material、iRiS、Waffle に対応",
   "Draw the wallpaper as glyphs": "壁紙をグリフで描画",
   "Pictures, GIFs and videos are redrawn as glowing characters.": "画像、GIF、動画を光る文字で描き直します。",
   "Phosphor": "蛍光グリーン",
@@ -4206,5 +4205,14 @@
   "No media playing": "メディアが再生されていません",
   "Media controls": "メディア操作",
   "Control Center": "コントロールセンター",
-  "Switch": "切り替え"
+  "Switch": "切り替え",
+  "Color": "色",
+  "Queue": "キュー",
+  "Add to desktop": "デスクトップに追加",
+  "On your desktop": "デスクトップに表示中",
+  "Paper": "紙",
+  "Gray": "グレー",
+  "Portrait": "縦長",
+  "NiHiL": "NiHiL",
+  "Widgets, themes and web apps made by people who use iNiR": "iNiR ユーザーが作ったウィジェット、テーマ、Web アプリ"
 }

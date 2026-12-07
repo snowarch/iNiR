@@ -3412,7 +3412,6 @@
   "Every screen": "Mọi màn hình",
   "Wait for the graphics card": "Chờ card đồ họa",
   "Turn the tablet around": "Xoay ngược bảng vẽ",
-  "Works in Material, iRiS and Waffle": "Chạy trên Material, iRiS và Waffle",
   "Draw the wallpaper as glyphs": "Vẽ hình nền bằng ký tự",
   "Pictures, GIFs and videos are redrawn as glowing characters.": "Ảnh, GIF và video được vẽ lại bằng các ký tự phát sáng.",
   "Phosphor": "Lân quang",
@@ -4206,5 +4205,14 @@
   "No media playing": "Không phát phương tiện",
   "Media controls": "Điều khiển phương tiện",
   "Control Center": "Trung tâm điều khiển",
-  "Switch": "Chuyển"
+  "Switch": "Chuyển",
+  "Color": "Màu sắc",
+  "Queue": "Hàng đợi",
+  "Add to desktop": "Thêm vào màn hình nền",
+  "On your desktop": "Trên màn hình nền của bạn",
+  "Paper": "Giấy",
+  "Gray": "Xám",
+  "Portrait": "Dọc",
+  "NiHiL": "NiHiL",
+  "Widgets, themes and web apps made by people who use iNiR": "Widget, giao diện và ứng dụng web do người dùng iNiR làm ra"
 }

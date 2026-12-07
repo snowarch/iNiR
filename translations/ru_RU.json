@@ -3412,7 +3412,6 @@
   "Every screen": "Все экраны",
   "Wait for the graphics card": "Ждать видеокарту",
   "Turn the tablet around": "Перевернуть планшет",
-  "Works in Material, iRiS and Waffle": "Работает в Material, iRiS и Waffle",
   "Draw the wallpaper as glyphs": "Рисовать обои символами",
   "Pictures, GIFs and videos are redrawn as glowing characters.": "Изображения, GIF и видео перерисовываются светящимися символами.",
   "Phosphor": "Фосфор",
@@ -4206,5 +4205,14 @@
   "No media playing": "Нет воспроизведения мультимедиа",
   "Media controls": "Управление медиа",
   "Control Center": "Пункт управления",
-  "Switch": "Переключить"
+  "Switch": "Переключить",
+  "Color": "Цвет",
+  "Queue": "Очередь",
+  "Add to desktop": "Добавить на рабочий стол",
+  "On your desktop": "На вашем рабочем столе",
+  "Paper": "Бумага",
+  "Gray": "Серый",
+  "Portrait": "Портретные",
+  "NiHiL": "NiHiL",
+  "Widgets, themes and web apps made by people who use iNiR": "Виджеты, темы и веб-приложения от тех, кто пользуется iNiR"
 }

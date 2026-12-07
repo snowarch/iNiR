@@ -3411,7 +3411,6 @@
   "Every screen": "Sinaakkusiffiit tamarmik",
   "Wait for the graphics card": "Qalipaatip ingerlanneqarnissaa tikillugu",
   "Turn the tablet around": "Tablet ujaqqamik nuunneqarpoq",
-  "Works in Material, iRiS and Waffle": "Material-imi, iRiS-imi Waffle-milu sulisarpoq",
   "Draw the wallpaper as glyphs": "Tunuliaqut naqinnernik titartaruk",
   "Pictures, GIFs and videos are redrawn as glowing characters.": "Assit, GIF-it videollu naqinnernik qaamasunik titartaqqinneqartarput.",
   "Phosphor": "Fosfor",
@@ -4205,5 +4204,14 @@
   "No media playing": "Media playing-eqanngilaq",
   "Media controls": "Media control-it",
   "Control Center": "Control Center",
-  "Switch": "Taarsiguk"
+  "Switch": "Taarsiguk",
+  "Color": "Qalipaat",
+  "Queue": "Tulleriiaarneq",
+  "Add to desktop": "Desktop-imut ilanngutiguk",
+  "On your desktop": "Desktop-inni",
+  "Paper": "Pappia",
+  "Gray": "Qasertoq",
+  "Portrait": "Portusoq",
+  "NiHiL": "NiHiL",
+  "Widgets, themes and web apps made by people who use iNiR": "Widget-it, tema-t web apps-illu inunnit iNiR atortunit sanaat"
 }
