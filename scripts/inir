@@ -2533,6 +2533,24 @@ show_logs() {
         exec sv status "${XDG_CONFIG_HOME:-$HOME/.config}/service/inir"
     fi
 
+    local log_desktop="${XDG_CURRENT_DESKTOP:-}"
+    if [[ ":${log_desktop,,}:" == *:jay:* && -n "${WAYLAND_DISPLAY:-}" && "$WAYLAND_DISPLAY" != *.jay ]]; then
+        local jay_display="${WAYLAND_DISPLAY}.jay"
+        local jay_socket="$jay_display"
+        [[ "$jay_socket" == /* ]] || jay_socket="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/$jay_socket"
+        if [[ -S "$jay_socket" ]]; then
+            local instances
+            instances=$("$qs_bin" -p "$config_dir" list --json 2>/dev/null) || instances=""
+            if [[ "$instances" == "No running instances"* || "$instances" == '[]' ]]; then
+                local privileged_instances
+                privileged_instances=$(WAYLAND_DISPLAY="$jay_display" "$qs_bin" -p "$config_dir" list --json 2>/dev/null) || privileged_instances=""
+                if [[ "$privileged_instances" == *'"id"'* ]]; then
+                    export WAYLAND_DISPLAY="$jay_display"
+                fi
+            fi
+        fi
+    fi
+
     # --full decodes the ENTIRE qslog with no category filtering. Quickshell records
     # every message regardless of the process QT_LOGGING_RULES; the filter only hides
     # categories at decode time. Passing *=true surfaces everything that was logged,
