@@ -19,7 +19,7 @@ Item {
     readonly property rect shownRect: capture.item?.shownRect ?? Qt.rect(0, 0, 0, 0)
 
     readonly property bool supported: LivePins.supported
-    readonly property bool wanted: root.supported && root.active && root.windowId >= 0 && !GameMode.active
+    readonly property bool wanted: root.supported && NiriService.modelReady && root.active && root.windowId >= 0 && !GameMode.active
 
     Loader {
         id: capture

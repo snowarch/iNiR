@@ -30,7 +30,7 @@ Item {
     readonly property bool viewed: CompositorService.windowViews && !root.masked
     readonly property bool supported: CompositorService.windowCapture || root.viewed
     // A game gets the GPU to itself: the still stays.
-    readonly property bool wanted: root.supported && root.active && root.windowId >= 0 && !GameMode.active
+    readonly property bool wanted: root.supported && NiriService.modelReady && root.active && root.windowId >= 0 && !GameMode.active
     property bool settled: false
 
     onWantedChanged: {
