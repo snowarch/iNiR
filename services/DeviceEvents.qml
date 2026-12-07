@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Bluetooth
 import qs.modules.common
+import qs.modules.common.functions
 import qs.services
 
 /**
@@ -216,28 +217,48 @@ Singleton {
     property bool udevAvailable: false
     property var _shownUsb: null
     property var _shownDrives: null
-    // A monitor left by a previous shell instance or a reload keeps running on its own.
-    Process {
-        id: udevCleanup
-        running: root.allows("usb") || root.allows("drives")
-        command: ["pkill", "-f", "^(/usr/bin/)?udevadm monitor --udev --subsystem-match=usb/usb_device --subsystem-match=block$"]
-        onExited: udevProbe.running = true
+    readonly property bool udevWanted: root.allows("usb") || root.allows("drives")
+    property bool _udevDestroying: false
+    onUdevWantedChanged: {
+        if (!root.udevWanted) {
+            root.udevAvailable = false
+            udevRetry.stop()
+            udevMonitor.running = false
+            root._shownUsb = null
+            root._shownDrives = null
+        }
     }
-    Component.onDestruction: udevMonitor.running = false
+    Component.onDestruction: {
+        root._udevDestroying = true
+        udevRetry.stop()
+        udevMonitor.running = false
+    }
     Process {
         id: udevProbe
+        running: root.udevWanted
         command: ["sh", "-c", "command -v udevadm >/dev/null && command -v lsblk >/dev/null"]
         onExited: code => {
+            if (!root.udevWanted || root._udevDestroying) return
             root.udevAvailable = code === 0
             if (!root.udevAvailable) return
-            usbRead.running = true
-            drivesRead.running = true
+            udevMonitor.running = true
         }
+    }
+    Timer {
+        id: udevRetry
+        interval: 1500
+        onTriggered: if (root.udevWanted && root.udevAvailable && !root._udevDestroying) udevMonitor.running = true
     }
     Process {
         id: udevMonitor
-        running: root.udevAvailable && (root.allows("usb") || root.allows("drives"))
-        command: ["udevadm", "monitor", "--udev", "--subsystem-match=usb/usb_device", "--subsystem-match=block"]
+        running: false
+        command: ShellExec.parentBoundArgs(["udevadm", "monitor", "--udev", "--subsystem-match=usb/usb_device", "--subsystem-match=block"])
+        onStarted: {
+            // Rebuild snapshots after an outage, not only after the first probe.
+            usbRead.running = true
+            drivesRead.running = true
+        }
+        onRunningChanged: if (!running && root.udevWanted && root.udevAvailable && !root._udevDestroying) udevRetry.restart()
         stdout: SplitParser {
             onRead: line => {
                 if (!/\s(add|remove)\s/.test(line)) return

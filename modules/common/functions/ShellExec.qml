@@ -59,6 +59,18 @@ Singleton {
         Quickshell.execDetached([Directories.inir, ...Array.from(args ?? []).map(String)])
     }
 
+    // Long-lived Process children belong to this shell, not to every process
+    // with the same command line. setpriv is in util-linux; retain direct
+    // execution on systems without it. The parent check closes the setup race.
+    function parentBoundArgs(args): var {
+        return ["sh", "-c",
+            `if command -v setpriv >/dev/null 2>&1; then
+                exec setpriv --pdeathsig TERM -- sh -c '[ "$PPID" = "$1" ] || exit 1; shift; exec "$@"' inir-monitor "$@"
+            fi
+            [ "$PPID" = "$1" ] || exit 1
+            shift; exec "$@"`, "inir-monitor", String(Quickshell.processId), ...args]
+    }
+
     function execDetachedArgs(args, description = "", workingDirectory = ""): void {
         const argv = Array.from(args ?? []).map(arg => String(arg ?? "")).filter(arg => arg.length > 0)
         if (argv.length === 0) return

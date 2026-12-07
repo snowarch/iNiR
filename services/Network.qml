@@ -233,31 +233,30 @@ Singleton {
     property bool _destroying: false
 
     Component.onCompleted: {
-        // Kill any orphaned nmcli monitor processes from previous shell instances,
-        // then start the fresh subscriber once cleanup finishes.
-        _cleanupStale.running = true;
-        // Prime initial state once; subsequent updates come from nmcli monitor.
+        subscriber.running = true
+        // Prime initial state even when NetworkManager is unavailable.
         Qt.callLater(() => root.update())
     }
 
     Component.onDestruction: {
-        root._destroying = true;
-        subscriber.running = false;
+        root._destroying = true
+        monitorRetry.stop()
+        subscriber.running = false
     }
 
-    Process {
-        id: _cleanupStale
-        command: ["pkill", "-f", "nmcli monitor"]
-        running: false
-        onExited: subscriber.running = true
+    // A missing or restarting NetworkManager must not cause a tight spawn loop.
+    Timer {
+        id: monitorRetry
+        interval: 1500
+        onTriggered: if (!root._destroying) subscriber.running = true
     }
 
     Process {
         id: subscriber
         running: false
-        command: ["nmcli", "monitor"]
-        // Auto-restart if the monitor process dies (can happen after lockscreen/suspend)
-        onRunningChanged: if (!running && !root._destroying) running = true
+        command: ShellExec.parentBoundArgs(["nmcli", "monitor"])
+        onStarted: root.update()
+        onRunningChanged: if (!running && !root._destroying) monitorRetry.restart()
         stdout: SplitParser {
             onRead: root.update()
         }
