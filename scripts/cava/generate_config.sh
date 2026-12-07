@@ -19,10 +19,13 @@ BARS="${4:-50}"
 STEREO="${5:-false}"
 DESKTOP_ENTRY="${6:-}"
 BLOCKED_APPS_JSON="${7:-[]}"
+export LC_ALL=C
 
 # Detect audio backend (pipewire or pulseaudio)
 get_audio_method() {
-    if pactl info 2>/dev/null | grep -qi "PipeWire"; then
+    local info
+    info=$(pactl info 2>/dev/null) || return 3
+    if grep -qi "PipeWire" <<< "$info"; then
         echo "pipewire"
     else
         echo "pulse"
@@ -37,20 +40,26 @@ get_default_monitor() {
         echo "${default_sink}.monitor"
         return
     fi
-    echo "auto"
+    return 3
 }
 
-METHOD=$(get_audio_method)
+METHOD=$(get_audio_method) || exit 3
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/../lib/accel.sh"
 RESOLVED=""
 if [[ -x "$INIR_ACCEL" ]]; then
-  RESOLVED=$("$INIR_ACCEL" resolve-audio-source --desktop-entry "$DESKTOP_ENTRY" --blocked-apps-json "$BLOCKED_APPS_JSON" 2>/dev/null)
+  RESOLVED=$("$INIR_ACCEL" resolve-audio-source --desktop-entry "$DESKTOP_ENTRY" --blocked-apps-json "$BLOCKED_APPS_JSON" --verified-source 2>/dev/null)
   RESOLVE_STATUS=$?
   # Exit 3 means every live playback stream is excluded by the user's filter.
   # Propagate that state to CavaService instead of silently capturing the full
   # default sink, which would defeat the filter.
-  if [[ $RESOLVE_STATUS -eq 3 ]]; then
+  if [[ $RESOLVE_STATUS -ne 0 ]]; then
+    exit 3
+  fi
+  if [[ "$RESOLVED" == verified:* ]]; then
+    RESOLVED=${RESOLVED#verified:}
+  elif [[ "$BLOCKED_APPS_JSON" != "[]" ]]; then
+    # Older resolvers cannot guarantee filter isolation on every backend.
     exit 3
   fi
 elif [[ "$BLOCKED_APPS_JSON" != "[]" ]]; then
@@ -60,12 +69,16 @@ fi
 if [[ -n "$RESOLVED" ]]; then
   MONITOR="$RESOLVED"
 else
-  MONITOR=$(get_default_monitor)
+  [[ "$BLOCKED_APPS_JSON" == "[]" ]] || exit 3
+  MONITOR=$(get_default_monitor) || exit 3
 fi
+[[ -n "$MONITOR" && "$MONITOR" != auto ]] || exit 3
 CHANNELS="mono"
 [[ "$STEREO" == "true" ]] && CHANNELS="stereo"
 
-cat > "$OUTPUT_FILE" << EOF
+TEMP_CONFIG=$(mktemp "${OUTPUT_FILE}.XXXXXX") || exit 1
+trap 'rm -f -- "$TEMP_CONFIG"' EXIT
+cat > "$TEMP_CONFIG" << EOF
 [general]
 framerate = ${FRAMERATE}
 sensitivity = ${SENSITIVITY}
@@ -87,4 +100,5 @@ mono_option = average
 noise_reduction = 20
 EOF
 
-echo "$OUTPUT_FILE"
+mv -f -- "$TEMP_CONFIG" "$OUTPUT_FILE" || exit 1
+cat -- "$OUTPUT_FILE"

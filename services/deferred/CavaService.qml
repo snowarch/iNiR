@@ -2,8 +2,10 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtCore
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.Pipewire
 import qs.modules.common
 import qs.modules.common.functions
 import qs.services
@@ -45,7 +47,9 @@ Singleton {
     // flattening ordinary playback to a one-pixel line.
     readonly property real normalizationFloor: 20
 
-    readonly property string configPath: FileUtils.trimFileProtocol(Directories.cache) + "/cava_config.txt"
+    readonly property string configPath: FileUtils.trimFileProtocol(StandardPaths.writableLocation(StandardPaths.RuntimeLocation))
+        + "/inir-cava-" + Quickshell.processId + "-" + Date.now() + ".conf"
+    Component.onDestruction: Quickshell.execDetached(["rm", "-f", "--", root.configPath])
     readonly property string scriptPath: FileUtils.trimFileProtocol(Directories.scriptPath) + "/cava/generate_config.sh"
 
     // Mirror CavaProcess's previous config schema reading
@@ -75,6 +79,34 @@ Singleton {
             return "mpv ytmusic youtube-music"
         const player = MprisController.activePlayer
         return player?.desktopEntry || player?.identity || "__inir_music_player__"
+    }
+
+    // Observe playback routing, not the visualizer's own capture stream.
+    // State changes also cover pause/resume from players without MPRIS.
+    readonly property string _sourceTopology: {
+        if (!root.active) return ""
+        const nativeState = SystemInfo.runtimeHas(["pipewire-node-state"])
+        const streams = Audio.outputAppNodes.map(node => [node.id, nativeState ? node.state : 0].join(":")).sort()
+        const routes = Pipewire.links.values.filter(link =>
+            link.source?.isStream && link.source?.isSink &&
+            link.target?.isSink && !link.target?.isStream
+        ).map(link => [link.source.id, link.target.id].join(":")).sort()
+        return JSON.stringify([Audio.rawSink?.id ?? -1, streams, routes])
+    }
+    property bool _sourceUnavailable: false
+    property string _processConfig: ""
+    on_SourceTopologyChanged: {
+        if (!root.active) return
+        if (root.cfgBlockedApps.length > 0) root._invalidateSource()
+        sourceRefresh.restart()
+    }
+
+    function _invalidateSource(): void {
+        root._sourceUnavailable = true
+        root._pendingRestart = false
+        if (configGen.running) root._pendingConfigGeneration = true
+        cavaProc.running = false
+        root._clearFrame()
     }
 
     function _afterSubscriptionChange(wasActive: bool): void {
@@ -145,7 +177,10 @@ Singleton {
     onCfgFramerateChanged: if (active) configRestart.restart()
     onCfgSensitivityChanged: if (active) configRestart.restart()
     onCfgStereoChanged: if (active) configRestart.restart()
-    onCfgBlockedAppsJsonChanged: if (active) configRestart.restart()
+    onCfgBlockedAppsJsonChanged: if (active) {
+        root._invalidateSource()
+        configRestart.restart()
+    }
     onEffectiveBarsChanged: if (active && !root._suppressConfigRestart) configRestart.restart()
     onPlayerDesktopEntryChanged: if (active) sourceRefresh.restart()
 
@@ -153,7 +188,7 @@ Singleton {
         // Wave renderers stretch short input across their full width. The raw
         // stream contract is one value per configured bar, so reject anything
         // that is not a complete frame for the running process configuration.
-        if (parsed.length !== root._processBars)
+        if (root._sourceUnavailable || parsed.length !== root._processBars)
             return
 
         let peak = 0
@@ -259,16 +294,7 @@ Singleton {
     Timer {
         id: configRestart
         interval: 300
-        onTriggered: {
-            if (configGen.running) {
-                root._pendingConfigGeneration = true
-            } else if (cavaProc.running) {
-                root._pendingRestart = true
-                cavaProc.running = false
-            } else if (root.active) {
-                root._generateConfig()
-            }
-        }
+        onTriggered: root._generateConfig()
     }
 
     // Defer process teardown so brief unsubscribe/subscribe cycles
@@ -296,21 +322,27 @@ Singleton {
             String(root.cfgFramerate), String(root.cfgSensitivity),
             String(root._generationBars), String(root.cfgStereo),
             root.playerDesktopEntry, root.cfgBlockedAppsJson]
+        stdout: StdioCollector { id: configOutput }
         onExited: (code, status) => {
             if (root._pendingConfigGeneration && root.active) {
                 root._pendingConfigGeneration = false
                 root._generateConfig()
             } else if (code === 0 && root.active) {
+                const nextConfig = configOutput.text
+                if (cavaProc.running) {
+                    if (root._processConfig !== nextConfig) {
+                        root._pendingRestart = true
+                        cavaProc.running = false
+                    }
+                    return
+                }
+                root._sourceUnavailable = false
+                root._processConfig = nextConfig
                 root._processBars = root._generationBars
                 cavaProc.running = true
-            } else if (code === 3 && root.active) {
-                // Every live playback stream is currently excluded by policy.
-                // Stay subscribed so the next player/track event can retry, but
-                // never display stale spectrum data from the previous source.
-                root._clearFrame()
             } else if (root.active) {
-                signalRelease.restart()
-                frameClear.restart()
+                // A missing or filtered source must never retain the old capture.
+                root._invalidateSource()
             }
         }
     }
@@ -318,7 +350,7 @@ Singleton {
     Process {
         id: cavaProc
         running: false
-        command: ["cava", "-p", root.configPath]
+        command: ShellExec.parentBoundArgs(["cava", "-p", root.configPath])
         // A source that goes away (the one stream captured beside a filtered app, an unplugged sink) ends cava
         // instead of PipeWire relinking it to the microphone; the exit re-resolves the source.
         environment: ({ PIPEWIRE_PROPS: "{ node.dont-reconnect = true }" })
@@ -327,7 +359,7 @@ Singleton {
                 if (root._pendingRestart && root.active) {
                     root._pendingRestart = false
                     root._generateConfig()
-                } else if (root.active) {
+                } else if (root.active && !root._sourceUnavailable) {
                     signalRelease.restart()
                     sourceRefresh.restart()
                 } else if (!root.active) {
