@@ -302,45 +302,35 @@ Singleton {
     }
 
     function _readCpu(textStat: string): void {
-        // /proc/stat includes steal; guest times are already included in user/nice.
-        const cpuLine = textStat.match(/^cpu\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)(?:\s+(\d+))?/);
-        if (cpuLine) {
-            const stats = cpuLine.slice(1).map(v => Number(v ?? 0));
-            const total = stats.reduce((a, b) => a + b, 0);
-            // idle (stats[3]) + iowait (stats[4]) = not working
-            const idle = stats[3] + stats[4];
-
-            if (previousCpuStats) {
-                const totalDiff = total - previousCpuStats.total;
-                const idleDiff = idle - previousCpuStats.idle;
-                cpuUsage = totalDiff > 0 && idleDiff >= 0 ? root.clampPercentToUnit(1 - idleDiff / totalDiff) : 0;
-            }
-
-            previousCpuStats = {
-                total,
-                idle
-            };
-        }
-
         const previousCoreStats = root.previousCpuCoreStats;
         const nextCoreStats = ({});
         const nextCoreUsage = [];
         for (const line of textStat.split("\n")) {
-            const match = line.match(/^cpu(\d+)\s+(.+)$/);
+            const match = line.match(/^cpu(\d*)\s+(.+)$/);
             if (!match)
                 continue;
-            const index = Number(match[1]);
-            const stats = match[2].trim().split(/\s+/).map(Number);
+            const stats = match[2].trim().split(/\s+/).slice(0, 8).map(Number);
             if (stats.length < 5 || stats.some(value => !isFinite(value)))
                 continue;
             const total = stats.reduce((sum, value) => sum + value, 0);
             const idle = stats[3] + stats[4];
+            if (match[1] === "") {
+                const old = root.previousCpuStats;
+                if (old) {
+                    const totalDiff = total - old.total;
+                    const idleDiff = idle - old.idle;
+                    root.cpuUsage = totalDiff > 0 && idleDiff >= 0 ? root.clampPercentToUnit(1 - idleDiff / totalDiff) : 0;
+                }
+                root.previousCpuStats = { total, idle };
+                continue;
+            }
+            const index = Number(match[1]);
             const old = previousCoreStats[index];
             let usage = -1;
             if (old) {
                 const totalDiff = total - old.total;
                 const idleDiff = idle - old.idle;
-                if (totalDiff > 0)
+                if (totalDiff > 0 && idleDiff >= 0)
                     usage = root.clampPercentToUnit((totalDiff - idleDiff) / totalDiff);
             }
             nextCoreStats[index] = { total, idle };
