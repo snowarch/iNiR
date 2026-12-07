@@ -1056,6 +1056,7 @@ Scope {
 
         // Dynamic focus based on windows
         property bool hasWindowsOnCurrentWorkspace: {
+            if (CompositorService.isJay) return CompositorService.hasWindowsOnOutput(bgRoot.modelData?.name ?? "")
             try {
                 if (CompositorService.isNiri && typeof NiriService !== "undefined" && NiriService.windows && NiriService.workspaces) {
                     const allWs = Object.values(NiriService.workspaces);

@@ -263,7 +263,7 @@ Scope {
         Scope {
             id: monitorScope
             required property var modelData
-            readonly property bool fullscreen: CompositorService.isNiri && !NiriService.inOverview
+            readonly property bool fullscreen: CompositorService.fullscreenStateSupported && !NiriService.inOverview
                 && GameMode.hasFullscreenOnOutput(modelData?.name ?? "")
 
             CornerPanelWindow {

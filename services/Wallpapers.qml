@@ -557,11 +557,17 @@ Singleton {
     // Whether a live wallpaper may animate on an output: "never" pauses nothing,
     // "fullscreen" pauses behind a fullscreen window, "covered" also once tiled windows span the output.
     readonly property string videoPauseMode: Config.options?.background?.videoPause ?? "covered"
+    readonly property bool jayGeometryDemand: CompositorService.isJay && root.videoPauseMode === "covered"
+        && (Config.options?.background?.enableAnimation ?? true) && Quickshell.screens.some(screen => {
+            const path = root.currentMainWallpaperPath(screen.name)
+            return root.isVideoFile(path) || path.toLowerCase().endsWith(".gif")
+        })
+    onJayGeometryDemandChanged: CompositorService.setJayGeometryConsumer("wallpaper", root.jayGeometryDemand)
     function videoMotionAllowedOn(outputName: string): bool {
         if (root.videoPauseMode === "never") return true
         const output = String(outputName ?? "")
         if (output.length > 0 ? GameMode.hasFullscreenOnOutput(output) : GameMode.hasVisibleFullscreenWindow) return false
-        return root.videoPauseMode !== "covered" || !(CompositorService.isNiri && output.length > 0 && NiriService.activeWorkspaceCovers(output))
+        return root.videoPauseMode !== "covered" || !(output.length > 0 && CompositorService.activeWorkspaceCovers(output))
     }
 
     // ── Video first-frame system ──────────────────────────────────────────

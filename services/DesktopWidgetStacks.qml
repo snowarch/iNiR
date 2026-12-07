@@ -31,6 +31,8 @@ Singleton {
     readonly property var intervals: [10, 20, 30, 60, 300]
     readonly property int defaultInterval: 20
     readonly property string prefix: "stack:"
+    readonly property bool jayGeometryDemand: CompositorService.isJay && root.live && (root.stacks ?? []).some(stack => stack.rotate)
+    onJayGeometryDemandChanged: CompositorService.setJayGeometryConsumer("widgetStacks", root.jayGeometryDemand)
 
     // Stacks are a family's own faces, so they live while every widget wears them: its face or another design its
     // faces draw (`faces` in `widgetDesign`: Prism in iRiS), whose pages turn in the same face (11-08: under Prism a
@@ -272,7 +274,7 @@ Singleton {
             // Turning pages nobody can see is a redraw for nothing.
             if (root.pagesOn(name, stack.id).length >= 2 && WidgetPowerManager.widgetsActiveForOutput(name)
                     && Wallpapers.videoMotionAllowedOn(name)
-                    && !(CompositorService.isNiri && NiriService.activeWorkspaceCovers(name)))
+                    && !CompositorService.activeWorkspaceCovers(name))
                 return name
         }
         return ""

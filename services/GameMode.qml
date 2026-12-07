@@ -46,6 +46,7 @@ Singleton {
     // monitor. NiriService tracks `active_window_id` per workspace, which is the
     // correct per-output owner signal.
     readonly property bool hasVisibleFullscreenWindow: {
+        if (CompositorService.isJay) return hasFullscreenOnOutput("")
         if (!CompositorService.isNiri) return hasAnyFullscreenWindow
         return hasFullscreenOnOutput("")
     }
@@ -55,6 +56,7 @@ Singleton {
     // and draws again a beat after it leaves, once what Game mode turned off is back: the first picture seen on the
     // way out is the last one seen on the way in.
     readonly property string _coveredNow: {
+        if (CompositorService.isJay) return Quickshell.screens.map(screen => screen.name).filter(name => root.hasFullscreenOnOutput(name)).sort().join("\n")
         if (!CompositorService.isNiri) return ""
         return Object.keys(NiriService.outputs ?? {}).filter(name => root.hasFullscreenOnOutput(name)).sort().join("\n")
     }
@@ -249,6 +251,7 @@ Singleton {
     // directly never fires on current niri (see above) — it silently reports
     // "no fullscreen" forever.
     function hasFullscreenOnOutput(outputName: string): bool {
+        if (CompositorService.isJay) return CompositorService.jayTreeReady && CompositorService.jayWindows.some(w => w.visible && w.fullscreen && (!outputName || w.output === outputName))
         if (!CompositorService.isNiri) return false
         const windows = NiriService.liveWindows
         if (!Array.isArray(windows)) return false
@@ -274,6 +277,7 @@ Singleton {
 
     // Check if ANY window across all workspaces is fullscreen
     function checkAnyFullscreenWindow(): bool {
+        if (CompositorService.isJay) return CompositorService.jayTreeReady && CompositorService.jayWindows.some(w => w.fullscreen)
         if (!CompositorService.isNiri) return false
         const windows = NiriService.liveWindows
         if (!windows || !Array.isArray(windows)) return false

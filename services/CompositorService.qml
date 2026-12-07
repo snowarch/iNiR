@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 
 Singleton {
@@ -17,6 +18,172 @@ Singleton {
     property bool isUmbriel: false
     property bool isRin: false
     readonly property bool isJay: compositor === "jay"
+    property var jayWindows: []
+    property bool jayTreeReady: false
+    readonly property bool fullscreenStateSupported: isNiri || (isJay && jayTreeReady)
+    readonly property var jayActiveWindow: root.jayWindowForToplevel(ToplevelManager.activeToplevel)
+    property bool jayRefreshPending: false
+    property var jayGeometryConsumers: ({})
+
+    function setJayGeometryConsumer(name: string, active: bool): void {
+        if (Boolean(root.jayGeometryConsumers[name]) === active) return
+        const next = Object.assign({}, root.jayGeometryConsumers)
+        if (active) next[name] = true
+        else delete next[name]
+        root.jayGeometryConsumers = next
+        if (active) root.refreshJayTree()
+    }
+
+    function jayWindowSnapshot(tree: var): var {
+        if (tree?.type !== "display") throw new Error("Invalid Jay tree")
+        const windows = []
+        function visit(node, output, workArea) {
+            const name = node.type === "output" ? String(node.output ?? "") : output
+            const area = node.type === "workspace" ? node.position : workArea
+            if ((node.type === "xdg-toplevel" || node.type === "x-window") && node.toplevel_id && name) {
+                windows.push({ id: String(node.toplevel_id), output: name, workspace: String(node.workspace ?? ""),
+                    title: String(node.title ?? ""), app_id: String(node.app_id ?? node.x_class ?? node.x_instance ?? ""),
+                    xClass: String(node.x_class ?? ""), xInstance: String(node.x_instance ?? ""), xwayland: node.type === "x-window",
+                    pid: Number(node.client?.pid ?? 0), visible: node.visible === true, fullscreen: node.fullscreen === true,
+                    workArea: area ?? null, x: Number(node.position?.x1 ?? 0), y: Number(node.position?.y1 ?? 0),
+                    width: Number(node.position?.width ?? 0), height: Number(node.position?.height ?? 0) })
+            }
+            for (const child of node.children ?? []) visit(child, name, area)
+        }
+        visit(tree, "", null)
+        return windows
+    }
+
+    function jayWindowForToplevel(toplevel: var): var {
+        if (!root.isJay || !root.jayTreeReady || !toplevel) return null
+        const app = String(toplevel.appId ?? "").toLowerCase()
+        const title = String(toplevel.title ?? "")
+        const screens = (toplevel.screens ?? []).map(screen => screen.name)
+        const matches = root.jayWindows.filter(w => w.visible && w.title === title
+            && app.length > 0 && [w.app_id, w.xClass, w.xInstance].some(id => id.toLowerCase() === app)
+            && (screens.length === 0 || screens.includes(w.output)))
+        return matches.length === 1 ? matches[0] : null
+    }
+
+    function hasWindowsOnOutput(outputName: string): bool {
+        if (root.isNiri) return NiriService.hasWindowsOnActiveWorkspace(outputName)
+        return root.isJay && root.jayTreeReady && root.jayWindows.some(w => w.visible && (!outputName || w.output === outputName))
+    }
+
+    function workspaceEmptyOnOutput(outputName: string): bool {
+        if (root.isJay) return root.jayTreeReady && outputName.length > 0 && !root.hasWindowsOnOutput(outputName)
+        if (!root.isNiri) return false
+        const active = (NiriService.allWorkspaces ?? []).find(ws => ws.output === outputName && ws.is_active)
+        return active !== undefined && !(NiriService.windows ?? []).some(w => w.workspace_id === active.id)
+    }
+
+    function activeWorkspaceCovers(outputName: string): bool {
+        if (root.isNiri) return NiriService.activeWorkspaceCovers(outputName)
+        if (!root.isJay || !root.jayTreeReady) return false
+        const windows = root.jayWindows.filter(w => w.output === outputName && w.visible)
+        if (windows.some(w => w.fullscreen)) return true
+        const bounds = windows.find(w => w.workArea?.width > 0 && w.workArea?.height > 0)?.workArea
+        if (!bounds) return false
+        const rects = windows.map(w => {
+            const x = Math.max(w.x, bounds.x1), y = Math.max(w.y, bounds.y1)
+            return { x: x, y: y, width: Math.min(w.x + w.width, bounds.x2) - x, height: Math.min(w.y + w.height, bounds.y2) - y }
+        }).filter(w => w.width > 0 && w.height > 0)
+        const edges = [...new Set(rects.reduce((all, w) => all.concat([w.x, w.x + w.width]), []))].sort((a, b) => a - b)
+        let area = 0
+        for (let i = 1; i < edges.length; i++) {
+            const left = edges[i - 1], right = edges[i]
+            const spans = rects.filter(w => w.x < right && w.x + w.width > left).map(w => [w.y, w.y + w.height]).sort((a, b) => a[0] - b[0])
+            let end = -Infinity, height = 0
+            for (const span of spans) {
+                height += Math.max(0, span[1] - Math.max(span[0], end))
+                end = Math.max(end, span[1])
+            }
+            area += (right - left) * height
+        }
+        return area >= bounds.width * bounds.height * 0.85
+    }
+
+    function activeWindowOnOutput(outputName: string): var {
+        if (root.isJay) {
+            const active = root.jayActiveWindow
+            if (active && active.output === outputName) return active
+            const fullscreen = root.jayWindows.filter(w => w.visible && w.fullscreen && w.output === outputName)
+            return fullscreen.length === 1 ? fullscreen[0] : null
+        }
+        if (!root.isNiri) return null
+        const ws = (NiriService.allWorkspaces ?? []).find(w => w.output === outputName && w.is_active)
+        return ws ? (NiriService.windows ?? []).find(w => w.workspace_id === ws.id && w.id === ws.active_window_id) ?? null : null
+    }
+
+    function refreshJayTree(): void {
+        if (!root.isJay) return
+        if (jayTreeReader.running) root.jayRefreshPending = true
+        else if (!jayRefresh.running) jayRefresh.start()
+    }
+
+    onIsJayChanged: {
+        if (root.isJay) root.refreshJayTree()
+        else { jayRefresh.stop(); jayTreeReader.running = false; root.jayTreeReady = false; root.jayWindows = [] }
+    }
+
+    Timer {
+        id: jayRefresh
+        interval: 80
+        onTriggered: if (root.isJay && !jayTreeReader.running) jayTreeReader.running = true
+    }
+
+    Timer {
+        interval: 1500
+        repeat: true
+        running: root.isJay && ((Quickshell.screens.length > 1 && root.jayWindows.some(w => w.fullscreen))
+            || (root.jayGeometryConsumers.performance && root.jayWindows.some(w => w.visible))
+            || (Object.keys(root.jayGeometryConsumers).length > 0 && root.jayWindows.some(w => w.visible && !w.fullscreen)))
+        onTriggered: root.refreshJayTree()
+    }
+
+    Process {
+        id: jayTreeReader
+        command: ["jay", "--all-json-fields", "--json", "tree", "query", "-r", "--all-clients", "root"]
+        stdout: StdioCollector { id: jayTreeOutput }
+        onExited: code => {
+            if (!root.isJay) return
+            try {
+                if (code !== 0) throw new Error("Jay tree query failed")
+                const next = root.jayWindowSnapshot(JSON.parse(jayTreeOutput.text))
+                if (JSON.stringify(next) !== JSON.stringify(root.jayWindows)) root.jayWindows = next
+                root.jayTreeReady = true
+            } catch (e) { root.jayTreeReady = false; root.jayWindows = [] }
+            if (root.jayRefreshPending) { root.jayRefreshPending = false; root.refreshJayTree() }
+        }
+    }
+
+    Connections {
+        target: ToplevelManager
+        enabled: root.isJay
+        function onActiveToplevelChanged() { root.refreshJayTree() }
+    }
+    Connections {
+        target: ToplevelManager.toplevels
+        enabled: root.isJay
+        function onValuesChanged() { root.refreshJayTree() }
+    }
+    Connections {
+        target: Quickshell
+        enabled: root.isJay
+        function onScreensChanged() { root.refreshJayTree() }
+    }
+    Instantiator {
+        model: root.isJay ? ToplevelManager.toplevels.values : []
+        delegate: Connections {
+            required property var modelData
+            target: modelData
+            function onFullscreenChanged() { root.refreshJayTree() }
+            function onScreensChanged() { root.refreshJayTree() }
+            function onTitleChanged() { root.refreshJayTree() }
+            function onAppIdChanged() { root.refreshJayTree() }
+            function onMinimizedChanged() { root.refreshJayTree() }
+        }
+    }
     // Niri itself runs: its binary, `niri msg` and its KDL config are there. Gate those on this, never on isNiri.
     readonly property bool niriNative: compositor === "niri"
     // ext-background-effect-v1 blur regions: Niri 26.04, Rin and Hyprland take them; Umbriel blurs by its layer rules.

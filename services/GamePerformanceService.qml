@@ -30,6 +30,9 @@ Singleton {
     property string gameName: ""
     property string gameAppId: ""
     property int gamePid: 0
+    property string _jayPidWindowId: ""
+    property int _jayPid: 0
+    property var _jayPidProbe: null
 
     property bool telemetryAvailable: false
     property real _mangoFps: -1
@@ -209,6 +212,7 @@ Singleton {
         if (!rigInfoProcess.running) rigInfoProcess.running = true
         if (!root.mangoHudInstalled && !mangoHudProbe.running)
             mangoHudProbe.running = true
+        if (CompositorService.isJay) CompositorService.setJayGeometryConsumer("performance", true)
         root._refreshTarget()
     }
 
@@ -217,6 +221,12 @@ Singleton {
         if (!holder) root._anonymousHolders = Math.max(0, root._anonymousHolders - 1)
         else root._holders = root._holders.filter(other => other !== holder)
         if (before === 0 || root._consumers !== 0) return
+        if (CompositorService.isJay) CompositorService.setJayGeometryConsumer("performance", false)
+        root._jayPidProbe = null
+        jayXClients.running = false
+        jayXWindow.running = false
+        root._jayPidWindowId = ""
+        root._jayPid = 0
         if (telemetryProcess.running) telemetryProcess.running = false
         telemetryRestartTimer.stop()
         root._resetTelemetry()
@@ -231,6 +241,7 @@ Singleton {
     }
 
     function _focusedWindow(): var {
+        if (CompositorService.isJay) return CompositorService.jayActiveWindow
         if (CompositorService.isNiri) {
             const windows = NiriService.windows
             if (!Array.isArray(windows)) return null
@@ -254,6 +265,8 @@ Singleton {
         const previous = root._lastGameWindow
         if (!previous) return null
 
+        if (CompositorService.isJay) return CompositorService.jayWindows.find(window => window.id === previous.id && window.visible) ?? null
+
         if (CompositorService.isNiri && Array.isArray(NiriService.windows)) {
             const id = previous?.id
             return NiriService.windows.find(window => window.id === id) ?? null
@@ -266,7 +279,7 @@ Singleton {
             ?? window?.class ?? window?.initialClass ?? "").toLowerCase()
         const title = String(window?.title ?? window?.initialTitle ?? "").toLowerCase()
         const identity = `${appId} ${title}`
-        return /(steam_app_|steam_proton|proton|wine|lutris|heroic|gamescope|godot|unity|unreal|minecraft|counter[- ]strike|overwatch|warframe|dirt|rally)/.test(identity)
+        return /(steam_app_|steam_proton|proton|wine|lutris|heroic|gamescope|godot|unity|unreal|minecraft|counter[- ]strike|dota\s?2|overwatch|warframe|dirt|rally)/.test(identity)
     }
 
     function _allowsDirectoryTitleMatch(window: var): bool {
@@ -281,13 +294,15 @@ Singleton {
     }
 
     function _windowPid(window: var): int {
+        if (CompositorService.isJay && window?.xwayland && !window.pid)
+            return root._jayPidWindowId === window.id ? root._jayPid : 0
         return Number(window?.pid ?? 0)
     }
 
     function _windowTargetKey(window: var, appId: string, pid: int): string {
         const niriId = window?.id
         if (niriId !== undefined && niriId !== null)
-            return `niri:${niriId}`
+            return `${CompositorService.isJay ? "jay" : "niri"}:${niriId}`
 
         const hyprlandAddress = String(window?.address ?? "").trim()
         if (hyprlandAddress.length > 0)
@@ -324,7 +339,8 @@ Singleton {
 
         const focusedWindow = root._focusedWindow()
         const window = GlobalStates.overlayOpen && !focusedWindow
-            ? root._preservedWindow() : focusedWindow
+            ? (root._preservedWindow() ?? (CompositorService.isJay ? CompositorService.activeWindowOnOutput(GlobalStates.focusedScreen?.name ?? "") : null)) : focusedWindow
+        if (CompositorService.isJay) root._resolveJayPid(window)
         const appId = root._windowAppId(window)
         const pid = root._windowPid(window)
         const hasCandidate = !!window && pid > 0
@@ -341,6 +357,13 @@ Singleton {
             root._resetTelemetry()
             if (telemetryProcess.running) telemetryProcess.running = false
             telemetryRestartTimer.stop()
+            if (CompositorService.isJay && window) {
+                root._lastGameWindow = window
+                root.gameDetected = root._isLikelyGame(window)
+                root.gameName = root._displayName(window, appId)
+                root.gameAppId = appId
+                root.gameResolution = root._windowResolution(window)
+            }
             return
         }
 
@@ -370,6 +393,69 @@ Singleton {
 
         if (!telemetryProcess.running && !telemetryRestartTimer.running)
             telemetryProcess.running = true
+    }
+
+    function _resolveJayPid(window: var): void {
+        if (!window || !window.xwayland || window.pid || !Quickshell.env("DISPLAY")) return
+        if (root._jayPidWindowId === window.id || root._jayPidProbe) return
+        root._jayPidWindowId = window.id
+        root._jayPid = 0
+        if (!window.xClass || !window.title) return
+        root._jayPidProbe = { window: window, ids: [], matches: [] }
+        jayXClients.running = true
+    }
+
+    function _nextJayXWindow(): void {
+        const job = root._jayPidProbe
+        if (!job || root._consumers === 0) return
+        if (job.ids.length > 0) {
+            const id = job.ids.shift()
+            jayXWindow.command = ["xprop", "-notype", "-id", id, "_NET_WM_PID", "WM_CLASS", "_NET_WM_NAME", "WM_NAME"]
+            jayXWindow.running = true
+            return
+        }
+        root._jayPidProbe = null
+        const pids = [...new Set(job.matches)]
+        if (pids.length === 1 && root._jayPidWindowId === job.window.id) root._jayPid = pids[0]
+        root._refreshTarget()
+    }
+
+    function _jayXWindowPid(info: string, window: var): int {
+        const classes = info.match(/^WM_CLASS\s*=\s*("(?:[^"\\]|\\.)*"),\s*("(?:[^"\\]|\\.)*")\s*$/m)
+        const title = info.match(/^_NET_WM_NAME\s*=\s*("(?:[^"\\]|\\.)*")\s*$/m) ?? info.match(/^WM_NAME\s*=\s*("(?:[^"\\]|\\.)*")\s*$/m)
+        const pid = Number(info.match(/^_NET_WM_PID\s*=\s*(\d+)\s*$/m)?.[1] ?? 0)
+        if (!classes || !title || !Number.isInteger(pid) || pid <= 0 || pid > 2147483647) return 0
+        try {
+            return JSON.parse(classes[2]) === window.xClass && (!window.xInstance || JSON.parse(classes[1]) === window.xInstance)
+                && JSON.parse(title[1]) === window.title ? pid : 0
+        } catch (e) { return 0 }
+    }
+
+    Process {
+        id: jayXClients
+        command: ["xprop", "-notype", "-root", "_NET_CLIENT_LIST"]
+        environment: ({ LC_ALL: "C" })
+        stdout: StdioCollector { id: jayXClientOutput }
+        onExited: code => {
+            if (!root._jayPidProbe) return
+            root._jayPidProbe.ids = code === 0 ? [...new Set(jayXClientOutput.text.match(/0x[0-9a-f]+/gi) ?? [])] : []
+            root._nextJayXWindow()
+        }
+    }
+
+    Process {
+        id: jayXWindow
+        environment: ({ LC_ALL: "C" })
+        stdout: StdioCollector { id: jayXWindowOutput }
+        onExited: code => {
+            const job = root._jayPidProbe
+            if (!job) return
+            if (code === 0) {
+                const pid = root._jayXWindowPid(jayXWindowOutput.text, job.window)
+                if (pid > 0) job.matches.push(pid)
+            }
+            root._nextJayXWindow()
+        }
     }
 
     function _restartTelemetryMonitor(): void {
@@ -550,9 +636,15 @@ Singleton {
 
     Connections {
         target: ToplevelManager
-        enabled: root._consumers > 0 && !CompositorService.isNiri
+        enabled: root._consumers > 0 && !CompositorService.isNiri && !CompositorService.isJay
 
         function onActiveToplevelChanged(): void { root._refreshTarget() }
+    }
+    Connections {
+        target: CompositorService
+        enabled: root._consumers > 0 && CompositorService.isJay
+        function onJayActiveWindowChanged(): void { root._refreshTarget() }
+        function onJayWindowsChanged(): void { root._refreshTarget() }
     }
 
     Connections {

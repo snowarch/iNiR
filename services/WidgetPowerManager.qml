@@ -48,12 +48,12 @@ Singleton {
     readonly property bool pauseWhenWindowsPresent: Config.options?.background?.widgets?.powerSaving?.pauseWhenWindowsPresent ?? false
 
     function _hasWindowsOnActiveWorkspace(outputName: string): bool {
-        return CompositorService.isNiri && NiriService.hasWindowsOnActiveWorkspace(outputName);
+        return CompositorService.hasWindowsOnOutput(outputName);
     }
 
     function _fullscreenForOutput(outputName: string): bool {
         const scopedOutput = String(outputName ?? "");
-        if (scopedOutput.length === 0 || !CompositorService.isNiri)
+        if (scopedOutput.length === 0 || !CompositorService.fullscreenStateSupported)
             return GameMode.hasVisibleFullscreenWindow;
         return GameMode.hasFullscreenOnOutput(scopedOutput);
     }
