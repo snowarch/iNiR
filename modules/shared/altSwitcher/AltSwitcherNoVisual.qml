@@ -8,6 +8,7 @@ import qs.modules.common.functions
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 
 // Stable Alt+Tab IPC router plus lightweight no-visual controller. Visual ii
 // commands are delivered internally to AltSwitcher.qml; visual Waffle commands
@@ -19,6 +20,66 @@ Scope {
     property bool quickSwitchDone: false
     property var snapshot: []
     property int currentIndex: 0
+    // Foreign-toplevel object identity, never an app/title pair: duplicate
+    // titles and windows on inactive workspaces remain distinct.
+    property var jayRecent: []
+    property var jaySnapshot: []
+    property var jaySelected: null
+
+    Connections {
+        target: ToplevelManager
+        enabled: CompositorService.isJay
+        function onActiveToplevelChanged() { root.rememberJayFocus() }
+    }
+    Connections {
+        target: ToplevelManager.toplevels
+        enabled: CompositorService.isJay
+        function onValuesChanged() {
+            const live = ToplevelManager.toplevels.values
+            root.jayRecent = root.jayRecent.filter(t => t && live.includes(t))
+            root.rememberJayFocus()
+        }
+    }
+
+    function rememberJayFocus(): void {
+        const active = ToplevelManager.activeToplevel
+        if (active) root.jayRecent = [active, ...root.jayRecent.filter(t => t && t !== active)]
+    }
+
+    function stepJay(direction: int): void {
+        const live = Array.from(ToplevelManager.toplevels.values).filter(t => t && typeof t.activate === "function")
+        if (live.length === 0) { root.resetSession(); return }
+        if (!root.quickSwitchDone) {
+            const active = ToplevelManager.activeToplevel
+            const recent = root.useMostRecentFirst ? root.jayRecent.filter(t => live.includes(t)) : []
+            const ordered = recent.concat(live.filter(t => !recent.includes(t)))
+            const ring = active && live.includes(active) ? [active, ...ordered.filter(t => t !== active)] : ordered
+            root.jaySnapshot = ring.map(t => ({ handle: t }))
+            root.jaySelected = root.jaySnapshot.find(entry => entry.handle === active) ?? null
+            root.quickSwitchDone = true
+        }
+        const before = root.jaySnapshot
+        const selected = root.jaySelected
+        const available = before.filter(entry => entry.handle && live.includes(entry.handle))
+        if (available.length === 0) {
+            root.resetSession()
+            return
+        }
+        // Preserve the cycle even if the selected window closes. Search the
+        // previous ring for the next surviving handle, rather than renumbering.
+        const index = before.indexOf(selected)
+        let next = available[direction > 0 ? 0 : available.length - 1]
+        if (index >= 0) {
+            for (let offset = 1; offset <= before.length; ++offset) {
+                const candidate = before[(index + direction * offset + before.length) % before.length]
+                if (candidate && available.includes(candidate)) { next = candidate; break }
+            }
+        }
+        root.jaySnapshot = available
+        root.jaySelected = next
+        next.handle.activate()
+        resetTimer.restart()
+    }
 
     readonly property bool waffleFamilyActive:
         (Config.options?.panelFamily ?? "ii") === "waffle"
@@ -30,7 +91,7 @@ Scope {
         (Config.options?.altSwitcher?.noVisualUi ?? false)
         && root.iiPreset !== "skew"
     readonly property bool routeToVisualIi:
-        root.iiFamilyActive && !root.iiNoVisual
+        !CompositorService.isJay && root.iiFamilyActive && !root.iiNoVisual
     readonly property var waffleOptions:
         Config.options?.waffles?.altSwitcher ?? ({})
     readonly property string wafflePreset: waffleOptions.preset ?? "thumbnails"
@@ -38,14 +99,14 @@ Scope {
         wafflePreset === "none"
         || ((waffleOptions.noVisualUi ?? false) && wafflePreset !== "skew")
     readonly property bool routeToVisualWaffle:
-        waffleFamilyActive && !waffleNoVisual
+        !CompositorService.isJay && waffleFamilyActive && !waffleNoVisual
     readonly property bool useMostRecentFirst: waffleFamilyActive
         ? (waffleOptions.useMostRecentFirst ?? true)
         : (Config.options?.altSwitcher?.useMostRecentFirst ?? true)
 
     Timer {
         id: resetTimer
-        interval: 800
+        interval: CompositorService.isJay ? 30000 : 800
         repeat: false
         onTriggered: root.resetSession()
     }
@@ -54,6 +115,8 @@ Scope {
         quickSwitchDone = false
         snapshot = []
         currentIndex = 0
+        jaySnapshot = []
+        jaySelected = null
         GlobalStates.altSwitcherOpen = false
     }
 
@@ -129,6 +192,7 @@ Scope {
 
     function step(direction: int): void {
         GlobalStates.altSwitcherOpen = false
+        if (CompositorService.isJay) { root.stepJay(direction); return }
 
         if (!quickSwitchDone || (snapshot?.length ?? 0) === 0)
             snapshot = buildSnapshot()
@@ -152,7 +216,18 @@ Scope {
         resetTimer.restart()
     }
 
-    Component.onCompleted: GlobalStates.altSwitcherOpen = false
+    Component.onCompleted: {
+        GlobalStates.altSwitcherOpen = false
+        if (CompositorService.isJay) root.rememberJayFocus()
+    }
+    Connections {
+        target: CompositorService
+        function onIsJayChanged() {
+            root.resetSession()
+            root.jayRecent = []
+            if (CompositorService.isJay) root.rememberJayFocus()
+        }
+    }
     onRouteToVisualIiChanged: root.resetSession()
     onRouteToVisualWaffleChanged: root.resetSession()
 

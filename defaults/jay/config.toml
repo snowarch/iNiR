@@ -29,8 +29,8 @@ logo-q = "close"
 logo-f = "toggle-fullscreen"
 logo-a = "toggle-floating"
 logo-d = "toggle-mono"
-alt-Tab = "focus-prev"
-alt-shift-Tab = "focus-next"
+alt-Tab = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir altSwitcher next' }
+alt-shift-Tab = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir altSwitcher previous' }
 logo-alt-h = "split-horizontal"
 logo-alt-v = "split-vertical"
 logo-alt-r = "split-major"
@@ -115,3 +115,13 @@ XF86AudioNext = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exe
 XF86AudioPrev = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir mpris previous' }
 logo-e = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec inir-files' }
 logo-ctrl-space = { type = "exec", exec = "fuzzel" }
+
+
+# Finish the iNiR cycle when either Alt key is released, regardless of Shift.
+[complex-shortcuts.release-Alt_L]
+mod-mask = "release"
+action = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir altSwitcher close' }
+
+[complex-shortcuts.release-Alt_R]
+mod-mask = "release"
+action = { type = "exec", exec.shell = 'PATH="$HOME/.local/bin:$PATH" exec jay run-privileged inir altSwitcher close' }
