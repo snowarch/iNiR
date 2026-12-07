@@ -768,7 +768,7 @@ v dedup_and_sort_listfile "${INSTALLED_LISTFILE}" "${INSTALLED_LISTFILE}"
 # Environment variables are configured in Niri
 #####################################################################################
 tui_info "Configuring environment variables..."
-[[ "${IS_UPDATE}" != "true" ]] && INIR_REBOOT_REASONS+=("Niri's environment and the shell profile variables only load on a new login")
+[[ "${IS_UPDATE}" != "true" ]] && INIR_REBOOT_REASONS+=("The compositor environment and shell profile variables only load on a new login")
 
 # Primary: environment {} block in Niri config.kdl (already installed)
 # Secondary: shell profile files for terminals outside Niri session (SSH, TTY, etc.)

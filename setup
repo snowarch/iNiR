@@ -1702,7 +1702,11 @@ show_reboot_notice() {
         done
     fi
     echo ""
-    echo -e "    Then pick ${STY_BOLD}Niri${STY_RST} at the login screen and you're in."
+    local session=Niri
+    if declare -F compositor_choice >/dev/null && [[ "$(compositor_choice)" == jay ]]; then
+        session="Niri or Jay"
+    fi
+    echo -e "    Then pick ${STY_BOLD}${session}${STY_RST} at the login screen and you're in."
     echo -e "    ${STY_FAINT}Reboot now:${STY_RST} ${STY_BOLD}${reboot_cmd}${STY_RST}"
     echo ""
 }
