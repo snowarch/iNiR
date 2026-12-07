@@ -1141,8 +1141,24 @@ _inir_doctor_perf() {
     printf 'Quickshell: %s | Qt: %s | Compositor: %s\n' "$qs_ver" "$qt_ver" "${compositor:-unknown}"
     printf '\n=== System pressure (10/60/300 seconds) ===\n'
     for key in cpu memory io; do
-        [[ -r "/proc/pressure/$key" ]] && printf '  %s: %s\n' "$key" "$(head -1 "/proc/pressure/$key")"
+        if [[ -r "/proc/pressure/$key" ]]; then
+            while IFS= read -r entry; do printf '  %s: %s\n' "$key" "$entry"; done < "/proc/pressure/$key"
+        fi
     done
+    local shell_cgroup
+    shell_cgroup="$(awk -F: '$1 == "0" {print $3; exit}' "/proc/$pid/cgroup" 2>/dev/null || true)"
+    if [[ -n "$shell_cgroup" && -r "/sys/fs/cgroup$shell_cgroup/io.pressure" ]]; then
+        printf '\n=== Shell cgroup pressure ===\n'
+        for key in cpu memory io; do
+            if [[ -r "/sys/fs/cgroup$shell_cgroup/$key.pressure" ]]; then
+                while IFS= read -r entry; do printf '  %s: %s\n' "$key" "$entry"; done < "/sys/fs/cgroup$shell_cgroup/$key.pressure"
+            fi
+        done
+    fi
+    if [[ "$compositor" == jay ]]; then
+        printf '  I/O PSI includes io_uring completion waits on Jay versions that account them as I/O wait.\n'
+        printf '  This is not disk utilization; corroborate with per-device latency and task traces.\n'
+    fi
     printf '\n'
 
     printf '=== Shell process (PID %s) ===\n' "$pid"
