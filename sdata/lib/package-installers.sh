@@ -160,6 +160,10 @@ pkg_sudo() {
   
   # Priority 2: Try sudo first (standard method)
   if command -v sudo &>/dev/null; then
+    if [[ -n "${INIR_EVENTS_FD:-}" && "${1:-}" == pacman ]]; then
+      sudo -n "$@"
+      return $?
+    fi
     # Try non-interactive first (already has cached credentials)
     if sudo -n true 2>/dev/null; then
       sudo "$@"
@@ -218,8 +222,7 @@ install-yay(){
   # Clean up previous attempts
   rm -rf "${TMPDIR:-/tmp}/buildyay"
 
-  # Sync databases and install base-devel
-  if ! pkg_sudo pacman -Sy --needed --noconfirm base-devel git; then
+  if ! pkg_sudo pacman -S --needed --noconfirm base-devel git; then
       log_error "Failed to install base-devel and git; check your mirrors, then: sudo pacman -Syu --needed base-devel git"
       return 1
   fi
@@ -227,16 +230,26 @@ install-yay(){
   # Clone yay-bin (faster than compiling yay)
   git clone https://aur.archlinux.org/yay-bin.git "${TMPDIR:-/tmp}/buildyay" || { net_down aur.archlinux.org; return 1; }
 
-  # Build and install
-  x cd "${TMPDIR:-/tmp}/buildyay"
-  if ! makepkg -si --noconfirm; then
+  if ! (
+    cd "${TMPDIR:-/tmp}/buildyay" || exit 1
+    export PKGDEST="$PWD"
+    if ! makepkg --noconfirm; then
       net_down github.com aur.archlinux.org
       log_error "Failed to build yay; install an AUR helper (yay or paru) yourself, then: ./setup install"
-      x cd "${REPO_ROOT}"
-      return 1
+      exit 1
+    fi
+    local package
+    package="$(makepkg --packagelist)" || exit 1
+    package="${package%%$'\n'*}"
+    [[ -f "$package" ]] || { log_error "yay-bin package was not produced; retry: ./setup install"; exit 1; }
+    pkg_sudo pacman -U --needed --noconfirm "$package" || {
+      log_error "Failed to install yay; check the pacman error above, then retry: ./setup install"
+      exit 1
+    }
+  ); then
+    rm -rf "${TMPDIR:-/tmp}/buildyay"
+    return 1
   fi
-
-  x cd "${REPO_ROOT}"
   rm -rf "${TMPDIR:-/tmp}/buildyay"
 }
 
@@ -259,8 +272,20 @@ ensure_aur_helper(){
     return 0
   fi
 
-  log_warning "No AUR helper found — installing yay..."
-  install-yay
+  log_warning "No AUR helper found"
+  local helper
+  for helper in yay paru; do
+    if pacman -Si "$helper" &>/dev/null; then
+      tui_info "Installing $helper from the configured repositories..."
+      pkg_sudo pacman -S --needed --noconfirm "$helper" || return 1
+      command -v "$helper" &>/dev/null || return 1
+      AUR_HELPER="$helper"
+      return 0
+    fi
+  done
+
+  install-yay || return 1
+  command -v yay &>/dev/null || return 1
   AUR_HELPER="yay"
 }
 

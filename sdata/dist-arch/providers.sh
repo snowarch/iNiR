@@ -11,9 +11,5 @@ provider_power-profiles() {
 }
 
 provider_aur-helper() {
-  if command -v yay >/dev/null 2>&1 || command -v paru >/dev/null 2>&1; then
-    return 0
-  fi
-  log_warning "No AUR helper found"
-  install-yay
+  ensure_aur_helper
 }

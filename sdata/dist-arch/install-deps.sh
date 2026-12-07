@@ -105,9 +105,7 @@ if [[ -n "${ONLY_MISSING_DEPS:-}" ]]; then
     esac
 
     if ! command -v yay >/dev/null 2>&1 && ! command -v paru >/dev/null 2>&1; then
-      log_warning "No AUR helper found"
-      showfun install-yay
-      v install-yay
+      v provider_aur-helper
     fi
 
     if command -v yay >/dev/null 2>&1; then
