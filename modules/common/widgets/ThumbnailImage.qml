@@ -33,7 +33,8 @@ StyledImage {
     }
     property string _cacheRevision: ""
     readonly property int sourceRevision: Wallpapers.fileRevisions[FileUtils.trimFileProtocol(root.sourcePath)] ?? 0
-    onSourceRevisionChanged: Qt.callLater(root.reloadThumbnail)
+    onSourceRevisionChanged: reloadDelay.restart()
+    Timer { id: reloadDelay; interval: 0; onTriggered: root.reloadThumbnail() }
     source: resolvedThumbnailSource.length && _cacheRevision.length
         ? FileUtils.fileUrl(FileUtils.trimFileProtocol(resolvedThumbnailSource)) + "#inir-" + _cacheRevision
         : resolvedThumbnailSource
@@ -59,7 +60,7 @@ StyledImage {
     function _ensureThumbnail() {
         if (!root.generateThumbnail) return
         if (!root.sourcePath || root.sourcePath.length === 0) return
-        if (root._ownsStill) { Wallpapers.ensureVideoFirstFrame(FileUtils.trimFileProtocol(root.sourcePath)); return }
+        if (root._ownsStill) { Wallpapers.ensureVideoThumbnail(FileUtils.trimFileProtocol(root.sourcePath)); return }
         if (Wallpapers.thumbnailBatchCovers(root.sourcePath, root.thumbnailSizeName)) return
         Wallpapers.ensureThumbnailForPath(root.sourcePath, root.thumbnailSizeName)
     }
@@ -90,8 +91,7 @@ StyledImage {
         if (FileUtils.trimFileProtocol(root.resolvedThumbnailSource) !== normalizedThumbnailPath)
             root._clearResolvedThumbnail()
         root._pendingCheck = normalizedThumbnailPath
-        Wallpapers.requestThumbnailCheck(normalizedThumbnailPath,
-            root._ownsStill ? "" : FileUtils.trimFileProtocol(root.sourcePath))
+        Wallpapers.requestThumbnailCheck(normalizedThumbnailPath, FileUtils.trimFileProtocol(root.sourcePath))
     }
 
     onStatusChanged: {
@@ -130,6 +130,11 @@ StyledImage {
             if (Qt.resolvedUrl(root.sourcePath) !== Qt.resolvedUrl(filePath)) return
             root.reloadThumbnail()
         }
+        function onThumbnailRefreshRequested(): void {
+            if (root.visible && root.sourcePath.length > 0 && root._pendingCheck.length === 0
+                && (!root._ownsStill || Wallpapers._thumbnailMediaCacheSupported))
+                root.reloadThumbnail()
+        }
         function onThumbnailsChecked(found) {
             const checked = root._pendingCheck
             if (checked.length === 0 || found[checked] === undefined) return
@@ -139,8 +144,16 @@ StyledImage {
                 return
             }
             if (found[checked]) {
+                // With an older accelerator the JPEG existence result does
+                // not prove source identity; let the shared still helper check it.
+                if (root._ownsStill && !Wallpapers._thumbnailMediaCacheSupported
+                    && !Wallpapers.getVideoFirstFramePath(FileUtils.trimFileProtocol(root.sourcePath))) {
+                    root._ensureThumbnail()
+                    return
+                }
                 root.thumbnailAvailable = true
-                root._cacheRevision = typeof found[checked] === "string" ? found[checked] : ""
+                root._cacheRevision = typeof found[checked] === "string" ? found[checked]
+                    : "legacy-" + (root._ownsStill ? Wallpapers.stillRevision(root.sourcePath) : root.sourceRevision)
                 root.resolvedThumbnailSource = root.thumbnailPath
             } else {
                 root._clearResolvedThumbnail()

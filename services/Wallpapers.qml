@@ -10,7 +10,6 @@ import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Io
 import "root:"
-import "root:modules/common/functions/md5.js" as MD5
 
 Singleton {
     id: root
@@ -530,13 +529,16 @@ Singleton {
             delete readable[clean]
             root.unreadablePictures = readable
         }
+        root.fileRevisions = root._countUp(root.fileRevisions, clean)
         if (root.needsStill(clean)) {
             root.ensureVideoFirstFrame(clean, true)
+            const failures = Object.assign({}, root._videoPlaybackFailures)
+            Object.keys(failures).filter(key => key.startsWith(clean + "@")).forEach(key => delete failures[key])
+            root._videoPlaybackFailures = failures
             const copies = Object.assign({}, root.videoPlaybackCopies)
             Object.keys(copies).filter(key => key.startsWith(clean + "@")).forEach(key => delete copies[key])
             root.videoPlaybackCopies = copies
         }
-        root.fileRevisions = root._countUp(root.fileRevisions, clean)
     }
 
     onEffectiveWallpaperUrlChanged: {
@@ -575,8 +577,7 @@ Singleton {
     // ── Video first-frame system ──────────────────────────────────────────
     // Generates and caches first-frame JPGs for video wallpapers
     readonly property string _videoThumbDir: {
-        const xdgCache = Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")
-        return xdgCache + "/quickshell/video_thumbnails"
+        return Directories.genericCachePath + "/quickshell/video_thumbnails"
     }
 
     property var videoFirstFrames: ({})
@@ -597,7 +598,7 @@ Singleton {
     // The one still a video has, wherever it shows: switchwall writes the same file for theming.
     function videoFramePath(videoPath: string): string {
         const clean = FileUtils.trimFileProtocol(String(videoPath ?? ""))
-        return clean ? root._videoThumbDir + "/" + MD5.hash(clean) + ".jpg" : ""
+        return clean ? root._videoThumbDir + "/" + Qt.md5(clean) + ".jpg" : ""
     }
 
     function ensureVideoFirstFrame(videoPath: string, replace = false) {
@@ -614,6 +615,14 @@ Singleton {
         if (!_ffGenProc.running) _processNextFF()
     }
 
+    // A cache check may reject a JPEG already known to the session. Queue
+    // one replacement, but never retry a failed or running decode each tick.
+    function ensureVideoThumbnail(videoPath: string): void {
+        if (!videoPath || root._ffPending[videoPath] || root._ffFailed[videoPath]) return
+        if (root.videoFirstFrames[videoPath]) root.refreshFile(videoPath)
+        else root.ensureVideoFirstFrame(videoPath)
+    }
+
     function _cacheFirstFrame(videoPath: string, imagePath: string) {
         const copy = Object.assign({}, root.videoFirstFrames)
         copy[videoPath] = imagePath
@@ -628,21 +637,13 @@ Singleton {
     property var _ffFailed: ({})
 
     function _processNextFF() {
-        if (root._ffQueue.length === 0) return
+        if (_ffGenProc.running || root._ffQueue.length === 0) return
         const item = root._ffQueue.shift()
         _ffGenProc._videoPath = item.videoPath
         _ffGenProc._outputPath = item.outputPath
-        // Wallpaper loops usually fade in from black, so frame 0 gives this file a nearly black
-        // palette, and this frame is what theming quantizes: pick a representative one.
-        _ffGenProc.command = ["sh", "-c",
-            'src=$1 out=$2 tmp=$2.part.jpg; [ "$3" != 1 ] && [ -s "$out" ] && [ "$out" -nt "$src" ] && exit 0; '
-            + '[ -s "$src" ] || exit 2; mkdir -p "$(dirname "$out")" || exit 1; '
-            + 'if [ "$4" = 1 ]; then timeout 20 ffmpeg -nostdin -hide_banner -loglevel error -y -ss 1 -i "$src" -vf thumbnail=n=30 -frames:v 1 -update 1 -q:v 2 "$tmp"; '
-            + '[ -s "$tmp" ] || timeout 20 ffmpeg -nostdin -hide_banner -loglevel error -y -i "$src" -frames:v 1 -update 1 -q:v 2 "$tmp"; '
-            + 'else timeout 20 magick "$src[0]" -quality 95 "$tmp" 2>/dev/null; '
-            + '[ -s "$tmp" ] || timeout 20 ffmpeg -nostdin -hide_banner -loglevel error -y -i "$src" -frames:v 1 -update 1 -q:v 2 "$tmp"; fi; '
-            + '[ -s "$tmp" ] && mv -f "$tmp" "$out" && exit 0; rm -f "$tmp"; exit 1',
-            "sh", item.videoPath, item.outputPath, item.replace ? "1" : "0", root.isVideoFile(item.videoPath) ? "1" : "0"]
+        _ffGenProc.command = [Quickshell.shellPath("scripts/videos/video-still.sh")]
+            .concat(item.replace ? ["--again"] : [])
+            .concat([item.videoPath, item.outputPath])
         _ffGenProc.running = true
     }
 
@@ -681,8 +682,7 @@ Singleton {
     // A reader that samples it at its own pace (glyphs, 15 a second) asks for that rate: every frame
     // decoded beyond it was a frame uploaded and a window redrawn for nothing.
     readonly property string _videoPlaybackDir: {
-        const xdgCache = Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")
-        return xdgCache + "/quickshell/video_playback"
+        return Directories.genericCachePath + "/quickshell/video_playback"
     }
     readonly property var _videoPlaybackHeights: [360, 540, 720, 1080, 1440, 2160]
     // key -> "" while checking, "building" while the copy is made, the path to play, or "original"
@@ -716,7 +716,7 @@ Singleton {
 
     function _videoPlaybackJob(path: string, tier: int, fps: int): var {
         return { key: path + "@" + tier + "@" + fps, path: path, tier: tier, fps: fps,
-            output: root._videoPlaybackDir + "/" + MD5.hash(path) + "-" + tier + (fps > 0 ? "-" + fps : "") + ".mp4" }
+            revision: root.fileRevisions[path] ?? 0, output: root._videoPlaybackDir + "/" + Qt.md5(path) + "-" + tier + (fps > 0 ? "-" + fps : "") + ".mp4" }
     }
 
     function _requestVideoPlaybackCopy(path: string, tier: int, fps: int): void {
@@ -746,9 +746,14 @@ Singleton {
         root._runVideoPlaybackQueue()
     }
 
+    function _videoJobCurrent(job: var): bool {
+        return job.revision === (root.fileRevisions[job.path] ?? 0)
+    }
+
     function _runVideoChecks(): void {
         if (_videoCheckProc.running || root._videoCheckQueue.length === 0) return
         const job = root._videoCheckQueue.shift()
+        if (!root._videoJobCurrent(job)) { Qt.callLater(root._runVideoChecks); return }
         _videoCheckProc.job = job
         _videoCheckProc.command = [root._videoPlaybackScript, "--check", job.path, job.output, String(job.tier), String(job.fps)]
         _videoCheckProc.running = true
@@ -758,6 +763,7 @@ Singleton {
         if (_videoPlaybackProc.running || root._videoPlaybackQueue.length === 0) return
         // The latest one asked for is the one on screen.
         const job = root._videoPlaybackQueue.pop()
+        if (!root._videoJobCurrent(job)) { Qt.callLater(root._runVideoPlaybackQueue); return }
         _videoPlaybackProc.job = job
         _videoPlaybackProc.command = [root._videoPlaybackScript].concat(job.again ? ["--again"] : [])
             .concat([job.path, job.output, String(job.tier), String(job.fps)])
@@ -772,6 +778,7 @@ Singleton {
         property var job: null
         onExited: exitCode => {
             const job = _videoCheckProc.job
+            if (!root._videoJobCurrent(job)) { root._runVideoChecks(); return }
             if (exitCode === 1) {
                 root._setVideoPlaybackState(job.key, "building")
                 root._videoPlaybackQueue.push(job)
@@ -788,7 +795,8 @@ Singleton {
         property var job: null
         onExited: exitCode => {
             const job = _videoPlaybackProc.job
-            root._setVideoPlaybackState(job.key, exitCode === 0 ? job.output : "original")
+            if (root._videoJobCurrent(job))
+                root._setVideoPlaybackState(job.key, exitCode === 0 ? job.output : "original")
             root._runVideoPlaybackQueue()
         }
     }
@@ -878,6 +886,23 @@ Singleton {
     property var _thumbnailCheckQueue: ({})
     property int _thumbnailCheckRetryMs: 0
     property bool _thumbnailNativeAvailable: true
+    property bool _thumbnailMediaCacheSupported: true
+    readonly property bool _thumbnailGalleryOpen: GlobalStates.wallpaperSelectorOpen
+        || GlobalStates.wallpaperLauncherOpen || GlobalStates.coverflowSelectorOpen
+    property var _thumbnailSourceStamps: ({})
+    signal thumbnailRefreshRequested()
+    on_ThumbnailGalleryOpenChanged: if (!root._thumbnailGalleryOpen) root._thumbnailSourceStamps = ({})
+    Timer {
+        interval: 2500
+        repeat: true
+        running: root._thumbnailGalleryOpen && root._thumbnailNativeAvailable
+        onTriggered: {
+            if (!root.thumbnailGenerationRunning && !thumbnailCheckProc.running
+                && Object.keys(root._thumbnailCheckQueue).length === 0)
+                root.thumbnailRefreshRequested()
+        }
+    }
+
     function requestThumbnailCheck(outputPath: string, sourcePath = ""): void {
         const normalizedPath = FileUtils.trimFileProtocol(String(outputPath ?? ""))
         if (!normalizedPath) return
@@ -899,7 +924,7 @@ Singleton {
             thumbnailCheckProc.command = ["sh", "-c", 'i=0; for p; do [ -s "$p" ] && printf "%s\\n" "$i"; i=$((i+1)); done; echo __done__', "sh"].concat(paths)
         else {
             const command = [Quickshell.shellPath("scripts/lib/accel-run"), "thumbgen-check"]
-            pairs.forEach(pair => command.push(pair[0], pair[1]))
+            pairs.forEach(pair => command.push(!root._thumbnailMediaCacheSupported && pair[1].endsWith(".jpg") ? "" : pair[0], pair[1]))
             thumbnailCheckProc.command = command
         }
         thumbnailCheckProc.running = true
@@ -929,6 +954,8 @@ Singleton {
             const pairs = thumbnailCheckProc.pairs
             const paths = pairs.map(pair => pair[1])
             let found = null
+            let sources = null
+            let mediaCache = false
             if (thumbnailCheckProc.legacy) {
                 const lines = thumbnailCheckOutput.text.split("\n")
                 if (exitCode === 0 && lines.includes("__done__")) {
@@ -936,9 +963,15 @@ Singleton {
                     paths.forEach((path, i) => found[path] = lines.includes(String(i)))
                 }
             } else if (exitCode === 0 || exitCode === 127) {
-                try { found = JSON.parse(thumbnailCheckOutput.text)?.found ?? null } catch (e) {}
+                try {
+                    const result = JSON.parse(thumbnailCheckOutput.text)
+                    found = result?.found ?? null
+                    sources = result?.sources ?? null
+                    mediaCache = result?.mediaCache === 1
+                } catch (e) {}
                 if (!found || !paths.every(path => typeof found[path] === "string" || found[path] === false)) {
                     root._thumbnailNativeAvailable = false
+                    root._thumbnailMediaCacheSupported = false
                     root._restoreThumbnailChecks(pairs)
                     thumbnailCheckFlush.restart()
                     return
@@ -949,15 +982,39 @@ Singleton {
                 return
             }
             root._thumbnailCheckRetryMs = 0
+            // The preceding accelerator validates PNGs but not JPEG records.
+            // Retry those checks as existence-only, preserving its PNG support.
+            if (!thumbnailCheckProc.legacy && root._thumbnailMediaCacheSupported && !mediaCache) {
+                root._thumbnailMediaCacheSupported = false
+                pairs.filter(pair => pair[1].endsWith(".jpg")).forEach(pair => {
+                    root._restoreThumbnailChecks([pair])
+                    delete found[pair[1]]
+                })
+            }
             const nextKnown = Object.assign({}, root._knownThumbnailOutputs)
-            paths.forEach(path => {
+            const refreshed = new Set()
+            pairs.forEach(pair => {
+                const source = pair[0], path = pair[1]
                 // A newer request for this path arrived while the check ran.
                 if (root._thumbnailCheckQueue[path] !== undefined) {
                     delete found[path]
                     return
                 }
-                if (found[path]) nextKnown[path] = true
-                else delete nextKnown[path]
+                if (root._thumbnailGalleryOpen && sources && source && sources[source] !== undefined) {
+                    const stamp = sources[source]
+                    const before = root._thumbnailSourceStamps[source]
+                    const revision = root.fileRevisions[source] ?? 0
+                    if (before && before.stamp !== stamp && before.revision === revision && !refreshed.has(source)) {
+                        refreshed.add(source)
+                        root.refreshFile(source)
+                    }
+                    root._thumbnailSourceStamps[source] = { stamp: stamp, revision: root.fileRevisions[source] ?? 0 }
+                }
+                if (found[path]) {
+                    nextKnown[path] = true
+                    if (mediaCache && path.endsWith(".jpg") && source && !root.videoFirstFrames[source])
+                        root._cacheFirstFrame(source, path)
+                } else delete nextKnown[path]
             })
             root._knownThumbnailOutputs = nextKnown
             root.thumbnailsChecked(found)

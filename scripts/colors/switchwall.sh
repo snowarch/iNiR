@@ -160,21 +160,13 @@ THUMBNAIL_DIR="$CUSTOM_DIR/video_thumbnails"
 
 is_video() {
     local extension="${1##*.}"
+    extension="${extension,,}"
     [[ "$extension" == "mp4" || "$extension" == "webm" || "$extension" == "mkv" || "$extension" == "avi" || "$extension" == "mov" ]] && return 0 || return 1
 }
 
 is_gif() {
     local extension="${1##*.}"
     [[ "${extension,,}" == "gif" ]] && return 0 || return 1
-}
-
-has_valid_file() {
-    local path="$1"
-    [[ -n "$path" && -f "$path" && -s "$path" ]]
-}
-
-kill_existing_mpvpaper() {
-    pkill -f -9 mpvpaper || true
 }
 
 # The mpvpaper restore-script machinery is gone: video wallpapers are played by
@@ -260,51 +252,11 @@ get_focused_monitor_name() {
     ' "$SHELL_CONFIG_FILE" 2>/dev/null || echo ""
  }
 
- # Wallpaper loops routinely open on black or a fade-in, so frame 0 produces a
-# nearly black palette and a misleading accent. ffmpeg's thumbnail filter scores
-# a batch of frames and returns a representative one instead.
-extract_representative_frame() {
-    local media_path="$1"
-    local out_path="$2"
-    mkdir -p "$(dirname "$out_path")"
-
-    if ffmpeg -y -i "$media_path" -vf "thumbnail=n=100" -frames:v 1 -update 1 -q:v 2 \
-        "$out_path" >/dev/null 2>&1 && [ -s "$out_path" ]; then
-        return 0
-    fi
-    # Very short or unusual clips can defeat the filter; fall back to frame 0.
-    ffmpeg -y -i "$media_path" -vframes 1 -update 1 -q:v 2 "$out_path" >/dev/null 2>&1
-}
-
+# Match the shell's representative frame and source identity, never a
+# thumbnail path left in config by a previous wallpaper.
 ensure_color_preview_for_media() {
-    local media_path="$1"
-    local out_path="$2"
-    mkdir -p "$(dirname "$out_path")"
-
-    if is_video "$media_path"; then
-        if ! command -v ffmpeg >/dev/null 2>&1; then
-            echo "[switchwall.sh] Missing ffmpeg for video color preview generation" >&2
-            return 1
-        fi
-        extract_representative_frame "$media_path" "$out_path"
-        return $?
-    fi
-
-    if is_gif "$media_path"; then
-        if command -v magick >/dev/null 2>&1; then
-            magick "$media_path[0]" "$out_path" >/dev/null 2>&1
-            return $?
-        fi
-        if command -v ffmpeg >/dev/null 2>&1; then
-            extract_representative_frame "$media_path" "$out_path"
-            return $?
-        fi
-        echo "[switchwall.sh] Missing magick/ffmpeg for gif color preview generation" >&2
-        return 1
-    fi
-
-    return 1
- }
+    "$SCRIPT_DIR/../videos/video-still.sh" "$1" "$2"
+}
 
 switch() {
     imgpath="$1"
@@ -393,7 +345,6 @@ switch() {
         fi
 
         check_and_prompt_upscale "$imgpath" &
-        kill_existing_mpvpaper
 
         if is_video "$imgpath"; then
             mkdir -p "$THUMBNAIL_DIR"
@@ -450,16 +401,8 @@ switch() {
 
             # Extract first frame for thumbnail (used for color generation)
             # Use md5sum hash of full path to avoid collisions between videos with same basename
-            thumbnail="$THUMBNAIL_DIR/$(echo -n "$imgpath" | md5sum | cut -d' ' -f1).jpg"
-            config_thumbnail="${cfg_thumbnail_path#file://}"
-
-            if has_valid_file "$config_thumbnail"; then
-                thumbnail="$config_thumbnail"
-            elif ! has_valid_file "$thumbnail"; then
-                extract_representative_frame "$imgpath" "$thumbnail"
-            fi
-
-            if ! has_valid_file "$thumbnail"; then
+            thumbnail="$THUMBNAIL_DIR/$(printf '%s' "$imgpath" | md5sum | cut -d' ' -f1).jpg"
+            if ! ensure_color_preview_for_media "$imgpath" "$thumbnail"; then
                 echo "Cannot create thumbnail for color generation"
                 remove_restore
                 exit 1
@@ -481,7 +424,7 @@ switch() {
         else
             color_source="$imgpath"
             if is_gif "$imgpath"; then
-                color_preview="$THUMBNAIL_DIR/$(echo -n "$imgpath" | md5sum | cut -d' ' -f1).jpg"
+                color_preview="$THUMBNAIL_DIR/$(printf '%s' "$imgpath" | md5sum | cut -d' ' -f1).jpg"
                 if ensure_color_preview_for_media "$imgpath" "$color_preview"; then
                     color_source="$color_preview"
                 fi
@@ -528,8 +471,8 @@ switch() {
                 echo "[switchwall.sh] Using backdrop wallpaper for color generation ($cfg_panel_family): $backdrop_path"
                 # Check if backdrop is a video - use its thumbnail instead
                 if is_video "$backdrop_path"; then
-                    local backdrop_thumb="$THUMBNAIL_DIR/$(echo -n "$backdrop_path" | md5sum | cut -d' ' -f1).jpg"
-                    if [[ -f "$backdrop_thumb" ]]; then
+                    local backdrop_thumb="$THUMBNAIL_DIR/$(printf '%s' "$backdrop_path" | md5sum | cut -d' ' -f1).jpg"
+                    if ensure_color_preview_for_media "$backdrop_path" "$backdrop_thumb"; then
                         generate_colors_material_args=(--path "$backdrop_thumb")
                     fi
                 else
@@ -715,7 +658,6 @@ main() {
             (.appearance.palette.accentColor | tostring),
             (.appearance.theme // "auto"),
             (.background.clock.cookie.aiStyling | tostring),
-            (.background.thumbnailPath // ""),
             (.appearance.wallpaperTheming.useBackdropForColors // false),
             (.panelFamily // "ii"),
             (.waffles.background.backdrop.useMainWallpaper != false),
@@ -746,31 +688,30 @@ main() {
     cfg_accent_color="${_cfg[1]:-}"
     cfg_theme="${_cfg[2]:-auto}"
     cfg_ai_styling="${_cfg[3]:-false}"
-    cfg_thumbnail_path="${_cfg[4]:-}"
-    cfg_use_backdrop="${_cfg[5]:-false}"
-    cfg_panel_family="${_cfg[6]:-ii}"
-    cfg_waffle_backdrop_use_main="${_cfg[7]:-true}"
-    cfg_waffle_backdrop_path="${_cfg[8]:-}"
-    cfg_ii_backdrop_use_main="${_cfg[9]:-true}"
-    cfg_ii_backdrop_path="${_cfg[10]:-}"
-    cfg_enable_apps_shell="${_cfg[11]:-true}"
-    cfg_enable_terminal="${_cfg[12]:-true}"
-    cfg_term_saturation="${_cfg[13]:-0.65}"
-    cfg_term_brightness="${_cfg[14]:-0.60}"
-    cfg_term_harmony="${_cfg[15]:-0.40}"
-    cfg_term_bg_brightness="${_cfg[16]:-0.50}"
-    cfg_color_strength="${_cfg[17]:-1.0}"
-    cfg_harmonize_threshold="${_cfg[18]:-100}"
-    cfg_term_fg_boost="${_cfg[19]:-0.35}"
-    cfg_soften_colors="${_cfg[20]:-null}"
-    cfg_force_dark_terminal="${_cfg[21]:-false}"
-    cfg_enable_vesktop="${_cfg[22]:-true}"
-    cfg_hide_upscale="${_cfg[23]:-false}"
-    cfg_preferred_darkmode="${_cfg[24]:-true}"
-    cfg_auto_dark_light="${_cfg[25]:-false}"
-    cfg_color_invert="${_cfg[26]:-false}"
-    cfg_iris_scheme="${_cfg[27]:-auto}"
-    cfg_iris_material_apps="${_cfg[28]:-true}"
+    cfg_use_backdrop="${_cfg[4]:-false}"
+    cfg_panel_family="${_cfg[5]:-ii}"
+    cfg_waffle_backdrop_use_main="${_cfg[6]:-true}"
+    cfg_waffle_backdrop_path="${_cfg[7]:-}"
+    cfg_ii_backdrop_use_main="${_cfg[8]:-true}"
+    cfg_ii_backdrop_path="${_cfg[9]:-}"
+    cfg_enable_apps_shell="${_cfg[10]:-true}"
+    cfg_enable_terminal="${_cfg[11]:-true}"
+    cfg_term_saturation="${_cfg[12]:-0.65}"
+    cfg_term_brightness="${_cfg[13]:-0.60}"
+    cfg_term_harmony="${_cfg[14]:-0.40}"
+    cfg_term_bg_brightness="${_cfg[15]:-0.50}"
+    cfg_color_strength="${_cfg[16]:-1.0}"
+    cfg_harmonize_threshold="${_cfg[17]:-100}"
+    cfg_term_fg_boost="${_cfg[18]:-0.35}"
+    cfg_soften_colors="${_cfg[19]:-null}"
+    cfg_force_dark_terminal="${_cfg[20]:-false}"
+    cfg_enable_vesktop="${_cfg[21]:-true}"
+    cfg_hide_upscale="${_cfg[22]:-false}"
+    cfg_preferred_darkmode="${_cfg[23]:-true}"
+    cfg_auto_dark_light="${_cfg[24]:-false}"
+    cfg_color_invert="${_cfg[25]:-false}"
+    cfg_iris_scheme="${_cfg[26]:-auto}"
+    cfg_iris_material_apps="${_cfg[27]:-true}"
 
     set_accent_color() {
         local color="$1"
