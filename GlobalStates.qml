@@ -452,6 +452,8 @@ Singleton {
         let name = ""
         if (CompositorService.isNiri)
             name = NiriService.currentOutput ?? ""
+        else if (CompositorService.isJay)
+            name = CompositorService.jayFocusedOutput
         return Quickshell.screens.find(screen => (screen?.name ?? "") === name)
             ?? root.primaryScreen
             ?? Quickshell.screens[0]

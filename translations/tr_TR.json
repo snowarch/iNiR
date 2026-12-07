@@ -4218,5 +4218,6 @@
   "This update requests additional access.": "Bu güncelleme ek erişim istiyor.",
   "The installed version's permissions are unknown.": "Yüklü sürümün izinleri bilinmiyor.",
   "Permission information is unavailable. The installed version will be kept.": "İzin bilgileri mevcut değil. Yüklü sürüm korunacak.",
-  "No additional access is declared. Hub items are not sandboxed.": "Ek erişim belirtilmemiş. Hub öğeleri korumalı alanda çalışmaz."
+  "No additional access is declared. Hub items are not sandboxed.": "Ek erişim belirtilmemiş. Hub öğeleri korumalı alanda çalışmaz.",
+  "Jay": "Jay"
 }

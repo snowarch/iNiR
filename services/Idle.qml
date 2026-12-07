@@ -33,6 +33,14 @@ Singleton {
     // The rest screen is the same on battery: it costs nothing the screen-off timeout would save.
     readonly property int restTimeout: Config.options?.idle?.restTimeout ?? 120
     readonly property string launcherPath: Directories.inir
+    readonly property string jayIdleTarget: Config.ready && Persistent.ready && CompositorService.isJay
+        ? IdlePolicy.jayInterval(root.inhibit, root.screenOffTimeout) : ""
+    property string _jayIdleSent: ""
+    property int _jayIdleRetries: 0
+    onJayIdleTargetChanged: {
+        root._jayIdleRetries = 0
+        jayIdleSync.restart()
+    }
 
     onRestTimeoutChanged: _restartSwayidle()
     onScreenOffTimeoutChanged: _restartSwayidle()
@@ -53,7 +61,38 @@ Singleton {
     }
 
     function notifyResumed(): void {
+        if (root.jayIdleTarget.length > 0) {
+            root._jayIdleRetries = 0
+            jayIdleSync.restart()
+        }
         root.resumed()
+    }
+
+    function _syncJayIdle(): void {
+        if (!root.jayIdleTarget || jayIdleProcess.running) return
+        root._jayIdleSent = root.jayIdleTarget
+        jayIdleProcess.command = ["jay", "idle", "set", root._jayIdleSent]
+        jayIdleProcess.running = true
+    }
+
+    Process {
+        id: jayIdleProcess
+        stderr: StdioCollector { id: jayIdleError }
+        onExited: code => {
+            if (!root.jayIdleTarget) return
+            if (root._jayIdleSent !== root.jayIdleTarget) {
+                root._jayIdleRetries = 0
+                jayIdleSync.restart()
+            } else if (code !== 0) {
+                console.warn("[Idle] Jay idle policy failed: " + jayIdleError.text.trim())
+                if (++root._jayIdleRetries < 3) jayIdleSync.restart()
+            }
+        }
+    }
+    Timer {
+        id: jayIdleSync
+        interval: 200
+        onTriggered: root._syncJayIdle()
     }
 
     // The rest screen never shows over the lock or the session screen; whatever shows it, any input sends it away.
@@ -183,6 +222,7 @@ Singleton {
             root.inhibit = true
         else if (Config.ready)
             root._restartSwayidle()
+        if (root.jayIdleTarget) jayIdleSync.restart()
     }
 
     Component.onDestruction: _stopSwayidle()

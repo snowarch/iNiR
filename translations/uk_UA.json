@@ -4218,5 +4218,6 @@
   "This update requests additional access.": "Це оновлення запитує додатковий доступ.",
   "The installed version's permissions are unknown.": "Дозволи встановленої версії невідомі.",
   "Permission information is unavailable. The installed version will be kept.": "Інформація про дозволи недоступна. Встановлену версію буде збережено.",
-  "No additional access is declared. Hub items are not sandboxed.": "Додатковий доступ не заявлено. Елементи Hub не ізольовані."
+  "No additional access is declared. Hub items are not sandboxed.": "Додатковий доступ не заявлено. Елементи Hub не ізольовані.",
+  "Jay": "Jay"
 }

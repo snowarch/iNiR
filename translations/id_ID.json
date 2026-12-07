@@ -4218,5 +4218,6 @@
   "This update requests additional access.": "Pembaruan ini meminta akses tambahan.",
   "The installed version's permissions are unknown.": "Izin versi yang terpasang tidak diketahui.",
   "Permission information is unavailable. The installed version will be kept.": "Informasi izin tidak tersedia. Versi terpasang akan dipertahankan.",
-  "No additional access is declared. Hub items are not sandboxed.": "Tidak ada akses tambahan yang dinyatakan. Item Hub tidak berjalan dalam sandbox."
+  "No additional access is declared. Hub items are not sandboxed.": "Tidak ada akses tambahan yang dinyatakan. Item Hub tidak berjalan dalam sandbox.",
+  "Jay": "Jay"
 }

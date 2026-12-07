@@ -4218,5 +4218,6 @@
   "This update requests additional access.": "この更新は追加のアクセスを要求します。",
   "The installed version's permissions are unknown.": "インストール済みバージョンの権限は不明です。",
   "Permission information is unavailable. The installed version will be kept.": "権限情報がありません。現在のバージョンを維持します。",
-  "No additional access is declared. Hub items are not sandboxed.": "追加アクセスは宣言されていません。Hub の項目はサンドボックス化されていません。"
+  "No additional access is declared. Hub items are not sandboxed.": "追加アクセスは宣言されていません。Hub の項目はサンドボックス化されていません。",
+  "Jay": "Jay"
 }

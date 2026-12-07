@@ -4218,5 +4218,6 @@
   "This update requests additional access.": "Это обновление запрашивает дополнительный доступ.",
   "The installed version's permissions are unknown.": "Разрешения установленной версии неизвестны.",
   "Permission information is unavailable. The installed version will be kept.": "Сведения о разрешениях недоступны. Установленная версия будет сохранена.",
-  "No additional access is declared. Hub items are not sandboxed.": "Дополнительный доступ не заявлен. Элементы Hub не изолированы."
+  "No additional access is declared. Hub items are not sandboxed.": "Дополнительный доступ не заявлен. Элементы Hub не изолированы.",
+  "Jay": "Jay"
 }

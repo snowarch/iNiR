@@ -4218,5 +4218,6 @@
   "This update requests additional access.": "يطلب هذا التحديث وصولاً إضافياً.",
   "The installed version's permissions are unknown.": "أذونات الإصدار المثبت غير معروفة.",
   "Permission information is unavailable. The installed version will be kept.": "معلومات الأذونات غير متاحة. سيُحتفظ بالإصدار المثبت.",
-  "No additional access is declared. Hub items are not sandboxed.": "لم يُعلن عن وصول إضافي. عناصر Hub لا تعمل في بيئة معزولة."
+  "No additional access is declared. Hub items are not sandboxed.": "لم يُعلن عن وصول إضافي. عناصر Hub لا تعمل في بيئة معزولة.",
+  "Jay": "Jay"
 }

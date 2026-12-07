@@ -4218,5 +4218,6 @@
   "This update requests additional access.": "यह अपडेट अतिरिक्त पहुँच माँगता है।",
   "The installed version's permissions are unknown.": "इंस्टॉल किए गए संस्करण की अनुमतियाँ अज्ञात हैं।",
   "Permission information is unavailable. The installed version will be kept.": "अनुमति की जानकारी उपलब्ध नहीं है। इंस्टॉल किया गया संस्करण रखा जाएगा।",
-  "No additional access is declared. Hub items are not sandboxed.": "कोई अतिरिक्त पहुँच घोषित नहीं है। Hub आइटम सैंडबॉक्स में नहीं चलते।"
+  "No additional access is declared. Hub items are not sandboxed.": "कोई अतिरिक्त पहुँच घोषित नहीं है। Hub आइटम सैंडबॉक्स में नहीं चलते।",
+  "Jay": "Jay"
 }

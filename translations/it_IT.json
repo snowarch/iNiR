@@ -4218,5 +4218,6 @@
   "This update requests additional access.": "Questo aggiornamento richiede accessi aggiuntivi.",
   "The installed version's permissions are unknown.": "Le autorizzazioni della versione installata sono sconosciute.",
   "Permission information is unavailable. The installed version will be kept.": "Le informazioni sulle autorizzazioni non sono disponibili. La versione installata verrà mantenuta.",
-  "No additional access is declared. Hub items are not sandboxed.": "Nessun accesso aggiuntivo dichiarato. Gli elementi del Hub non sono isolati."
+  "No additional access is declared. Hub items are not sandboxed.": "Nessun accesso aggiuntivo dichiarato. Gli elementi del Hub non sono isolati.",
+  "Jay": "Jay"
 }

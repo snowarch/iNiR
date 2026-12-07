@@ -4218,5 +4218,6 @@
   "This update requests additional access.": "此更新请求额外访问权限。",
   "The installed version's permissions are unknown.": "已安装版本的权限未知。",
   "Permission information is unavailable. The installed version will be kept.": "权限信息不可用，将保留已安装的版本。",
-  "No additional access is declared. Hub items are not sandboxed.": "未声明额外访问权限。Hub 项目不在沙箱中运行。"
+  "No additional access is declared. Hub items are not sandboxed.": "未声明额外访问权限。Hub 项目不在沙箱中运行。",
+  "Jay": "Jay"
 }

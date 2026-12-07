@@ -4218,5 +4218,6 @@
   "This update requests additional access.": "עדכון זה מבקש גישה נוספת.",
   "The installed version's permissions are unknown.": "הרשאות הגרסה המותקנת אינן ידועות.",
   "Permission information is unavailable. The installed version will be kept.": "מידע ההרשאות אינו זמין. הגרסה המותקנת תישמר.",
-  "No additional access is declared. Hub items are not sandboxed.": "לא הוצהרה גישה נוספת. פריטי Hub אינם מבודדים."
+  "No additional access is declared. Hub items are not sandboxed.": "לא הוצהרה גישה נוספת. פריטי Hub אינם מבודדים.",
+  "Jay": "Jay"
 }

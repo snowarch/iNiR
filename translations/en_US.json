@@ -4314,5 +4314,6 @@
   "This update requests additional access.": "This update requests additional access.",
   "The installed version's permissions are unknown.": "The installed version's permissions are unknown.",
   "Permission information is unavailable. The installed version will be kept.": "Permission information is unavailable. The installed version will be kept.",
-  "No additional access is declared. Hub items are not sandboxed.": "No additional access is declared. Hub items are not sandboxed."
+  "No additional access is declared. Hub items are not sandboxed.": "No additional access is declared. Hub items are not sandboxed.",
+  "Jay": "Jay"
 }

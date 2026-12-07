@@ -4218,5 +4218,6 @@
   "This update requests additional access.": "이 업데이트는 추가 접근 권한을 요청합니다.",
   "The installed version's permissions are unknown.": "설치된 버전의 권한을 알 수 없습니다.",
   "Permission information is unavailable. The installed version will be kept.": "권한 정보를 사용할 수 없습니다. 설치된 버전을 유지합니다.",
-  "No additional access is declared. Hub items are not sandboxed.": "추가 접근 권한이 선언되지 않았습니다. Hub 항목은 샌드박스에서 실행되지 않습니다."
+  "No additional access is declared. Hub items are not sandboxed.": "추가 접근 권한이 선언되지 않았습니다. Hub 항목은 샌드박스에서 실행되지 않습니다.",
+  "Jay": "Jay"
 }

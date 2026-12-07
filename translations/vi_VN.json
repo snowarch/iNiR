@@ -4218,5 +4218,6 @@
   "This update requests additional access.": "Bản cập nhật này yêu cầu thêm quyền truy cập.",
   "The installed version's permissions are unknown.": "Chưa biết quyền của phiên bản đã cài đặt.",
   "Permission information is unavailable. The installed version will be kept.": "Không có thông tin về quyền. Phiên bản đã cài đặt sẽ được giữ lại.",
-  "No additional access is declared. Hub items are not sandboxed.": "Không khai báo quyền truy cập bổ sung. Các mục Hub không chạy trong hộp cát."
+  "No additional access is declared. Hub items are not sandboxed.": "Không khai báo quyền truy cập bổ sung. Các mục Hub không chạy trong hộp cát.",
+  "Jay": "Jay"
 }
