@@ -136,7 +136,7 @@ Scope {
         root.next()
     }
     function next(): void {
-        if (writer.running || outputWriter.running || root.writing || root.geometryChange || root.queue.length === 0) return
+        if (writer.running || outputWriter.running || root.writing || root.geometryChange || root.config.pending || root.queue.length === 0) return
         root.writing = root.queue[0]
         root.queue = root.queue.slice(1)
         if (root.writing.output) {
@@ -180,8 +180,20 @@ Scope {
         geometryWriter.command = ["jay", "randr", "output", change.output, change.key].concat(args)
         geometryWriter.running = true
     }
+    function geometryMatches(data: var, change: var, reverting: bool): bool {
+        const expected = reverting ? change.previous : change.value
+        for (const card of data.drm_devices ?? []) for (const connector of card.connectors ?? []) {
+            const out = connector.output
+            if (connector.name !== change.output || !out || connector.enabled === false) continue
+            if (change.serial && out.serial_number !== change.serial) continue
+            if (change.key === "mode") return `${out.mode?.width}x${out.mode?.height}@${(Number(out.mode?.refresh_rate_millihz) / 1000).toFixed(3)}` === expected
+            if (change.key === "scale") return Math.abs(Number(out.scale) - Number(expected)) < 0.0001
+            if (change.key === "transform") return out.transform === expected
+        }
+        return false
+    }
     function keepGeometry(change: var): void {
-        root.queue = root.queue.concat([{ output: change.output, serial: change.serial, key: change.key, policy: change.key, value: change.value, persistOnly: true }])
+        root.queue = [{ output: change.output, serial: change.serial, key: change.key, policy: change.key, value: change.value, persistOnly: true }].concat(root.queue)
         root.next()
     }
     function load(): void {
@@ -308,11 +320,32 @@ Scope {
         id: geometryWriter
         stderr: StdioCollector { id: geometryError }
         onExited: code => {
-            const task = root.geometryChange
+            if (!root.randrFailed(code, geometryError.text)) {
+                geometryVerifier.running = true
+                return
+            }
             root.geometryChange = null
-            const failed = root.randrFailed(code, geometryError.text)
-            if (!failed && !task.reverting) root.config.confirmJayDisplay(task.change)
-            else if (failed) root.fail(geometryError.text.trim())
+            root.fail(geometryError.text.trim())
+            root.readOutputs()
+            root.next()
+        }
+    }
+    Process {
+        id: geometryVerifier
+        command: ["jay", "--all-json-fields", "--json", "randr", "show"]
+        stdout: StdioCollector { id: geometryState }
+        onExited: code => {
+            const task = root.geometryChange
+            let matches = false
+            if (code === 0) {
+                try { matches = root.geometryMatches(JSON.parse(geometryState.text), task.change, task.reverting) } catch (e) {}
+            }
+            root.geometryChange = null
+            if (matches && !task.reverting) root.config.confirmJayDisplay(task.change)
+            else if (!matches) {
+                root.fail(task.reverting ? Translation.tr("Jay did not restore the previous display setting.") : Translation.tr("Jay did not report the requested display setting. Restoring the previous value."))
+                if (!task.reverting) { root.runGeometry(task.change, true); return }
+            }
             root.readOutputs()
             root.next()
         }
