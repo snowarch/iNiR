@@ -152,9 +152,9 @@ Singleton {
         // A family the shell already has (shipped inside inir, linked, or from the hub) is never a name clash: it is
         // the one in use or one to switch to (10-29: all three read "Name taken", the one in use too).
         if (item.kind === "family" && Plugins.families.includes(item.id))
-            return item.installed && item.update && item.compatible ? "update" : Plugins.active === item.id ? "active" : "present"
+            return item.installed && item.update && item.compatible && !item.conflict ? "update" : Plugins.active === item.id ? "active" : "present"
         if (item.installed)
-            return item.update && item.compatible ? "update" : "installed"
+            return item.update && item.compatible && !item.conflict ? "update" : "installed"
         // The same holds for a Design or component the shell has under this id and kind, linked from a folder of
         // one's own (`inir hub link`): it is that item, not a clash (11-16: Prism read "Name taken" on its own link).
         if (item.conflict && Plugins.manifests[item.id]?.kind === item.kind)
@@ -400,7 +400,8 @@ Singleton {
     }
     function reportUrl(item: var): string {
         const repo = root._repo(item)
-        return repo ? `${repo}/issues/new?template=report.yml&item=${encodeURIComponent(item.id + " " + item.version)}` : ""
+        const version = item?.installed || item?.version || ""
+        return repo ? `${repo}/issues/new?template=report.yml&item=${encodeURIComponent([item.id, version].filter(Boolean).join(" "))}` : ""
     }
     function sizeText(bytes: real): string {
         return bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`
