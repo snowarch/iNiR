@@ -94,7 +94,11 @@ Loader {
             if (!root.replica && Appearance.animationsEnabled) art.appear()
             root.publish(false)
         }
-        onStepped: pictureChanged => root.publish(pictureChanged)
+        // Video replicas sample their own decoder's frames. Publish only real
+        // phase changes (or unframed sources), not every decoded video frame.
+        onStepped: pictureChanged => {
+            if (!art.framed || art.moving || art.grow < 1) root.publish(pictureChanged && !art.framed)
+        }
         onMovingChanged: root.publish(false)
         onGrowChanged: if (art.grow === 1) root.publish(false)
         Component.onCompleted: root.publish(false)

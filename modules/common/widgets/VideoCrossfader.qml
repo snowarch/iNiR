@@ -47,7 +47,8 @@ Item {
     property bool reportFrames: false
     signal frameShown()
     // An auto-sized player waits for its size instead of opening the full file first.
-    readonly property string optimizedSource: !root.media || (root.fastPreview && root._previewMedia === root.media) || (root.decodeHeight < 0 && root.height <= 0) ? ""
+    readonly property string optimizedSource: !root.media || (root.fastPreview && root._previewMedia === root.media) || (root.decodeHeight < 0 && root.height <= 0)
+        || (root.glyphPlayback && (root.decodeHeight <= 0 || root.decodeFps <= 0)) ? ""
         : Wallpapers.videoPlaybackPath(root.media, root._decodeHeight, root.decodeFps, root.glyphPlayback)
     readonly property string playbackSource: root._previewMedia === root.media && root.media.length > 0
         ? (root.optimizedSource || root.media) : root.optimizedSource

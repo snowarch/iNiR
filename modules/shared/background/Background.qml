@@ -548,14 +548,14 @@ Scope {
         // copies the layer only after a bump instead of every frame the desktop redraws.
         property int wallpaperLayerRevision: 0
         readonly property bool wallpaperLayerAnimating: bgRoot.internalShaderTransitionRequested
-        // Glyph is already paced by its media source. A second four-Hz gate
-        // froze the widgets while the desktop advanced. Only unprocessed
-        // wallpapers use a bounded secondary sampling cadence.
+        // Direct texture consumers follow every rendered frame. Cropped
+        // frosted materials need only 15 Hz, like other secondary surfaces;
+        // avoid a separate full-rate crop for each widget.
         property int wallpaperLayerFrame: 0
         property double _layerFrameAt: 0
         function layerMoved(): void {
             const now = Date.now()
-            if (bgRoot.wallpaperTexture === null && now - bgRoot._layerFrameAt < 66) return
+            if (now - bgRoot._layerFrameAt < 60) return
             bgRoot._layerFrameAt = now
             bgRoot.wallpaperLayerFrame++
         }
