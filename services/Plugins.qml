@@ -80,12 +80,20 @@ Singleton {
         return manifest && file.length > 0 ? Quickshell.shellPath(`${manifest.provides}/${file}`) : ""
     }
 
-    function _take(folder: string, raw: string): void {
+    function _manifest(folder: string, raw: string): var {
         let manifest = null
         try { manifest = JSON.parse(raw) } catch (e) { console.warn(`[Plugins] modules/${folder}/plugin.json: ${e}`) }
-        if (manifest?.id === folder && typeof manifest.kind === "string") {
+        return manifest?.id === folder && typeof manifest.kind === "string"
+            ? Object.assign({ provides: `modules/${folder}`, parts: {}, flags: {} }, manifest) : null
+    }
+
+    function _take(folder: string, raw: string): void {
+        const manifest = root._manifest(folder, raw)
+        // The folder model also reads manifests already seeded at startup.
+        // An identical manifest must not invalidate every consumer of the registry.
+        if (manifest && JSON.stringify(root.manifests[folder]) !== JSON.stringify(manifest)) {
             const next = Object.assign({}, root.manifests)
-            next[folder] = Object.assign({ provides: `modules/${folder}`, parts: {}, flags: {} }, manifest)
+            next[folder] = manifest
             root.manifests = next
             if (root._loadable !== null && !root._loadable.includes(folder))
                 arrived.restart()
@@ -111,11 +119,19 @@ Singleton {
         const found = new Set()
         for (const line of root._readNow("plugins.list").split("\n"))
             if (/^[A-Za-z0-9_]+$/.test(line.trim())) found.add(line.trim())
+        const next = Object.assign({}, root.manifests)
+        let changed = false
         for (const folder of found) {
             const raw = root._readNow(`modules/${folder}/plugin.json`)
-            if (raw.length > 0) root._take(folder, raw)
+            if (raw.length === 0) continue
+            const manifest = root._manifest(folder, raw)
+            if (!manifest || JSON.stringify(next[folder]) === JSON.stringify(manifest)) continue
+            next[folder] = manifest
+            changed = true
+            if (root._loadable !== null && !root._loadable.includes(folder)) arrived.restart()
         }
         probe.path = ""
+        if (changed) root.manifests = next
         root._read = 0
         root._seeded = Object.keys(root.manifests).length > 0
     }
