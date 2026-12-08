@@ -115,6 +115,21 @@ Singleton {
         pluginTranslationReader.beginLoad(locale, generation);
     }
 
+    // Catalogues are flat maps of translated strings. Preserve their identity
+    // when a scan returns the same content, regardless of file key order.
+    // Every tr() binding depends on activeTranslations, so publishing an
+    // identical object would unnecessarily invalidate the entire shell.
+    function sameCatalogue(a: var, b: var): bool {
+        const keys = Object.keys(a);
+        if (keys.length !== Object.keys(b).length)
+            return false;
+        for (const key of keys) {
+            if (!Object.prototype.hasOwnProperty.call(b, key) || a[key] !== b[key])
+                return false;
+        }
+        return true;
+    }
+
     function finishLoad(locale) {
         if (!root._pendingTranslationsReady || !root._pendingGeneratedReady || !root._pendingPluginsReady)
             return;
@@ -127,9 +142,12 @@ Singleton {
                     combined[key] = primary[key];
             }
 
-            root.translations = root._pendingTranslations;
-            root.generatedTranslations = root._pendingGeneratedTranslations;
-            root.activeTranslations = combined;
+            if (!root.sameCatalogue(root.translations, primary))
+                root.translations = primary;
+            if (!root.sameCatalogue(root.generatedTranslations, root._pendingGeneratedTranslations))
+                root.generatedTranslations = root._pendingGeneratedTranslations;
+            if (!root.sameCatalogue(root.activeTranslations, combined))
+                root.activeTranslations = combined;
             root.loadedLanguageCode = locale;
         } else {
             root._reloadQueued = true;
