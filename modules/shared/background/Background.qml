@@ -539,29 +539,32 @@ Scope {
         // what is seen. While awww shows the picture the container draws nothing, and a glass copying it was empty: the
         // wallpaper came through unblurred. Then there is no layer and the glass reads the picture itself.
         // The glyph wallpaper is what is seen whenever it is on: the glass copies it, never the picture under it.
-        readonly property Item wallpaperLayer: glyphsLoader.item
+        // Expose the final cached glyph texture, not the subtree of intermediate
+        // render passes. All desktop material consumers share this provider.
+        readonly property Item wallpaperTexture: glyphsLoader.item?.texture ?? null
+        readonly property Item wallpaperLayer: bgRoot.wallpaperTexture
             ?? (bgRoot.externalMainWallpaperActive && !bgRoot.editStaged ? null : textureLoader.item ?? wallpaperContainer)
         // Bumped whenever what the wallpaper layer shows can change (picture, parallax, Afterglow arriving): iRiS glass
         // copies the layer only after a bump instead of every frame the desktop redraws.
         property int wallpaperLayerRevision: 0
         readonly property bool wallpaperLayerAnimating: bgRoot.internalShaderTransitionRequested
-        // Counts new frames of the layer while it moves by itself (glyphs in motion, a playing video or GIF), at most
-        // four a second: glass copies and blurs again on each. Under a frost that wide the picture changes by a level
-        // or two between glyph frames, and re-blurring every widget fifteen times a second was most of what the
-        // desktop cost. It counts on the picture's own frames, never on a clock of its own: a copy on a timer of its
-        // own drew two more frames of the whole desktop each time (the copy, then Qt's pass for the layers it fed).
+        // Glyph is already paced by its media source. A second four-Hz gate
+        // froze the widgets while the desktop advanced. Only unprocessed
+        // wallpapers use a bounded secondary sampling cadence.
         property int wallpaperLayerFrame: 0
         property double _layerFrameAt: 0
         function layerMoved(): void {
             const now = Date.now()
-            if (now - bgRoot._layerFrameAt < 240) return
+            if (bgRoot.wallpaperTexture === null && now - bgRoot._layerFrameAt < 66) return
             bgRoot._layerFrameAt = now
             bgRoot.wallpaperLayerFrame++
         }
         Connections {
             target: glyphsLoader.item
             function onStepped(): void { bgRoot.layerMoved() }
+            function onSettingsChanged(): void { bgRoot.wallpaperLayerRevision++ }
         }
+        onWallpaperTextureChanged: bgRoot.wallpaperLayerRevision++
         onWallpaperPathRawChanged: {
             bgRoot.wallpaperLayerRevision++
             const now = Date.now()
@@ -1988,8 +1991,10 @@ Scope {
                     enableTransitions: Config.options?.background?.transition?.enable ?? true
                     transitionBaseDuration: bgRoot.wallpaperTransitionMs
                     // Under the glyphs the video is only read, at the glyph grid's size and pace.
-                    decodeHeight: glyphsLoader.item?.readHeight ?? -1
+                    decodeHeight: glyphsLoader.item?.videoReadHeight ?? -1
                     decodeFps: glyphsLoader.item ? glyphsLoader.item.readFps : 0
+                    glyphPlayback: glyphsLoader.active
+                    seamlessLoop: !glyphsLoader.active || !!glyphsLoader.options.smoothLoop
                     reportFrames: true
                     onFrameShown: {
                         if (glyphsLoader.item) glyphsLoader.item.pictureFrame()
@@ -2036,6 +2041,7 @@ Scope {
 
             WallpaperGlyphs {
                 id: glyphsLoader
+                cacheMipmaps: true
                 publishPhase: bgRoot._familyOwnsScreen && !bgRoot.backdropActive
                 live: bgRoot._familyOwnsScreen && !bgRoot.backdropActive && bgRoot.visible
                 z: 0.6

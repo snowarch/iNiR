@@ -36,6 +36,10 @@ Item {
     property bool cached: false
     property bool replica: false
     property real gridScale: 1
+    // A consumer of a frosted texture has its own resolution and cadence.
+    // The desktop retains its requested full density.
+    property real renderScale: 1
+    property int frameLimit: 0
     property bool cacheMipmaps: false
     // A GlyphAtlas to share; without one it paints its own.
     property Item atlas: null
@@ -43,7 +47,7 @@ Item {
 
     readonly property var demo: Glyphs.demo(root.source)
     readonly property bool ownSubject: root.demo !== null || root.source === "word"
-    readonly property var geometry: Glyphs.cellGeometry(root.width, root.height, Number(root.settings.cell) || 5, root.gridScale)
+    readonly property var geometry: Glyphs.cellGeometry(root.width, root.height, Number(root.settings.cell) || 4, root.gridScale / Math.max(0.25, root.renderScale))
     readonly property real cellWidth: root.geometry.size
     readonly property int columns: root.geometry.columns
     readonly property int rows: root.geometry.rows
@@ -60,7 +64,7 @@ Item {
     readonly property bool smoothMotion: root.settings.rain > 0 || root.settings.glitch > 0 || root.settings.drift > 0
         || root.settings.camera || root.settings.sway || root.settings.pulse || root.turning
     readonly property bool seen: root.live && root.visible && root.shown
-    readonly property bool moving: root.seen && root.settings.motion && (root.smoothMotion || root.settings.shimmer > 0)
+    readonly property bool moving: root.seen && root.mirroredPhase === null && root.settings.motion && (root.smoothMotion || root.settings.shimmer > 0)
     readonly property real sway: root.sceneMoving && root.settings.sway
         ? (0.7 * Math.sin(root.sceneClock * 0.7) + 0.3 * Math.sin(root.sceneClock * 1.9 + 1)) * Math.PI / 180 : 0
     property real clock: 0
@@ -71,10 +75,26 @@ Item {
     readonly property bool sceneMoving: root.mirroredPhase?.moving ?? root.moving
     readonly property Item texture: root.cached ? screenCache : null
     readonly property int mirroredFrame: root.mirroredPhase?.frame ?? -1
-    onMirroredFrameChanged: if (root.animated && root.mirroredFrame >= 0) cells.scheduleUpdate()
+    // The phase synchronizes animation, not the independently decoded video.
+    // Each replica samples only its own delivered frames at its own rate.
+    property double _lastMirrorStep: 0
+    onMirroredFrameChanged: {
+        if (!root.animated || root.framed || root.mirroredFrame < 0) return
+        const now = Date.now()
+        if (now - root._lastMirrorStep < 1000 / root.readFps - 4) return
+        root._lastMirrorStep = now
+        cells.scheduleUpdate()
+        root.redraw()
+    }
     // The last intro frame must also recompose when its phase jumps to 1.
     onSceneGrowChanged: if (root.replica && root.mirroredPhase !== null && root.sceneGrow >= 1) root.redraw()
-    onMirroredPhaseChanged: root.redraw(root.animated || root.composeMotion || root.sceneGrow < 1)
+    onMirroredPhaseChanged: {
+        if (root.animated) return
+        const now = Date.now()
+        if (root.mirroredPhase !== null && now - root._lastMirrorStep < 1000 / root.readFps - 4) return
+        root._lastMirrorStep = now
+        root.redraw(root.composeMotion || root.sceneGrow < 1)
+    }
     onSettingsChanged: root.redraw()
     onSheetChanged: root.redraw()
     onSetChanged: root.redraw()
@@ -110,7 +130,14 @@ Item {
         const h = Math.min(Math.ceil(root.height), tier)
         return Qt.size(Math.max(1, Math.ceil(h * root.width / Math.max(1, root.height))), Math.max(1, h))
     }
-    readonly property int readFps: Math.max(10, Math.min(30, Number(root.settings.frameRate) || 15))
+    // Video only needs enough source detail to cover each glyph's footprint,
+    // not the supersampled intermediate texture's entire size. Keep extra
+    // samples for optical zoom and coarse edge analysis.
+    readonly property int videoReadHeight: root.settings.camera || (root.cellWidth >= 5 && root.settings.strokes > 0)
+        ? root.readHeight : Math.min(root.readHeight, Math.ceil(Math.max(root.rows * 1.5,
+            root.columns * root.height / Math.max(1, root.width) * 1.25)))
+    readonly property int readFps: Math.max(1, Math.min(root.frameLimit > 0 ? root.frameLimit : 30,
+        Math.max(10, Math.min(30, Number(root.settings.frameRate) || 20))))
     readonly property bool composeMotion: root.settings.motion && (root.settings.shimmer > 0 || root.settings.rain > 0
         || root.settings.drift > 0 || root.settings.camera || root.turning || root.settings.pulse)
     property double _lastFrame: 0
@@ -143,7 +170,7 @@ Item {
         id: ticker
         interval: growing.running ? 33 : root.smoothMotion || root.animated ? Math.round(1000 / root.readFps) : Math.max(Math.round(1000 / root.readFps), Math.round(1000 / (7 * Math.max(1, root.settings.shimmer / 100))))
         repeat: true
-        running: root.seen && (root.moving || (root.animated && !root.framed) || growing.running)
+        running: root.seen && (root.moving || (root.animated && !root.framed && root.mirroredPhase === null) || growing.running)
         onRunningChanged: {
             root._lastStep = running ? Date.now() : 0
             if (!running) root._lastFrame = 0
@@ -326,7 +353,7 @@ Item {
     ShaderEffect {
         id: screenPass
         anchors.fill: parent
-        readonly property vector4d box: Qt.vector4d(width, height, root.radius, width / root.columns)
+        readonly property vector4d box: Qt.vector4d(width, height, root.radius, width / root.columns * root.renderScale)
         readonly property vector4d grid: Qt.vector4d(root.columns, root.rows, root.settings.paper ? 1 : 0, root.plate ? 1 : 0)
         readonly property vector4d screen: Qt.vector4d(root.settings.glow / 100, root.settings.scan / 100,
             root.settings.grain / 100, root.settings.fringe / 100)
@@ -336,13 +363,16 @@ Item {
         readonly property var atlas: root.sheet?.texture ?? null
         readonly property real atlasRows: root.sheet?.atlasRows ?? 28
         readonly property real vignette: root.settings.vignette / 100
-        readonly property var glowField: glowPass.item
+        readonly property var glowField: glowPass.item ?? composed
         fragmentShader: Qt.resolvedUrl("GlyphArt.frag.qsb")
     }
     ShaderEffectSource {
         id: screenCache
         anchors.fill: parent
         mipmap: root.cacheMipmaps
+        // A material sampler never needs a larger texture than it consumes.
+        textureSize: root.renderScale < 1 ? Qt.size(Math.max(1, Math.ceil(root.width * root.renderScale)),
+            Math.max(1, Math.ceil(root.height * root.renderScale))) : Qt.size(-1, -1)
         visible: root.cached
         sourceItem: root.cached ? screenPass : null
         hideSource: root.cached

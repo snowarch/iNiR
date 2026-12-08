@@ -200,8 +200,10 @@ Variants {
                 anchors.margins: parent.mediaMargin
                 visible: !backdropWindow.useAuroraStyle && backdropWindow.liveVideo && !(glyphs.active && glyphs.ownSubject)
                 source: visible ? backdropWindow.wallpaperPathRaw : ""
-                decodeHeight: glyphs.item?.readHeight ?? backdropWindow.videoDecodeHeight
+                decodeHeight: glyphs.item?.videoReadHeight ?? backdropWindow.videoDecodeHeight
                 decodeFps: glyphs.item?.readFps ?? 0
+                glyphPlayback: glyphs.active
+                seamlessLoop: !glyphs.active || !!glyphs.options.smoothLoop
                 reportFrames: glyphs.active
                 onFrameShown: glyphs.item?.pictureFrame()
                 fillMode: backdropWindow.videoFillMode

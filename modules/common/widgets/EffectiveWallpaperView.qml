@@ -34,6 +34,9 @@ Item {
     property int fillMode: Wallpapers.imageFillFor(Wallpapers.fillMode)
     property size decodeSize: Qt.size(0, 0)
     property int decodeFps: 0
+    readonly property real glyphRenderScale: root.provideTexture && root.decodeSize.width > 0 && root.decodeSize.height > 0
+        ? Math.max(0.25, Math.min(1, Math.max(root.decodeSize.width / Math.max(1, root.width),
+            root.decodeSize.height / Math.max(1, root.height)))) : 1
     clip: true
     // In span, pan and parallax the desktop's glyph grid is larger than the output. Reproduce the grid first,
     // then cut the output's slice, rather than fitting an independent grid to each surface.
@@ -103,17 +106,17 @@ Item {
                 id: still
                 anchors.fill: parent
                 visible: !root.isGif && !root.videoFrame && root.stillUrl.length > 0
-                source: root.stillUrl
+                source: root.wearsGlyphs && root.videoFrame ? "" : root.stillUrl
                 fillMode: root.fillMode
                 asynchronous: root.asynchronous
                 // A wallpaper change keeps the old still on screen until the new one is decoded, never a blank frame.
                 retainWhileLoading: true
                 // A copy an effect samples keeps its own texture: shared with a mipmapped view it flipped its filtering.
-                cache: !root.provideTexture || root.mipmapped
+                cache: !root.wearsGlyphs && (!root.provideTexture || root.mipmapped)
                 // Mipmapped, 2 px over the asked size: a plain copy elsewhere at that size would share its texture (IrisImage).
                 sourceSize: root.fillMode === Image.Tile || root.fillMode === Image.Pad ? Qt.size(0, 0)
-                    : root.provideTexture ? root.decodeSize
-                    : Qt.size(root.decodeSize.width > 0 ? root.decodeSize.width + 2 : 0, root.decodeSize.height > 0 ? root.decodeSize.height + 2 : 0)
+                    : glyphs.item?.readSize ?? (root.provideTexture ? root.decodeSize
+                    : Qt.size(root.decodeSize.width > 0 ? root.decodeSize.width + 2 : 0, root.decodeSize.height > 0 ? root.decodeSize.height + 2 : 0))
                 // Lenses request mipmaps explicitly; ordinary samplers keep their own unfiltered texture.
                 mipmap: !root.provideTexture || root.mipmapped
             }
@@ -127,6 +130,9 @@ Item {
                 asynchronous: true
                 cache: false
                 playing: visible && root.motion
+                sourceSize: root.fillMode === Image.Tile || root.fillMode === Image.Pad ? Qt.size(0, 0)
+                    : glyphs.item?.readSize ?? root.decodeSize
+                onCurrentFrameChanged: glyphs.item?.pictureFrame()
             }
 
             Loader {
@@ -139,9 +145,11 @@ Item {
                     fillMode: Wallpapers.videoFillFor(Wallpapers.fillMode)
                     shouldPlay: root.motion
                     enableTransitions: false
-                    decodeHeight: glyphs.item?.readHeight ?? (root.decodeSize.height > 0 ? root.decodeSize.height : -1)
+                    decodeHeight: glyphs.item?.videoReadHeight ?? (root.decodeSize.height > 0 ? root.decodeSize.height : -1)
                     decodeFps: glyphs.item?.readFps ?? root.decodeFps
-                    reportFrames: root.wearsGlyphs && glyphs.item?.mirroredPhase === null
+                    glyphPlayback: root.wearsGlyphs
+                    seamlessLoop: !root.wearsGlyphs || !!glyphs.options.smoothLoop
+                    reportFrames: root.wearsGlyphs
                     onFrameShown: glyphs.item?.pictureFrame()
                 }
             }
@@ -165,12 +173,15 @@ Item {
         WallpaperGlyphs {
             id: glyphs
             anchors.fill: parent
-            picture: root.wearsGlyphs && root.ownPicture && root.pictureReady && root.width > 0 && root.height > 0
+            picture: root.wearsGlyphs && root.ownPicture && root.width > 0 && root.height > 0
                 ? (grade.item ?? content) : null
+            pictureReady: root.pictureReady
             path: root.path
             output: root.monitorName
             replica: true
-            framed: root.playsVideo && glyphs.item?.mirroredPhase === null
+            framed: root.playsVideo || (root.isGif && gif.playing)
+            frameLimit: root.decodeFps
+            renderScale: root.glyphRenderScale
             live: root.shown
             cacheMipmaps: root.provideTexture && root.mipmapped
             cellScale: Math.min(1, Math.max(root.width / Math.max(1, root.screen?.width ?? root.width),

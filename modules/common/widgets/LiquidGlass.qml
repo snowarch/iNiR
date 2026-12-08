@@ -58,7 +58,8 @@ ShaderEffect {
     readonly property vector4d rim: Qt.vector4d(root.rimColor.r, root.rimColor.g, root.rimColor.b, root.rimColor.a * root.rimStrength)
     readonly property vector4d place: Qt.vector4d(root.screenX, root.screenY, root.screenWidth, root.screenHeight)
     readonly property vector4d back: Qt.vector4d(root.ready ? 1 : 0, root.blur / 3,
-        root.screenWidth, root.screenHeight)
+        root.screenWidth * (root.backdrop !== null || picture.direct ? 1 : picture.grain),
+        root.screenHeight * (root.backdrop !== null || picture.direct ? 1 : picture.grain))
     readonly property vector4d read: Qt.vector4d(root.adapt, root.readable ? 1 : 0, root.light ? 1 : 0, 0)
     readonly property var behind: root.backdrop ?? picture.texture ?? emptyTexture
 
@@ -69,6 +70,7 @@ ShaderEffect {
         id: picture
         active: root.visible && !root.compositorBacked && root.backdrop === null && root.width > 0 && root.height > 0
         wallpaperUrl: root.wallpaperUrl
+        grain: Wallpapers.glyphs && root.blur >= 24 ? 0.5 : 1
     }
     Item {
         id: emptyTexture

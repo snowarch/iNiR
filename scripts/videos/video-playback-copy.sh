@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: video-playback-copy.sh [--check|--again] <source> <output> <height> [max-fps]
+# Usage: video-playback-copy.sh [--check|--again] <source> <output> <height> [max-fps] [glyph]
 #
 # Writes <output>: <source> scaled down to <height> (and to max-fps) for playback, or a
 # symlink to <source> when it is already that small. --check only reports whether <output>
@@ -13,12 +13,14 @@ case "${1:-}" in
     --check) check=1; shift ;;
     --again) force=1; shift ;;
 esac
-src="${1:-}" out="${2:-}" height="${3:-0}" max_fps="${4:-0}"
+src="${1:-}" out="${2:-}" height="${3:-0}" max_fps="${4:-0}" profile="${5:-}"
 [[ -f "$src" && -n "$out" && "$height" =~ ^[1-9][0-9]*$ && "$max_fps" =~ ^(0|[1-9][0-9]*)$ ]] || exit 2
 [[ "$src" == /* ]] || src="$PWD/$src"
 [[ "$out" == /* ]] || out="$PWD/$out"
 stamp=$(media_source_stamp "$src") || exit 2
 recipe="playback-v1:$height:$max_fps"
+[[ -z "$profile" || "$profile" == glyph ]] || exit 2
+[[ "$profile" == glyph ]] && recipe="playback-glyph-v1:$height:$max_fps"
 if (( ! force )) && media_cache_current "$out" "$stamp" "$recipe"; then
     touch -- "$out.inir-cache"
     exit 0
@@ -60,6 +62,9 @@ height=$(( height >= 2 ? height / 2 * 2 : 2 ))
 width=$(( (src_w * height / src_h + 1) / 2 * 2 ))
 (( width >= 2 )) || width=2
 qp=$(( height >= 720 ? 16 : 22 ))
+# The glyph grid discards high-frequency texture. Preserve colour and
+# edges with moderate quantization, not near-lossless playback copies.
+if [[ "$profile" == glyph ]]; then qp=24; fi
 run() { timeout -k 5 1800 nice -n 19 ionice -c 3 ffmpeg -nostdin -hide_banner -loglevel error -y "$@" 2>"$tmp.log"; }
 common=(-map 0:v:0 -an -sn -dn -fps_mode passthrough -g 60 -movflags +faststart)
 render="$(ls /dev/dri/renderD* 2>/dev/null | head -1)"
