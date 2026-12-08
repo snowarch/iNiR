@@ -4896,6 +4896,11 @@ case "$command_name" in
         resolve_config_dir
         open_settings "$config_dir"
         ;;
+    __session-handoff)
+        resolve_config_dir
+        export INIR_HANDOFF_LEGACY=1
+        run_runtime_script "$config_dir" scripts/lib/runit-session.sh "$@"
+        ;;
     __record|__recorder-pids)
         resolve_config_dir
         export INIR_RECORDER_LEGACY=1

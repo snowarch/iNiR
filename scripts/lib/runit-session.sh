@@ -5,6 +5,11 @@
 #              with it, and the polkit agent that answers password prompts runs here (the shell's own can't).
 #   runsvdir   no Turnstile: the user services run inside this session.
 # With systemd it does nothing: inir.service starts with niri.service or umbriel.service.
+if [ -z "${INIR_HANDOFF_LEGACY:-}" ]; then
+    script_dir="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+    export INIR_RUNTIME_DIR="${INIR_RUNTIME_DIR:-${script_dir%/scripts}}"
+    exec "$script_dir/inir" __session-handoff "$@"
+fi
 mode="${1:-}"
 if [ -z "$mode" ]; then
   command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1 && exit 0
