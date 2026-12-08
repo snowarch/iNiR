@@ -2,7 +2,7 @@
 #
 # The same keys as iNiR's Niri config, mapped to Umbriel's actions (`umbriel msg --help` lists them). Mod is Super
 # (Alt when Umbriel runs nested). iNiR's own actions go through `inir <target> <function>`; `inir --help` lists them.
-# Rebind or remove a key in config.d/90-user-extra.toml: a key set there replaces this one, `"Mod+X" = ""` unbinds it.
+# Rebind a key in config.d/90-user-extra.toml: a key set there replaces this one. Empty actions are not supported.
 #
 # Umbriel-only keys iNiR adds: Mod+W tabs a column, Mod+P pins a window, Mod+Shift+Tab cycles the workspace layout
 # (scrolling, dwindle, master, stacking), Mod+` shows the scratchpad and Mod+Shift+` sends a window there.

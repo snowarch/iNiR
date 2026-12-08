@@ -264,6 +264,19 @@ compositor_umbriel_config_state() {
 compositor_install_umbriel_config() {
     local src="$1" dest="${2:-${XDG_CONFIG_HOME:-$HOME/.config}/umbriel}"
     COMPOSITOR_CONFIG_RESULT="" COMPOSITOR_CONFIG_KEPT="" COMPOSITOR_CONFIG_BACKUP=""
+    if [[ -z "${INIR_COMPOSITOR_INSTALL_LEGACY:-}" ]]; then
+        local lib repo output
+        lib="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+        repo="${lib%/scripts/lib}"
+        output="$(INIR_RUNTIME_DIR="$repo" "$repo/scripts/inir" __compositor-install umbriel "$src" "$dest" "")" || return $?
+        local -a result
+        mapfile -t result <<< "$output"
+        COMPOSITOR_CONFIG_RESULT="${result[0]:-}"
+        COMPOSITOR_CONFIG_KEPT="${result[1]:-}"
+        COMPOSITOR_CONFIG_BACKUP="${result[2]:-}"
+        [[ -n "$COMPOSITOR_CONFIG_RESULT" ]]
+        return $?
+    fi
     [[ -f "$src/config.toml" ]] || return 1
     case "$(compositor_umbriel_config_state "$dest")" in
         foreign) COMPOSITOR_CONFIG_RESULT=foreign; return 0 ;;
@@ -286,6 +299,19 @@ compositor_hyprland_config_state() {
 compositor_install_hyprland_config() {
     local src="$1" dest="${2:-${XDG_CONFIG_HOME:-$HOME/.config}/hypr}" take="${3:-}" stamp
     COMPOSITOR_CONFIG_RESULT="" COMPOSITOR_CONFIG_KEPT="" COMPOSITOR_CONFIG_BACKUP=""
+    if [[ -z "${INIR_COMPOSITOR_INSTALL_LEGACY:-}" ]]; then
+        local lib repo output
+        lib="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+        repo="${lib%/scripts/lib}"
+        output="$(INIR_RUNTIME_DIR="$repo" "$repo/scripts/inir" __compositor-install hyprland "$src" "$dest" "${take:-}")" || return $?
+        local -a result
+        mapfile -t result <<< "$output"
+        COMPOSITOR_CONFIG_RESULT="${result[0]:-}"
+        COMPOSITOR_CONFIG_KEPT="${result[1]:-}"
+        COMPOSITOR_CONFIG_BACKUP="${result[2]:-}"
+        [[ -n "$COMPOSITOR_CONFIG_RESULT" ]]
+        return $?
+    fi
     [[ -f "$src/hyprland.lua" ]] || return 1
     stamp="$(date +%Y%m%d-%H%M%S)"
     case "$(compositor_hyprland_config_state "$dest")" in
@@ -442,6 +468,12 @@ compositor_sync_umbriel_from_niri() {
     local dest="${1:-${XDG_CONFIG_HOME:-$HOME/.config}/umbriel}"
     local lib; lib="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
     local repo="${lib%/scripts/lib}" niri_dir="${XDG_CONFIG_HOME:-$HOME/.config}/niri"
+    # Current CLI owns translation; bootstrap and older pins use the
+    # matching compatibility adapter below.
+    if [[ -z "${INIR_COMPOSITOR_SYNC_LEGACY:-}" ]]; then
+        INIR_RUNTIME_DIR="$repo" "$repo/scripts/inir" __compositor-sync umbriel "$repo" "$dest"
+        return $?
+    fi
     local binds out="$dest/config.d/60-from-niri.toml" input_file
     [[ -d "$dest/config.d" ]] || return 1
     command -v jq >/dev/null 2>&1 || return 1
@@ -490,6 +522,12 @@ compositor_sync_hyprland_from_niri() {
     local dest="${1:-${XDG_CONFIG_HOME:-$HOME/.config}/hypr}"
     local lib; lib="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
     local repo="${lib%/scripts/lib}" niri_dir="${XDG_CONFIG_HOME:-$HOME/.config}/niri"
+    # Current CLI owns translation; bootstrap and older pins use the
+    # matching compatibility adapter below.
+    if [[ -z "${INIR_COMPOSITOR_SYNC_LEGACY:-}" ]]; then
+        INIR_RUNTIME_DIR="$repo" "$repo/scripts/inir" __compositor-sync hyprland "$repo" "$dest"
+        return $?
+    fi
     local binds out="$dest/config.d/60-from-niri.lua" input_file
     [[ -d "$dest/config.d" && -d "$niri_dir" ]] || return 1
     command -v jq >/dev/null 2>&1 || return 1

@@ -5,7 +5,7 @@
 #
 #   [keybinds]
 #   "Mod+T" = "spawn foot"        # rebind a key
-#   "Mod+W" = ""                  # unbind one of iNiR's
+#   "Mod+W" = "window-toggle-pinned" # replace one of iNiR's
 #
 #   [output.DP-1]
 #   mode = "2560x1440@165"

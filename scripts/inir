@@ -3199,14 +3199,14 @@ run_compositor_command() {
         sync)
             local synced=0
             if [[ "$(compositor_umbriel_config_state)" == inir ]] && compositor_umbriel_wanted; then
-                compositor_sync_umbriel_from_niri || { echo "ERROR: could not read your Niri config (needs inir-accel and jq)" >&2; return 1; }
+                compositor_sync_umbriel_from_niri || { echo "ERROR: could not read your Niri config (check inir-accel and the Niri configuration)" >&2; return 1; }
                 echo "Your Niri keys and keyboard layout are on Umbriel (config.d/60-from-niri.toml); Umbriel reloads it by itself."
                 synced=1
             fi
             if [[ "$(compositor_hyprland_config_state)" == inir ]] && compositor_hyprland_wanted; then
                 local hypr_from="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/config.d/60-from-niri.lua" hypr_new=""
                 [[ -f "$hypr_from" ]] || hypr_new=1
-                compositor_sync_hyprland_from_niri || { echo "ERROR: could not read your Niri config (needs inir-accel and jq)" >&2; return 1; }
+                compositor_sync_hyprland_from_niri || { echo "ERROR: could not read your Niri config (check inir-accel and the Niri configuration)" >&2; return 1; }
                 [[ -n "$hypr_new" && -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && hyprctl reload >/dev/null 2>&1
                 echo "Your Niri keys and keyboard layout are on Hyprland (config.d/60-from-niri.lua); Hyprland reloads it by itself."
                 synced=1
@@ -4895,6 +4895,20 @@ case "$command_name" in
         done
         resolve_config_dir
         open_settings "$config_dir"
+        ;;
+    __compositor-install)
+        [[ $# == 4 && ( "$1" == umbriel || "$1" == hyprland ) ]] || exit 2
+        [[ "$2" == /* && "$3" == /* ]] || exit 2
+        export INIR_COMPOSITOR_INSTALL_LEGACY=1
+        "compositor_install_${1}_config" "$2" "$3" "$4" || exit $?
+        printf '%s\n%s\n%s\n' "$COMPOSITOR_CONFIG_RESULT" "$COMPOSITOR_CONFIG_KEPT" "$COMPOSITOR_CONFIG_BACKUP"
+        ;;
+    __compositor-sync)
+        [[ $# == 3 && ( "$1" == umbriel || "$1" == hyprland ) ]] || exit 2
+        [[ "$2" == /* && "$3" == /* ]] || exit 2
+        export INIR_COMPOSITOR_SYNC_LEGACY=1
+        source "$2/scripts/lib/compositor.sh"
+        "compositor_sync_${1}_from_niri" "$3"
         ;;
     __session-handoff)
         resolve_config_dir
