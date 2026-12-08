@@ -147,6 +147,36 @@ Singleton {
         return screens.length === 0 || screens.includes(matches[0].output) ? matches[0].id : ""
     }
 
+    // Reverse mapping for task view actions. Do not confuse the two protocols'
+    // identifiers or guess between windows with identical app/title metadata.
+    function jayToplevelForWindow(id: string): var {
+        if (!root.isJay || !root.jayTreeReady || !id) return null
+        const window = root.jayWindows.find(w => w.id === id)
+        if (!window) return null
+        const handles = Array.from(ToplevelManager.toplevels.values ?? []).filter(t => {
+            const app = String(t.appId ?? "").toLowerCase()
+            if (!app || String(t.title ?? "") !== window.title) return false
+            const matches = root.jayWindows.filter(w => w.title === window.title
+                && [w.app_id, w.xClass, w.xInstance].some(a => a.toLowerCase() === app))
+            const screens = (t.screens ?? []).map(screen => screen.name)
+            return matches.length === 1 && matches[0].id === id
+                && (!screens.length || screens.includes(window.output))
+        })
+        return handles.length === 1 ? handles[0] : null
+    }
+
+    function taskViewWindowAction(id: var, close: bool): bool {
+        if (!root.isJay) {
+            if (!NiriService.windows.some(w => w.id === id)) return false
+            return close ? NiriService.closeWindow(id) : NiriService.focusWindow(id)
+        }
+        const toplevel = root.jayToplevelForWindow(String(id))
+        if (!toplevel) return false
+        if (close) toplevel.close()
+        else toplevel.activate()
+        return true
+    }
+
     function hasWindowsOnOutput(outputName: string): bool {
         if (root.isNiri) return NiriService.hasWindowsOnActiveWorkspace(outputName)
         return root.isJay && root.jayTreeReady && root.jayWindows.some(w => w.visible && (!outputName || w.output === outputName))
