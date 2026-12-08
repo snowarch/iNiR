@@ -346,7 +346,8 @@ Singleton {
         "input:cursor.xcursor-theme": "input.cursor.theme",
         "input:cursor.xcursor-size": "input.cursor.size",
         "input:cursor.hide-when-typing": "input.cursor.hide_when_typing",
-        "input:focus-follows-mouse": "input.focus.follows_mouse",
+        "input:focus-follows-mouse": { toml: "input.focus.follows_mouse",
+            read: value => value === "sloppy" || value === "always", write: on => on ? "sloppy" : "off" },
         "input:warp-mouse-to-focus": "input.cursor.follows_focus",
 
         "layout:mode": { toml: "layout.mode", only: true },
