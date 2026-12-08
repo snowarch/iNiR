@@ -2,6 +2,13 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# The native dispatcher owns selection, locking and scheduling. Keep the
+# compatibility path for older pinned accelerators and plugin hosts.
+source "$SCRIPT_DIR/../lib/accel.sh"
+if [[ -z "${INIR_APPLYCOLOR_LEGACY:-}" && -x "$INIR_ACCEL" ]] &&
+    [[ "$("$INIR_ACCEL" applycolor-native --capability 2>/dev/null)" == applycolor-native-v1 ]]; then
+  exec "$INIR_ACCEL" applycolor-native "$SCRIPT_DIR" "$@"
+fi
 source "$SCRIPT_DIR/lib/module-runtime.sh"
 source "$SCRIPT_DIR/lib/gtk-outputs.sh"
 

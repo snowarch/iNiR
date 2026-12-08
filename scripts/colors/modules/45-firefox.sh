@@ -5,6 +5,11 @@
 set -euo pipefail
 
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/module-runtime.sh"
+source "$SCRIPT_DIR/../lib/accel.sh"
+if [[ -z "${INIR_FIREFOX_THEME_LEGACY:-}" && -x "$INIR_ACCEL" ]] &&
+    [[ "$("$INIR_ACCEL" firefox-theme-native --capability 2>/dev/null)" == firefox-theme-native-v1 ]]; then
+  exec "$INIR_ACCEL" firefox-theme-native "$SCRIPT_DIR"
+fi
 COLOR_MODULE_ID="firefox"
 
 APP_PALETTE="$STATE_DIR/user/generated/app-palette.json"

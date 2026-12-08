@@ -101,41 +101,75 @@ if [[ -n "$CHOSEN_ICON_THEME" ]]; then
     "$SCRIPT_DIR/icon-theme-polarity.sh" "$APPLIED_ICON_THEME" 2>/dev/null || true
 fi
 
-BG=$(jq -r '.app_background // .background // empty' "$COLOR_SOURCE" 2>/dev/null || echo "#1e1e2e")
-FG=$(jq -r '.app_foreground // .on_background // empty' "$COLOR_SOURCE" 2>/dev/null || echo "#cdd6f4")
-PRIMARY=$(jq -r '.app_accent // .primary // empty' "$COLOR_SOURCE" 2>/dev/null || echo "#cba6f7")
-ON_PRIMARY=$(jq -r '.app_on_accent // .on_primary // empty' "$COLOR_SOURCE" 2>/dev/null || echo "#1e1e2e")
-PRIMARY_CONTAINER=$(jq -r '.primary_container // empty' "$COLOR_SOURCE" 2>/dev/null)
-ON_PRIMARY_CONTAINER=$(jq -r '.on_primary_container // empty' "$COLOR_SOURCE" 2>/dev/null)
-SURFACE=$(jq -r '.app_view_bg // .surface // empty' "$COLOR_SOURCE" 2>/dev/null || echo "$BG")
-ON_SURFACE=$(jq -r '.app_foreground // .on_surface // empty' "$COLOR_SOURCE" 2>/dev/null || echo "$FG")
-SURFACE_CONTAINER=$(jq -r '.app_surface_elevated // .surface_container // empty' "$COLOR_SOURCE" 2>/dev/null)
-SURFACE_CONTAINER_HIGH=$(jq -r '.app_surface_popup // .surface_container_high // empty' "$COLOR_SOURCE" 2>/dev/null)
-SURFACE_CONTAINER_LOW=$(jq -r '.app_surface // .surface_container_low // empty' "$COLOR_SOURCE" 2>/dev/null)
-SURFACE_DIM=$(jq -r '.app_window_bg // .surface_dim // empty' "$COLOR_SOURCE" 2>/dev/null)
-OUTLINE_VARIANT=$(jq -r '.app_border_subtle // .outline_variant // empty' "$COLOR_SOURCE" 2>/dev/null)
-SURFACE_CONTAINER_HIGHEST=$(jq -r '.app_thumbnail_bg // .surface_container_highest // empty' "$COLOR_SOURCE" 2>/dev/null)
-APP_HEADERBAR_BG=$(jq -r '.app_headerbar_bg // empty' "$COLOR_SOURCE" 2>/dev/null)
-APP_SIDEBAR_BG=$(jq -r '.app_sidebar_bg // empty' "$COLOR_SOURCE" 2>/dev/null)
-APP_CARD_BG=$(jq -r '.app_card_bg // empty' "$COLOR_SOURCE" 2>/dev/null)
-APP_POPOVER_BG=$(jq -r '.app_popover_bg // empty' "$COLOR_SOURCE" 2>/dev/null)
-APP_DIALOG_BG=$(jq -r '.app_dialog_bg // empty' "$COLOR_SOURCE" 2>/dev/null)
-APP_SUBTEXT=$(jq -r '.app_subtext // empty' "$COLOR_SOURCE" 2>/dev/null)
-APP_SURFACE_HOVER=$(jq -r '.app_surface_hover // empty' "$COLOR_SOURCE" 2>/dev/null)
-APP_SURFACE_POPUP_HOVER=$(jq -r '.app_surface_popup_hover // empty' "$COLOR_SOURCE" 2>/dev/null)
-APP_SURFACE_POPUP_ACTIVE=$(jq -r '.app_surface_popup_active // empty' "$COLOR_SOURCE" 2>/dev/null)
-APP_SELECTION=$(jq -r '.app_selection // empty' "$COLOR_SOURCE" 2>/dev/null)
-APP_SELECTION_HOVER=$(jq -r '.app_selection_hover // empty' "$COLOR_SOURCE" 2>/dev/null)
-APP_ON_SELECTION=$(jq -r '.app_on_selection // empty' "$COLOR_SOURCE" 2>/dev/null)
-APP_SUCCESS=$(jq -r '.app_success // empty' "$COLOR_SOURCE" 2>/dev/null)
-APP_WARNING=$(jq -r '.app_warning // empty' "$COLOR_SOURCE" 2>/dev/null)
-APP_ERROR=$(jq -r '.app_error // empty' "$COLOR_SOURCE" 2>/dev/null)
-
-# Semantic colors from Material tokens
-ERROR_COLOR=$(jq -r '.error // empty' "$COLOR_SOURCE" 2>/dev/null)
-TERTIARY=$(jq -r '.tertiary // empty' "$COLOR_SOURCE" 2>/dev/null)
-SECONDARY=$(jq -r '.secondary // empty' "$COLOR_SOURCE" 2>/dev/null)
-SECONDARY_CONTAINER=$(jq -r '.secondary_container // empty' "$COLOR_SOURCE" 2>/dev/null)
+# Read all roles from the same palette snapshot. A single parse avoids 33
+# subprocesses and prevents mixed colours if a new generation is published
+# while GTK and Qt are being prepared. Keep empty optional roles in place.
+if ! role_lines=$(jq -er '
+    def hex: if type == "string" and test("^#[0-9a-fA-F]{6}$") then . else "" end;
+    [
+        (.app_background // .background // ""),
+        (.app_foreground // .on_background // ""),
+        (.app_accent // .primary // ""),
+        (.app_on_accent // .on_primary // ""),
+        (.primary_container // ""),
+        (.on_primary_container // ""),
+        (.app_view_bg // .surface // ""),
+        (.app_foreground // .on_surface // ""),
+        (.app_surface_elevated // .surface_container // ""),
+        (.app_surface_popup // .surface_container_high // ""),
+        (.app_surface // .surface_container_low // ""),
+        (.app_window_bg // .surface_dim // ""),
+        (.app_border_subtle // .outline_variant // ""),
+        (.app_thumbnail_bg // .surface_container_highest // ""),
+        (.app_headerbar_bg // ""),
+        (.app_sidebar_bg // ""),
+        (.app_card_bg // ""),
+        (.app_popover_bg // ""),
+        (.app_dialog_bg // ""),
+        (.app_subtext // ""),
+        (.app_surface_hover // ""),
+        (.app_surface_popup_hover // ""),
+        (.app_surface_popup_active // ""),
+        (.app_selection // ""),
+        (.app_selection_hover // ""),
+        (.app_on_selection // ""),
+        (.app_success // ""),
+        (.app_warning // ""),
+        (.app_error // ""),
+        (.error // ""),
+        (.tertiary // ""),
+        (.secondary // ""),
+        (.secondary_container // "")
+    ] | map(hex) + ["__inir_end__"] | .[]
+' "$COLOR_SOURCE" 2>/dev/null); then
+    echo "[apply-gtk-theme] invalid palette JSON" >&2
+    exit 1
+fi
+mapfile -t role_values <<< "$role_lines"
+role_names=(
+    BG FG PRIMARY ON_PRIMARY
+    PRIMARY_CONTAINER ON_PRIMARY_CONTAINER SURFACE ON_SURFACE
+    SURFACE_CONTAINER SURFACE_CONTAINER_HIGH SURFACE_CONTAINER_LOW SURFACE_DIM
+    OUTLINE_VARIANT SURFACE_CONTAINER_HIGHEST APP_HEADERBAR_BG APP_SIDEBAR_BG
+    APP_CARD_BG APP_POPOVER_BG APP_DIALOG_BG APP_SUBTEXT
+    APP_SURFACE_HOVER APP_SURFACE_POPUP_HOVER APP_SURFACE_POPUP_ACTIVE APP_SELECTION
+    APP_SELECTION_HOVER APP_ON_SELECTION APP_SUCCESS APP_WARNING
+    APP_ERROR ERROR_COLOR TERTIARY SECONDARY
+    SECONDARY_CONTAINER
+)
+if [[ ${#role_values[@]} -ne $((${#role_names[@]} + 1)) ]]; then
+    echo "[apply-gtk-theme] incomplete palette snapshot" >&2
+    exit 1
+fi
+for i in "${!role_names[@]}"; do
+    printf -v "${role_names[$i]}" '%s' "${role_values[$i]}"
+done
+BG="${BG:-#1e1e2e}"
+FG="${FG:-#cdd6f4}"
+PRIMARY="${PRIMARY:-#cba6f7}"
+ON_PRIMARY="${ON_PRIMARY:-#1e1e2e}"
+SURFACE="${SURFACE:-$BG}"
+ON_SURFACE="${ON_SURFACE:-$FG}"
 
 # If ThemePresets passes args (bg fg primary on_primary surface surface_dim), use them
 # This avoids the race condition between generateColorsJson() writing to disk and this script reading
