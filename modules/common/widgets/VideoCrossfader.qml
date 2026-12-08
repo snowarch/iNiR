@@ -42,12 +42,14 @@ Item {
         : Math.ceil(root.height * (root.Window.window?.devicePixelRatio ?? 1))
     // Decoded no faster than this; 0 keeps the copy's own rate.
     property int decodeFps: 0
+    property bool glyphPlayback: false
     // On, `frameShown()` comes with every frame the shown slot gets, for a reader that keeps pace with the video.
     property bool reportFrames: false
     signal frameShown()
     // An auto-sized player waits for its size instead of opening the full file first.
-    readonly property string optimizedSource: !root.media || (root.fastPreview && root._previewMedia === root.media) || (root.decodeHeight < 0 && root.height <= 0) ? ""
-        : Wallpapers.videoPlaybackPath(root.media, root._decodeHeight, root.decodeFps)
+    readonly property string optimizedSource: !root.media || (root.fastPreview && root._previewMedia === root.media) || (root.decodeHeight < 0 && root.height <= 0)
+        || (root.glyphPlayback && (root.decodeHeight <= 0 || root.decodeFps <= 0)) ? ""
+        : Wallpapers.videoPlaybackPath(root.media, root._decodeHeight, root.decodeFps, root.glyphPlayback)
     readonly property string playbackSource: root._previewMedia === root.media && root.media.length > 0
         ? (root.optimizedSource || root.media) : root.optimizedSource
     property int fillMode: VideoOutput.PreserveAspectCrop
@@ -202,7 +204,7 @@ Item {
         if (failed !== root._wanted) return
         const path = FileUtils.trimFileProtocol(root.media)
         if (failed.split("\n")[0] !== path)
-            Wallpapers.videoPlaybackFailed(path, root._decodeHeight, root.decodeFps)
+            Wallpapers.videoPlaybackFailed(path, root._decodeHeight, root.decodeFps, root.glyphPlayback)
         else
             root._unplayable = root.media
         applySource.restart()
@@ -324,8 +326,10 @@ Item {
         anchors.fill: parent
         visible: source.toString().length > 0
         source: root.media !== "" && (!root.hasFrame || posterHold.running) ? Wallpapers.stillUrlFor(root.media) : ""
-        sourceSize: Qt.size(Math.ceil(root.width * (root.Window.window?.devicePixelRatio ?? 1)),
-            Math.ceil(root.height * (root.Window.window?.devicePixelRatio ?? 1)))
+        sourceSize: root.glyphPlayback && root._decodeHeight > 0
+            ? Qt.size(Math.max(1, Math.ceil(root._decodeHeight * root.width / Math.max(1, root.height))), root._decodeHeight)
+            : Qt.size(Math.ceil(root.width * (root.Window.window?.devicePixelRatio ?? 1)),
+                Math.ceil(root.height * (root.Window.window?.devicePixelRatio ?? 1)))
         fillMode: root.fillMode
         asynchronous: true
         cache: false
@@ -334,7 +338,7 @@ Item {
     VideoOutput {
         id: outputA
         anchors.fill: parent
-        endOfStreamPolicy: root.releaseOnCover ? VideoOutput.KeepLastFrame : VideoOutput.ClearOutput
+        endOfStreamPolicy: (root.releaseOnCover || root.glyphPlayback) ? VideoOutput.KeepLastFrame : VideoOutput.ClearOutput
         fillMode: root.fillMode
         visible: opacity > 0
         opacity: !root._slotAHasFrame ? 0 : root.activeSlot === 0 ? (root._paced ? root._blend : 1) : (root._paced ? 1 - root._blend : 0)
@@ -351,7 +355,7 @@ Item {
     VideoOutput {
         id: outputB
         anchors.fill: parent
-        endOfStreamPolicy: root.releaseOnCover ? VideoOutput.KeepLastFrame : VideoOutput.ClearOutput
+        endOfStreamPolicy: (root.releaseOnCover || root.glyphPlayback) ? VideoOutput.KeepLastFrame : VideoOutput.ClearOutput
         fillMode: root.fillMode
         visible: opacity > 0
         opacity: !root._slotBHasFrame ? 0 : root.activeSlot === 1 ? (root._paced ? root._blend : 1) : (root._paced ? 1 - root._blend : 0)

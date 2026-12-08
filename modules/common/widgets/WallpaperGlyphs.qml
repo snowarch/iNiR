@@ -15,6 +15,7 @@ Loader {
 
     // The item that draws the wallpaper, and the wallpaper's path (a new one comes in with the intro).
     property Item picture
+    property bool pictureReady: true
     property string path: ""
     // The output it is on: it moves where the shell lets a live wallpaper move (not locked, not in a game, not on
     // battery pause, not behind a fullscreen or covering window), and nowhere else.
@@ -25,6 +26,8 @@ Loader {
     property bool publishPhase: false
     property bool replica: false
     property real cellScale: 1
+    property real renderScale: 1
+    property int frameLimit: 0
     property bool cacheMipmaps: false
     readonly property rect sceneRect: Qt.rect(root.x, root.y, root.width, root.height)
     property string publishedOutput: ""
@@ -61,23 +64,27 @@ Loader {
             return chosen === "wallpaper" ? "picture" : chosen
         }
         word: String(root.options.word ?? "")
-        settings: Glyphs.settings(key => root.options[key])
+        settings: Glyphs.settings(key => root.options[key] ?? Glyphs.wallpaperFallback(Glyphs.option(key)))
         gridScale: root.cellScale
+        renderScale: root.renderScale
+        frameLimit: root.frameLimit
         replica: root.replica
         cacheMipmaps: root.cacheMipmaps
         theme: [Qt.darker(Appearance.colors.colPrimary, 2.2), Appearance.colors.colPrimary,
             Qt.lighter(Appearance.colors.colPrimary, 1.7), Appearance.colors.colTertiary]
         fontFamily: Appearance.font.family.monospace
         // The glyphs cover the picture whole: drawing it under them too was a full-screen pass every video frame.
-        hidePicture: true
-        live: root.seen && (!root.replica || art.mirroredPhase === null)
+        hidePicture: root.pictureReady
+        shown: root.pictureReady
+        visible: root.pictureReady
+        live: root.seen
         mirroredPhase: {
             if (!root.replica || !root.live) return null
             const phase = Wallpapers.glyphPhases[root.output]
             return phase?.path === root.path && phase.subject === art.subject ? phase : null
         }
-        // A video or a GIF is read fifteen times a second, whatever its own rate; the desktop redraws for its
-        // widgets far more often than the glyphs change, so their last frame is kept.
+        // A video or GIF is read at this consumer's own bounded rate, not
+        // at the desktop's phase or refresh rate.
         animated: !root.ownSubject && root.seen && (Wallpapers.isVideoFile(root.path) || /\.(gif|apng)$/i.test(root.path))
         cached: true
         framed: root.framed
@@ -87,7 +94,11 @@ Loader {
             if (!root.replica && Appearance.animationsEnabled) art.appear()
             root.publish(false)
         }
-        onStepped: pictureChanged => root.publish(pictureChanged)
+        // Video replicas sample their own decoder's frames. Publish only real
+        // phase changes (or unframed sources), not every decoded video frame.
+        onStepped: pictureChanged => {
+            if (!art.framed || art.moving || art.grow < 1) root.publish(pictureChanged && !art.framed)
+        }
         onMovingChanged: root.publish(false)
         onGrowChanged: if (art.grow === 1) root.publish(false)
         Component.onCompleted: root.publish(false)

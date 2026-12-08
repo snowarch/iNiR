@@ -1609,28 +1609,28 @@ JsonAdapter {
                 property string look: "signal"
                 property string charset: "signal" // signal, ascii, dense, dots, blocks, lines, digits, binary, custom
                 property string custom: " .oO0@#"
-                property int cell: 5 // a glyph's requested width in px, 2-28
+                property int cell: 4 // a glyph's requested width in px, 2-28
                 property int strokes: 0
-                property int shimmer: 30
-                property int rain: 65
+                property int shimmer: 0
+                property int rain: 0
                 property bool outline: true
                 property string palette: "source" // source, theme, custom, or a palette of GlyphArt.js
                 property string c1: "#3a1c8f"
                 property string c2: "#ff5fd2"
                 property string c3: "#fff3b0"
                 property string back: "#020205"
-                property int sat: 150
-                property int fidelity: 50
+                property int sat: 115
+                property int fidelity: 65
                 property int contrast: 115
                 property int hue: 0 // degrees
                 property int rainbow: 0
                 property int drift: 0
-                property int glow: 60
-                property int glowSpread: 100
-                property int vignette: 100
+                property int glow: 40
+                property int glowSpread: 85
+                property int vignette: 35
                 property int scan: 0
-                property int grain: 30
-                property int fringe: 30
+                property int grain: 10
+                property int fringe: 0
                 property int curve: 0
                 property int glitch: 0
                 property bool paper: false
@@ -1638,13 +1638,14 @@ JsonAdapter {
                 property string subject: "auto" // the background: auto, none, dark, light
                 property int cut: 16
                 property bool invert: false
-                property bool motion: true // off, the picture is drawn once and nothing runs
-                property string intro: "type" // off, grow, scan, type, centre, dissolve
-                property int speed: 50
-                property int frameRate: 15
-                property bool sway: true
+                property bool motion: false // off, the picture is drawn once and nothing runs
+                property string intro: "scan" // off, grow, scan, type, centre, dissolve
+                property int speed: 100
+                property int frameRate: 20
+                property bool smoothLoop: false
+                property bool sway: false
                 property bool camera: false
-                property bool pulse: true
+                property bool pulse: false
                 property bool turn: true
             }
             property JsonObject ripple: JsonObject {

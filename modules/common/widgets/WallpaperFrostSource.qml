@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Effects
 import Quickshell
 import qs.modules.common.widgets
+import qs.services
 
 Item {
     id: root
@@ -44,6 +45,7 @@ Item {
         id: clear
         active: root.active && root.leader === root
         wallpaperUrl: root.wallpaperUrl
+        grain: Wallpapers.glyphs && root.blur >= 0.3 ? Math.max(0.25, root.grain) : 1
     }
     Loader {
         id: frost

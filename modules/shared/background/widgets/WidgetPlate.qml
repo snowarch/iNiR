@@ -201,9 +201,14 @@ Rectangle {
         sourceComponent: Item {
             id: lens
             readonly property real reach: Math.round(glass.blur + glass.depth * Math.min(1, 0.5 * Math.min(root.width, root.height) / glass.bevel) * 0.6 * (1 + glass.dispersion) + 8)
+            readonly property Item directTexture: root._host?.wallpaperTexture ?? null
+            readonly property point directAt: {
+                void (root.surface.screenX + root.surface.screenY + root.width + root.height)
+                return lens.directTexture ? root.mapToItem(lens.directTexture, 0, 0) : Qt.point(0, 0)
+            }
             Loader {
                 id: scene
-                active: root._layer !== null && !root.compositorGlass
+                active: lens.directTexture === null && root._layer !== null && !root.compositorGlass
                 sourceComponent: ShaderEffectSource {
                     readonly property int revision: root._host?.wallpaperLayerRevision ?? 0
                     readonly property int frame: root._host?.wallpaperLayerFrame ?? 0
@@ -230,11 +235,11 @@ Rectangle {
                 id: glass
                 anchors.fill: parent
                 radius: root.radius
-                backdrop: scene.item
-                screenX: scene.item ? lens.reach : root.surface.screenX
-                screenY: scene.item ? lens.reach : root.surface.screenY
-                screenWidth: scene.item ? scene.item.width : root.surface.screenWidth
-                screenHeight: scene.item ? scene.item.height : root.surface.screenHeight
+                backdrop: lens.directTexture ?? scene.item
+                screenX: lens.directTexture ? lens.directAt.x : scene.item ? lens.reach : root.surface.screenX
+                screenY: lens.directTexture ? lens.directAt.y : scene.item ? lens.reach : root.surface.screenY
+                screenWidth: lens.directTexture?.width ?? scene.item?.width ?? root.surface.screenWidth
+                screenHeight: lens.directTexture?.height ?? scene.item?.height ?? root.surface.screenHeight
                 compositorBacked: root.compositorGlass
                 readable: false
                 blur: Math.min(64, LiquidStyle.blur * (root.surface.widget?.blurStrength ?? 1))

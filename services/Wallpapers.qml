@@ -699,21 +699,22 @@ Singleton {
     property var _videoPlaybackQueue: []
     property var _videoCheckQueue: []
 
-    function videoPlaybackPath(path: string, height: int, fps = 0): string {
+    function videoPlaybackPath(path: string, height: int, fps = 0, glyph = false): string {
         const clean = FileUtils.trimFileProtocol(String(path ?? ""))
         if (!clean || !root.isVideoFile(clean) || height <= 0) return clean
         const tier = root._videoPlaybackHeights.find(h => h >= height) ?? 0
         if (!tier) return clean
         const rate = fps > 0 ? fps : tier <= 540 ? 30 : 0
-        const key = clean + "@" + tier + "@" + rate
+        const key = clean + "@" + tier + "@" + rate + (glyph ? "@glyph" : "")
         const state = root.videoPlaybackCopies[key]
         if (state === undefined) {
             // Recording the request writes videoPlaybackCopies, which the calling binding just read.
-            Qt.callLater(root._requestVideoPlaybackCopy, clean, tier, rate)
+            Qt.callLater(root._requestVideoPlaybackCopy, clean, tier, rate, glyph)
             return ""
         }
         if (state === "") return ""
-        if (state === "building" || state === "original") return clean
+        if (state === "building") return glyph ? "" : clean
+        if (state === "original") return clean
         return state
     }
 
@@ -723,13 +724,13 @@ Singleton {
         root.videoPlaybackCopies = copy
     }
 
-    function _videoPlaybackJob(path: string, tier: int, fps: int): var {
-        return { key: path + "@" + tier + "@" + fps, path: path, tier: tier, fps: fps,
-            revision: root.fileRevisions[path] ?? 0, output: root._videoPlaybackDir + "/" + Qt.md5(path) + "-" + tier + (fps > 0 ? "-" + fps : "") + ".mp4" }
+    function _videoPlaybackJob(path: string, tier: int, fps: int, glyph: bool): var {
+        return { key: path + "@" + tier + "@" + fps + (glyph ? "@glyph" : ""), path: path, tier: tier, fps: fps, glyph: glyph,
+            revision: root.fileRevisions[path] ?? 0, output: root._videoPlaybackDir + "/" + Qt.md5(path) + "-" + tier + (fps > 0 ? "-" + fps : "") + (glyph ? "-glyph" : "") + ".mp4" }
     }
 
-    function _requestVideoPlaybackCopy(path: string, tier: int, fps: int): void {
-        const job = root._videoPlaybackJob(path, tier, fps)
+    function _requestVideoPlaybackCopy(path: string, tier: int, fps: int, glyph: bool): void {
+        const job = root._videoPlaybackJob(path, tier, fps, glyph)
         if (root.videoPlaybackCopies[job.key] !== undefined) return
         root._setVideoPlaybackState(job.key, "")
         root._videoCheckQueue.push(job)
@@ -738,11 +739,11 @@ Singleton {
 
     // A player could not open the copy (removed, cut short): it is made again once, and the file itself plays meanwhile.
     property var _videoPlaybackFailures: ({})
-    function videoPlaybackFailed(path: string, height: int, fps = 0): void {
+    function videoPlaybackFailed(path: string, height: int, fps = 0, glyph = false): void {
         const clean = FileUtils.trimFileProtocol(String(path ?? ""))
         const tier = root._videoPlaybackHeights.find(h => h >= height) ?? 0
         if (!clean || !tier) return
-        const job = root._videoPlaybackJob(clean, tier, fps > 0 ? fps : tier <= 540 ? 30 : 0)
+        const job = root._videoPlaybackJob(clean, tier, fps > 0 ? fps : tier <= 540 ? 30 : 0, glyph)
         const state = root.videoPlaybackCopies[job.key]
         if (state === "building" || state === "original") return
         if (root._videoPlaybackFailures[job.key]) {
@@ -764,7 +765,7 @@ Singleton {
         const job = root._videoCheckQueue.shift()
         if (!root._videoJobCurrent(job)) { Qt.callLater(root._runVideoChecks); return }
         _videoCheckProc.job = job
-        _videoCheckProc.command = [root._videoPlaybackScript, "--check", job.path, job.output, String(job.tier), String(job.fps)]
+        _videoCheckProc.command = [root._videoPlaybackScript, "--check", job.path, job.output, String(job.tier), String(job.fps)].concat(job.glyph ? ["glyph"] : [])
         _videoCheckProc.running = true
     }
 
@@ -775,7 +776,7 @@ Singleton {
         if (!root._videoJobCurrent(job)) { Qt.callLater(root._runVideoPlaybackQueue); return }
         _videoPlaybackProc.job = job
         _videoPlaybackProc.command = [root._videoPlaybackScript].concat(job.again ? ["--again"] : [])
-            .concat([job.path, job.output, String(job.tier), String(job.fps)])
+            .concat([job.path, job.output, String(job.tier), String(job.fps)].concat(job.glyph ? ["glyph"] : []))
         _videoPlaybackProc.running = true
     }
 
