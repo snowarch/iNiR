@@ -3427,6 +3427,15 @@ case "$COMMAND" in
             *) [[ ${#_args[@]} -eq 0 ]] || exit 2 ;;
         esac
         case "$_action" in
+            cli-binary|launcher|desktop-integration|service-sync|runtime-addons)
+                REPO_ROOT="$(doctor_payload_root)" || {
+                    printf 'Installed payload unavailable for repair provider %s\n' "$_action" >&2
+                    exit 1
+                }
+                cd "$REPO_ROOT" || exit 1
+                ;;
+        esac
+        case "$_action" in
             dependencies) doctor_install_missing_dependencies "${_args[@]}" ;;
             fonts) doctor_install_fonts "${_args[@]}" ;;
             bundled-fonts)

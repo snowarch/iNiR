@@ -438,6 +438,21 @@ doctor_runtime_dir() {
     fi
 }
 
+# Repairs of a copied installation must use its own assets and binary pins.
+# The Git checkout may already contain an update that did not get installed.
+doctor_payload_root() {
+    local payload
+    payload="$(doctor_runtime_dir)"
+    if [[ -n "$payload" ]]; then
+        printf '%s' "$payload"
+        return
+    fi
+    case "$(get_installed_install_mode)" in
+        repo-copy|package-managed) return 1 ;;
+        *) doctor_repo_root ;;
+    esac
+}
+
 doctor_runtime_dir_or_fail() {
     local check_name="${1:-}"
     local target
@@ -579,6 +594,12 @@ check_repo_checkout_state() {
 }
 
 check_launcher_health() {
+    local payload
+    payload="$(doctor_payload_root)" || {
+        doctor_fail "Installed payload missing; cannot refresh its launcher"
+        return 1
+    }
+    local REPO_ROOT="$payload"
     # The shell runs the inir binary (docs/adr/0007), the one this base was proved with or a newer one.
     if declare -F inir_cli_outdated >/dev/null 2>&1 && inir_cli_outdated; then
         if install_inir_cli_binary >/dev/null 2>&1 && ! inir_cli_outdated; then
@@ -1159,6 +1180,12 @@ check_service_unit_health() {
         return 0
     fi
 
+    local payload
+    payload="$(doctor_payload_root)" || {
+        doctor_fail "Installed payload missing; cannot refresh its service"
+        return 1
+    }
+    local REPO_ROOT="$payload"
     local installed_strategy service_path expected_target
     installed_strategy="$(get_installed_update_strategy)"
     service_path="${XDG_CONFIG_HOME}/systemd/user/inir.service"
@@ -1425,7 +1452,12 @@ check_quickshell_abi() {
         if timeout 20 env QT_QPA_PLATFORM=offscreen "$own/bin/qs" --version >/dev/null 2>&1; then
             doctor_pass "qs-rs $ver runs on its own Qt"
             # an add-on that came to be wanted since the last update (Qt WebEngine once the Web Apps tab is on)
-            local addons
+            local addons payload
+            payload="$(doctor_payload_root)" || {
+                doctor_fail "Installed payload missing; cannot refresh its runtime add-ons"
+                return 1
+            }
+            local REPO_ROOT="$payload"
             addons="$(prebuilt_pending_addons | paste -sd, - | sed 's/,/, /g')"
             [[ -n "$addons" ]] || return 0
             if prebuilt_fetch; then
