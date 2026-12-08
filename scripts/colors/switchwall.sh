@@ -277,7 +277,7 @@ switch() {
 
     # Start Gemini auto-categorization if enabled
     if [[ "$cfg_ai_styling" == "true" ]]; then
-        "$SCRIPT_DIR/../ai/gemini-categorize-wallpaper.sh" "$imgpath" > "$STATE_DIR/user/generated/wallpaper/category.txt" &
+        "$SCRIPT_DIR/../ai/gemini-categorize-wallpaper.sh" "$imgpath" > "$STATE_DIR/user/generated/wallpaper/category.txt" 199>&- &
     fi
 
     # Hyprland-specific cursor/monitor math: only run if hyprctl is available.
@@ -344,7 +344,7 @@ switch() {
             fi
         fi
 
-        check_and_prompt_upscale "$imgpath" &
+        check_and_prompt_upscale "$imgpath" 199>&- &
 
         if is_video "$imgpath"; then
             mkdir -p "$THUMBNAIL_DIR"
@@ -504,11 +504,6 @@ switch() {
     generate_colors_material_args+=(--mode "$mode_flag")
     [[ -n "$type_flag" ]] && generate_colors_material_args+=(--scheme "$type_flag")
     generate_colors_material_args+=(--termscheme "$terminalscheme" --blend_bg_fg)
-    # Serialize publication of one palette generation; shared .tmp files
-    # and the last metadata write must never mix concurrent requests.
-    mkdir -p "$STATE_DIR/user/generated"
-    exec 199>"$STATE_DIR/user/generated/palette-generation.lock"
-    flock -w 30 199 || { echo "[switchwall.sh] palette lock timeout" >&2; exec 199>&-; return 1; }
     local iris_surface_snapshot=""
     if [[ "$cfg_panel_family" == "iris" && "$cfg_theme" == "auto" ]]; then
         iris_surface_file="$STATE_DIR/user/generated/iris-surface.json"
@@ -667,16 +662,8 @@ switch() {
     fi
 }
 
-main() {
-    imgpath=""
-    mode_flag=""
-    type_flag=""
-    color_flag=""
-    color=""
-    noswitch_flag=""
-    skip_config_write=""
-    skip_accent_write=""
-
+read_color_config() {
+    _cfg=()
     # Batch-read all config values in one jq call (replaces ~20 individual spawns)
     if [[ -f "$SHELL_CONFIG_FILE" ]]; then
         mapfile -t _cfg < <(jq -r '[
@@ -740,6 +727,17 @@ main() {
     cfg_iris_scheme="${_cfg[26]:-auto}"
     cfg_iris_material_apps="${_cfg[27]:-true}"
     cfg_iris_accent_apps="${_cfg[28]:-true}"
+}
+
+main() {
+    imgpath=""
+    mode_flag=""
+    type_flag=""
+    color_flag=""
+    color=""
+    noswitch_flag=""
+    skip_config_write=""
+    skip_accent_write=""
 
     set_accent_color() {
         local color="$1"
@@ -808,6 +806,24 @@ main() {
         esac
     done
 
+    # An interactive chooser must not hold the generation lock while the
+    # person decides. Only this path needs a preliminary config read.
+    if [[ -z "$imgpath" && -z "$color_flag" && -z "$noswitch_flag" ]]; then
+        read_color_config
+        if [[ "$cfg_theme" == "auto" || ! "$cfg_accent_color" =~ ^#?[A-Fa-f0-9]{6}$ ]]; then
+            cd "$(xdg-user-dir PICTURES)/Wallpapers/showcase" 2>/dev/null || cd "$(xdg-user-dir PICTURES)/Wallpapers" 2>/dev/null || cd "$(xdg-user-dir PICTURES)" || return 1
+            imgpath="$(kdialog --getopenfilename . --title 'Choose wallpaper')"
+            [[ -n "$imgpath" ]] || return 0
+        fi
+    fi
+
+    # Serialize the input snapshot as well as publication. A job waiting
+    # behind another generation must not use settings read before the wait.
+    mkdir -p "$STATE_DIR/user/generated"
+    exec 199>"$STATE_DIR/user/generated/palette-generation.lock"
+    flock -w 30 199 || { echo "[switchwall.sh] palette lock timeout" >&2; exec 199>&-; return 1; }
+    read_color_config
+
     # If type_flag is not set, get it from config
     if [[ -z "$type_flag" ]]; then
         type_flag="$cfg_palette_type"
@@ -837,12 +853,6 @@ main() {
     if [[ $valid_type -eq 0 ]]; then
         echo "[switchwall.sh] Warning: Invalid type '$type_flag', defaulting to 'auto'" >&2
         type_flag="auto"
-    fi
-
-    # Only prompt for wallpaper if not using --color and not using --noswitch and no imgpath set
-    if [[ -z "$imgpath" && -z "$color_flag" && -z "$noswitch_flag" ]]; then
-        cd "$(xdg-user-dir PICTURES)/Wallpapers/showcase" 2>/dev/null || cd "$(xdg-user-dir PICTURES)/Wallpapers" 2>/dev/null || cd "$(xdg-user-dir PICTURES)" || return 1
-        imgpath="$(kdialog --getopenfilename . --title 'Choose wallpaper')"
     fi
 
     # --noswitch should regenerate from the current effective theming source.

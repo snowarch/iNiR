@@ -441,6 +441,11 @@ Singleton {
     property bool _pendingCustomInject: false
     property bool _pendingMascotInject: false
     property bool _pendingReload: false
+    // Consumers that read config.json outside QML must wait for the final
+    // coalesced write (including a write queued behind an async save).
+    readonly property bool persistencePending: fileWriteTimer.running || root._writeInFlight
+        || root._pendingWrite || root._pendingCustomInject || root._pendingMascotInject
+        || customInjectTimer.running || root._rebasingExternalChange
     property int _writeRetries: 0
 
     // Every write must exit through here; a stuck _writeInFlight freezes all persistence.

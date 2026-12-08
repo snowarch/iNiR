@@ -2064,7 +2064,7 @@ Singleton {
     function toggleDarkMode(): void {
         const newMode = !root.m3colors.darkmode
         if (ThemeService.isAutoTheme) {
-            // The same path as every other switch: mode passed explicitly, iRiS scheme kept in step.
+            // The same persisted choice and generation queue as every other switch.
             MaterialThemeLoader.setDarkMode(newMode)
         } else {
             Config.setNestedValue("appearance.customTheme.darkmode", newMode)

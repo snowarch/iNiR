@@ -45,7 +45,7 @@ Singleton {
         return "#" + ((1 << 24) | (Math.round(c.r * 255) << 16) | (Math.round(c.g * 255) << 8) | Math.round(c.b * 255)).toString(16).slice(1)
     }
 
-    // Toggle dark/light mode by running switchwall.sh with --mode and scheduling a reload.
+    // A manual mode choice is persisted before the shared auto generator runs.
     function setDarkMode(dark: bool): void {
         Config.setNestedValue("appearance.customTheme.darkmode", dark)
         // A switch by hand is the last word: the wallpaper's brightness would decide again on the very next regeneration
@@ -58,6 +58,10 @@ Singleton {
         const scheme = String(Plugins.setting(Plugins.active, "scheme", "auto"))
         if (schemeKey.length > 0 && scheme !== "auto")
             Config.setNestedValue(schemeKey, dark ? "dark" : scheme === "dark" ? "light" : scheme)
+        if (root.isAutoTheme) {
+            ThemeService.regenerateAutoTheme()
+            return
+        }
         darkModeProc.command = [
             "bash",
             Directories.wallpaperSwitchScriptPath,
