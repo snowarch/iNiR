@@ -40,6 +40,37 @@ Singleton {
         return matches.length === 1 ? matches[0] : null
     }
 
+    function jayWorkspacesOnOutput(outputName: string): var {
+        if (!root.jayWorkspaceReady || !outputName) return []
+        return root.jayWorkspaces.filter(w => !w.hidden && w.outputs.includes(outputName))
+            .map((w, index) => ({
+                id: w.key, idx: index + 1, name: w.name, output: outputName,
+                is_active: w.active, is_urgent: w.urgent, canActivate: w.canActivate
+            }))
+    }
+
+    function jayWorkspaceWindows(outputName: string, key: int): var {
+        if (!root.jayTreeReady) return null
+        const list = root.jayWorkspacesOnOutput(outputName)
+        const workspace = list.find(w => w.id === key)
+        if (!workspace?.name || list.filter(w => w.name === workspace.name).length !== 1) return null
+        return root.jayWindows.filter(w => w.output === outputName && w.workspace === workspace.name)
+    }
+
+    function activateJayWorkspaceOnOutput(outputName: string, key: int): bool {
+        return root.jayWorkspacesOnOutput(outputName).some(w => w.id === key && w.canActivate)
+            && root.activateJayWorkspace(key)
+    }
+
+    function stepJayWorkspace(outputName: string, by: int, wrap: bool): bool {
+        const list = root.jayWorkspacesOnOutput(outputName)
+        const active = root.jayActiveWorkspaceOnOutput(outputName)
+        const index = list.findIndex(w => w.id === active?.key)
+        if (index < 0 || Math.abs(by) !== 1 || list.length < 2) return false
+        const next = list[wrap ? (index + by + list.length) % list.length : index + by]
+        return !!next && root.activateJayWorkspaceOnOutput(outputName, next.id)
+    }
+
     function activateJayWorkspace(key: int): bool {
         if (!root.jayWorkspaceReady) return false
         const workspace = root.jayWorkspaces.find(w => w.key === key)
