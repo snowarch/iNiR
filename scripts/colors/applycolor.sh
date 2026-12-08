@@ -3,6 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/lib/module-runtime.sh"
+source "$SCRIPT_DIR/lib/gtk-outputs.sh"
 
 # Everything the modules read. Same inputs give the same files, so a run on them only makes
 # every app reload what it already wears: Spotify reloaded (and raised itself), Steam and the
@@ -46,7 +47,7 @@ main() {
   # runs side by side both restyled every app. The later one now waits and finds nothing left to do.
   if command -v flock >/dev/null 2>&1; then
     exec 9>"$STATE_DIR/user/generated/applycolor.lock"
-    flock -w 120 9 || true
+    flock -w 120 9 || { echo "Theme application lock timed out" >&2; exit 1; }
   fi
 
   local force=0 arg
@@ -58,6 +59,13 @@ main() {
   local fingerprint
   fingerprint="$(inputs_fingerprint)"
   if (( ! force )) && [[ -n "$fingerprint" && "$(cat "$stamp_file" 2>/dev/null)" == "$fingerprint" ]]; then
+    # A stale/missing GTK output is not a new input generation. Repair just
+    # GTK and retain the global stamp so other targets stay untouched.
+    if [[ "$(config_bool '.appearance.wallpaperTheming.enableAppsAndShell' true)" != false ]] && ! gtk_outputs_current; then
+      COLOR_MODULE_ID=applycolor log_module "repairing GTK outputs; other targets left alone"
+      "$SCRIPT_DIR/apply-gtk-theme.sh" --repair-gtk 9>&-
+      exit $?
+    fi
     COLOR_MODULE_ID=applycolor log_module "inputs unchanged since the last run - apps left alone (--force to re-apply)"
     exit 0
   fi

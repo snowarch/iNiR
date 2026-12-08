@@ -314,7 +314,39 @@ rsync_dir() (
   local dest
   dest="$(realpath -se -- "$2")" || return
   x mkdir -p "$(dirname "${INSTALLED_LISTFILE}")"
-  _runtime_rsync "$1" "$2" --out-format='%i %n' | awk -v d="$dest" '$1 ~ /^>/{ sub(/^[^ ]+ /,""); printf d "/" $0 "\n" }' >> "${INSTALLED_LISTFILE}"
+  _runtime_rsync "$1" "$2" "${@:3}" --out-format='%i %n' | awk -v d="$dest" '$1 ~ /^>/{ sub(/^[^ ]+ /,""); printf d "/" $0 "\n" }' >> "${INSTALLED_LISTFILE}"
+)
+
+# Keep user templates during upgrades. GTK CSS has a separate writer; remove
+# only its output entries, not unrelated custom templates or metadata.
+install_theming_templates() (
+  local src="$1" dest="$2" manifest tmp
+  nix_managed "$dest" && return 0
+  manifest="$dest/templates.json"
+  rsync_dir "$src" "$dest" --exclude=/templates.json --exclude=/config.toml || return 1
+  if [[ ! -e "$dest/config.toml" && ! -L "$dest/config.toml" ]]; then
+    cp_file "$src/config.toml" "$dest/config.toml" || return 1
+  fi
+  nix_managed "$manifest" && return 0
+  # A legacy TOML manifest with actual entries must not be shadowed by JSON.
+  # The native renderer handles its GTK entries too.
+  if [[ ! -e "$manifest" ]]; then
+    if grep -Eq '^[[:space:]]*\[templates\.' "$dest/config.toml"; then return 0; fi
+    cp_file "$src/templates.json" "$manifest"
+    return $?
+  fi
+  tmp=$(mktemp "$dest/.templates.XXXXXX") || return 1
+  trap 'rm -f "$tmp"' EXIT
+  jq -e --slurpfile defaults "$src/templates.json" --arg home "$HOME" --arg cfg "${XDG_CONFIG_HOME:-$HOME/.config}" '
+    if type != "object" or ((.templates // []) | type != "array") then error("Invalid template manifest") else . end
+    | ($defaults[0].templates | map(.output)) as $builtin
+    | (["gtk-3.0", "gtk-4.0"] | map(. as $gtk | ["~/.config/", $home + "/.config/", $cfg + "/"] | map(. + $gtk + "/gtk.css")) | flatten) as $gtk_outputs
+    | .templates = ($defaults[0].templates + [(.templates // [])[] | .output as $out | select(($builtin | index($out)) == null and ($gtk_outputs | index($out)) == null)])
+  ' "$manifest" > "$tmp" || return 1
+  if ! cmp -s "$tmp" "$manifest"; then
+    chmod --reference="$manifest" "$tmp" || return 1
+    mv -fT "$tmp" "$manifest"
+  fi
 )
 
 rsync_dir__sync() (

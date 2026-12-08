@@ -1,16 +1,6 @@
 {
   "templates": [
     {
-      "name": "gtk4",
-      "input": "gtk-4.0/gtk.css",
-      "output": "~/.config/gtk-4.0/gtk.css"
-    },
-    {
-      "name": "gtk3",
-      "input": "gtk-3.0/gtk.css",
-      "output": "~/.config/gtk-3.0/gtk.css"
-    },
-    {
       "name": "kde_colors",
       "input": "kde/color.txt",
       "output": "~/.local/state/quickshell/user/generated/color.txt"

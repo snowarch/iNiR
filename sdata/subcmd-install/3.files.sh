@@ -489,7 +489,7 @@ log_success "Startup: selected ${_selected_supervisor} supervisor"
 
 # Theming templates
 if [[ -d "defaults/matugen" ]]; then
-  install_dir__sync "defaults/matugen" "${XDG_CONFIG_HOME}/matugen"
+  install_theming_templates "defaults/matugen" "${XDG_CONFIG_HOME}/matugen" || { log_error "Failed to migrate theming templates"; return 1; }
   log_success "Theming templates installed (defaults)"
 fi
 

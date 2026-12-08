@@ -1,8 +1,8 @@
 # iNiR theming template configuration
 #
 # Templates are rendered by inir-accel material-colors (--render-templates flag).
-# The Python pipeline generates Material You colors AND renders all templates in
-# a single pass, replacing the previous matugen + Python split.
+# The native pipeline generates Material You colors and renders templates.
+# GTK CSS is owned by apply-gtk-theme.sh, not this renderer.
 #
 # Template syntax (compatible with former matugen templates):
 #   {{colors.primary.dark.hex}}            → "#rrggbb" (dark variant)
