@@ -7,6 +7,32 @@
 # download keeps the old copy, and so does one newer than the pin: it runs an older base, an older one no newer base.
 
 # The binary that runs here, in the order the launcher looks for it.
+inir_native_integration() {
+  [[ -z "${INIR_NO_CLI:-}" && -z "${INIR_INTEGRATION_LEGACY:-}" ]] || return 127
+  local cli
+  for cli in "${INIR_CLI:-}" "${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli/inir" \
+             /usr/local/lib/inir/inir /usr/lib/inir/inir; do
+    [[ -n "$cli" && -f "$cli" && -x "$cli" ]] || continue
+    [[ "$("$cli" cli integration --probe 2>/dev/null)" == integration-v1 ]] || continue
+    "$cli" cli integration "$@"
+    return $?
+  done
+  return 127
+}
+
+inir_native_runtime_addon() {
+  [[ -z "${INIR_NO_CLI:-}" && -z "${INIR_PREBUILT_LEGACY:-}" ]] || return 127
+  local cli
+  for cli in "${INIR_CLI:-}" "${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli/inir" \
+             /usr/local/lib/inir/inir /usr/lib/inir/inir; do
+    [[ -n "$cli" && -f "$cli" && -x "$cli" ]] || continue
+    [[ "$("$cli" cli runtime-addon --probe 2>/dev/null)" == runtime-addon-v1 ]] || continue
+    "$cli" cli runtime-addon install "$@"
+    return $?
+  done
+  return 127
+}
+
 inir_cli_binary_path() {
   local cli
   for cli in "${INIR_CLI:-}" "${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli/inir" \

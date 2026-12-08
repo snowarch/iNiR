@@ -6,6 +6,11 @@ set -euo pipefail
 # a family sees that family's faces before the new shell starts (every update said "Geist unavailable", 11-04).
 
 shell_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+if [[ -f "$shell_root/sdata/lib/cli-binary.sh" ]]; then
+    source "$shell_root/sdata/lib/cli-binary.sh"
+    if inir_native_integration bundled-fonts "$shell_root"; then exit 0; else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || exit "$native_status"
+fi
 state_home="${XDG_STATE_HOME:-$HOME/.local/state}"
 mkdir -p "$state_home/quickshell/user/generated"
 fonts_root="${XDG_DATA_HOME:-$HOME/.local/share}/fonts"

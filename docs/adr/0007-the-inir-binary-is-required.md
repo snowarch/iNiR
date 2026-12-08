@@ -26,8 +26,28 @@ iNiR, not an option on top of it:
 - `Directories.inir` falls back to `scripts/inir` only for a shell started without the launcher's environment,
   which then hands over to the binary as before.
 
-Each command the binary takes over deletes its bash; none stays as a fallback. `scripts/inir` remains the entry
-for what is not ported yet (the shell start, the colour pipeline, setup).
+Each migrated operation has one native owner. Its Bash adapter probes that capability and forwards the original
+result; a native failure never silently runs a second implementation. The older implementation remains only for
+missing-binary bootstrap and previously published CLIs until the compatible release and pin floor is verified.
+`scripts/inir` remains the entry for operations that still need its bootstrap or compatibility contract.
+
+## Installation and repair ownership
+
+The CLI's `internal/session` owns launcher copy/link topology, login PATH blocks, completions, desktop entries,
+bundled-font links, accel hooks and obsolete Niri startup removal. Doctor uses assets from the installed payload,
+including after a rollback with a newer checkout present. Setup and the existing helper entry points use the same
+owner through `inir cli integration`; only an unavailable capability selects the older adapter. Personal profile
+content, completion targets and unrelated font directories are retained.
+
+The CLI's `internal/prebuilt` owns the scoped WebEngine add-on operation used by Doctor, `inir webengine` and
+`inir cli runtime-addon`. The installed payload supplies the pins; a download mirror supplies locations, never a
+new checksum or runtime generation. The active parent must match exactly. Download and archive validation finish
+before publishing add-on files. Per-file atomic replacement, a recovery journal and a completion marker published
+last support interrupted repair without moving the parent runtime directory or its running executable. Recovery
+preserves concurrent foreign edits and retains the recovery copy when it cannot safely restore a file.
+
+General runtime staging, distro package-manager work and missing-binary bootstrap retain their existing setup
+contracts. These scoped providers do not imply a whole-directory atomic swap or a published CLI pin upgrade.
 
 Status: accepted; replaces ADR-0006's "the binary is optional". ADR-0006's hand-over rules stand for the commands
 still in bash.

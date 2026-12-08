@@ -207,6 +207,12 @@ prebuilt_fetch() {
 prebuilt_fetch_addon() {
     local part="$1" pins parent dest ver sha parent_sha current dir
     pins="$(_prebuilt_pins)"
+    if [[ -f "${BASH_SOURCE[0]%/*}/cli-binary.sh" ]]; then
+        source "${BASH_SOURCE[0]%/*}/cli-binary.sh"
+        local native_status
+        if inir_native_runtime_addon "$pins" "$part"; then return 0; else native_status=$?; fi
+        [[ "$native_status" == 127 ]] || return "$native_status"
+    fi
     [[ "${INIR_PREBUILT:-1}" == 1 && -f "$pins" ]] || return 1
     parent="$(jq -er --arg p "$part" '.parts[$p].with | select(type == "string" and length > 0)' "$pins")" || return 1
     dest="$(jq -er --arg p "$part" '.parts[$p].dest | select(. == "runtime")' "$pins")" || return 1
@@ -290,6 +296,12 @@ _PREBUILT_GO=(inir-washi inir-opencode-themegen inir-vscode-themegen inir-zed-th
 # prebuilt_accel_hooks: the helpers v2.33 compiled from Go in user/generated/bin run on inir-accel, which proved them
 # byte for byte (a compiled one kept as *.go.bak). Without accel/current it puts the originals back.
 prebuilt_accel_hooks() {
+    if [[ -f "${BASH_SOURCE[0]%/*}/cli-binary.sh" ]]; then
+        source "${BASH_SOURCE[0]%/*}/cli-binary.sh"
+        local native_status
+        if inir_native_integration accel-hooks; then return 0; else native_status=$?; fi
+        [[ "$native_status" == 127 ]] || return "$native_status"
+    fi
     local bin gen go
     bin="$(_prebuilt_home)/accel/current/inir-accel"
     gen="${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/user/generated/bin"

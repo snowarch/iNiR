@@ -3,6 +3,10 @@
 
 # shellcheck shell=bash
 
+if [[ -f "${BASH_SOURCE[0]%/*}/cli-binary.sh" ]]; then
+  source "${BASH_SOURCE[0]%/*}/cli-binary.sh"
+fi
+
 if [[ -n "${REPO_ROOT:-}" && -f "${REPO_ROOT}/scripts/lib/niri-session-env.sh" ]]; then
   source "${REPO_ROOT}/scripts/lib/niri-session-env.sh"
 fi
@@ -491,6 +495,11 @@ _inir_rc_drop() {
 }
 
 inir_rc_block() {
+  if declare -F inir_native_integration >/dev/null; then
+    local native_status
+    if inir_native_integration rc-block "$@"; then return 0; else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
+  fi
   local cmd="${1:-}" name file scratch text rest body start end
   case "$cmd" in
     set) name="${2:-}" file="${3:-}"; _inir_rc_markers "$name" >/dev/null && [[ $# -eq 3 ]] || cmd="" ;;
@@ -591,6 +600,11 @@ EOF
 function ensure_launcher_path_in_shells(){
   local launcher_dir="$1"
   [[ -n "$launcher_dir" ]] || return 0
+  if declare -F inir_native_integration >/dev/null; then
+    local native_status
+    if inir_native_integration shell-path "$launcher_dir"; then return 0; else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
+  fi
 
   local body="case \":\$PATH:\" in
   *:\"${launcher_dir}\":*) ;;
@@ -647,6 +661,12 @@ EOF
 
 repair_legacy_niri_shell_startup() {
   INIR_LEGACY_NIRI_STARTUP_REPAIRED=0
+  if declare -F inir_native_integration >/dev/null; then
+    local native_status
+    if INIR_LEGACY_NIRI_STARTUP_REPAIRED="$(inir_native_integration legacy-startup)"; then return 0; else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
+    INIR_LEGACY_NIRI_STARTUP_REPAIRED=0
+  fi
   local file tmp line changed
 
   for file in "${XDG_CONFIG_HOME}/niri/config.d/50-startup.kdl" "${XDG_CONFIG_HOME}/niri/config.kdl"; do
@@ -809,6 +829,12 @@ repair_v2_shipped_wallpapers() {
 
 sync_user_desktop_integration_from_repo() {
   INIR_DESKTOP_INTEGRATION_CHANGED=0
+  if declare -F inir_native_integration >/dev/null; then
+    local native_status
+    if INIR_DESKTOP_INTEGRATION_CHANGED="$(inir_native_integration desktop-integration "$REPO_ROOT")"; then return 0; else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
+    INIR_DESKTOP_INTEGRATION_CHANGED=0
+  fi
 
   local launcher_target="${XDG_BIN_HOME}/inir"
   local icon_source="${REPO_ROOT}/assets/icons/inir.svg"

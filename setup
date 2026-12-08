@@ -167,6 +167,10 @@ sync_launcher_from_repo() {
         install_mode="$(get_install_mode 2>/dev/null || true)"
     fi
 
+    local native_status
+    if inir_native_integration launcher "$REPO_ROOT" "$install_mode"; then return 0; else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
+
     if [[ "$install_mode" == "repo-link" ]]; then
         if [[ ! -L "$launcher_target" || "$source_real" != "$target_real" ]]; then
             rm -f "$launcher_target"
