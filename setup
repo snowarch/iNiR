@@ -255,9 +255,7 @@ EOF
     fi
 
     tmp_file="${XDG_CACHE_HOME:-$HOME/.cache}/inir.service.$$"
-    sed -e "s|^ExecStart=.*|ExecStart=${launcher_target//&/\\&} run --session|" \
-        -e "s|^ExecStopPost=-.*|ExecStopPost=-${launcher_target//&/\\&} cleanup-orphans|" \
-        "$service_asset" > "$tmp_file"
+    render_inir_user_service "$service_asset" "$launcher_target" > "$tmp_file" || return 1
 
     if [[ -L "$service_target" ]] || [[ ! -f "$service_target" ]] || ! cmp -s "$tmp_file" "$service_target"; then
         rm -f "$service_target"

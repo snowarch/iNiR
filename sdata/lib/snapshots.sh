@@ -204,6 +204,17 @@ restore_snapshot() {
     # while the snapshot files are being restored.
     local runtime_target="${XDG_CONFIG_HOME}/quickshell/inir"
     local runtime_launcher="${runtime_target}/scripts/inir"
+    local bin_launcher="${XDG_BIN_HOME:-$HOME/.local/bin}/inir"
+    local service_unit="$XDG_CONFIG_HOME/systemd/user/inir.service"
+    local service_before="" service_tmp
+    # Only restore a regular unit that exactly matches the currently installed
+    # payload. Leave personal units, masks, symlinks and drop-ins alone.
+    if [[ -f "$service_unit" && ! -L "$service_unit" &&
+          -f "$runtime_target/assets/systemd/inir.service" &&
+          -f "$backup_runtime/assets/systemd/inir.service" ]] &&
+        cmp -s "$service_unit" <(render_inir_user_service "$runtime_target/assets/systemd/inir.service" "$bin_launcher"); then
+        service_before="$(sha256sum < "$service_unit")" || return 1
+    fi
     if [[ ! -f "$runtime_launcher" ]]; then
         log_error "Runtime launcher not found: ${runtime_launcher}; restore it with: ./setup install"
         return 1
@@ -229,10 +240,10 @@ restore_snapshot() {
     # Restore QML code
     if [[ -d "${snapshot_dir}/inir" ]]; then
         log_info "Restoring QML code..."
-        rsync -a --delete "${snapshot_dir}/inir/" "${XDG_CONFIG_HOME}/quickshell/inir/" || return 1
+        rsync -a --checksum --delete "${snapshot_dir}/inir/" "${XDG_CONFIG_HOME}/quickshell/inir/" || return 1
     elif [[ -d "${snapshot_dir}/ii" ]]; then
         log_info "Restoring QML code..."
-        rsync -a --delete "${snapshot_dir}/ii/" "${XDG_CONFIG_HOME}/quickshell/inir/" || return 1
+        rsync -a --checksum --delete "${snapshot_dir}/ii/" "${XDG_CONFIG_HOME}/quickshell/inir/" || return 1
     fi
 
     if [[ -d "${snapshot_dir}/plugins" ]]; then
@@ -240,7 +251,7 @@ restore_snapshot() {
         local plugins_dir="${XDG_DATA_HOME:-$HOME/.local/share}/inir/plugins"
         local hub_state="${XDG_STATE_HOME:-$HOME/.local/state}/inir/hub"
         mkdir -p "$plugins_dir"
-        rsync -a --delete "${snapshot_dir}/plugins/" "${plugins_dir}/" || return 1
+        rsync -a --checksum --delete "${snapshot_dir}/plugins/" "${plugins_dir}/" || return 1
         if [[ -f "${snapshot_dir}/hub-installed.json" ]]; then
             mkdir -p "$hub_state"
             cp "${snapshot_dir}/hub-installed.json" "${hub_state}/installed.json" || return 1
@@ -248,9 +259,23 @@ restore_snapshot() {
     fi
 
     # ~/.local/bin/inir is a copy of the runtime's own launcher: it goes back with it
-    local bin_launcher="${XDG_BIN_HOME:-$HOME/.local/bin}/inir"
     if [[ -f "$bin_launcher" && ! -L "$bin_launcher" && -f "$runtime_launcher" ]]; then
         install -m 0755 "$runtime_launcher" "$bin_launcher" || return 1
+    fi
+
+    if [[ -n "$service_before" && -f "$service_unit" && ! -L "$service_unit" &&
+          "$(sha256sum < "$service_unit")" == "$service_before" ]]; then
+        service_tmp="$(mktemp "${service_unit}.rollback.XXXXXXXX")" || return 1
+        if ! render_inir_user_service "$runtime_target/assets/systemd/inir.service" "$bin_launcher" > "$service_tmp" ||
+            ! chmod --reference="$service_unit" "$service_tmp" ||
+            ! mv -T "$service_tmp" "$service_unit"; then
+            rm -f -- "$service_tmp"
+            log_error "Could not restore the managed inir.service"
+            return 1
+        fi
+        if has_usable_systemd_user_manager; then
+            systemctl --user daemon-reload || return 1
+        fi
     fi
 
     # Restore user config
