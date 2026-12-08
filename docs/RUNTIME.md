@@ -43,7 +43,7 @@ Setup renders a run file under `~/.config/service/`, and one of two owners start
 
 ## The launcher
 
-`scripts/inir` is about 5,000 lines of bash. `inir run` does what a bare `qs` does not:
+`scripts/inir` hands supported commands to the required Go CLI. Native session and shell packages own `inir run`, process identity and runtime selection; compatibility adapters remain for older installed binaries. `inir run` does what a bare `qs` does not:
 
 - Checks Quickshell and Qt ABI compatibility.
 - Sets `QT_SCALE_FACTOR=1` and `QT_SCALE_FACTOR_ROUNDING_POLICY=RoundPreferFloor`, and a `QT_LOGGING_RULES` filter.
@@ -54,6 +54,16 @@ Setup renders a run file under `~/.config/service/`, and one of two owners start
 Do not start Quickshell by hand. That bypasses the launcher's ownership and can duplicate the supervised shell. Use `inir restart`, `inir logs` and `inir doctor` instead.
 
 `inir logs --debug` stops the supervised shell and runs it in the foreground with `QS_DEBUG=1`. Press Ctrl+C, then run `inir restart`.
+
+## Installed runtime files
+
+Setup, updates and Doctor use the same distribution policy: `sdata/runtime-root-files.txt`, `sdata/runtime-payload-dirs.txt` and `sdata/runtime-exclusions.json`. With a compatible CLI, Go owns file selection, link validation, checksums, rsync arguments and checkout retirement. The shell adapter retains bootstrap support for installations whose CLI predates these operations.
+
+The manifest keeps its existing `path:sha256` format, with hashes for QML, JavaScript, Python, shell and Fish files. Native generation rejects incomplete policies, unsafe links, unsupported file types and paths the format cannot represent. It checks the source again before returning a manifest. Copying preserves installed plugin links, private exclusions and optional asset packs; read-only store payloads still produce writable installed files and use checksums when timestamps cannot identify updates.
+
+`inir doctor --only=10 -y` can recreate a missing manifest from the installed runtime. It does not substitute a newer development checkout, execute the installed shell helper or overwrite an existing record. Registered Hub plugin links stay outside the base manifest. Unknown external links, a changed source or a manifest published concurrently cause repair to stop. Package-managed installations keep their package manager's ownership.
+
+Development validation on Linux, 2026-12-08: the native and legacy generators produced identical bytes for a 1,316-entry payload. Five alternating warm trials measured medians of 81 ms and 251 ms respectively; a separate process trace counted one and 27 successful executable starts. These measurements cover manifest generation on one local filesystem, not shell startup or rendering. Distribution tests cover copying, orphan filtering, optional assets, plugin links, stale checkout retirement and same-size updates from read-only store payloads. The file copy still uses rsync and is not an atomic transaction across the entire installation; the updater retains its snapshot and rollback contract.
 
 ## Config loading
 

@@ -10,7 +10,21 @@
 
 INIR_PAYLOAD_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 
-runtime_payload() (
+runtime_payload() {
+  local candidate
+  if [[ -z "${INIR_PAYLOAD_LEGACY:-}" && -z "${INIR_NO_CLI:-}" ]]; then
+    for candidate in "${INIR_CLI:-}" "${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli/inir" /usr/local/lib/inir/inir /usr/lib/inir/inir; do
+      [[ -n "$candidate" && -f "$candidate" && -x "$candidate" ]] || continue
+      if "$candidate" cli runtime-payload --probe </dev/null >/dev/null 2>&1; then
+        "$candidate" cli runtime-payload "${1:-}" --root "$INIR_PAYLOAD_ROOT" "${@:2}"
+        return $?
+      fi
+    done
+  fi
+  _runtime_payload_legacy "$@"
+}
+
+_runtime_payload_legacy() (
   set -o pipefail
   shopt -s nullglob dotglob
   fail() { printf 'runtime payload: %s\n' "$*" >&2; exit 1; }
