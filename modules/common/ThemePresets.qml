@@ -3534,10 +3534,8 @@ Singleton {
         m3.m3onSuccessContainer = s.m3onSuccessContainer;
 
         if (!skipColorsJson) {
-            generateColorsJson(c);
-        }
-        
-        if (applyExternal) {
+            generateColorsJson(c, id, applyExternal);
+        } else if (applyExternal) {
             applyExternalThemes(c);
         }
         
@@ -3548,26 +3546,8 @@ Singleton {
         const enableAppsAndShell = Config.options?.appearance?.wallpaperTheming?.enableAppsAndShell ?? true;
         const enableTerminal = Config.options?.appearance?.wallpaperTheming?.enableTerminal ?? true;
         
-        // Fan out to the same pipeline used by wallpaper auto-generation so
-        // terminals/editors/chrome/spicetify/sddm/steam/pear stay in sync.
-        // Delay: _writeDebounce (60ms) + bash write must finish before
-        // applycolor.sh reads the generated JSON files.
-        // restart() coalesces the double-call from setTheme + onCurrentThemeChanged.
-        if (enableAppsAndShell || enableTerminal) {
-            _delayedExternalApplyTimer.restart();
-        }
-    }
-
-    Timer {
-        id: _delayedExternalApplyTimer
-        interval: 250  // > _writeDebounce (60ms) + bash write time, with margin
-        repeat: false
-        running: false
-        // MaterialThemeLoader owns the applycolor.sh run: it applies the active
-        // global style's surface ramp to app-palette.json first, and its own
-        // debounce collapses this with the colors.json watcher firing on the
-        // very files _doWriteGeneratedFiles just wrote.
-        onTriggered: MaterialThemeLoader.requestExternalApply()
+        if (enableAppsAndShell || enableTerminal)
+            MaterialThemeLoader.requestExternalApply();
     }
     
     function generateScssFromColors(c) {
@@ -3913,7 +3893,7 @@ Singleton {
         });
     }
     
-    function generateColorsJson(c) {
+    function generateColorsJson(c, id, applyExternal) {
         _log("[ThemePresets] Generating colors.json for preset theme");
         const colorsJson = generateColorsJsonObject(c);
         const appPaletteJson = generateAppPaletteJsonObject(c);
@@ -3924,63 +3904,75 @@ Singleton {
         const paletteJsonStr = JSON.stringify(generateColorsJsonObject(c), null, 2);
         const appPaletteJsonStr = JSON.stringify(appPaletteJson, null, 2);
         const terminalJsonStr = JSON.stringify(terminalJson, null, 2);
-        const themeMetaStr = JSON.stringify(buildThemeMeta(c), null, 2);
+        const themeMetaStr = JSON.stringify(buildThemeMeta(c, id), null, 2);
         const scssStr = generateScssFromColors(c);
         const chromiumRgb = hexToRgbTriplet(appPaletteJson.app_headerbar_bg || appPaletteJson.app_surface || c.m3surfaceContainerLow || c.m3surface || c.m3background || "");
 
-        // Write all generated files in one atomic bash process.
-        // FileView.setText() drops async write operations when called rapidly
-        // (applyPreset runs 2-3x on startup), causing preset colors to never
-        // reach disk — external apps then read stale wallpaper colors.
-        _writeGeneratedFiles(colorsJsonStr, paletteJsonStr, appPaletteJsonStr, terminalJsonStr, themeMetaStr, scssStr, chromiumRgb);
-
-        if ((Config.options?.appearance?.wallpaperTheming?.enableVesktop ?? true) !== false) {
-            _log("[ThemePresets] Triggering Vesktop theme generation wrapper")
-            Quickshell.execDetached([
-                "bash",
-                Directories.scriptsPath + "/colors/system24_palette.sh"
-            ])
-        }
-        _log("[ThemePresets] colors.json written to:", Directories.generatedMaterialThemePath);
+        root._pendingPreset = {
+            id: id,
+            external: applyExternal || (root._pendingPreset?.external ?? false),
+            payload: JSON.stringify({
+                colors: colorsJsonStr, palette: paletteJsonStr, apps: appPaletteJsonStr,
+                terminal: terminalJsonStr, scss: scssStr, meta: themeMetaStr,
+                chromium: chromiumRgb.length > 0 ? chromiumRgb + "\n" : ""
+            })
+        };
+        _writeDebounce.restart();
     }
 
     // Debounce rapid calls: applyPreset fires 2-3x on startup from
     // onCurrentThemeChanged + shell.qml onReadyChanged + live-regen.
     // Only the last invocation within 60ms actually writes.
-    property var _pendingWriteArgs: null
+    property var _pendingPreset: null
+    property var _publishingPreset: null
+    readonly property bool publicationPending: _pendingPreset !== null || _publishingPreset !== null
     Timer {
         id: _writeDebounce
         interval: 60
         repeat: false
-        onTriggered: {
-            if (!root._pendingWriteArgs) return;
-            const args = root._pendingWriteArgs;
-            root._pendingWriteArgs = null;
-            root._doWriteGeneratedFiles(args[0], args[1], args[2], args[3], args[4], args[5], args[6]);
+        onTriggered: root._publishPreset()
+    }
+    Connections {
+        target: Config
+        function onPersistencePendingChanged() {
+            if (!Config.persistencePending && root._pendingPreset !== null)
+                _writeDebounce.restart()
         }
     }
-
-    function _writeGeneratedFiles(colorsJson, paletteJson, appPaletteJson, terminalJson, themeMeta, scss, chromiumRgb) {
-        root._pendingWriteArgs = [colorsJson, paletteJson, appPaletteJson, terminalJson, themeMeta, scss, chromiumRgb];
-        _writeDebounce.restart();
+    function _publishPreset(): void {
+        if (root._pendingPreset === null || root._publishingPreset !== null || Config.persistencePending)
+            return;
+        const request = root._pendingPreset;
+        root._pendingPreset = null;
+        if (request.id !== (Config.options?.appearance?.theme ?? "auto")
+            || (Config.options?.appearance?.palette?.type ?? "auto") !== "auto")
+            return;
+        root._publishingPreset = request;
+        presetPublisher.exec([Directories.scriptsPath + "/lib/accel-run", "preset-publish",
+            Directories.shellConfigPath, Directories.stateUserPath + "/generated", request.payload]);
     }
-
-    function _doWriteGeneratedFiles(colorsJson, paletteJson, appPaletteJson, terminalJson, themeMeta, scss, chromiumRgb) {
-        const genDir = Directories.stateUserPath + "/generated";
-        // One bash pass writes all files: the script is constant, each content and path is a positional
-        // argument (theme metadata can carry a name typed by someone else; it never enters the script text).
-        const writes = [
-            [colorsJson, Directories.generatedMaterialThemePath],
-            [paletteJson, Directories.generatedPalettePath],
-            [appPaletteJson, Directories.generatedAppPalettePath],
-            [terminalJson, Directories.generatedTerminalPalettePath],
-            [themeMeta, Directories.generatedThemeMetaPath],
-            [scss, Directories.generatedMaterialScssPath]
-        ];
-        if (chromiumRgb.length > 0)
-            writes.push([chromiumRgb + "\n", Directories.generatedChromiumThemePath]);
-        const script = 'set -e; mkdir -p -- "$1"; shift; while [ "$#" -ge 2 ]; do printf "%s" "$1" > "$2"; shift 2; done';
-        Quickshell.execDetached(["bash", "-c", script, "_", genDir].concat(...writes));
+    Process {
+        id: presetPublisher
+        stdout: StdioCollector { id: presetReceipt }
+        onExited: (code, status) => {
+            const request = root._publishingPreset;
+            root._publishingPreset = null;
+            const receipt = presetReceipt.text.trim();
+            if (code !== 0 || (receipt !== "published" && receipt !== "superseded"))
+                console.warn("[ThemePresets] Preset publication failed:", code, receipt);
+            if (root._pendingPreset !== null) {
+                _writeDebounce.restart();
+            } else if (receipt === "published" && code === 0 && request
+                && request.id === (Config.options?.appearance?.theme ?? "auto")
+                && !Config.persistencePending) {
+                if (request.external) {
+                    root.applyExternalThemes(null);
+                    if ((Config.options?.appearance?.wallpaperTheming?.enableAppsAndShell ?? true)
+                        && (Config.options?.appearance?.wallpaperTheming?.enableVesktop ?? true))
+                        Quickshell.execDetached([Directories.scriptsPath + "/colors/system24_palette.sh"]);
+                }
+            }
+        }
     }
 
     function buildTerminalJson(c) {
@@ -3994,10 +3986,10 @@ Singleton {
         return terminalJson;
     }
 
-    function buildThemeMeta(c) {
+    function buildThemeMeta(c, id) {
         return {
             source: "preset",
-            preset: Config.options?.appearance?.theme ?? null,
+            preset: id,
             mode: c.darkmode ? "dark" : "light",
             scheme: "preset",
             transparent: c.transparent ?? false,

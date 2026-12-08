@@ -558,87 +558,20 @@ switch() {
     # Generate colors and render templates in one inir-accel pass
     source "$SCRIPT_DIR/../lib/accel.sh"
 
-    _scss_tmp="$STATE_DIR/user/generated/material_colors.scss.tmp"
-    _json_tmp="$STATE_DIR/user/generated/colors.json.tmp"
-    _json_out="$STATE_DIR/user/generated/colors.json"
-    _palette_tmp="$STATE_DIR/user/generated/palette.json.tmp"
-    _palette_out="$STATE_DIR/user/generated/palette.json"
-    _app_palette_tmp="$STATE_DIR/user/generated/app-palette.json.tmp"
-    _app_palette_out="$STATE_DIR/user/generated/app-palette.json"
-    _terminal_tmp="$STATE_DIR/user/generated/terminal.json.tmp"
-    _terminal_out="$STATE_DIR/user/generated/terminal.json"
-    _meta_tmp="$STATE_DIR/user/generated/theme-meta.json.tmp"
-    _meta_out="$STATE_DIR/user/generated/theme-meta.json"
-    force_dark_terminal="$cfg_force_dark_terminal"
-    [[ "$mode_flag" == dark ]] && force_dark_terminal=false
-    local generation_ok=false
-
-    # 1) Generate authoritative shell/UI colors.json + render app templates.
-    if "$INIR_ACCEL" material-colors "${generate_colors_material_args[@]}" \
-        --json-output "$_json_tmp" \
-        --palette-output "$_palette_tmp" \
-        --app-palette-output "$_app_palette_tmp" \
-        --terminal-output "$_terminal_tmp" \
-        --meta-output "$_meta_tmp" \
-        --scss-output "$_scss_tmp" \
-        --render-templates "$TEMPLATE_DIR" \
-        > /dev/null 2>/dev/null && [[ -s "$_json_tmp" && -s "$_palette_tmp" && -s "$_app_palette_tmp" && -s "$_terminal_tmp" && -s "$_meta_tmp" && -s "$_scss_tmp" ]]; then
-        generation_ok=true
-    else
-        echo "[switchwall] Warning: palette generation failed, keeping previous outputs" >&2
+    # The native publisher owns the temporary outputs and the optional
+    # dark-terminal pass. It inherits the lock that protects this config read.
+    local receipt
+    if ! receipt=$(INIR_PALETTE_LOCK_FD=199 "$INIR_ACCEL" material-publish \
+        "$STATE_DIR/user/generated" "$TEMPLATE_DIR" "$cfg_force_dark_terminal" \
+        "${generate_colors_material_args[@]}") || [[ "$receipt" != "published" ]]; then
+        echo "[switchwall] Warning: palette publication failed, keeping previous generation" >&2
         [[ -x "$INIR_ACCEL" ]] || notify-send -a iNiR "Colours not updated" "inir-accel is missing. Run: inir update" 2>/dev/null || true
+        [[ -z "$iris_surface_snapshot" ]] || rm -f "$iris_surface_snapshot"
+        exec 199>&-
+        return 1
     fi
-
-    if [[ "$generation_ok" == true && "$force_dark_terminal" == "true" ]]; then
-        # A dark terminal is an independent output. Do not overwrite the
-        # light shell's iris-seeds ledger or acknowledge its app generation.
-        scss_generate_args=()
-        for (( i=0; i < ${#generate_colors_material_args[@]}; i++ )); do
-            case "${generate_colors_material_args[i]}" in
-                --washi-roles|--surface-seed) ((i+=1)) ;;
-                *) scss_generate_args+=("${generate_colors_material_args[i]}") ;;
-            esac
-        done
-        for i in "${!scss_generate_args[@]}"; do
-            if [[ "${scss_generate_args[$i]}" == "--mode" && $((i + 1)) -lt ${#scss_generate_args[@]} ]]; then
-                scss_generate_args[$((i + 1))]="dark"
-                break
-            fi
-        done
-        _terminal_force_tmp="$STATE_DIR/user/generated/terminal.json.force.tmp"
-
-        scss_cmd=("$INIR_ACCEL" material-colors "${scss_generate_args[@]}")
-        scss_cmd+=(--terminal-output "$_terminal_force_tmp")
-
-        if "${scss_cmd[@]}" > "$_scss_tmp" 2>/dev/null && [[ -s "$_scss_tmp" && -s "$_terminal_force_tmp" ]]; then
-            mv -f "$_terminal_force_tmp" "$_terminal_tmp" || generation_ok=false
-        else
-            generation_ok=false
-            echo "[switchwall] Warning: material_colors.scss generation failed, keeping previous SCSS" >&2
-            rm -f "$_scss_tmp"
-            rm -f "$_terminal_force_tmp"
-        fi
-    fi
-
-    # Metadata is the commit marker and lands only after the palette and
-    # terminal outputs. The loader waits for the exact requested generation.
-    if [[ "$generation_ok" == true ]]; then
-        if mv -f "$_palette_tmp" "$_palette_out" &&
-           mv -f "$_app_palette_tmp" "$_app_palette_out" &&
-           mv -f "$_terminal_tmp" "$_terminal_out" &&
-           mv -f "$_scss_tmp" "$STATE_DIR/user/generated/material_colors.scss" &&
-           mv -f "$_json_tmp" "$_json_out" &&
-           mv -f "$_meta_tmp" "$_meta_out"; then
-            :
-        else
-            generation_ok=false
-            echo "[switchwall] Could not publish palette outputs" >&2
-        fi
-    fi
-    rm -f "$_json_tmp" "$_palette_tmp" "$_app_palette_tmp" "$_terminal_tmp" "$_meta_tmp" "$_scss_tmp"
     [[ -z "$iris_surface_snapshot" ]] || rm -f "$iris_surface_snapshot"
     exec 199>&-
-    [[ "$generation_ok" == true ]] || return 1
 
     # Generate Vesktop theme if enabled (only when app theming is on)
     if [ "$enable_apps_shell" != "false" ]; then
@@ -738,6 +671,7 @@ main() {
     noswitch_flag=""
     skip_config_write=""
     skip_accent_write=""
+    auto_only=""
 
     set_accent_color() {
         local color="$1"
@@ -775,6 +709,10 @@ main() {
             --noswitch)
                 noswitch_flag="1"
                 skip_config_write="1"
+                shift
+                ;;
+            --auto-only)
+                auto_only="1"
                 shift
                 ;;
             --skip-config-write)
@@ -823,6 +761,12 @@ main() {
     exec 199>"$STATE_DIR/user/generated/palette-generation.lock"
     flock -w 30 199 || { echo "[switchwall.sh] palette lock timeout" >&2; exec 199>&-; return 1; }
     read_color_config
+    # A queued Auto regeneration must not replace a manually chosen preset.
+    # Explicit wallpaper, seed and scheme-variant requests keep their contract.
+    if [[ "$auto_only" == "1" && "$cfg_theme" != "auto" ]]; then
+        exec 199>&-
+        return 0
+    fi
 
     # If type_flag is not set, get it from config
     if [[ -z "$type_flag" ]]; then

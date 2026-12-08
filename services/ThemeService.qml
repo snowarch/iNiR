@@ -129,10 +129,6 @@ Singleton {
                 MaterialThemeLoader.applySchemeVariant(seedColor, paletteType, mode)
             } else {
                 ThemePresets.applyPreset(themeId, applyExternal);
-                if (applyExternal && vesktopEnabled) {
-                    root._log("[ThemeService] Manual setTheme requesting Vesktop regeneration")
-                    root._triggerVesktopThemeGeneration()
-                }
             }
         }
         root._log("[ThemeService] setTheme completed");
@@ -148,9 +144,10 @@ Singleton {
                 updates[`appearance.customTheme.${key}`] = colors[key]
         }
         Config.setNestedValues(updates)
-        ThemePresets.applyPreset("custom")
         if (root.currentTheme !== "custom")
             root.setTheme("custom")
+        else
+            ThemePresets.applyPreset("custom")
     }
 
     // ── Global style ────────────────────────────────────────────────────
@@ -296,10 +293,6 @@ Singleton {
                 }
             } else {
                 ThemePresets.applyPreset(currentTheme, applyExternal);
-                if (applyExternal && vesktopEnabled) {
-                    root._log("[ThemeService] applyCurrentTheme manual branch requesting Vesktop regeneration")
-                    root._triggerVesktopThemeGeneration()
-                }
             }
         }
         root.ready = true;
@@ -336,7 +329,7 @@ Singleton {
             // Force full regeneration from wallpaper (includes terminals, GTK, etc)
             const themingPath = Wallpapers.currentThemingWallpaperPath()
             const paletteType = Config.options?.appearance?.palette?.type ?? "auto"
-            const command = [Directories.wallpaperSwitchScriptPath, "--noswitch"]
+            const command = [Directories.wallpaperSwitchScriptPath, "--noswitch", "--auto-only"]
             if (paletteType !== "auto")
                 command.push("--type", paletteType)
             if (themingPath && themingPath.length > 0)

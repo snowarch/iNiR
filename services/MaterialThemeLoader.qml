@@ -628,9 +628,9 @@ Singleton {
         try { return JSON.parse(themeMetaView.text() || "{}") } catch (e) { return ({}) }
     }
     readonly property string _generatedSurfaceSeed: String(root._generatedThemeMeta.surface_seed ?? "").toLowerCase()
-    readonly property bool surfacePending: ThemeService.appsRoleGeneration.length > 0
+    readonly property bool surfacePending: root.isAutoTheme && (ThemeService.appsRoleGeneration.length > 0
         ? root._generatedThemeMeta.washi_generation !== ThemeService.appsRoleGeneration
-        : ThemeService.appsSurfaceSeed.length > 0 && root._generatedSurfaceSeed !== ThemeService.appsSurfaceSeed.toLowerCase()
+        : ThemeService.appsSurfaceSeed.length > 0 && root._generatedSurfaceSeed !== ThemeService.appsSurfaceSeed.toLowerCase())
     property bool _surfaceHeld: false
     onSurfacePendingChanged: if (!root.surfacePending && root._surfaceHeld) root.requestExternalApply()
     Timer {
@@ -655,6 +655,10 @@ Singleton {
 
     function _applyExternalTheming(surfaceWaitOver = false): void {
         if (!root.defaultApplyExternal) return;
+        if (ThemePresets.publicationPending) {
+            delayedExternalApply.restart()
+            return
+        }
         if (GameMode.active) {
             root._externalApplyHeld = true
             return
