@@ -465,7 +465,7 @@ Singleton {
             category: "tools",
             keywords: ["record", "screen", "video", "capture", "wf-recorder", "audio", "microphone", "mic"],
             execute: () => {
-                const args = ["bash", Directories.recordScriptPath]
+                const args = Directories.recordCommand.slice()
                 if (RecorderStatus.isRecording)
                     args.push("--stop")
                 else

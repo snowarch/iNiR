@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Compatibility for older installed callers and CLI pins. The current binary
+# owns the recorder; delegation from an older CLI reaches the adapter below.
+if [[ -z "${INIR_RECORDER_LEGACY:-}" ]]; then
+    script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+    export INIR_RUNTIME_DIR="${INIR_RUNTIME_DIR:-${script_dir%/scripts}}"
+    exec "$script_dir/inir" __record "$@"
+fi
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/lib/config-path.sh
 source "$SCRIPT_DIR/../lib/config-path.sh"
@@ -559,7 +567,6 @@ is_default_recorder_value() {
 build_common_args() {
     common_args=(
         -f "$output_file"
-        -t
         -r "$FPS"
     )
 
@@ -612,7 +619,6 @@ build_safe_fallback_common_args() {
     fallback_common_args=(
         --pixel-format yuv420p
         -f "$output_file"
-        -t
         -r "$FPS"
     )
     if has_ffmpeg_encoder libx264; then
@@ -675,7 +681,7 @@ stop_running_recorder() {
     local -a pids=()
     recorder_pid="$(cat "$RECORDER_PID_FILE" 2>/dev/null || true)"
     if [[ "$recorder_pid" =~ ^[0-9]+$ ]] && kill -0 "$recorder_pid" 2>/dev/null; then
-        if [[ "$(cat "/proc/$recorder_pid/comm" 2>/dev/null || true)" == "wf-recorder" ]]; then
+        if own_recorder_pids | grep -Fxq "$recorder_pid"; then
             : > "$RECORDER_STOP_FILE"
             signal_recorder "$recorder_pid"
             return 0

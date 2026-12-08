@@ -134,6 +134,8 @@ Singleton {
     property string aiChats: `${Directories.stateUserPath}/ai/chats`
     property string aiTranslationScriptPath: `${Directories.scriptsPath}/ai/gemini-translate.sh`
     property string recordScriptPath: `${Directories.scriptsPath}/videos/record.sh`
+    readonly property var recordCommand: [Directories.inir, "__record"]
+    readonly property var recorderPidsCommand: [Directories.inir, "__recorder-pids"]
     property string recorderPidsScriptPath: `${Directories.scriptsPath}/videos/recorder-pids.sh`
 
     function shortHomePath(path: string): string {

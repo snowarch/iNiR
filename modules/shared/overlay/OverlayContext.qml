@@ -264,9 +264,9 @@ Singleton {
         return Translation.tr(found ? found.long : "System audio")
     }
     function recordRegion(): void { root.afterClose(() => ShellExec.ipc("region", "recordWithSound"), true) }
-    function recordScreen(): void { root.afterClose([Directories.recordScriptPath, "--fullscreen", "--sound"], true) }
+    function recordScreen(): void { root.afterClose(Directories.recordCommand.concat(["--fullscreen", "--sound"]), true) }
     function stopRecording(): void {
-        Quickshell.execDetached([Directories.recordScriptPath, "--stop"])
+        Quickshell.execDetached(Directories.recordCommand.concat(["--stop"]))
         RecorderStatus.scheduleQuickCheck()
     }
 }

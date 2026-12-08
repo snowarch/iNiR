@@ -4896,6 +4896,15 @@ case "$command_name" in
         resolve_config_dir
         open_settings "$config_dir"
         ;;
+    __record|__recorder-pids)
+        resolve_config_dir
+        export INIR_RECORDER_LEGACY=1
+        if [[ "$command_name" == __record ]]; then
+            run_runtime_script "$config_dir" scripts/videos/record.sh "$@"
+        else
+            run_runtime_script "$config_dir" scripts/videos/recorder-pids.sh "$@"
+        fi
+        ;;
     __clipboard-copy)
         resolve_config_dir
         export INIR_CLIPBOARD_LEGACY=1

@@ -4,6 +4,14 @@
 # ours to show or to stop. Exits 1 when there is none.
 set -u
 
+# Compatibility for older installed callers and CLI pins. The current binary
+# owns the recorder; delegation from an older CLI reaches the adapter below.
+if [[ -z "${INIR_RECORDER_LEGACY:-}" ]]; then
+    script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+    export INIR_RUNTIME_DIR="${INIR_RUNTIME_DIR:-${script_dir%/scripts}}"
+    exec "$script_dir/inir" __recorder-pids "$@"
+fi
+
 socket_of() {
     local display="${1:-wayland-0}"
     [[ $display == /* ]] && printf '%s' "$display" || printf '%s/%s' "$2" "$display"

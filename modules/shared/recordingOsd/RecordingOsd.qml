@@ -38,7 +38,7 @@ Scope {
     }
 
     function stopRecording(): void {
-        Quickshell.execDetached([Directories.recordScriptPath, "--stop"])
+        Quickshell.execDetached(Directories.recordCommand.concat(["--stop"]))
         RecorderStatus.scheduleQuickCheck()
     }
 

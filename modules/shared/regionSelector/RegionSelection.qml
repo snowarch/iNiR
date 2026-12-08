@@ -271,7 +271,7 @@ PanelWindow {
     Process {
         id: checkRecordingProc
         running: isRecording
-        command: [Directories.recorderPidsScriptPath]
+        command: Directories.recorderPidsCommand
         onExited: (exitCode, exitStatus) => {
             root.preparationDone = !screenshotProc.running
             root.recordingShouldStop = (exitCode === 0);
@@ -281,7 +281,7 @@ PanelWindow {
     onPreparationDoneChanged: {
         if (!preparationDone) return;
         if (root.isRecording && root.recordingShouldStop) {
-            Quickshell.execDetached([Directories.recordScriptPath, "--stop"]);
+            Quickshell.execDetached(Directories.recordCommand.concat(["--stop"]));
             root.dismiss();
             return;
         }
@@ -402,10 +402,10 @@ PanelWindow {
                 break;
             }
             case RegionSelection.SnipAction.Record:
-                snipProc.command = ["bash", "-c", `${Directories.recordScriptPath} --region '${slurpRegion}'`]
+                snipProc.command = Directories.recordCommand.concat(["--region", slurpRegion])
                 break;
             case RegionSelection.SnipAction.RecordWithSound:
-                snipProc.command = ["bash", "-c", `${Directories.recordScriptPath} --region '${slurpRegion}' --sound`]
+                snipProc.command = Directories.recordCommand.concat(["--region", slurpRegion, "--sound"])
                 break;
             default:
                 root.dismiss();

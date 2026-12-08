@@ -237,7 +237,7 @@ Singleton {
 
     Process {
         id: checkProcess
-        command: [Directories.recorderPidsScriptPath]
+        command: Directories.recorderPidsCommand
         stdout: StdioCollector {
             id: recorderPidCollector
         }
