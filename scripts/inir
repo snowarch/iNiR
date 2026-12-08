@@ -4900,6 +4900,7 @@ case "$command_name" in
         [[ $# == 4 && ( "$1" == umbriel || "$1" == hyprland ) ]] || exit 2
         [[ "$2" == /* && "$3" == /* ]] || exit 2
         export INIR_COMPOSITOR_INSTALL_LEGACY=1
+        source_compositor_helper || exit 1
         "compositor_install_${1}_config" "$2" "$3" "$4" || exit $?
         printf '%s\n%s\n%s\n' "$COMPOSITOR_CONFIG_RESULT" "$COMPOSITOR_CONFIG_KEPT" "$COMPOSITOR_CONFIG_BACKUP"
         ;;
