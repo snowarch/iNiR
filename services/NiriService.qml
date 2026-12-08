@@ -161,6 +161,8 @@ Singleton {
         fetchOutputsProcess.running = false
         root._umbrielWorkspaces = null
         root._umbrielQueue = []
+        umbrielRequest.remaining = []
+        umbrielRequest.acknowledged = false
         umbrielRequestTimeout.stop()
         umbrielRequest.current = null
         umbrielRequest.connected = false
@@ -213,12 +215,18 @@ Singleton {
         id: umbrielRequest
         path: root.socketPath
         property var current: null
+        property var remaining: []
+        property bool acknowledged: false
         onConnectionStateChanged: {
             if (connected) {
                 write(JSON.stringify(current) + "\n")
                 flush()
                 umbrielRequestTimeout.restart()
             } else if (current) {
+                // A focused-window action depends on successful prior focus.
+                // A refusal, malformed response or disconnect cancels only
+                // the remainder of this logical request, never later requests.
+                if (!acknowledged) remaining = []
                 current = null
                 umbrielRequestTimeout.stop()
                 Qt.callLater(root._umbrielNext)
@@ -228,9 +236,13 @@ Singleton {
             onRead: line => {
                 try {
                     const reply = JSON.parse(line)
-                    if (reply?.err !== undefined)
-                        console.warn("NiriService: Umbriel refused", umbrielRequest.current?.action ?? umbrielRequest.current?.cmd, "-", reply.err)
-                } catch (e) {}
+                    umbrielRequest.acknowledged = reply !== null
+                        && Object.prototype.hasOwnProperty.call(reply, "ok") && reply.err === undefined
+                    if (!umbrielRequest.acknowledged)
+                        console.warn("NiriService: Umbriel refused", umbrielRequest.current?.action ?? umbrielRequest.current?.cmd, "-", reply?.err ?? "invalid reply")
+                } catch (e) {
+                    console.warn("NiriService: Umbriel returned an invalid reply")
+                }
                 umbrielRequest.connected = false
             }
         }
@@ -248,17 +260,23 @@ Singleton {
     function _umbrielSend(requests): bool {
         if (!root.umbriel || !eventStreamSocket.isConnected || requests.length === 0)
             return false
-        root._umbrielQueue = root._umbrielQueue.concat(requests)
+        root._umbrielQueue = root._umbrielQueue.concat([requests])
         if (!umbrielRequest.current)
             root._umbrielNext()
         return true
     }
 
     function _umbrielNext(): void {
-        if (!eventStreamSocket.isConnected || umbrielRequest.current || root._umbrielQueue.length === 0)
+        if (!eventStreamSocket.isConnected || umbrielRequest.current)
             return
-        umbrielRequest.current = root._umbrielQueue[0]
-        root._umbrielQueue = root._umbrielQueue.slice(1)
+        if (umbrielRequest.remaining.length === 0) {
+            if (root._umbrielQueue.length === 0) return
+            umbrielRequest.remaining = root._umbrielQueue[0]
+            root._umbrielQueue = root._umbrielQueue.slice(1)
+        }
+        umbrielRequest.current = umbrielRequest.remaining[0]
+        umbrielRequest.remaining = umbrielRequest.remaining.slice(1)
+        umbrielRequest.acknowledged = false
         umbrielRequest.connected = true
     }
 
