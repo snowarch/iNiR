@@ -841,43 +841,9 @@ check_fonts() {
         return 0
     fi
 
-    # Try to auto-fix before reporting failures
-    local can_fix=false
-    if declare -F _try_install_font_package &>/dev/null; then
-        can_fix=true
-    fi
-
-    if $can_fix && [[ $total_missing -gt 0 ]]; then
-        local fixed=0
-
-        for font in "${missing_critical[@]}" "${missing_important[@]}"; do
-            case "$font" in
-                "Material Symbols Rounded")
-                    _try_install_font_package "ttf-material-symbols-variable" "Material Symbols Rounded" && ((fixed++)) || true ;;
-                "JetBrainsMono Nerd Font")
-                    _try_install_font_package "ttf-jetbrains-mono-nerd" "JetBrainsMono Nerd Font" && ((fixed++)) || true ;;
-                "Roboto Flex")
-                    _try_install_font_package "ttf-roboto-flex" "Roboto Flex" && ((fixed++)) || true ;;
-                "Rubik")
-                    _try_install_font_package "ttf-rubik-vf" "Rubik" && ((fixed++)) || true ;;
-                "Space Grotesk")
-                    _try_install_font_package "otf-space-grotesk" "Space Grotesk" && ((fixed++)) || true ;;
-                "Readex Pro")
-                    _try_install_font_package "ttf-readex-pro" "Readex Pro" && ((fixed++)) || true ;;
-                "Gabarito")
-                    _try_install_font_package "ttf-gabarito-git" "Gabarito" && ((fixed++)) || true ;;
-                "Oxanium")
-                    _try_install_font_package "ttf-oxanium" "Oxanium" && ((fixed++)) || true ;;
-                "Noto Color Emoji")
-                    _try_install_font_package "noto-fonts-emoji" "Noto Color Emoji" && ((fixed++)) || true ;;
-            esac
-        done
-
-        if [[ $fixed -gt 0 ]]; then
-            fc-cache -f "$user_font_dir" 2>/dev/null || true
-            fc-cache -f 2>/dev/null || true
-            doctor_fix "Installed $fixed font(s)"
-        fi
+    if [[ $total_missing -gt 0 ]]; then
+        doctor_install_fonts "${missing_critical[@]}" "${missing_important[@]}" || true
+        [[ $doctor_fonts_fixed -gt 0 ]] && doctor_fix "Installed $doctor_fonts_fixed font(s)"
     fi
 
     # Re-check all fonts after fix attempt
@@ -996,6 +962,53 @@ _try_install_font_package() {
     esac
 
     return 1
+}
+
+# Shared provider actions. Go Doctor supplies the diagnosed missing IDs or
+# font names; the bootstrap Doctor uses the same installation functions.
+doctor_install_missing_dependencies() {
+    [[ $# -gt 0 ]] || return 2
+    local id
+    for id; do [[ "$id" =~ ^[a-zA-Z0-9][a-zA-Z0-9._+-]*$ ]] || return 2; done
+    case "$OS_GROUP_ID" in arch|fedora|debian|ubuntu|void|aerynos) ;; *) return 2 ;; esac
+    if $ask && ! tui_confirm "Install missing dependencies now?"; then return 1; fi
+    (
+        SKIP_SYSUPDATE=true
+        ONLY_MISSING_DEPS="$*"
+        source ./sdata/subcmd-install/1.deps-router.sh
+    ) || return 1
+    if [[ "$OS_GROUP_ID" == void ]]; then
+        configure_void_ydotool_uinput && reconcile_inir_supervisor >/dev/null || return 1
+    fi
+}
+
+doctor_install_fonts() {
+    local font package failed=0
+    doctor_fonts_fixed=0
+    for font; do
+        case "$font" in
+            "Material Symbols Rounded") package=ttf-material-symbols-variable ;;
+            "JetBrainsMono Nerd Font") package=ttf-jetbrains-mono-nerd ;;
+            "Roboto Flex") package=ttf-roboto-flex ;;
+            "Rubik") package=ttf-rubik-vf ;;
+            "Space Grotesk") package=otf-space-grotesk ;;
+            "Readex Pro") package=ttf-readex-pro ;;
+            "Gabarito") package=ttf-gabarito-git ;;
+            "Oxanium") package=ttf-oxanium ;;
+            "Noto Color Emoji") package=noto-fonts-emoji ;;
+            *) return 2 ;;
+        esac
+        if _try_install_font_package "$package" "$font"; then
+            ((doctor_fonts_fixed++)) || true
+        else
+            failed=1
+        fi
+    done
+    if ((doctor_fonts_fixed > 0)); then
+        fc-cache -f "${XDG_DATA_HOME}/fonts" 2>/dev/null || true
+        fc-cache -f 2>/dev/null || true
+    fi
+    return "$failed"
 }
 
 check_niri_running() {
@@ -1975,22 +1988,12 @@ run_doctor_with_fixes() {
         detect_distro
         case "$OS_GROUP_ID" in
             arch|fedora|debian|ubuntu|void|aerynos)
-                if ! $ask || tui_confirm "Install missing dependencies now?"; then
-                    SKIP_SYSUPDATE=true
-                    ONLY_MISSING_DEPS="${doctor_missing_deps[*]}"
-                    # a subshell: a package the distro refuses fails this step, the other checks still run
-                    if ! (source ./sdata/subcmd-install/1.deps-router.sh); then
-                        doctor_fail "Dependency installation failed"
-                    elif [[ "$OS_GROUP_ID" == void ]] && ! configure_void_ydotool_uinput; then
-                        doctor_fail "Could not configure the ydotool provider"
-                    elif [[ "$OS_GROUP_ID" == void ]] && ! reconcile_inir_supervisor >/dev/null; then
-                        doctor_fail "Could not activate the ydotool provider"
-                    else
-                        # Re-check after a successful repair.
-                        doctor_passed=0; doctor_failed=0; doctor_fixed=0
-                        [[ -n "${INIR_DOCTOR_REPORT:-}" ]] && sed -i '/^1 /d' "$INIR_DOCTOR_REPORT"
-                        _doctor_run_step 1 $total_steps "Re-checking dependencies" check_dependencies
-                    fi
+                if doctor_install_missing_dependencies "${doctor_missing_deps[@]}"; then
+                    doctor_passed=0; doctor_failed=0; doctor_fixed=0
+                    [[ -n "${INIR_DOCTOR_REPORT:-}" ]] && sed -i '/^1 /d' "$INIR_DOCTOR_REPORT"
+                    _doctor_run_step 1 $total_steps "Re-checking dependencies" check_dependencies
+                else
+                    doctor_fail "Dependency installation failed or declined"
                 fi
                 ;;
             *)

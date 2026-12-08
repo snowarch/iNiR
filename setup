@@ -3314,7 +3314,7 @@ COMMAND=""
 SUBCMD_ARGS=()
 while [[ $# -gt 0 ]]; do
     case $1 in
-        install|reinstall|update|provider|doctor|rollback|my-changes|uninstall|status|config|theme|info|backup|logs|extras)
+        install|reinstall|update|provider|repair-provider|doctor|rollback|my-changes|uninstall|status|config|theme|info|backup|logs|extras)
             COMMAND="$1"; shift
             SUBCMD_ARGS=("$@")
             break
@@ -3417,6 +3417,40 @@ case "$COMMAND" in
         : "${INSTALL_AUDIO:=true}" "${INSTALL_TOOLKIT:=true}" "${INSTALL_SCREENCAPTURE:=true}" "${INSTALL_FONTS:=true}"
         declare -F "${_family}_detect" >/dev/null && "${_family}_detect"
         "provider_${_recipe}"
+        ;;
+    repair-provider)
+        # Internal contract for the Go Doctor: execute one existing install
+        # provider, never re-run the Bash diagnosis or widen the repair scope.
+        detect_distro
+        _action="${SUBCMD_ARGS[0]:-}"
+        _args=("${SUBCMD_ARGS[@]:1}")
+        case "$_action" in
+            dependencies|fonts) ;;
+            *) [[ ${#_args[@]} -eq 0 ]] || exit 2 ;;
+        esac
+        case "$_action" in
+            dependencies) doctor_install_missing_dependencies "${_args[@]}" ;;
+            fonts) doctor_install_fonts "${_args[@]}" ;;
+            bundled-fonts)
+                _runtime="$(doctor_runtime_dir)"
+                [[ -n "$_runtime" && -f "$_runtime/scripts/colors/link-bundled-fonts.sh" ]] && bash "$_runtime/scripts/colors/link-bundled-fonts.sh"
+                ;;
+            cli-binary) install_inir_cli_binary ;;
+            launcher) sync_launcher_from_repo ;;
+            desktop-integration) sync_user_desktop_integration_from_repo ;;
+            service-sync)
+                sync_user_inir_service_from_repo_if_present && {
+                    [[ -z "$(doctor_detect_compositor_service)" ]] || ensure_user_inir_service_enabled
+                }
+                ;;
+            service-wiring) ensure_user_inir_service_enabled ;;
+            legacy-startup) repair_legacy_niri_shell_startup ;;
+            accel-hooks) prebuilt_accel_hooks ;;
+            yt-dlp) install-ytdlp ;;
+            deno) ensure-ytmusic-js-runtime ;;
+            runtime-addons) prebuilt_fetch ;;
+            *) printf 'Unknown repair provider: %s\n' "$_action" >&2; exit 2 ;;
+        esac
         ;;
     update)
         for _arg in "${SUBCMD_ARGS[@]}"; do
