@@ -63,7 +63,7 @@ PathView {
 
     function syncCurrentIndexAndPreview(): void {
         root.syncCurrentIndex()
-        previewDebounce.restart()
+        if (GlobalStates.wallpaperLauncherOpen) previewDebounce.restart()
     }
 
     function moveSelection(delta: int): void {
@@ -79,7 +79,10 @@ PathView {
 
     function activateCurrent(): void {
         const entry = scriptModel.values[currentIndex]
-        if (entry?.path) root.applyRequested(entry.path)
+        if (entry?.path) {
+            previewDebounce.stop()
+            root.applyRequested(entry.path)
+        }
     }
 
     // Show the highlighted entry on the desktop. Wallpapers routes static to
@@ -105,15 +108,19 @@ PathView {
     onSearchTextChanged: Qt.callLater(syncCurrentIndexAndPreview)
     // The desktop always shows the highlighted card, however the highlight
     // moved — navigation, search filtering, or switching Static/Animated.
-    onCurrentIndexChanged: previewDebounce.restart()
+    onCurrentIndexChanged: if (GlobalStates.wallpaperLauncherOpen) previewDebounce.restart()
+    Connections {
+        target: GlobalStates
+        function onWallpaperLauncherOpenChanged(): void {
+            if (!GlobalStates.wallpaperLauncherOpen) previewDebounce.stop()
+        }
+    }
 
     Timer {
         id: previewDebounce
-        // Static previews are a cheap awww call, but every animated preview
-        // spins up a fresh decoder for a full-resolution clip. Only load one
-        // once the user has actually settled on a card.
-        interval: root.entries === null ? 180
-            : (scriptModel.values[root.currentIndex]?.kind === "static" ? 180 : 500)
+        // Keep the carousel responsive; do not animate the desktop until
+        // the highlight has settled.
+        interval: Wallpapers.pickerPreviewDelay
         onTriggered: root.previewCurrent()
     }
 
@@ -130,8 +137,7 @@ PathView {
         cardHeight: root.cardHeight
         onActivated: selectedIndex => {
             root.currentIndex = selectedIndex
-            const entry = scriptModel.values[selectedIndex]
-            if (entry?.path) root.applyRequested(entry.path)
+            root.activateCurrent()
         }
     }
 

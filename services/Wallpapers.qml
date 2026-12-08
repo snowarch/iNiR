@@ -42,9 +42,15 @@ Singleton {
     // the other is a no-op. Crucially this only supplies a path; it never
     // suppresses externalMainWallpaperEligible, so the engine that renders
     // while browsing is the same one that renders after applying.
+    // Desktop preview dwell, shared by the interactive picker surfaces.
+    readonly property int pickerPreviewDelay: 900
     property string internalPreviewPath: ""
     property string internalPreviewMonitor: ""
     readonly property bool internalPreviewActive: internalPreviewPath.length > 0
+    onInternalPreviewPathChanged: {
+        if (root._debugWallpaperUrls)
+            console.log("[Wallpapers] desktop preview:", root.internalPreviewPath || "(cleared)")
+    }
 
     function previewWallpaper(path: string, monitorName = ""): void {
         const normalizedPath = FileUtils.trimFileProtocol(String(path ?? ""))
