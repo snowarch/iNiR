@@ -59,12 +59,21 @@ hub_plugins_needed() {
         return 1
     fi
     blocked="$(jq -r --arg worn "$worn" '
+        def reason:
+            if .orphan == true then
+                "installed source no longer lists this item"
+            elif .sourceOffline == true then
+                "source could not be refreshed"
+            else
+                "permission review required (" + (.reachReview.reason // "unknown") + ")"
+            end;
         [.items[]? | select((.provides // "") != "" and
             ((.installed // "") != "" or .kind == "family" or (.id as $id | $worn | contains(" " + $id + " "))) and
-            (.orphan == true or .sourceOffline == true or (.reachReview != null and (.kind != "component" or (.installed // "") == "")))) | .id] | join(", ")
+            (.orphan == true or .sourceOffline == true or (.reachReview != null and (.kind != "component" or (.installed // "") == ""))))
+            | "  \(.id): \(reason) [\(.source // "unknown source")]"] | join("\n")
     ' <<<"$catalogue")" || return 1
     if [[ -n "$blocked" ]]; then
-        printf '  Hub items require review or a reachable source before updating: %s\n' "$blocked" >&2
+        printf '  Hub items require review or a reachable source before updating:\n%s\n' "$blocked" >&2
         return 1
     fi
     # a unit separator, not a tab: bash folds empty tab-separated fields away
