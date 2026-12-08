@@ -181,15 +181,20 @@ prebuilt_fetch() {
         fi
         url="$(_prebuilt_url "$part" "$ver" "$file" "$repo")"
         tmp="$(mktemp -d)" || return 1
-        if curl -fsSL --retry 2 --max-time 900 -o "$tmp/$file" "$url" \
-            && [[ "$(sha256sum "$tmp/$file" | cut -d' ' -f1)" == "$sha" ]] \
-            && { [[ -z "$only" ]] || [[ ! -L "$dir" && "$(cat "$dir/.sha256" 2>/dev/null)" == "$expected_parent" && "$(readlink "$home/$dest/current" 2>/dev/null)" == "$ver" ]]; } \
+        if ! curl -fsSL --retry 2 --max-time 900 -o "$tmp/$file" "$url" \
+            || [[ "$(sha256sum "$tmp/$file" | cut -d' ' -f1)" != "$sha" ]]; then
+            rm -rf "$tmp"
+            printf '%s %s: could not get or verify %s\n' "$part" "$ver" "$url" >&2
+            [[ -z "$only" ]] && return 1
+            return 25
+        fi
+        if { [[ -z "$only" ]] || [[ ! -L "$dir" && "$(cat "$dir/.sha256" 2>/dev/null)" == "$expected_parent" && "$(readlink "$home/$dest/current" 2>/dev/null)" == "$ver" ]]; } \
             && _prebuilt_unpack "$tmp/$file" "$dir" "$sha" "$part" "$with"; then
             rm -rf "$tmp"
         else
             rm -rf "$tmp"
             [[ -n "$with" ]] || rm -rf "$dir.new"
-            printf '%s %s: could not get or verify %s\n' "$part" "$ver" "$url" >&2
+            printf '%s %s: runtime changed or unpack failed\n' "$part" "$ver" >&2
             return 1
         fi
     done < <(prebuilt_parts)
@@ -226,8 +231,21 @@ prebuilt_fetch_addon() {
         printf 'The add-on must be provided by the runtime package; not modifying its files\n' >&2
         return 1
     fi
-    INIR_PREBUILT_WANT="$part" prebuilt_fetch "$part" "$parent_sha" "$ver" "$sha" || return 1
+    INIR_PREBUILT_WANT="$part" prebuilt_fetch "$part" "$parent_sha" "$ver" "$sha" || return $?
     [[ "$(readlink "$current" 2>/dev/null)" == "$ver" && "$(cat "$dir/.sha256" 2>/dev/null)" == "$parent_sha" && -x "$dir/bin/qs" ]] && _prebuilt_addon_ready "$part" "$dir" "$sha"
+}
+
+# Older CLI and bootstrap Doctor use this compatibility action. Never fetch
+# the parent runtime or another ordinary binary when repairing an add-on.
+prebuilt_repair_addons() {
+    local home part dest ver file sha repo with
+    home="$(_prebuilt_home)"
+    while IFS=$'\t' read -r part dest ver file sha repo with; do
+        [[ -n "$with" && -f "$home/$dest/$ver/.sha256" ]] || continue
+        _prebuilt_addon_ready "$part" "$home/$dest/$ver" "$sha" && continue
+        prebuilt_fetch_addon "$part" || return $?
+    done < <(prebuilt_parts)
+    return 0
 }
 
 # A retained rollback snapshot owns its runtime generation. Never prune it

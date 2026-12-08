@@ -1460,7 +1460,7 @@ check_quickshell_abi() {
             local REPO_ROOT="$payload"
             addons="$(prebuilt_pending_addons | paste -sd, - | sed 's/,/, /g')"
             [[ -n "$addons" ]] || return 0
-            if prebuilt_fetch; then
+            if prebuilt_repair_addons; then
                 doctor_fix "Got $addons"
                 return 0
             fi

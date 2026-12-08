@@ -2510,10 +2510,11 @@ run_webengine() {
     local payload rc=0
     payload="$(doctor_payload_root)" || { tui_error "Installed runtime payload unavailable"; return 1; }
     local REPO_ROOT="$payload"
-    if ! prebuilt_fetch_addon qs-rs-webengine; then
+    prebuilt_fetch_addon qs-rs-webengine || {
+        rc=$?
         tui_error "Could not get Qt WebEngine for the installed runtime"
-        return 25
-    fi
+        return "$rc"
+    }
     tui_success "Qt WebEngine is in; restarting the shell"
     if has_usable_systemd_user_manager && systemctl --user cat inir.service >/dev/null 2>&1 && ! inir_user_service_is_masked; then
         restart_shell_and_verify 30 || rc=$?
@@ -3444,7 +3445,7 @@ case "$COMMAND" in
             accel-hooks) prebuilt_accel_hooks ;;
             yt-dlp) install-ytdlp ;;
             deno) ensure-ytmusic-js-runtime ;;
-            runtime-addons) prebuilt_fetch ;;
+            runtime-addons) prebuilt_repair_addons ;;
             runtime-addon) prebuilt_fetch_addon "${_args[0]}" ;;
             *) printf 'Unknown repair provider: %s\n' "$_action" >&2; exit 2 ;;
         esac
