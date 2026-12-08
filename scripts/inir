@@ -2287,8 +2287,9 @@ wait_for_qml_window_stop() {
 
 is_inir_service_enabled() {
     if is_using_runit_supervisor; then
-        # For runit, check if the service directory exists and has an executable run script
-        [[ -x "${XDG_CONFIG_HOME:-$HOME/.config}/service/inir/run" ]]
+        # The down marker persists a disabled service across login and rollback.
+        local service="${XDG_CONFIG_HOME:-$HOME/.config}/service/inir"
+        [[ -x "$service/run" && ! -e "$service/down" && ! -L "$service/down" ]]
         return $?
     fi
 
