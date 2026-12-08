@@ -504,19 +504,33 @@ switch() {
     generate_colors_material_args+=(--mode "$mode_flag")
     [[ -n "$type_flag" ]] && generate_colors_material_args+=(--scheme "$type_flag")
     generate_colors_material_args+=(--termscheme "$terminalscheme" --blend_bg_fg)
-    # iRiS: the surfaces the shell wears (its material, tone included) anchor the apps' neutrals. The shell writes the file.
+    # Serialize publication of one palette generation; shared .tmp files
+    # and the last metadata write must never mix concurrent requests.
+    mkdir -p "$STATE_DIR/user/generated"
+    exec 199>"$STATE_DIR/user/generated/palette-generation.lock"
+    flock -w 30 199 || { echo "[switchwall.sh] palette lock timeout" >&2; exec 199>&-; return 1; }
+    local iris_surface_snapshot=""
     if [[ "$cfg_panel_family" == "iris" && "$cfg_theme" == "auto" ]]; then
         iris_surface_file="$STATE_DIR/user/generated/iris-surface.json"
-        if [[ -s "$iris_surface_file" ]]; then
-            if [[ "$cfg_iris_material_apps" == "true" ]]; then
-                iris_surface_seed=$(jq -r '.seed // empty' "$iris_surface_file" 2>/dev/null)
-                [[ "$iris_surface_seed" =~ ^#[0-9A-Fa-f]{6}$ ]] && generate_colors_material_args+=(--surface-seed "$iris_surface_seed")
-                jq -e '.roles.background // empty' "$iris_surface_file" >/dev/null 2>&1 \
-                    && generate_colors_material_args+=(--washi-roles "$iris_surface_file")
-            fi
-            iris_accent_seed=$(jq -r '.accent // empty' "$iris_surface_file" 2>/dev/null)
+        iris_surface_snapshot="$STATE_DIR/user/generated/iris-surface.snapshot.tmp"
+        # The snapshot and seed flags must be from the same document. Strip
+        # disabled legacy roles so even older accelerators respect toggles.
+        if [[ -s "$iris_surface_file" ]] && jq -e --arg material "$cfg_iris_material_apps" --arg accent "$cfg_iris_accent_apps" '
+            if type != "object" then error("invalid handoff") else . end
+            | if ($material != "true" and (.seed // "") != "") or ($accent != "true" and (.accent // "") != "")
+              then if .generation then .generation = "stale" else . end else . end
+            | if $material != "true" then .seed = "" | .roles = {} else . end
+            | if $accent != "true" then .accent = "" else . end
+        ' "$iris_surface_file" > "$iris_surface_snapshot" 2>/dev/null; then
+            iris_surface_seed=$(jq -r '.seed // empty' "$iris_surface_snapshot")
+            iris_accent_seed=$(jq -r '.accent // empty' "$iris_surface_snapshot")
+            [[ "$iris_surface_seed" =~ ^#[0-9A-Fa-f]{6}$ ]] && generate_colors_material_args+=(--surface-seed "$iris_surface_seed")
             [[ "$iris_accent_seed" =~ ^#[0-9A-Fa-f]{6}$ ]] && generate_colors_material_args+=(--accent-seed "$iris_accent_seed")
+        else
+            printf '{}
+' > "$iris_surface_snapshot"
         fi
+        generate_colors_material_args+=(--washi-roles "$iris_surface_snapshot")
     fi
     generate_colors_material_args+=(--cache "$STATE_DIR/user/generated/color.txt")
 
@@ -530,6 +544,8 @@ switch() {
     # Skip entirely only if BOTH app theming AND terminal theming are disabled
     if [ "$enable_apps_shell" == "false" ] && [ "$enable_terminal" == "false" ]; then
         echo "Both app/shell and terminal theming disabled, skipping color generation"
+        [[ -z "$iris_surface_snapshot" ]] || rm -f "$iris_surface_snapshot"
+        exec 199>&-
         return
     fi
 
@@ -559,6 +575,8 @@ switch() {
     _meta_tmp="$STATE_DIR/user/generated/theme-meta.json.tmp"
     _meta_out="$STATE_DIR/user/generated/theme-meta.json"
     force_dark_terminal="$cfg_force_dark_terminal"
+    [[ "$mode_flag" == dark ]] && force_dark_terminal=false
+    local generation_ok=false
 
     # 1) Generate authoritative shell/UI colors.json + render app templates.
     if "$INIR_ACCEL" material-colors "${generate_colors_material_args[@]}" \
@@ -569,32 +587,23 @@ switch() {
         --meta-output "$_meta_tmp" \
         --scss-output "$_scss_tmp" \
         --render-templates "$TEMPLATE_DIR" \
-        > /dev/null 2>/dev/null && [[ -s "$_json_tmp" ]]; then
-        mv "$_json_tmp" "$_json_out"
-        [[ -s "$_palette_tmp" ]] && mv "$_palette_tmp" "$_palette_out" || rm -f "$_palette_tmp"
-        [[ -s "$_app_palette_tmp" ]] && mv "$_app_palette_tmp" "$_app_palette_out" || rm -f "$_app_palette_tmp"
-        if [[ "$force_dark_terminal" == "true" ]]; then
-            rm -f "$_terminal_tmp"
-        else
-            [[ -s "$_terminal_tmp" ]] && mv "$_terminal_tmp" "$_terminal_out" || rm -f "$_terminal_tmp"
-        fi
-        [[ -s "$_meta_tmp" ]] && mv "$_meta_tmp" "$_meta_out" || rm -f "$_meta_tmp"
-        if [[ "$force_dark_terminal" != "true" ]]; then
-            [[ -s "$_scss_tmp" ]] && mv "$_scss_tmp" "$STATE_DIR/user/generated/material_colors.scss" || rm -f "$_scss_tmp"
-        fi
+        > /dev/null 2>/dev/null && [[ -s "$_json_tmp" && -s "$_palette_tmp" && -s "$_app_palette_tmp" && -s "$_terminal_tmp" && -s "$_meta_tmp" && -s "$_scss_tmp" ]]; then
+        generation_ok=true
     else
-        echo "[switchwall] Warning: colors.json generation failed, keeping previous JSON" >&2
+        echo "[switchwall] Warning: palette generation failed, keeping previous outputs" >&2
         [[ -x "$INIR_ACCEL" ]] || notify-send -a iNiR "Colours not updated" "inir-accel is missing. Run: inir update" 2>/dev/null || true
-        rm -f "$_json_tmp"
-        rm -f "$_palette_tmp"
-        rm -f "$_app_palette_tmp"
-        rm -f "$_terminal_tmp"
-        rm -f "$_meta_tmp"
-        rm -f "$_scss_tmp"
     fi
 
-    if [[ "$force_dark_terminal" == "true" ]]; then
-        scss_generate_args=("${generate_colors_material_args[@]}")
+    if [[ "$generation_ok" == true && "$force_dark_terminal" == "true" ]]; then
+        # A dark terminal is an independent output. Do not overwrite the
+        # light shell's iris-seeds ledger or acknowledge its app generation.
+        scss_generate_args=()
+        for (( i=0; i < ${#generate_colors_material_args[@]}; i++ )); do
+            case "${generate_colors_material_args[i]}" in
+                --washi-roles|--surface-seed) ((i+=1)) ;;
+                *) scss_generate_args+=("${generate_colors_material_args[i]}") ;;
+            esac
+        done
         for i in "${!scss_generate_args[@]}"; do
             if [[ "${scss_generate_args[$i]}" == "--mode" && $((i + 1)) -lt ${#scss_generate_args[@]} ]]; then
                 scss_generate_args[$((i + 1))]="dark"
@@ -607,17 +616,34 @@ switch() {
         scss_cmd+=(--terminal-output "$_terminal_force_tmp")
 
         if "${scss_cmd[@]}" > "$_scss_tmp" 2>/dev/null && [[ -s "$_scss_tmp" && -s "$_terminal_force_tmp" ]]; then
-            mv "$_scss_tmp" "$STATE_DIR/user/generated/material_colors.scss"
-            # Keep terminal outputs aligned with forced-dark generation path when enabled.
-            mv "$_terminal_force_tmp" "$_terminal_out"
+            mv -f "$_terminal_force_tmp" "$_terminal_tmp" || generation_ok=false
         else
+            generation_ok=false
             echo "[switchwall] Warning: material_colors.scss generation failed, keeping previous SCSS" >&2
             rm -f "$_scss_tmp"
             rm -f "$_terminal_force_tmp"
         fi
-    else
-        rm -f "$_scss_tmp"
     fi
+
+    # Metadata is the commit marker and lands only after the palette and
+    # terminal outputs. The loader waits for the exact requested generation.
+    if [[ "$generation_ok" == true ]]; then
+        if mv -f "$_palette_tmp" "$_palette_out" &&
+           mv -f "$_app_palette_tmp" "$_app_palette_out" &&
+           mv -f "$_terminal_tmp" "$_terminal_out" &&
+           mv -f "$_scss_tmp" "$STATE_DIR/user/generated/material_colors.scss" &&
+           mv -f "$_json_tmp" "$_json_out" &&
+           mv -f "$_meta_tmp" "$_meta_out"; then
+            :
+        else
+            generation_ok=false
+            echo "[switchwall] Could not publish palette outputs" >&2
+        fi
+    fi
+    rm -f "$_json_tmp" "$_palette_tmp" "$_app_palette_tmp" "$_terminal_tmp" "$_meta_tmp" "$_scss_tmp"
+    [[ -z "$iris_surface_snapshot" ]] || rm -f "$iris_surface_snapshot"
+    exec 199>&-
+    [[ "$generation_ok" == true ]] || return 1
 
     # Generate Vesktop theme if enabled (only when app theming is on)
     if [ "$enable_apps_shell" != "false" ]; then
@@ -681,7 +707,8 @@ main() {
             (.appearance.wallpaperTheming.autoDarkLightMode // false),
             (.appearance.colorInvert // false),
             (.iris.appearance.scheme // "auto"),
-            (.iris.appearance.materialForApps != false)
+            (.iris.appearance.materialForApps != false),
+            (.iris.appearance.accentForApps != false)
         ] | .[]' "$SHELL_CONFIG_FILE" 2>/dev/null)
     fi
     cfg_palette_type="${_cfg[0]:-auto}"
@@ -712,6 +739,7 @@ main() {
     cfg_color_invert="${_cfg[25]:-false}"
     cfg_iris_scheme="${_cfg[26]:-auto}"
     cfg_iris_material_apps="${_cfg[27]:-true}"
+    cfg_iris_accent_apps="${_cfg[28]:-true}"
 
     set_accent_color() {
         local color="$1"

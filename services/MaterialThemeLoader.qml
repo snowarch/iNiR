@@ -620,17 +620,26 @@ Singleton {
     // once with the surface of the old one, and again once iRiS has read the new wallpaper: applying both restyled
     // every app twice, first with the wrong body. Apps wait for the generation that carries the wanted surface, or
     // 10 s if none comes.
-    readonly property string _generatedSurfaceSeed: {
-        try { return String(JSON.parse(themeMetaView.text() || "{}").surface_seed ?? "").toLowerCase() } catch (e) { return "" }
+    readonly property var _generatedThemeMeta: {
+        try { return JSON.parse(themeMetaView.text() || "{}") } catch (e) { return ({}) }
     }
-    readonly property bool surfacePending: ThemeService.appsSurfaceSeed.length > 0
-        && root._generatedSurfaceSeed !== ThemeService.appsSurfaceSeed.toLowerCase()
+    readonly property string _generatedSurfaceSeed: String(root._generatedThemeMeta.surface_seed ?? "").toLowerCase()
+    readonly property bool surfacePending: ThemeService.appsRoleGeneration.length > 0
+        ? root._generatedThemeMeta.washi_generation !== ThemeService.appsRoleGeneration
+        : ThemeService.appsSurfaceSeed.length > 0 && root._generatedSurfaceSeed !== ThemeService.appsSurfaceSeed.toLowerCase()
     property bool _surfaceHeld: false
     onSurfacePendingChanged: if (!root.surfacePending && root._surfaceHeld) root.requestExternalApply()
     Timer {
         id: surfaceHoldLimit
         interval: 10000
-        onTriggered: if (root._surfaceHeld) root._applyExternalTheming(true)
+        onTriggered: {
+            if (!root._surfaceHeld) return
+            if (ThemeService.appsRoleGeneration.length > 0 && root._generatedThemeMeta.washi_generation !== undefined) {
+                console.warn("[MaterialThemeLoader] Waiting for the current iRiS app roles")
+                return
+            }
+            root._applyExternalTheming(true)
+        }
     }
     FileView {
         id: themeMetaView

@@ -32,6 +32,7 @@ Singleton {
     readonly property string familySchemeChoice: String(Plugins.setting(panelFamily, "scheme", "auto"))
     readonly property bool familyAppsSurface: Boolean(Plugins.setting(panelFamily, "appsSurface", false))
     property string appsSurfaceSeed: ""
+    property string appsRoleGeneration: ""
     // A scheme the person picks is also their saved preference, so Auto keeps what they last saw instead of an older toggle.
     // After the change has gone out: written from inside it, the config write woke this very binding (a binding loop on
     // every scheme switch).
