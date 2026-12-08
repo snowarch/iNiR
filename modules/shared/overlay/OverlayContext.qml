@@ -251,7 +251,7 @@ Singleton {
         if (check) RecorderStatus.scheduleQuickCheck()
     }
     function screenshotRegion(): void { root.afterClose(() => ShellExec.ipc("region", "screenshot"), false) }
-    function copyScreen(): void { root.afterClose(["bash", "-c", "grim - | wl-copy"], false) }
+    function copyScreen(): void { root.afterClose(() => ShellExec.inir(["__clipboard-copy", "--screen"]), false) }
     // How a recording takes sound; the recorder's control and every capture tile name it the same way.
     readonly property var audioModes: [
         { value: "none", label: "None", glyph: "volume_off", long: "No audio" },

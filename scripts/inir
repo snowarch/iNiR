@@ -4896,6 +4896,11 @@ case "$command_name" in
         resolve_config_dir
         open_settings "$config_dir"
         ;;
+    __clipboard-copy)
+        resolve_config_dir
+        export INIR_CLIPBOARD_LEGACY=1
+        run_runtime_script "$config_dir" scripts/clipboard-copy.sh "$@"
+        ;;
     # The family whose Settings is in use draws the window (settings.qml); the old Waffle name still works.
     settings-window|waffle-settings-window)
         require_qs
