@@ -8,6 +8,14 @@ STATE_DIR="$XDG_STATE_HOME/quickshell"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SHELL_ROOT="$(cd "$SCRIPT_DIR/../.." 2>/dev/null && pwd)"
 
+# Older pinned accelerators retain the complete compatibility implementation.
+# A supported native invocation owns the request, including its exit status.
+source "$SCRIPT_DIR/../lib/accel.sh"
+if [[ -z "${INIR_PALETTE_LEGACY:-}" && -x "$INIR_ACCEL" ]] &&
+    [[ "$("$INIR_ACCEL" switchwall-native --capability 2>/dev/null)" == switchwall-native-v1 ]]; then
+    exec "$INIR_ACCEL" switchwall-native "$SHELL_ROOT" "$@"
+fi
+
 # shellcheck source=scripts/lib/config-path.sh
 source "$SCRIPT_DIR/../lib/config-path.sh"
 source "$SCRIPT_DIR/../lib/compositor.sh"

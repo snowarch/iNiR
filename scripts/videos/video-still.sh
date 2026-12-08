@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 # One representative JPEG shared by the shell and the wallpaper palette.
 set -uo pipefail
+source "$(dirname -- "${BASH_SOURCE[0]}")/../lib/accel.sh"
+if [[ -z "${INIR_MEDIA_LEGACY:-}" && -x "$INIR_ACCEL" ]] &&
+    [[ "$("$INIR_ACCEL" video-still-native --capability 2>/dev/null)" == video-still-native-v1 ]]; then
+    exec "$INIR_ACCEL" video-still-native "$@"
+fi
 source "$(dirname -- "${BASH_SOURCE[0]}")/../lib/media-cache.sh"
 force=0
 if [[ "${1:-}" == --again ]]; then force=1; shift; fi
