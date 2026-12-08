@@ -18,6 +18,7 @@ layout(std140, binding = 0) uniform buf {
     vec4 warp;
     vec4 back;
     float atlasRows;
+    float vignette;
 } u;
 layout(binding = 1) uniform sampler2D cells;
 layout(binding = 2) uniform sampler2D atlas;
@@ -37,11 +38,13 @@ vec4 cellInk(vec2 cell) {
 vec3 inkAt(vec2 g, vec2 cell, vec4 t, float lod) {
     float glyph = floor(t.a * 255.0 + 0.5);
     if (glyph < 0.5) return vec3(0.0);
-    // 28x36 tiles are aligned through mip 2 only; deeper mips mix adjacent glyphs.
-    vec2 pad = 0.5 * exp2(lod) / vec2(28.0, 36.0);
-    vec2 f = clamp(g - cell, pad, 1.0 - pad);
+    // Padded 32x48 tiles stay aligned through mip 4. Filter the inner
+    // 28x36 drawing while keeping the footprint within its own tile.
+    vec2 tileSize = vec2(32.0, 48.0);
     vec2 tile = vec2(mod(glyph, 8.0), floor(glyph / 8.0));
-    return t.rgb * textureLod(atlas, (tile + f) / vec2(8.0, u.atlasRows), lod).a;
+    vec2 pad = vec2(0.5 * exp2(ceil(lod)));
+    vec2 p = clamp(vec2(2.0, 6.0) + (g - cell) * vec2(28.0, 36.0), pad, tileSize - pad);
+    return t.rgb * textureLod(atlas, (tile * tileSize + p) / (tileSize * vec2(8.0, u.atlasRows)), lod).a;
 }
 vec3 shiftedInk(vec2 g, vec2 centreCell, vec4 centre, float lod) {
     if (!insideGrid(g)) return vec3(0.0);
@@ -70,7 +73,7 @@ void main() {
         if (hash(vec2(band, tick)) < u.warp.y * 0.25) uv.x += (hash(vec2(tick, band)) - 0.5) * 0.12 * u.warp.y;
     }
 
-    float lod = clamp(log2(28.0 / max(u.box.w, 1.0)) - 0.7, 0.0, 2.0);
+    float lod = clamp(log2(28.0 / max(u.box.w, 1.0)) - 0.3, 0.0, 4.0);
     vec2 g = uv * u.grid.xy, cell = floor(g);
     vec4 centre = insideGrid(g) ? cellInk(cell) : vec4(0.0);
     vec3 col = inkAt(g, cell, centre, lod);
@@ -82,16 +85,21 @@ void main() {
     if (u.screen.x > 0.0 && insideGrid(g)) col += textureLod(glowField, uv, 0.0).rgb * u.screen.x;
     col = 1.0 - exp(-col * 1.25);
     if (u.screen.y > 0.0) col *= 1.0 - u.screen.y * 0.45 * (0.5 - 0.5 * cos(6.2831853 * uv.y * u.grid.y));
-    float grain = u.screen.z > 0.0 ? (hash(floor(qt_TexCoord0 * u.box.xy) + floor(u.warp.z * 12.0)) - 0.5) * 0.03 * u.screen.z : 0.0;
+    // Stable, inexpensive spatial noise, without a per-pixel sine.
+    float grain = 0.0;
+    if (u.screen.z > 0.0) {
+        vec2 pixel = floor(qt_TexCoord0 * u.box.xy) + vec2(7.0, 13.0) * floor(u.warp.z * 12.0);
+        grain = (fract(52.9829189 * fract(dot(pixel, vec2(0.06711056, 0.00583715)))) - 0.5) * 0.03 * u.screen.z;
+    }
 
     vec4 result;
     if (u.grid.z > 0.5) {
         float amount = peak(col);
-        vec3 sheet = vec3(0.93, 0.90, 0.84) * (1.0 - r2 * 0.12);
+        vec3 sheet = vec3(0.93, 0.90, 0.84) * (1.0 - r2 * 0.12 * u.vignette);
         result = vec4(mix(sheet, col / max(amount, 0.001) * 0.2, clamp(amount * 1.15, 0.0, 1.0)) + grain, 1.0);
     } else {
-        col = col * (1.0 - r2 * 0.275) + grain * (0.4 + peak(col));
-        if (u.grid.w > 0.5) result = vec4(u.back.rgb * 0.9 * clamp(1.0 - r2 * 0.8, 0.0, 1.0) + max(col, 0.0), 1.0);
+        col = col * (1.0 - r2 * 0.275 * u.vignette) + grain * (0.4 + peak(col));
+        if (u.grid.w > 0.5) result = vec4(u.back.rgb * 0.9 * clamp(1.0 - r2 * 0.8 * u.vignette, 0.0, 1.0) + max(col, 0.0), 1.0);
         else result = vec4(max(col, 0.0), clamp(peak(col) * 1.4, 0.0, 1.0));
     }
     if (!inside) result = u.grid.w > 0.5 || u.grid.z > 0.5 ? vec4(0.0, 0.0, 0.0, 1.0) : vec4(0.0);

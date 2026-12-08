@@ -1865,7 +1865,7 @@ Scope {
                     // Image.sourceSize); tile and center draw the image at its own size, so they keep it. The target
                     // size, not the animated one, so a parallax resize does not decode again per frame.
                     sourceSize: bgRoot.fillMode === "tile" || bgRoot.fillMode === "center" ? Qt.size(0, 0)
-                        : Qt.size(Math.ceil(wallpaperContainer.targetWidth * bgRoot.devicePixelRatio),
+                        : glyphsLoader.item?.readSize ?? Qt.size(Math.ceil(wallpaperContainer.targetWidth * bgRoot.devicePixelRatio),
                             Math.ceil(wallpaperContainer.targetHeight * bgRoot.devicePixelRatio))
 
                     onTransitionStarted: {
@@ -1930,14 +1930,18 @@ Scope {
                         NumberAnimation { duration: bgRoot.editStaged ? bgRoot.wallpaperTransitionMs : Appearance.animation.elementMoveFast.duration; easing.type: Easing.OutCubic }
                     }
                     cache: false
-                    onCurrentFrameChanged: if (!glyphsLoader.item) bgRoot.layerMoved()
+                    onCurrentFrameChanged: {
+                        if (glyphsLoader.item && textureLoader.item === null) glyphsLoader.item.pictureFrame()
+                        else if (!glyphsLoader.item) bgRoot.layerMoved()
+                    }
                     playing: visible && requested.length > 0 && bgRoot.enableAnimation && !GlobalStates.screenLocked && !Appearance._gameModeActive && !Wallpapers.batteryPauseActive
                         && Wallpapers.videoMotionAllowedOn(bgRoot.screenName)
                     asynchronous: true
                     retainWhileLoading: true
                     source: heldSource
                     fillMode: Wallpapers.imageFillFor(bgRoot.fillMode)
-                    // No sourceSize for GIFs - let Qt handle native size for performance
+                    sourceSize: glyphsLoader.item && bgRoot.fillMode !== "tile" && bgRoot.fillMode !== "center"
+                        ? glyphsLoader.item.readSize : Qt.size(0, 0)
 
                     layer.enabled: visible && Appearance.effectsEnabled
                         && (bgRoot.effectsOptions.enableAnimatedBlur ?? false)
@@ -2039,7 +2043,8 @@ Scope {
                 picture: bgRoot.glyphsActive ? (textureLoader.item ?? wallpaperContainer) : null
                 path: bgRoot.wallpaperPathRaw
                 output: bgRoot.monitorName
-                framed: bgRoot.wallpaperIsVideo && videoWallpaper.shouldPlay && textureLoader.item === null
+                framed: textureLoader.item === null && ((bgRoot.wallpaperIsVideo && videoWallpaper.shouldPlay)
+                    || (bgRoot.wallpaperIsGif && gifWallpaper.playing))
                 onItemChanged: bgRoot.wallpaperLayerRevision++
             }
 

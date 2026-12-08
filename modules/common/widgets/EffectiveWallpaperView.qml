@@ -141,6 +141,8 @@ Item {
                     enableTransitions: false
                     decodeHeight: glyphs.item?.readHeight ?? (root.decodeSize.height > 0 ? root.decodeSize.height : -1)
                     decodeFps: glyphs.item?.readFps ?? root.decodeFps
+                    reportFrames: root.wearsGlyphs && glyphs.item?.mirroredPhase === null
+                    onFrameShown: glyphs.item?.pictureFrame()
                 }
             }
 
@@ -168,6 +170,7 @@ Item {
             path: root.path
             output: root.monitorName
             replica: true
+            framed: root.playsVideo && glyphs.item?.mirroredPhase === null
             live: root.shown
             cacheMipmaps: root.provideTexture && root.mipmapped
             cellScale: Math.min(1, Math.max(root.width / Math.max(1, root.screen?.width ?? root.width),

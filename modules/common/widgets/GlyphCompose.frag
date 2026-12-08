@@ -20,7 +20,7 @@ layout(std140, binding = 0) uniform buf {
     vec4 cut;
     // x: seconds; y: intro 0..1 (2 = no intro); z: zoom; w: columns over rows as seen.
     vec4 clock;
-    // x: 1 sends rings of light across the picture.
+    // x: pulse; y: log2(samples per cell); z: source fidelity; w: cell width.
     vec4 extra;
     vec4 low;
     vec4 mid;
@@ -43,10 +43,10 @@ vec2 look(vec2 cell) {
 // rgb: the cell's own colour; a: how much of it is subject.
 vec4 subject(vec2 cell, vec4 key) {
     // Level 2 of a texture four texels a cell wide: the cell's own average.
-    vec4 s = textureLod(picture, look(cell), clamp(2.0 - log2(u.clock.z), 0.0, 3.0));
+    vec4 s = textureLod(picture, look(cell), clamp(u.extra.y - log2(u.clock.z), 0.0, 3.0));
     vec3 c = s.rgb / max(s.a, 0.001);
     float m = s.a;
-    m *= mix(1.0, smoothstep(u.cut.x, u.cut.y, distance(c, key.rgb)), key.a);
+    if (key.a > 0.0) m *= mix(1.0, smoothstep(u.cut.x, u.cut.y, distance(c, key.rgb)), key.a);
     return vec4(c, m);
 }
 float level(vec3 c, vec2 levels) {
@@ -93,6 +93,12 @@ void main() {
     vec2 levels = textureLod(stats, vec2(0.75, 0.5), 0.0).rg;
     vec4 me = subject(cell, key);
     float l = level(me.rgb, levels);
+    // A global exposure alone turns flat/saturated scenes into unrelated shades.
+    // Retain a portion of the original tonal relationships when using source ink.
+    float fidelity = u.tone.x > 0.5 ? u.extra.z : 0.0;
+    float original = luma(me.rgb);
+    if (u.tone.w > 0.5) original = 1.0 - original;
+    l = mix(l, pow(clamp(original, 0.0, 1.0), 0.85), fidelity * 0.45);
 
     // Local structure tensor: four overlapping 2x2 gradients, eight neighbouring reads
     // instead of a 21-cell stencil. Work in colour before tone clipping, and account
@@ -124,8 +130,8 @@ void main() {
     // a little of its contrast from the four quarter-cell averages, without
     // turning texture noise into full-strength strokes. The edge analysis still
     // uses the original averages for consistent direction.
-    if (me.a > 0.3 && u.grid.z < 1.5) {
-        float lod = clamp(1.0 - log2(u.clock.z), 0.0, 2.0);
+    if (me.a > 0.3 && u.grid.z < 1.5 && u.extra.w >= 5.0) {
+        float lod = clamp(u.extra.y - 1.0 - log2(u.clock.z), 0.0, 2.0);
         float centre = luma(me.rgb);
         float best = 0.0, detail = centre;
         for (int i = 0; i < 4; i++) {
@@ -140,8 +146,10 @@ void main() {
         float enhanced = pow(clamp(((detail - levels.x) / max(levels.y - levels.x, 0.05) - 0.5) * u.tone.y + 0.5, 0.0, 1.0), 0.85);
         l = mix(l, enhanced, 0.35 * smoothstep(0.10, 0.40, best));
     }
-    float r = hash(cell);
-    if (u.chars.w > 0.0) {
+    // Ordered halftone and text ramps do not need a random glyph.
+    float r = 0.0;
+    if (u.grid.z < 0.5 || u.grid.z > 2.5) r = hash(cell);
+    if (u.chars.w > 0.0 && (u.grid.z < 0.5 || u.grid.z > 2.5)) {
         float tick = floor(u.clock.x * 7.0 * max(1.0, u.chars.w));
         if (hash(cell + tick * 0.37) < 0.2 * u.chars.w) r = hash(cell * 1.7 + tick);
     }
@@ -157,11 +165,28 @@ void main() {
             glyph = thin(q);
             stroke = true;
         } else if (u.grid.z < 0.5) {
-            glyph = mixed(l, r);
+            // Stable interleaved gradient noise is independent of shimmer.
+            float dither = fract(52.9829189 * fract(dot(cell, vec2(0.06711056, 0.00583715)))) - 0.5;
+            glyph = mixed(clamp(l + dither * 0.09 * fidelity, 0.0, 1.0), r);
         } else if (u.grid.z < 1.5) {
             glyph = l < 0.1 ? 0.0 : l > 0.62 ? bold(q) : thin(q);
         } else if (u.grid.z < 2.5) {
-            float i = floor(l * (u.chars.y + 1.0)) - 1.0;
+            float i;
+            if (u.chars.x == 50.0 && fidelity > 0.0) {
+                // Dot radii have nonlinear ink area: interpolate coverage, not index.
+                float area = l * l * 0.65 + l * 0.35;
+                // The atlas' dot radii grow roughly linearly; convert ink area
+                // to radius once, rather than searching eight thresholds per cell.
+                float radius = sqrt(area * 17.9);
+                float slot = radius < 0.6 ? area / 0.020
+                    : radius < 1.8 ? 1.0 + (radius - 0.6) / 0.4
+                    : radius < 2.8 ? 4.0 + (radius - 1.8) / 0.5
+                    : radius < 3.4 ? 6.0 + (radius - 2.8) / 0.6
+                    : 7.0 + (radius - 3.4) / 0.7;
+                slot = clamp(slot, 0.0, 8.0);
+                float dither = fract(52.9829189 * fract(dot(cell, vec2(0.06711056, 0.00583715))));
+                i = floor(mix(l * 9.0, slot, fidelity) + dither) - 1.0;
+            } else i = floor(l * (u.chars.y + 1.0)) - 1.0;
             glyph = i < 0.0 ? 0.0 : u.chars.x + min(i, u.chars.y - 1.0);
         } else {
             glyph = l < 0.06 ? 0.0 : u.chars.x + floor(r * u.chars.y);
@@ -169,14 +194,16 @@ void main() {
         light = glyph < 0.5 ? 0.0 : mix(0.42, 1.0, l);
         if (stroke) light = max(light, 0.6);
         // Sub-cell silhouettes fade rather than disappearing at a binary 50% cutoff.
-        light *= smoothstep(0.035, 0.65, me.a);
+        light *= mix(smoothstep(0.035, 0.65, me.a), sqrt(me.a), fidelity * 0.5);
+        if (u.tone.x > 0.5 && u.tone.w < 0.5)
+            light *= mix(1.0, smoothstep(0.0, 0.18, max(me.r, max(me.g, me.b))), fidelity * 0.85);
 
         if (u.tone.x > 0.5) {
             vec3 n = me.rgb / max(max(me.r, max(me.g, me.b)), 0.02);
             colour = clamp(mix(vec3(luma(n)), n, u.tone.z), 0.0, 1.0);
             // Bright saturated colours should not all become white after exposure normalization.
             float chroma = max(n.r, max(n.g, n.b)) - min(n.r, min(n.g, n.b));
-            colour = mix(colour, vec3(1.0), smoothstep(0.78, 1.0, l) * (1.0 - chroma) * 0.45);
+            colour = mix(colour, vec3(1.0), smoothstep(0.78, 1.0, l) * (1.0 - chroma) * 0.45 * (1.0 - fidelity));
         } else {
             colour = l < 0.5 ? mix(u.low.rgb, u.mid.rgb, l * 2.0) : mix(u.mid.rgb, u.high.rgb, l * 2.0 - 1.0);
             if (stroke && l < 0.6) colour = mix(colour, u.accent.rgb, 0.7);

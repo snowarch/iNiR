@@ -5,11 +5,11 @@
 // this one file. A port of winchxyz/afterglyph (MIT): its glyphs, sets, palettes and looks, value for value.
 
 // ---------------------------------------------------------------------------------------------- the atlas
-// 8 tiles a row, each a 7x9 unit cell drawn at 4 px a unit. Slots: 0-25 symbols, 32-41 digits, 44-48 shade blocks,
+// 8 padded 32x48 tiles a row, each a 7x9 unit cell drawn at 4 px a unit. Slots: 0-25 symbols, 32-41 digits, 44-48 shade blocks,
 // 50-57 halftone dots, then the three text sets, each sorted from light to heavy when it is painted.
 var UNIT = 4
-var TILE_W = 28
-var TILE_H = 36
+var TILE_W = 32
+var TILE_H = 48
 var ATLAS_COLS = 8
 var ATLAS_ROWS = 28
 var SLOT_ASCII = 64
@@ -69,6 +69,7 @@ function paintAtlas(g, custom, family, charset) {
     function at(slot, draw) {
         g.save()
         g.translate((slot % ATLAS_COLS) * TILE_W, Math.floor(slot / ATLAS_COLS) * TILE_H)
+        g.translate(2, 6)
         g.scale(UNIT, UNIT)
         g.beginPath(); g.rect(0, 0, 7, 9); g.clip()
         draw()
@@ -182,6 +183,19 @@ function paintAtlas(g, custom, family, charset) {
     }
 }
 
+// Bound source samples independently of the number of visible characters.
+function cellGeometry(width, height, requested, scale) {
+    var size = Math.max(0.25, scale) * Math.max(2, requested)
+    // 420k cells permits 2 px at Full HD. At 4K and on spans the effective
+    // width grows proportionally rather than allocating an unbounded texture.
+    size = Math.max(size, Math.sqrt(Math.max(0, width * height) * 7 / (420000 * 9)),
+        width / 1536, height * 7 / (1024 * 9))
+    var columns = Math.max(1, Math.floor(width / size + 0.000001))
+    var rows = Math.max(1, Math.floor(height / (size * 9 / 7) + 0.000001))
+    var samples = size >= 9 && columns * rows <= 65536 ? 4 : 2
+    return { size: size, columns: columns, rows: rows, samples: samples }
+}
+
 // How the shader reads a character set: [mode, first slot, slots]. Modes: 0 mixed symbols, 1 lines only, 2 a ramp
 // from nothing to the heaviest, 3 any of them at random.
 function charset(name, counts) {
@@ -292,7 +306,7 @@ var OPTIONS = [
                 ["blocks", "Shade blocks"], ["lines", "Lines only"], ["digits", "Digits"], ["binary", "Binary"],
                 ["custom", "Your own characters"]] },
     { key: "custom",   kind: "text", fallback: " .oO0@#", group: "Characters", label: "Your characters", when: ["charset", "custom"] },
-    { key: "cell",     kind: "range", fallback: 5, min: 4, max: 28, step: 1, unit: "px", group: "Characters", label: "Character size" },
+    { key: "cell",     kind: "range", fallback: 5, min: 2, max: 28, step: 1, unit: "px", group: "Characters", label: "Character size" },
     { key: "strokes",  look: true, kind: "range", fallback: 0, min: 0, max: 200, step: 5, unit: "%", group: "Characters", label: "Edge lines" },
     { key: "shimmer",  look: true, kind: "range", fallback: 30, min: 0, max: 300, step: 10, unit: "%", group: "Characters", label: "Shimmer" },
     { key: "rain",     look: true, kind: "range", fallback: 0, min: 0, max: 100, step: 5, unit: "%", group: "Characters", label: "Digit rain" },
@@ -308,12 +322,15 @@ var OPTIONS = [
     { key: "c3",       look: true, kind: "colour", fallback: "#fff3b0", group: "Colour", label: "Light colour", when: ["palette", "custom"] },
     { key: "back",     look: true, kind: "colour", fallback: "#020205", group: "Colour", label: "Backdrop" },
     { key: "sat",      look: true, kind: "range", fallback: 150, min: 0, max: 260, step: 5, unit: "%", group: "Colour", label: "Vividness", when: ["palette", "source"] },
+    { key: "fidelity", look: true, kind: "range", fallback: 50, min: 0, max: 100, step: 5, unit: "%", group: "Colour", label: "Fidelity", when: ["palette", "source"] },
     { key: "contrast", look: true, kind: "range", fallback: 115, min: 40, max: 250, step: 5, unit: "%", group: "Colour", label: "Contrast" },
     { key: "hue",      look: true, kind: "range", fallback: 0, min: 0, max: 360, step: 5, unit: "°", group: "Colour", label: "Hue shift" },
     { key: "rainbow",  look: true, kind: "range", fallback: 0, min: 0, max: 200, step: 5, unit: "%", group: "Colour", label: "Rainbow" },
     { key: "drift",    look: true, kind: "range", fallback: 0, min: 0, max: 300, step: 10, unit: "%", group: "Colour", label: "Colour drift" },
 
+    { key: "glowSpread", look: true, kind: "range", fallback: 100, min: 25, max: 200, step: 5, unit: "%", group: "Screen", label: "Glow spread" },
     { key: "glow",     look: true, kind: "range", fallback: 60, min: 0, max: 200, step: 5, unit: "%", group: "Screen", label: "Glow" },
+    { key: "vignette", look: true, kind: "range", fallback: 100, min: 0, max: 100, step: 5, unit: "%", group: "Screen", label: "Vignette" },
     { key: "scan",     look: true, kind: "range", fallback: 0, min: 0, max: 100, step: 5, unit: "%", group: "Screen", label: "Scanlines" },
     { key: "grain",    look: true, kind: "range", fallback: 30, min: 0, max: 400, step: 10, unit: "%", group: "Screen", label: "Grain" },
     { key: "fringe",   look: true, kind: "range", fallback: 30, min: 0, max: 400, step: 10, unit: "%", group: "Screen", label: "Lens fringe" },
@@ -333,6 +350,7 @@ var OPTIONS = [
     { key: "intro",    kind: "choice", fallback: "grow", group: "Motion", label: "A new picture",
       choices: [["off", "Is simply there"], ["grow", "Grows from its base"], ["scan", "Scans from the top"],
                 ["type", "Types out, row by row"], ["centre", "Spreads from the centre"], ["dissolve", "Fades in at random"]] },
+    { key: "frameRate", kind: "range", fallback: 15, min: 10, max: 30, step: 5, unit: "fps", group: "Motion", label: "Frame rate" },
     { key: "speed",    kind: "range", fallback: 100, min: 25, max: 200, step: 5, unit: "%", group: "Motion", label: "Speed" },
     { key: "sway",     kind: "switch", fallback: true, group: "Motion", label: "Gentle sway", when: ["motion", true] },
     { key: "camera",   kind: "switch", fallback: false, group: "Motion", label: "Slow camera moves", when: ["motion", true] },
@@ -363,16 +381,18 @@ function shown(spec, read) {
 // ---------------------------------------------------------------------------------------------- looks
 // What each look changes over the base one, in config units.
 var LOOKS = [
-    ["signal", "Signal", {}],
+    ["signal", "Signal", { fidelity: 65, grain: 15, fringe: 0 }],
     // Fidelity first: keep source colours and fine outlines without CRT effects
     // competing with the subject. The stylised looks below stay independent.
-    ["detail", "Detail", { strokes: 65, shimmer: 0, rain: 0, sat: 100, contrast: 105, glow: 25, grain: 0, fringe: 0 }],
+    ["detail", "Detail", { cell: 2, strokes: 25, shimmer: 0, rain: 0, sat: 105, contrast: 105, fidelity: 100, glow: 25, glowSpread: 65, grain: 0, fringe: 0, vignette: 15 }],
+    ["soft", "Soft", { cell: 3, charset: "dots", palette: "source", fidelity: 90, strokes: 0, shimmer: 0, outline: false, sat: 105, contrast: 100, glow: 35, glowSpread: 75, grain: 0, fringe: 0, vignette: 10 }],
+    ["film", "Film", { cell: 3, charset: "signal", palette: "source", fidelity: 85, strokes: 20, shimmer: 0, sat: 115, contrast: 110, glow: 45, glowSpread: 85, grain: 20, fringe: 5, vignette: 35 }],
     ["theme", "Theme", { palette: "theme" }],
     ["terminal", "Terminal", { charset: "ascii", palette: "phosphor", strokes: 50, scan: 70, glow: 125, fringe: 200 }],
     ["matrix", "Matrix", { charset: "digits", palette: "phosphor", strokes: 0, shimmer: 200, glow: 140, outline: false, rain: 100 }],
     ["amber", "Amber CRT", { charset: "dense", palette: "amber", strokes: 40, scan: 85, glow: 130, fringe: 250, grain: 200, curve: 70 }],
     ["blueprint", "Blueprint", { charset: "lines", palette: "night", strokes: 150, glow: 90, shimmer: 50, back: "#04102a" }],
-    ["halftone", "Halftone", { charset: "dots", palette: "mono", strokes: 0, shimmer: 0, outline: false, glow: 45, grain: 50 }],
+    ["halftone", "Halftone", { charset: "dots", palette: "source", fidelity: 80, strokes: 0, shimmer: 0, outline: false, glow: 45, grain: 15, fringe: 0, vignette: 35 }],
     ["blocks", "Blocks", { charset: "blocks", strokes: 0, shimmer: 30, outline: false, glow: 70, sat: 180 }],
     ["vapor", "Vapor", { palette: "vapor", charset: "ascii", strokes: 80, scan: 40, curve: 50, glow: 120, back: "#12042a" }],
     ["glitch", "Glitch", { palette: "cyber", glitch: 70, fringe: 300, scan: 50, shimmer: 200, glow: 120 }],
