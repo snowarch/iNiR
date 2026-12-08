@@ -104,6 +104,7 @@ Item {
 
             Image {
                 id: still
+                onStatusChanged: glyphs.pictureInvalidated()
                 anchors.fill: parent
                 visible: !root.isGif && !root.videoFrame && root.stillUrl.length > 0
                 source: root.wearsGlyphs && root.videoFrame ? "" : root.stillUrl
@@ -133,6 +134,7 @@ Item {
                 sourceSize: root.fillMode === Image.Tile || root.fillMode === Image.Pad ? Qt.size(0, 0)
                     : glyphs.item?.readSize ?? root.decodeSize
                 onCurrentFrameChanged: glyphs.item?.pictureFrame()
+                onStatusChanged: glyphs.pictureInvalidated()
             }
 
             Loader {
@@ -151,6 +153,7 @@ Item {
                     seamlessLoop: !root.wearsGlyphs || !!glyphs.options.smoothLoop
                     reportFrames: root.wearsGlyphs
                     onFrameShown: glyphs.item?.pictureFrame()
+                    onPresentationChanged: glyphs.pictureInvalidated()
                 }
             }
 
@@ -179,6 +182,7 @@ Item {
             path: root.path
             output: root.monitorName
             replica: true
+            pictureTransitioning: videoLoader.item?.visualTransition ?? false
             framed: root.playsVideo || (root.isGif && gif.playing)
             frameLimit: root.decodeFps
             renderScale: root.glyphRenderScale

@@ -46,6 +46,18 @@ Item {
     // On, `frameShown()` comes with every frame the shown slot gets, for a reader that keeps pace with the video.
     property bool reportFrames: false
     signal frameShown()
+    // A poster, first frame or final opacity change is a presentation event
+    // even when playback is paused or the next derivative is not ready.
+    signal presentationChanged()
+    readonly property bool visualTransition: (root.opacity > 0 && root.opacity < 1) || cleanupTimer.running
+    onVisualTransitionChanged: root.presentationChanged()
+    onHasFrameChanged: root.presentationChanged()
+    onPresentsChanged: root.presentationChanged()
+    onActiveSlotChanged: root.presentationChanged()
+    readonly property bool currentFrame: root.hasFrame && root._activePlayer().mediaPath === root.media
+    readonly property bool waitingForGlyphCopy: root.glyphPlayback && root.source.length > 0 && !root._wanted
+    readonly property bool replaceWithPoster: root.waitingForGlyphCopy && !root.currentFrame && poster.status === Image.Ready
+    onReplaceWithPosterChanged: if (root.replaceWithPoster) applySource.restart()
     // An auto-sized player waits for its size instead of opening the full file first.
     readonly property string optimizedSource: !root.media || (root.fastPreview && root._previewMedia === root.media) || (root.decodeHeight < 0 && root.height <= 0)
         || (root.glyphPlayback && (root.decodeHeight <= 0 || root.decodeFps <= 0)) ? ""
@@ -159,6 +171,14 @@ Item {
         // The file to play is still being looked up: what shows keeps showing.
         if (!next) {
             root._cancelPendingLoad()
+            // A cold Glyph derivative can take seconds. Once the requested
+            // poster is ready, do not keep an unrelated decoder covering it.
+            if (root.replaceWithPoster) {
+                cleanupTimer.stop()
+                root._blend = 1
+                playerA.entry = ""
+                playerB.entry = ""
+            }
             return
         }
 
@@ -184,7 +204,15 @@ Item {
         // fade never reveals a black or half-buffered surface.
         root._cancelPendingLoad()
         root._loadingSource = next
-        root._inactivePlayer().show(next)
+        const incoming = root._inactivePlayer()
+        const incomingSlot = 1 - root.activeSlot
+        // A quick reversal can request the outgoing slot while it still
+        // owns a decoded frame. No new first-frame signal will arrive.
+        if (incoming.entry === next && (incomingSlot === 0 ? root._slotAHasFrame : root._slotBHasFrame)) {
+            root._slotReady(incomingSlot, next)
+        } else {
+            incoming.show(next)
+        }
         root._syncPlayback()
     }
 
@@ -257,7 +285,7 @@ Item {
 
     // Called by a slot once it can actually show a frame.
     function _slotReady(slotIndex: int, entry: string): void {
-        if (!root._loadingSource || entry !== root._loadingSource)
+        if (!root._loadingSource || entry !== root._loadingSource || entry !== root._wanted)
             return
         if (slotIndex === root.activeSlot)
             return
@@ -325,7 +353,7 @@ Item {
         id: poster
         anchors.fill: parent
         visible: source.toString().length > 0
-        source: root.media !== "" && (!root.hasFrame || posterHold.running) ? Wallpapers.stillUrlFor(root.media) : ""
+        source: root.media !== "" && (!root.hasFrame || posterHold.running || (root.waitingForGlyphCopy && !root.currentFrame)) ? Wallpapers.stillUrlFor(root.media) : ""
         sourceSize: root.glyphPlayback && root._decodeHeight > 0
             ? Qt.size(Math.max(1, Math.ceil(root._decodeHeight * root.width / Math.max(1, root.height))), root._decodeHeight)
             : Qt.size(Math.ceil(root.width * (root.Window.window?.devicePixelRatio ?? 1)),
@@ -333,6 +361,7 @@ Item {
         fillMode: root.fillMode
         asynchronous: true
         cache: false
+        onStatusChanged: root.presentationChanged()
     }
 
     VideoOutput {
@@ -403,9 +432,11 @@ Item {
     MediaPlayer {
         id: playerA
         property string entry: ""
+        property string mediaPath: ""
         source: FileUtils.fileUrl(entry.split("\n")[0])
         function show(next: string): void {
             if (entry !== next && entry.split("\n")[0] === next.split("\n")[0]) entry = ""
+            mediaPath = root.media
             entry = next
             stall.restart()
         }
@@ -421,9 +452,11 @@ Item {
     MediaPlayer {
         id: playerB
         property string entry: ""
+        property string mediaPath: ""
         source: FileUtils.fileUrl(entry.split("\n")[0])
         function show(next: string): void {
             if (entry !== next && entry.split("\n")[0] === next.split("\n")[0]) entry = ""
+            mediaPath = root.media
             entry = next
             stall.restart()
         }

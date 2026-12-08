@@ -31,6 +31,29 @@ Item {
     property bool live: true
     // The picture moves by itself (a video, a GIF): it is read at the glyphs' pace, never at its own frame rate.
     property bool animated: false
+    // A poster or crossfade can change without a decoder delivering a frame.
+    // Sample only while the visual transition runs, then settle once.
+    property bool pictureTransitioning: false
+    onPictureTransitioningChanged: invalidatePicture()
+    onAnimatedChanged: {
+        root._nextSample = 0
+        root._lastFrame = 0
+        root.invalidatePicture()
+    }
+    onShownChanged: if (root.shown) root.invalidatePicture()
+    function invalidatePicture(): void {
+        pictureInvalidation.restart()
+    }
+    Timer {
+        id: pictureInvalidation
+        interval: 0
+        onTriggered: {
+            if (!root.shown || (!root.picture && !root.ownSubject)) return
+            cells.scheduleUpdate()
+            root.redraw()
+            root.stepped(true)
+        }
+    }
     // Kept as one texture between its own frames: a surface that redraws for other reasons (a desktop under its
     // widgets) blits it instead of running the screen pass again.
     property bool cached: false
@@ -99,7 +122,7 @@ Item {
     onSheetChanged: root.redraw()
     onSetChanged: root.redraw()
     onInksChanged: root.redraw()
-    onPictureChanged: { cells.scheduleUpdate(); root.redraw() }
+    onPictureChanged: root.invalidatePicture()
     // It is drawing new frames by itself (motion, a video or GIF read, the intro).
     readonly property bool ticking: ticker.running
     // While steps drive it (motion, a video or GIF read) each stage is drawn once per step, by the step. Left live,
@@ -170,7 +193,7 @@ Item {
         id: ticker
         interval: growing.running ? 33 : root.smoothMotion || root.animated ? Math.round(1000 / root.readFps) : Math.max(Math.round(1000 / root.readFps), Math.round(1000 / (7 * Math.max(1, root.settings.shimmer / 100))))
         repeat: true
-        running: root.seen && (root.moving || (root.animated && !root.framed && root.mirroredPhase === null) || growing.running)
+        running: root.seen && (root.moving || (root.animated && !root.framed && root.mirroredPhase === null) || growing.running || (root.animated && root.pictureTransitioning))
         onRunningChanged: {
             root._lastStep = running ? Date.now() : 0
             if (!running) root._lastFrame = 0
@@ -180,7 +203,7 @@ Item {
             const now = Date.now()
             if (root.framed && now - root._lastFrame < 150 && (!growing.running || now - root._lastStep < 50)) return
             // A motion-only step must not upload the same video frame again.
-            root.step(now, root.animated && !root.framed)
+            root.step(now, root.animated && (!root.framed || root.pictureTransitioning))
         }
     }
 
@@ -200,6 +223,8 @@ Item {
             root._nextSample = 0
             root._lastFrame = 0
             if (growing.running) root.settle()
+        } else {
+            root.invalidatePicture()
         }
     }
     function settle(): void {

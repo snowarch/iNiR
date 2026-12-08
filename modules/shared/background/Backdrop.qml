@@ -122,6 +122,7 @@ Variants {
             // animation, so the hidden Overview resource can settle independently.
             WallpaperCrossfader {
                 id: wallpaper
+                onShowingRequestedChanged: glyphs.pictureInvalidated()
                 anchors.fill: parent
                 anchors.margins: parent.mediaMargin
                 fillMode: backdropWindow.imageFillMode
@@ -146,6 +147,7 @@ Variants {
             // Always loaded for GIFs: plays when animation enabled, frozen (first frame) when disabled
             AnimatedImage {
                 id: gifWallpaper
+                onStatusChanged: glyphs.pictureInvalidated()
                 anchors.fill: parent
                 anchors.margins: parent.mediaMargin
                 fillMode: backdropWindow.imageFillMode
@@ -172,6 +174,7 @@ Variants {
             // A disabled animated backdrop is a still image: it renders that image and releases the decoder.
             Image {
                 id: frozenVideoWallpaper
+                onStatusChanged: glyphs.pictureInvalidated()
                 anchors.fill: parent
                 anchors.margins: parent.mediaMargin
                 visible: !backdropWindow.useAuroraStyle && backdropWindow.frozenVideo
@@ -206,6 +209,7 @@ Variants {
                 seamlessLoop: !glyphs.active || !!glyphs.options.smoothLoop
                 reportFrames: glyphs.active
                 onFrameShown: glyphs.item?.pictureFrame()
+                onPresentationChanged: glyphs.pictureInvalidated()
                 fillMode: backdropWindow.videoFillMode
                 enableTransitions: false
                 shouldPlay: backdropWindow.mediaPlays
@@ -419,6 +423,7 @@ Variants {
         WallpaperGlyphs {
             id: glyphs
             publishPhase: Wallpapers.desktopShowsBackdrop && !Wallpapers.activeOwnBackground
+            pictureTransitioning: backdropVideo.visualTransition
             framed: backdropVideo.visible && backdropVideo.shouldPlay
             anchors.fill: backdropMedia
             picture: backdropWindow.useAuroraStyle ? null : backdropMedia

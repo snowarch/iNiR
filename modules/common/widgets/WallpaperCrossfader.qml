@@ -55,6 +55,7 @@ Item {
 
     // ── Internal state ─────────────────────────────────────────────────
     property bool _transitioning: false
+    readonly property bool visualTransition: root._transitioning
     readonly property var shaderTransitionTypes: [
         "circlePit", "circleSelect", "magic", "Doom", "Peel", "transition",
         "pixelate", "stripes", "crt", "dissolve", "glitch", "ripple", "shatter",

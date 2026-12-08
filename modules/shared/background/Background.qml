@@ -1829,6 +1829,7 @@ Scope {
                 // renderer and uses the user's transition settings.
                 WallpaperCrossfader {
                     id: wallpaper
+                    onShowingRequestedChanged: glyphsLoader.pictureInvalidated()
                     readonly property bool shaderOverlayHeld: bgRoot.internalShaderTransitionRequested
                         && (wallpaper.shaderTransitionBusy
                             || bgRoot.internalShaderPreviewActive
@@ -1878,6 +1879,7 @@ Scope {
                     }
 
                     onTransitionFinished: {
+                        glyphsLoader.pictureInvalidated()
                         if (bgRoot._parallaxWaitingCrossfader && bgRoot._parallaxTransitionReason === "wallpaper")
                             bgRoot.settleParallaxAfterTransition()
                     }
@@ -1887,6 +1889,7 @@ Scope {
                 // Always loaded for GIFs: plays when animation enabled, frozen (first frame) when disabled
                 AnimatedImage {
                     id: gifWallpaper
+                    onStatusChanged: glyphsLoader.pictureInvalidated()
                     anchors.fill: parent
                     readonly property string requested: (bgRoot.webWallpaperActive || bgRoot.wallpaperSafetyTriggered || !bgRoot.wallpaperIsGif || bgRoot.backdropActive || (glyphsLoader.active && glyphsLoader.ownSubject)) ? "" : Wallpapers.stillUrlFor(bgRoot.wallpaperPathRaw)
                     property string heldSource: ""
@@ -1996,6 +1999,10 @@ Scope {
                     glyphPlayback: glyphsLoader.active
                     seamlessLoop: !glyphsLoader.active || !!glyphsLoader.options.smoothLoop
                     reportFrames: true
+                    onPresentationChanged: {
+                        glyphsLoader.pictureInvalidated()
+                        bgRoot.wallpaperLayerRevision++
+                    }
                     onFrameShown: {
                         if (glyphsLoader.item) glyphsLoader.item.pictureFrame()
                         else bgRoot.layerMoved()
@@ -2049,6 +2056,8 @@ Scope {
                 picture: bgRoot.glyphsActive ? (textureLoader.item ?? wallpaperContainer) : null
                 path: bgRoot.wallpaperPathRaw
                 output: bgRoot.monitorName
+                pictureTransitioning: wallpaper.visualTransition || videoWallpaper.visualTransition
+                    || (gifWallpaper.opacity > 0 && gifWallpaper.opacity < 1)
                 framed: textureLoader.item === null && ((bgRoot.wallpaperIsVideo && videoWallpaper.shouldPlay)
                     || (bgRoot.wallpaperIsGif && gifWallpaper.playing))
                 onItemChanged: bgRoot.wallpaperLayerRevision++

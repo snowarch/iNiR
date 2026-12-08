@@ -23,6 +23,10 @@ Loader {
     property bool live: true
     // The picture tells each new frame through the item's `pictureFrame()` (a playing video).
     property bool framed: false
+    property bool pictureTransitioning: false
+    function pictureInvalidated(): void { root.item?.invalidatePicture() }
+    onPathChanged: root.pictureInvalidated()
+    onPictureReadyChanged: if (root.pictureReady) root.pictureInvalidated()
     property bool publishPhase: false
     property bool replica: false
     property real cellScale: 1
@@ -88,9 +92,11 @@ Loader {
         animated: !root.ownSubject && root.seen && (Wallpapers.isVideoFile(root.path) || /\.(gif|apng)$/i.test(root.path))
         cached: true
         framed: root.framed
+        pictureTransitioning: root.pictureTransitioning
 
         readonly property string subject: art.source + root.path + art.word
         onSubjectChanged: {
+            art.invalidatePicture()
             if (!root.replica && Appearance.animationsEnabled) art.appear()
             root.publish(false)
         }
