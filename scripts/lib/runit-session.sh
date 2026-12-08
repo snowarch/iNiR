@@ -16,10 +16,11 @@ case "$mode" in
     export PATH="$HOME/.local/bin:$PATH"
     if command -v turnstile-update-runit-env >/dev/null 2>&1 && [ -n "${WAYLAND_DISPLAY:-}" ] \
         && [ -n "${XDG_RUNTIME_DIR:-}" ] && [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
-      # Both compositors' sockets: the one this session lacks is written empty, so the shell never reaches a gone one.
+      # Publish the current compositor sockets, clearing stale values from the previous session.
       turnstile-update-runit-env PATH WAYLAND_DISPLAY DISPLAY XDG_RUNTIME_DIR DBUS_SESSION_BUS_ADDRESS \
-        XDG_CURRENT_DESKTOP NIRI_SOCKET UMBRIEL_SOCKET
-      if command -v sv >/dev/null 2>&1 && [ -d "$services/inir" ]; then
+        XDG_CURRENT_DESKTOP NIRI_SOCKET UMBRIEL_SOCKET HYPRLAND_INSTANCE_SIGNATURE
+      if command -v sv >/dev/null 2>&1 && [ -d "$services/inir" ] \
+          && [ ! -e "$services/inir/down" ] && [ ! -L "$services/inir/down" ]; then
         sv restart "$services/inir" >/dev/null 2>&1 || true
       fi
     fi
