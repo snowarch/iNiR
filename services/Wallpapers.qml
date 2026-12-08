@@ -465,7 +465,10 @@ Singleton {
             && previous.scene.x === scene.x && previous.scene.y === scene.y
             && previous.scene.width === scene.width && previous.scene.height === scene.height) return
         const next = Object.assign({}, root.glyphPhases)
-        next[output] = { owner: owner, path: path, subject: subject, clock: clock, grow: grow, moving: moving, scene: scene }
+        // Replicas need a new source sample only on a media frame, not on
+        // changes to the clock, intro, or scene geometry.
+        const frame = (previous?.frame ?? 0) + (frameChanged || previous?.owner !== owner || previous?.path !== path ? 1 : 0)
+        next[output] = { owner: owner, path: path, subject: subject, clock: clock, grow: grow, moving: moving, scene: scene, frame: frame }
         root.glyphPhases = next
     }
     function clearGlyphPhase(output: string, owner: Item): void {

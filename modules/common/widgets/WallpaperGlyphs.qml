@@ -87,7 +87,7 @@ Loader {
             if (!root.replica && Appearance.animationsEnabled) art.appear()
             root.publish(false)
         }
-        onStepped: root.publish(art.animated)
+        onStepped: pictureChanged => root.publish(pictureChanged)
         onMovingChanged: root.publish(false)
         onGrowChanged: if (art.grow === 1) root.publish(false)
         Component.onCompleted: root.publish(false)

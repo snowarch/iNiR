@@ -5,6 +5,7 @@ pragma ComponentBehavior: Bound
 // places it, so it wears any family's face.
 
 import QtQuick
+import qs.modules.common
 import "GlyphArt.js" as Glyphs
 
 Item {
@@ -13,6 +14,15 @@ Item {
     property string current: "signal"
     // The picture sampled; while there is none, a built-in subject stands in.
     property url sample
+    // Look selection leaves these options alone. Show the selected subject and
+    // its retained controls, with a bounded scale so the small samples stay legible.
+    readonly property var held: Config.options?.background?.effects?.glyphs ?? ({})
+    readonly property string subject: String(root.held.source ?? "wallpaper")
+    readonly property string word: String(root.held.word ?? "")
+    readonly property int selectedCell: Math.max(4, Math.min(28, Number(root.held.cell) || 5))
+    readonly property string subjectMode: String(root.held.subject ?? "auto")
+    readonly property real cut: Number(root.held.cut ?? 16)
+    readonly property bool invert: root.held.invert ?? false
     property var theme: ["#3b37d6", "#7f8cff", "#e8ebff", "#63e6b4"]
     property color textColor: "white"       // literal: replaced by the page's text colour
     property color ringColor: "white"       // literal: replaced by the page's accent
@@ -26,13 +36,13 @@ Item {
 
     implicitHeight: flow.implicitHeight
 
-    GlyphAtlas { id: sheet }
+    GlyphAtlas { id: sheet; family: Appearance.font.family.monospace }
     Image {
         id: picture
-        width: 264
-        height: 160
-        source: root.sample
-        sourceSize: Qt.size(264, 160)
+        width: 384
+        height: 230
+        source: root.subject === "wallpaper" ? root.sample : ""
+        sourceSize: Qt.size(384, 230)
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         cache: false
@@ -57,12 +67,18 @@ Item {
                     height: Math.round(parent.width * 0.6)
                     picture: picture
                     hidePicture: true
-                    source: picture.status === Image.Ready ? "picture" : "planet"
+                    source: root.subject === "wallpaper" ? (picture.status === Image.Ready ? "picture" : "iris") : root.subject
+                    word: root.word
                     atlas: sheet
                     live: false
+                    cached: true
+                    gridScale: Math.max(3, Math.min(9, root.selectedCell * root.chipWidth / 240)) / root.selectedCell
                     radius: root.chipRadius
                     theme: root.theme
-                    settings: Object.assign({}, Glyphs.lookSettings(chip.modelData.value), { cell: 5, intro: "off" })
+                    settings: Object.assign({}, Glyphs.lookSettings(chip.modelData.value), {
+                        cell: root.selectedCell, subject: root.subjectMode, cut: root.cut,
+                        invert: root.invert, intro: "off"
+                    })
                 }
                 Rectangle {
                     anchors.fill: art

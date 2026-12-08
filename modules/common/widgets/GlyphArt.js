@@ -47,9 +47,20 @@ function uniqueChars(text, limit) {
 
 // Paints the whole atlas on a Canvas context, white ink on nothing, and returns how many glyphs each text set got
 // ({ ascii, dense, custom }): a set is a ramp of that many slots from its first one, light to heavy.
-function paintAtlas(g, custom, family) {
+function atlasRows(charset) {
+    switch (charset) {
+    case "ascii": return Math.ceil((SLOT_ASCII + ASCII.length) / ATLAS_COLS)
+    case "dense": return Math.ceil((SLOT_DENSE + 64) / ATLAS_COLS)
+    case "custom":
+    case "all": return ATLAS_ROWS
+    default: return 8 // symbols, digits, shade blocks and dots
+    }
+}
+
+function paintAtlas(g, custom, family, charset) {
+    charset = charset || "all"
     g.setTransform(1, 0, 0, 1, 0, 0)
-    g.clearRect(0, 0, ATLAS_COLS * TILE_W, ATLAS_ROWS * TILE_H)
+    g.clearRect(0, 0, ATLAS_COLS * TILE_W, atlasRows(charset) * TILE_H)
     g.fillStyle = "white"
     g.strokeStyle = "white"
     g.lineCap = "round"
@@ -165,9 +176,9 @@ function paintAtlas(g, custom, family) {
         return weighed.length
     }
     return {
-        ascii: textSet(SLOT_ASCII, Array.from(ASCII)),
-        dense: textSet(SLOT_DENSE, uniqueChars(DENSE, 64)),
-        custom: textSet(SLOT_CUSTOM, uniqueChars(custom, 64))
+        ascii: charset === "all" || charset === "ascii" ? textSet(SLOT_ASCII, Array.from(ASCII)) : 0,
+        dense: charset === "all" || charset === "dense" ? textSet(SLOT_DENSE, uniqueChars(DENSE, 64)) : 0,
+        custom: charset === "all" || charset === "custom" ? textSet(SLOT_CUSTOM, uniqueChars(custom, 64)) : 0
     }
 }
 
@@ -281,7 +292,7 @@ var OPTIONS = [
                 ["blocks", "Shade blocks"], ["lines", "Lines only"], ["digits", "Digits"], ["binary", "Binary"],
                 ["custom", "Your own characters"]] },
     { key: "custom",   kind: "text", fallback: " .oO0@#", group: "Characters", label: "Your characters", when: ["charset", "custom"] },
-    { key: "cell",     kind: "range", fallback: 5, min: 5, max: 28, step: 1, unit: "px", group: "Characters", label: "Character size" },
+    { key: "cell",     kind: "range", fallback: 5, min: 4, max: 28, step: 1, unit: "px", group: "Characters", label: "Character size" },
     { key: "strokes",  look: true, kind: "range", fallback: 0, min: 0, max: 200, step: 5, unit: "%", group: "Characters", label: "Edge lines" },
     { key: "shimmer",  look: true, kind: "range", fallback: 30, min: 0, max: 300, step: 10, unit: "%", group: "Characters", label: "Shimmer" },
     { key: "rain",     look: true, kind: "range", fallback: 0, min: 0, max: 100, step: 5, unit: "%", group: "Characters", label: "Digit rain" },
@@ -353,6 +364,9 @@ function shown(spec, read) {
 // What each look changes over the base one, in config units.
 var LOOKS = [
     ["signal", "Signal", {}],
+    // Fidelity first: keep source colours and fine outlines without CRT effects
+    // competing with the subject. The stylised looks below stay independent.
+    ["detail", "Detail", { strokes: 65, shimmer: 0, rain: 0, sat: 100, contrast: 105, glow: 25, grain: 0, fringe: 0 }],
     ["theme", "Theme", { palette: "theme" }],
     ["terminal", "Terminal", { charset: "ascii", palette: "phosphor", strokes: 50, scan: 70, glow: 125, fringe: 200 }],
     ["matrix", "Matrix", { charset: "digits", palette: "phosphor", strokes: 0, shimmer: 200, glow: 140, outline: false, rain: 100 }],

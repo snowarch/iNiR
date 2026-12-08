@@ -1609,7 +1609,7 @@ JsonAdapter {
                 property string look: "signal"
                 property string charset: "signal" // signal, ascii, dense, dots, blocks, lines, digits, binary, custom
                 property string custom: " .oO0@#"
-                property int cell: 5 // a glyph's width in px, 5-28
+                property int cell: 5 // a glyph's requested width in px, 4-28
                 property int strokes: 0
                 property int shimmer: 30
                 property int rain: 65

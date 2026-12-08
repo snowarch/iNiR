@@ -43,10 +43,10 @@ vec2 look(vec2 cell) {
 // rgb: the cell's own colour; a: how much of it is subject.
 vec4 subject(vec2 cell, vec4 key) {
     // Level 2 of a texture four texels a cell wide: the cell's own average.
-    vec4 s = textureLod(picture, look(cell), 2.0);
+    vec4 s = textureLod(picture, look(cell), clamp(2.0 - log2(u.clock.z), 0.0, 3.0));
     vec3 c = s.rgb / max(s.a, 0.001);
     float m = s.a;
-    if (key.a > 0.5) m *= smoothstep(u.cut.x, u.cut.y, distance(c, key.rgb));
+    m *= mix(1.0, smoothstep(u.cut.x, u.cut.y, distance(c, key.rgb)), key.a);
     return vec4(c, m);
 }
 float level(vec3 c, vec2 levels) {
@@ -55,9 +55,11 @@ float level(vec3 c, vec2 levels) {
     l = clamp((l - levels.x) / max(levels.y - levels.x, 0.05), 0.0, 1.0);
     return pow(clamp((l - 0.5) * u.tone.y + 0.5, 0.0, 1.0), 0.85);
 }
-float lit(vec2 cell, vec4 key, vec2 levels) {
+vec3 edgeSample(vec2 cell, vec4 key) {
     vec4 s = subject(cell, key);
-    return level(s.rgb, levels) * s.a;
+    // A luminance + chroma gradient preserves silhouettes even when colours have equal brightness.
+    float y = luma(s.rgb);
+    return vec3(y, (s.r - y) * 0.55, (s.b - y) * 0.55) * s.a;
 }
 
 // A line along an edge whose gradient points to quarter q: upright, slash, level, backslash.
@@ -92,81 +94,51 @@ void main() {
     vec4 me = subject(cell, key);
     float l = level(me.rgb, levels);
 
-    // The structure tensor of the light around the cell, smoothed over its eight neighbours: how strong an edge
-    // is here, how much it keeps one direction, and which.
+    // Local structure tensor: four overlapping 2x2 gradients, eight neighbouring reads
+    // instead of a 21-cell stencil. Work in colour before tone clipping, and account
+    // for the 7:9 glyph aspect ratio so diagonal strokes follow the original image.
     float energy = 0.0, coherence = 0.0, q = 0.0;
-    if (me.a > 0.5 && (u.chars.z > 0.0 || (u.grid.z >= 0.5 && u.grid.z < 1.5))) {
-        float a = 0.0, b = 0.0, e = 0.0;
-        float v10 = lit(cell + vec2(-1.0, -2.0), key, levels);
-        float v20 = lit(cell + vec2(0.0, -2.0), key, levels);
-        float v30 = lit(cell + vec2(1.0, -2.0), key, levels);
-        float v01 = lit(cell + vec2(-2.0, -1.0), key, levels);
-        float v11 = lit(cell + vec2(-1.0, -1.0), key, levels);
-        float v21 = lit(cell + vec2(0.0, -1.0), key, levels);
-        float v31 = lit(cell + vec2(1.0, -1.0), key, levels);
-        float v41 = lit(cell + vec2(2.0, -1.0), key, levels);
-        float v02 = lit(cell + vec2(-2.0, 0.0), key, levels);
-        float v12 = lit(cell + vec2(-1.0, 0.0), key, levels);
-        float v22 = l * me.a;
-        float v32 = lit(cell + vec2(1.0, 0.0), key, levels);
-        float v42 = lit(cell + vec2(2.0, 0.0), key, levels);
-        float v03 = lit(cell + vec2(-2.0, 1.0), key, levels);
-        float v13 = lit(cell + vec2(-1.0, 1.0), key, levels);
-        float v23 = lit(cell + vec2(0.0, 1.0), key, levels);
-        float v33 = lit(cell + vec2(1.0, 1.0), key, levels);
-        float v43 = lit(cell + vec2(2.0, 1.0), key, levels);
-        float v14 = lit(cell + vec2(-1.0, 2.0), key, levels);
-        float v24 = lit(cell + vec2(0.0, 2.0), key, levels);
-        float v34 = lit(cell + vec2(1.0, 2.0), key, levels);
-        float gx00 = (v21 - v01) * 0.5;
-        float gy00 = (v12 - v10) * 0.5;
-        a += 0.5 * gx00 * gx00;
-        b += 0.5 * gy00 * gy00;
-        e += 0.5 * gx00 * gy00;
-        float gx10 = (v31 - v11) * 0.5;
-        float gy10 = (v22 - v20) * 0.5;
-        a += 0.5 * gx10 * gx10;
-        b += 0.5 * gy10 * gy10;
-        e += 0.5 * gx10 * gy10;
-        float gx20 = (v41 - v21) * 0.5;
-        float gy20 = (v32 - v30) * 0.5;
-        a += 0.5 * gx20 * gx20;
-        b += 0.5 * gy20 * gy20;
-        e += 0.5 * gx20 * gy20;
-        float gx01 = (v22 - v02) * 0.5;
-        float gy01 = (v13 - v11) * 0.5;
-        a += 0.5 * gx01 * gx01;
-        b += 0.5 * gy01 * gy01;
-        e += 0.5 * gx01 * gy01;
-        float gx11 = (v32 - v12) * 0.5;
-        float gy11 = (v23 - v21) * 0.5;
-        a += 1.0 * gx11 * gx11;
-        b += 1.0 * gy11 * gy11;
-        e += 1.0 * gx11 * gy11;
-        float gx21 = (v42 - v22) * 0.5;
-        float gy21 = (v33 - v31) * 0.5;
-        a += 0.5 * gx21 * gx21;
-        b += 0.5 * gy21 * gy21;
-        e += 0.5 * gx21 * gy21;
-        float gx02 = (v23 - v03) * 0.5;
-        float gy02 = (v14 - v12) * 0.5;
-        a += 0.5 * gx02 * gx02;
-        b += 0.5 * gy02 * gy02;
-        e += 0.5 * gx02 * gy02;
-        float gx12 = (v33 - v13) * 0.5;
-        float gy12 = (v24 - v22) * 0.5;
-        a += 0.5 * gx12 * gx12;
-        b += 0.5 * gy12 * gy12;
-        e += 0.5 * gx12 * gy12;
-        float gx22 = (v43 - v23) * 0.5;
-        float gy22 = (v34 - v32) * 0.5;
-        a += 0.5 * gx22 * gx22;
-        b += 0.5 * gy22 * gy22;
-        e += 0.5 * gx22 * gy22;
-        a /= 5.0; b /= 5.0; e /= 5.0;
-        energy = min(1.0, sqrt(a + b) * 3.0) * u.chars.z;
+    if (me.a > 0.045 && (u.chars.z > 0.0 || (u.grid.z >= 0.5 && u.grid.z < 1.5))) {
+        vec3 tl = edgeSample(cell + vec2(-1.0, -1.0), key);
+        vec3 tc = edgeSample(cell + vec2(0.0, -1.0), key);
+        vec3 tr = edgeSample(cell + vec2(1.0, -1.0), key);
+        vec3 ml = edgeSample(cell + vec2(-1.0, 0.0), key);
+        vec3 mr = edgeSample(cell + vec2(1.0, 0.0), key);
+        vec3 bl = edgeSample(cell + vec2(-1.0, 1.0), key);
+        vec3 bc = edgeSample(cell + vec2(0.0, 1.0), key);
+        vec3 br = edgeSample(cell + vec2(1.0, 1.0), key);
+        float y = luma(me.rgb);
+        vec3 mc = vec3(y, (me.r - y) * 0.55, (me.b - y) * 0.55) * me.a;
+        vec3 gx0 = (tc + mc - tl - ml) * 0.5, gy0 = (ml + mc - tl - tc) * (7.0 / 18.0);
+        vec3 gx1 = (tr + mr - tc - mc) * 0.5, gy1 = (mc + mr - tc - tr) * (7.0 / 18.0);
+        vec3 gx2 = (mc + bc - ml - bl) * 0.5, gy2 = (bl + bc - ml - mc) * (7.0 / 18.0);
+        vec3 gx3 = (mr + br - mc - bc) * 0.5, gy3 = (bc + br - mc - mr) * (7.0 / 18.0);
+        float a = dot(gx0,gx0) + dot(gx1,gx1) + dot(gx2,gx2) + dot(gx3,gx3);
+        float b = dot(gy0,gy0) + dot(gy1,gy1) + dot(gy2,gy2) + dot(gy3,gy3);
+        float e = dot(gx0,gy0) + dot(gx1,gy1) + dot(gx2,gy2) + dot(gx3,gy3);
+        energy = min(1.0, sqrt(a + b) * 1.8 / max(levels.y - levels.x, 0.35)) * u.chars.z;
         coherence = sqrt((a - b) * (a - b) + 4.0 * e * e) / (a + b + 0.00001);
         q = quarter(0.5 * atan(2.0 * e, a - b + 0.0000001));
+    }
+    // A thin highlight or dark feature can occupy less than one glyph. Recover
+    // a little of its contrast from the four quarter-cell averages, without
+    // turning texture noise into full-strength strokes. The edge analysis still
+    // uses the original averages for consistent direction.
+    if (me.a > 0.3 && u.grid.z < 1.5) {
+        float lod = clamp(1.0 - log2(u.clock.z), 0.0, 2.0);
+        float centre = luma(me.rgb);
+        float best = 0.0, detail = centre;
+        for (int i = 0; i < 4; i++) {
+            vec2 delta = vec2(i == 0 || i == 2 ? -0.25 : 0.25, i < 2 ? -0.25 : 0.25);
+            vec4 sample_ = textureLod(picture, look(cell + delta), lod);
+            if (sample_.a < 0.3) continue;
+            float y = luma(sample_.rgb / max(sample_.a, 0.001));
+            float strength = abs(y - centre);
+            if (strength > best) { best = strength; detail = y; }
+        }
+        if (u.tone.w > 0.5) detail = 1.0 - detail;
+        float enhanced = pow(clamp(((detail - levels.x) / max(levels.y - levels.x, 0.05) - 0.5) * u.tone.y + 0.5, 0.0, 1.0), 0.85);
+        l = mix(l, enhanced, 0.35 * smoothstep(0.10, 0.40, best));
     }
     float r = hash(cell);
     if (u.chars.w > 0.0) {
@@ -177,7 +149,7 @@ void main() {
     float glyph = 0.0, light = 0.0;
     bool stroke = false;
     vec3 colour = u.accent.rgb;
-    if (me.a > 0.5) {
+    if (me.a > 0.045) {
         if (energy > 0.5 && coherence > 0.42) {
             glyph = l > 0.72 && q < 0.5 ? 21.0 : l > 0.72 && q > 1.5 && q < 2.5 ? 22.0 : bold(q);
             stroke = true;
@@ -196,11 +168,15 @@ void main() {
         }
         light = glyph < 0.5 ? 0.0 : mix(0.42, 1.0, l);
         if (stroke) light = max(light, 0.6);
+        // Sub-cell silhouettes fade rather than disappearing at a binary 50% cutoff.
+        light *= smoothstep(0.035, 0.65, me.a);
 
         if (u.tone.x > 0.5) {
             vec3 n = me.rgb / max(max(me.r, max(me.g, me.b)), 0.02);
             colour = clamp(mix(vec3(luma(n)), n, u.tone.z), 0.0, 1.0);
-            colour = mix(colour, vec3(1.0), smoothstep(0.78, 1.0, l) * 0.55);
+            // Bright saturated colours should not all become white after exposure normalization.
+            float chroma = max(n.r, max(n.g, n.b)) - min(n.r, min(n.g, n.b));
+            colour = mix(colour, vec3(1.0), smoothstep(0.78, 1.0, l) * (1.0 - chroma) * 0.45);
         } else {
             colour = l < 0.5 ? mix(u.low.rgb, u.mid.rgb, l * 2.0) : mix(u.mid.rgb, u.high.rgb, l * 2.0 - 1.0);
             if (stroke && l < 0.6) colour = mix(colour, u.accent.rgb, 0.7);
@@ -209,7 +185,7 @@ void main() {
         // Just outside the subject: a faint line that follows its contour.
         float left = subject(cell - vec2(1.0, 0.0), key).a, right = subject(cell + vec2(1.0, 0.0), key).a;
         float up = subject(cell - vec2(0.0, 1.0), key).a, down = subject(cell + vec2(0.0, 1.0), key).a;
-        if (max(max(left, right), max(up, down)) > 0.5) {
+        if (max(max(left, right), max(up, down)) > 0.35) {
             glyph = thin(quarter(atan(down - up, right - left + 0.0000001)));
             light = 0.24;
         }

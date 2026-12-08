@@ -43,9 +43,15 @@ Item {
 
     readonly property var demo: Glyphs.demo(root.source)
     readonly property bool ownSubject: root.demo !== null || root.source === "word"
-    readonly property real cellWidth: Math.max(0.25, root.gridScale) * Math.max(4, Number(root.settings.cell) || 10)
-    readonly property int columns: Math.max(1, Math.min(480, Math.round(root.width / root.cellWidth)))
-    readonly property int rows: Math.max(1, Math.min(300, Math.round(root.height / (root.cellWidth * 9 / 7))))
+    // One effective cell size for both axes: independent caps used to squash glyphs
+    // on 4K, portrait and ultrawide outputs.
+    // Keep the old 480 x 300 worst-case cell budget, but distribute it over
+    // the actual aspect ratio instead of wasting cells on wide or tall displays.
+    readonly property real cellWidth: Math.max(Math.max(0.25, root.gridScale) * Math.max(4, Number(root.settings.cell) || 10),
+        Math.sqrt(Math.max(0, root.width * root.height) * 7 / (144000 * 9)),
+        root.width / 768, root.height * 7 / (512 * 9))
+    readonly property int columns: Math.max(1, Math.min(768, Math.floor(root.width / root.cellWidth + 0.0001)))
+    readonly property int rows: Math.max(1, Math.min(512, Math.floor(root.height / (root.cellWidth * 9 / 7) + 0.0001)))
     readonly property var inks: Glyphs.inks(root.settings.palette, root.theme,
         [root.settings.c1, root.settings.c2, root.settings.c3])
     readonly property Item sheet: root.atlas ?? ownAtlas.item
@@ -67,10 +73,9 @@ Item {
     readonly property real sceneGrow: root.mirroredPhase?.grow ?? root.grow
     readonly property bool sceneMoving: root.mirroredPhase?.moving ?? root.moving
     readonly property Item texture: root.cached ? screenCache : null
-    onMirroredPhaseChanged: {
-        if (root.animated) cells.scheduleUpdate()
-        root.redraw()
-    }
+    readonly property int mirroredFrame: root.mirroredPhase?.frame ?? -1
+    onMirroredFrameChanged: if (root.animated && root.mirroredFrame >= 0) cells.scheduleUpdate()
+    onMirroredPhaseChanged: root.redraw()
     onSettingsChanged: root.redraw()
     onSheetChanged: root.redraw()
     onSetChanged: root.redraw()
@@ -81,9 +86,10 @@ Item {
     // While steps drive it (motion, a video or GIF read) each stage is drawn once per step, by the step. Left live,
     // every stage that redrew asked Qt for one more frame of the whole window after it, and drew itself again in it.
     readonly property bool paced: ((root.replica && root.mirroredPhase !== null && (root.sceneMoving || root.animated))
-        || root.moving || (root.animated && root.seen)) && !growing.running
+        || root.moving || (root.animated && root.seen) || growing.running)
     function redraw(): void {
         composed.scheduleUpdate()
+        glowPass.item?.scheduleUpdate()
         screenCache.scheduleUpdate()
     }
     onColumnsChanged: root.redraw()
@@ -98,29 +104,35 @@ Item {
     readonly property int readFps: 15
     property double _lastFrame: 0
     property double _lastStep: 0
+    property double _nextSample: 0
 
     // Each new frame of the glyphs: what copies them (a widget's glass) copies on these, in the frame already drawn.
-    signal stepped()
-    function step(now: real): void {
+    signal stepped(bool pictureChanged)
+    function step(now: real, samplePicture: bool): void {
         const elapsed = root._lastStep > 0 ? Math.max(0, Math.min(250, now - root._lastStep)) : 0
         root._lastStep = now
         if (root.moving) root.clock += elapsed / 1000 * root.pace
-        if (root.animated) cells.scheduleUpdate()
+        if (samplePicture) cells.scheduleUpdate()
         root.redraw()
-        root.stepped()
+        root.stepped(samplePicture)
     }
     function pictureFrame(): void {
-        if (!root.seen) return
+        if (!root.seen || !root.animated) return
         const now = Date.now()
-        root.step(now)
         root._lastFrame = now
+        // Decoder callbacks can bunch up or jitter around the nominal 15 Hz.
+        // Pace by a deadline rather than dropping a frame after every short interval.
+        const period = 1000 / root.readFps
+        if (now + 8 < root._nextSample) return
+        root._nextSample = Math.max(now - period, root._nextSample) + period
+        root.step(now, true)
     }
 
     Timer {
         id: ticker
         interval: growing.running ? 33 : root.smoothMotion || root.animated ? 66 : Math.max(66, Math.round(1000 / (7 * Math.max(1, root.settings.shimmer / 100))))
         repeat: true
-        running: root.seen && (root.moving || root.animated || growing.running)
+        running: root.seen && (root.moving || (root.animated && !root.framed) || growing.running)
         onRunningChanged: {
             root._lastStep = running ? Date.now() : 0
             if (!running) root._lastFrame = 0
@@ -128,8 +140,9 @@ Item {
         onTriggered: {
             // While the picture's frames drive it, this only stands in when they stop coming.
             const now = Date.now()
-            if (root.framed && !growing.running && now - root._lastFrame < 150) return
-            root.step(now)
+            if (root.framed && now - root._lastFrame < 150 && (!growing.running || now - root._lastStep < 50)) return
+            // A motion-only step must not upload the same video frame again.
+            root.step(now, root.animated && !root.framed)
         }
     }
 
@@ -142,11 +155,19 @@ Item {
         }
         root.grow = 0
         growing.start()
+        root.redraw()
     }
-    onSeenChanged: if (!root.seen && growing.running) root.settle()
+    onSeenChanged: {
+        if (!root.seen) {
+            root._nextSample = 0
+            root._lastFrame = 0
+            if (growing.running) root.settle()
+        }
+    }
     function settle(): void {
         growing.stop()
         root.grow = 1
+        root.redraw()
     }
     NumberAnimation {
         id: growing
@@ -155,6 +176,7 @@ Item {
         to: 1
         duration: 2600 / Math.max(0.25, root.pace)
         easing.type: Easing.OutCubic
+        onFinished: root.redraw()
     }
 
     Loader {
@@ -163,6 +185,7 @@ Item {
         sourceComponent: GlyphAtlas {
             custom: root.settings.charset === "custom" ? root.settings.custom : ""
             family: root.fontFamily
+            charset: root.settings.charset
         }
     }
 
@@ -213,6 +236,7 @@ Item {
         readonly property vector4d mode: Qt.vector4d(
             ["auto", "none", "dark", "light"].indexOf(root.settings.subject), (root.settings.invert ? 1 : 0) + (root.source === "word" ? 0.25 : 0),
             root.settings.cut / 100 * 0.55, root.settings.cut / 100 * 1.45)
+        readonly property real sampleLod: Math.max(2, Math.min(4, Math.log2(Math.min(root.columns, root.rows) / 16) + 2))
         readonly property var picture: cells
         fragmentShader: Qt.resolvedUrl("GlyphStats.frag.qsb")
     }
@@ -259,8 +283,31 @@ Item {
         sourceItem: composeStage
         hideSource: true
         smooth: true
-        mipmap: true
+        mipmap: root.settings.glow > 0
         textureSize: Qt.size(root.columns, root.rows)
+    }
+
+    // Four blurred mip samples used to run for every screen pixel. The glow is
+    // a smooth field; evaluate it at cell resolution, then bilinearly sample
+    // that small texture in the full-resolution pass. No texture when off.
+    Loader {
+        id: glowPass
+        active: root.settings.glow > 0
+        sourceComponent: ShaderEffectSource {
+            live: !root.paced
+            sourceItem: glowStage
+            hideSource: true
+            smooth: true
+            textureSize: Qt.size(root.columns, root.rows)
+            ShaderEffect {
+                id: glowStage
+                width: root.columns
+                height: root.rows
+                blending: false
+                readonly property var cells: composed
+                fragmentShader: Qt.resolvedUrl("GlyphBloom.frag.qsb")
+            }
+        }
     }
 
     ShaderEffect {
@@ -274,6 +321,8 @@ Item {
         readonly property color back: root.settings.back
         readonly property var cells: composed
         readonly property var atlas: root.sheet?.texture ?? null
+        readonly property real atlasRows: root.sheet?.atlasRows ?? 28
+        readonly property var glowField: glowPass.item
         fragmentShader: Qt.resolvedUrl("GlyphArt.frag.qsb")
     }
     ShaderEffectSource {
