@@ -1609,7 +1609,7 @@ JsonAdapter {
                 property string look: "signal"
                 property string charset: "signal" // signal, ascii, dense, dots, blocks, lines, digits, binary, custom
                 property string custom: " .oO0@#"
-                property int cell: 5 // a glyph's requested width in px, 4-28
+                property int cell: 5 // a glyph's requested width in px, 2-28
                 property int strokes: 0
                 property int shimmer: 30
                 property int rain: 65
@@ -1620,11 +1620,14 @@ JsonAdapter {
                 property string c3: "#fff3b0"
                 property string back: "#020205"
                 property int sat: 150
+                property int fidelity: 50
                 property int contrast: 115
                 property int hue: 0 // degrees
                 property int rainbow: 0
                 property int drift: 0
                 property int glow: 60
+                property int glowSpread: 100
+                property int vignette: 100
                 property int scan: 0
                 property int grain: 30
                 property int fringe: 30
@@ -1638,6 +1641,7 @@ JsonAdapter {
                 property bool motion: true // off, the picture is drawn once and nothing runs
                 property string intro: "type" // off, grow, scan, type, centre, dissolve
                 property int speed: 50
+                property int frameRate: 15
                 property bool sway: true
                 property bool camera: false
                 property bool pulse: true

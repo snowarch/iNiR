@@ -19,7 +19,7 @@ Item {
     readonly property var held: Config.options?.background?.effects?.glyphs ?? ({})
     readonly property string subject: String(root.held.source ?? "wallpaper")
     readonly property string word: String(root.held.word ?? "")
-    readonly property int selectedCell: Math.max(4, Math.min(28, Number(root.held.cell) || 5))
+    readonly property int selectedCell: Math.max(2, Math.min(28, Number(root.held.cell) || 5))
     readonly property string subjectMode: String(root.held.subject ?? "auto")
     readonly property real cut: Number(root.held.cut ?? 16)
     readonly property bool invert: root.held.invert ?? false
@@ -58,6 +58,8 @@ Item {
                 id: chip
                 required property var modelData
                 readonly property bool chosen: root.current === chip.modelData.value
+                readonly property var preset: Glyphs.lookValues(chip.modelData.value)
+                readonly property int previewCell: chip.preset.cell ?? root.selectedCell
                 width: root.chipWidth
                 height: art.height + name.implicitHeight + 6
 
@@ -72,11 +74,11 @@ Item {
                     atlas: sheet
                     live: false
                     cached: true
-                    gridScale: Math.max(3, Math.min(9, root.selectedCell * root.chipWidth / 240)) / root.selectedCell
+                    gridScale: Math.max(2, Math.min(9, chip.previewCell * root.chipWidth / 240)) / chip.previewCell
                     radius: root.chipRadius
                     theme: root.theme
                     settings: Object.assign({}, Glyphs.lookSettings(chip.modelData.value), {
-                        cell: root.selectedCell, subject: root.subjectMode, cut: root.cut,
+                        cell: chip.previewCell, subject: root.subjectMode, cut: root.cut,
                         invert: root.invert, intro: "off"
                     })
                 }

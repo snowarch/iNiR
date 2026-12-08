@@ -22,15 +22,19 @@ float separation(vec3 a, vec3 b) {
 }
 
 void main() {
+    if (u.mode.x > 0.5 && u.mode.x < 1.5 && qt_TexCoord0.x < 0.5) {
+        fragColor = vec4(0.0);
+        return;
+    }
     vec3 sum = vec3(0.0), squares = vec3(0.0);
     float solid = 0.0;
     // Sample the four real edges rather than a ring 3% inside the image.
-    for (int i = 0; i < 16; i++) {
+    if (!(u.mode.x > 0.5 && u.mode.x < 1.5)) for (int i = 0; i < 16; i++) {
         float t = (float(i) + 0.5) / 16.0;
         for (int side = 0; side < 4; side++) {
             vec2 uv = side == 0 ? vec2(t, 0.0) : side == 1 ? vec2(t, 1.0)
                 : side == 2 ? vec2(0.0, t) : vec2(1.0, t);
-            vec4 s = textureLod(picture, uv, 2.0);
+            vec4 s = textureLod(picture, uv, max(1.0, u.sampleLod - 1.0));
             vec3 c = s.rgb / max(s.a, 0.001);
             sum += c * s.a;
             squares += c * c * s.a;
@@ -49,7 +53,7 @@ void main() {
         // A flat frame or a near-uniform photograph is not an isolated subject.
         float foreground = 0.0;
         for (int j = 0; j < 8; j++) for (int i = 0; i < 8; i++) {
-            vec4 s = textureLod(picture, (vec2(float(i), float(j)) + 0.5) / 8.0, 2.0);
+            vec4 s = textureLod(picture, (vec2(float(i), float(j)) + 0.5) / 8.0, u.sampleLod);
             foreground += s.a * smoothstep(u.mode.z, u.mode.w, separation(s.rgb / max(s.a, 0.001), edge));
         }
         key.a *= smoothstep(0.015, 0.075, foreground / 64.0);

@@ -70,7 +70,7 @@ Loader {
         fontFamily: Appearance.font.family.monospace
         // The glyphs cover the picture whole: drawing it under them too was a full-screen pass every video frame.
         hidePicture: true
-        live: root.seen && !root.replica
+        live: root.seen && (!root.replica || art.mirroredPhase === null)
         mirroredPhase: {
             if (!root.replica || !root.live) return null
             const phase = Wallpapers.glyphPhases[root.output]
@@ -78,7 +78,7 @@ Loader {
         }
         // A video or a GIF is read fifteen times a second, whatever its own rate; the desktop redraws for its
         // widgets far more often than the glyphs change, so their last frame is kept.
-        animated: !root.ownSubject && root.live && (Wallpapers.isVideoFile(root.path) || /\.(gif|apng)$/i.test(root.path))
+        animated: !root.ownSubject && root.seen && (Wallpapers.isVideoFile(root.path) || /\.(gif|apng)$/i.test(root.path))
         cached: true
         framed: root.framed
 
