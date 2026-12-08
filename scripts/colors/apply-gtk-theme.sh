@@ -749,6 +749,11 @@ fi
 # Generate GTK3 CSS (legacy apps)
 gtk_css_changed=false
 if [[ "$enable_apps_shell" != false ]]; then
+# adw-gtk3 hardcodes white text on suggested actions, even when our
+# palette supplies a light accent with dark ink. Keep the enabled filled
+# action states on the accent pair; tint away from its ink for contrast.
+ACTION_TINT="#ffffff"
+if [[ "$THEME_MODE" == light ]]; then ACTION_TINT="#000000"; fi
 GTK3_CSS="$XDG_CONFIG_HOME/gtk-3.0/gtk.css"
 mkdir -p "$(dirname "$GTK3_CSS")"
 if write_if_changed "$GTK3_CSS" << EOF
@@ -895,6 +900,21 @@ button:hover {
 button:active {
     background-color: ${ROW_ACTIVE_BG};
     color: ${ROW_SELECTED_FG};
+}
+
+button.suggested-action:not(.flat):not(:disabled) {
+    background-color: @accent_bg_color;
+    color: @accent_fg_color;
+    text-shadow: none;
+}
+
+button.suggested-action:not(.flat):not(:disabled):hover {
+    background-color: mix(@accent_bg_color, ${ACTION_TINT}, 0.08);
+}
+
+button.suggested-action:not(.flat):not(:disabled):active,
+button.suggested-action:not(.flat):not(:disabled):checked {
+    background-color: mix(@accent_bg_color, ${ACTION_TINT}, 0.15);
 }
 
 entry:focus,
