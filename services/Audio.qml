@@ -24,7 +24,7 @@ Singleton {
 
     // When QS catches up and rawSink changes, clear the pending override
     onRawSinkChanged: {
-        if (root._pendingSink === root.rawSink) {
+        if (root._pendingSink && root._pendingSink === root.rawSink) {
             root._pendingSink = null
             pendingSinkTimeout.stop()
         }
@@ -442,8 +442,6 @@ Singleton {
     onSinkChanged: {
         root._sinkVolumePending = false
         sinkVolumeDispatch.stop()
-        _sinkProtectionConn.lastReady = false
-        _sinkProtectionConn.lastVolume = 0
         _rampTimerInternal.running = false
     }
 
@@ -452,6 +450,12 @@ Singleton {
         target: sink?.audio ?? null
         property bool lastReady: false
         property real lastVolume: 0
+        // Do not read this Connections object from onSinkChanged: its target
+        // binding itself reads sink during singleton initialization.
+        function onTargetChanged() {
+            lastReady = false
+            lastVolume = 0
+        }
         function onVolumeChanged() {
             if (!(Config.options?.audio?.protection?.enable ?? false)) return;
             if (!sink?.ready || !sink?.audio) return;
