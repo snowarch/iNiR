@@ -680,7 +680,7 @@ AbstractWidget {
                 && Object.prototype.hasOwnProperty.call(root._resizePreviewValues, key))
             return root._resizePreviewValues[key]
         return DesktopWidgetLayout.value(root.outputName, root.configEntryName,
-            key, Config.getNestedValue(root._configPath + "." + key, root.defaultConfig[key]))
+            key, root.defaultConfig[key])
     }
 
     // The manifest's defaults, read and never copied into a person's config; a person's own widget sets them itself.

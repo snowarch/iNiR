@@ -390,22 +390,33 @@ Singleton {
         if (keys.length === 0)
             return fallback;
 
-        root.revision;
         let obj = root.options;
         let startIndex = 0;
+        // Custom and mascot stores replace their entire snapshot on mutation.
+        // Reads of their contents already depend on that snapshot.
+        let snapshot = false;
         if (keys.length >= 3 && keys[0] === "background" && keys[1] === "widgets" && keys[2] === "custom") {
             obj = root.customWidgetData;
             startIndex = 3;
+            snapshot = true;
         } else if (keys.length >= 3 && keys[0] === "background" && keys[1] === "widgets" && keys[2] === "mascotInstances") {
             obj = root.mascotInstances;
             startIndex = 3;
+            snapshot = true;
         }
 
         for (let i = startIndex; i < keys.length; ++i) {
             if (obj === undefined || obj === null)
                 return fallback;
+            // Typed JsonObject properties carry their own change notification.
+            // Only traversal inside a mutable plain value needs the global
+            // revision; keep that fallback for nested lists/maps.
+            if (!snapshot && !root._isQtObject(obj))
+                void root.revision;
             obj = obj[keys[i]];
         }
+        if (!snapshot && obj !== null && typeof obj === "object" && !root._isQtObject(obj))
+            void root.revision;
         return (obj === undefined || obj === null) ? fallback : obj;
     }
 
