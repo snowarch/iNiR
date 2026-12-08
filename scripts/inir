@@ -3535,9 +3535,9 @@ run_service_command() {
 # What this desktop runs of every part beside what this iNiR pins (sdata/prebuilt.json), so a person sees that an
 # update reached everything; a part behind its pin names the fix.
 _part_version_line() {
-    # a CI test build (bin/ci-take) is ahead of its pin: an update would take it back, not fix it
-    if [[ -n "$3" && "$2" == ci-* ]]; then
-        printf '%s: %s (a test build, newer than the %s this iNiR pins; inir update goes back to it)\n' "$1" "$2" "$3"
+    # Test builds are not installed releases; an update restores the pin.
+    if [[ -n "$3" && ( "$2" == ci-* || "$2" == local-* ) ]]; then
+        printf '%s: %s (a test build; this iNiR pins %s, inir update restores it)\n' "$1" "$2" "$3"
     elif [[ -n "$3" && "$2" != "$3" ]]; then
         printf '%s: %s (this iNiR pins %s; run inir update)\n' "$1" "${2:-not installed}" "$3"
     else
@@ -3562,9 +3562,9 @@ _show_part_versions() (
     # the running shell keeps the binary it started with: a switched runtime/current is only true after a restart
     local running_exe
     if [[ -n "$have" ]] && running_exe="$(running_shell_qs 2>/dev/null)" \
-        && [[ "$running_exe" == "$data/runtime/"* && "$running_exe" != "$data/runtime/$have/"* ]]; then
-        running_exe="${running_exe#"$data/runtime/"}"
-        printf '  the running shell is still on %s until it restarts (inir restart)\n' "${running_exe%%/*}"
+        && [[ -x "$data/runtime/current/bin/qs" ]] \
+        && [[ "$(readlink -f -- "$running_exe")" != "$(readlink -f -- "$data/runtime/current/bin/qs")" ]]; then
+        printf '  the running shell still uses %s until it restarts (inir restart)\n' "$running_exe"
     fi
     have="$(readlink "$data/accel/current" 2>/dev/null)"; have="${have##*/}"
     _part_version_line inir-accel "$have" "$(jq -r '.parts["inir-accel"].version // empty' "$pins" 2>/dev/null)"

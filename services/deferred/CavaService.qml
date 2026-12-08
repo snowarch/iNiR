@@ -34,6 +34,7 @@ Singleton {
     property int _generationBars: 0
     property int _processBars: 0
     property bool _pendingConfigGeneration: false
+    property bool _nativeConfigAvailable: true
     readonly property int _subscribers: _legacySubscribers + _sampleRequests.length
     readonly property bool active: _subscribers > 0
 
@@ -318,17 +319,30 @@ Singleton {
     Process {
         id: configGen
         running: false
-        command: ["bash", root.scriptPath, root.configPath,
+        command: (root._nativeConfigAvailable
+            ? [Quickshell.shellPath("scripts/lib/accel-run"), "cava-config"]
+            : ["bash", root.scriptPath]).concat([root.configPath,
             String(root.cfgFramerate), String(root.cfgSensitivity),
             String(root._generationBars), String(root.cfgStereo),
-            root.playerDesktopEntry, root.cfgBlockedAppsJson]
+            root.playerDesktopEntry, root.cfgBlockedAppsJson])
         stdout: StdioCollector { id: configOutput }
         onExited: (code, status) => {
             if (root._pendingConfigGeneration && root.active) {
                 root._pendingConfigGeneration = false
                 root._generateConfig()
+            } else if (root.active && root._nativeConfigAvailable && (code === 127
+                || (code === 0 && configOutput.text.startsWith("inir-accel ") && configOutput.text.includes("Usage:")))) {
+                // Published older accel prints help for an unknown command.
+                // A real source refusal must never fall back to a wider capture.
+                root._nativeConfigAvailable = false
+                root._generateConfig()
             } else if (code === 0 && root.active) {
-                const nextConfig = configOutput.text
+                const prefix = root._nativeConfigAvailable ? "CAVA_CONFIG\n" : ""
+                if (!configOutput.text.startsWith(prefix + "[general]\n")) {
+                    root._invalidateSource()
+                    return
+                }
+                const nextConfig = configOutput.text.slice(prefix.length)
                 if (cavaProc.running) {
                     if (root._processConfig !== nextConfig) {
                         root._pendingRestart = true

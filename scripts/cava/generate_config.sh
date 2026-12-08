@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Generate cava config for internal widget usage (CavaProcess.qml)
+# Compatibility path for older accel; CavaService uses native cava-config when available.
+# Keep until a compatible released pin is guaranteed.
 # Usage: generate_config.sh <output_file> [framerate] [sensitivity] [bars] [stereo] [desktop_entry] [blocked_apps_json]
 #
 # All parameters after output_file are optional and fall back to sane defaults.
