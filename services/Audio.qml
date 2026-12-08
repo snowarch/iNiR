@@ -24,7 +24,10 @@ Singleton {
 
     // When QS catches up and rawSink changes, clear the pending override
     onRawSinkChanged: {
-        if (root._pendingSink) root._pendingSink = null
+        if (root._pendingSink === root.rawSink) {
+            root._pendingSink = null
+            pendingSinkTimeout.stop()
+        }
     }
     readonly property real hardMaxValue: 2.00
     readonly property real ceiling: Math.min(root.hardMaxValue, (Config.options?.audio?.protection?.maxAllowed ?? 100) / 100)
@@ -50,6 +53,8 @@ Singleton {
     }
 
     onSourceChanged: {
+        root._sourceVolumePending = false
+        sourceVolumeDispatch.stop()
         root._micVolume = root.source?.audio?.volume ?? 0
         _refreshMicState()
     }
@@ -177,21 +182,65 @@ Singleton {
     Process {
         id: wpctlSetDefaultDevice
         command: ["wpctl", "set-default", "0"]
-        onExited: {
-            // After switching default sink, immediately nudge volume via wpctl so
-            // USB/device-route sinks (e.g. USB mic used as output) get their volume
-            // state initialised in PipeWire without requiring pavucontrol interaction.
-            root._queueSinkVolume(root.sink?.audio?.volume ?? 0.5)
+        onStarted: defaultStartGuard.stop()
+        onExited: (code, status) => root._finishDefaultDevice(code === 0)
+    }
+    Timer {
+        id: defaultStartGuard
+        interval: 1000
+        onTriggered: {
+            if (root._defaultBusy && !wpctlSetDefaultDevice.running)
+                root._finishDefaultDevice(false)
         }
+    }
+    function _finishDefaultDevice(ok: bool): void {
+        defaultStartGuard.stop()
+        root._defaultBusy = false
+        if (!ok && root._pendingSink?.id === root._defaultInFlightId && !root._queuedDefaultSink) {
+            root._pendingSink = null
+            pendingSinkTimeout.stop()
+        }
+        Qt.callLater(root._dispatchDefaultDevice)
+    }
+
+    // Process.running becomes true asynchronously in qs-rs. Own the request
+    // before launching, so same-turn selections cannot replace its command.
+    property bool _defaultBusy: false
+    property int _defaultInFlightId: -1
+    property PwNode _queuedDefaultSink: null
+    property PwNode _queuedDefaultSource: null
+    Timer {
+        id: pendingSinkTimeout
+        interval: 2500
+        onTriggered: root._pendingSink = null
+    }
+    function _dispatchDefaultDevice(): void {
+        if (root._defaultBusy || wpctlSetDefaultDevice.running) return
+        const node = root._queuedDefaultSink ?? root._queuedDefaultSource
+        if (root._queuedDefaultSink) root._queuedDefaultSink = null
+        else root._queuedDefaultSource = null
+        if (!node) return
+        if (!Pipewire.nodes.values.includes(node)) {
+            Qt.callLater(root._dispatchDefaultDevice)
+            return
+        }
+        root._defaultBusy = true
+        root._defaultInFlightId = node.id
+        wpctlSetDefaultDevice.command = ["wpctl", "set-default", String(node.id)]
+        defaultStartGuard.restart()
+        wpctlSetDefaultDevice.running = true
     }
 
     property real _queuedSinkVolume: 0
     property bool _sinkVolumePending: false
     property real _queuedSourceVolume: 0
     property bool _sourceVolumePending: false
+    property int _queuedSinkId: -1
+    property int _queuedSourceId: -1
 
     function _queueSinkVolume(value: real): void {
         root._queuedSinkVolume = value
+        root._queuedSinkId = Number(root.defaultSink?.id ?? -1)
         root._sinkVolumePending = true
         if (!wpctlSetSinkVolume.running && !sinkVolumeDispatch.running)
             sinkVolumeDispatch.start()
@@ -199,6 +248,7 @@ Singleton {
 
     function _queueSourceVolume(value: real): void {
         root._queuedSourceVolume = value
+        root._queuedSourceId = Number(root.source?.id ?? -1)
         root._sourceVolumePending = true
         if (!wpctlSetSourceVolume.running && !sourceVolumeDispatch.running)
             sourceVolumeDispatch.start()
@@ -211,7 +261,8 @@ Singleton {
             if (wpctlSetSinkVolume.running || !root._sinkVolumePending)
                 return
             root._sinkVolumePending = false
-            wpctlSetSinkVolume.command = ["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", String(root._queuedSinkVolume)]
+            if (root._queuedSinkId !== Number(root.defaultSink?.id ?? -1)) return
+            wpctlSetSinkVolume.command = ["wpctl", "set-volume", root._queuedSinkId > 0 ? String(root._queuedSinkId) : "@DEFAULT_AUDIO_SINK@", String(root._queuedSinkVolume)]
             wpctlSetSinkVolume.running = true
         }
     }
@@ -223,7 +274,8 @@ Singleton {
             if (wpctlSetSourceVolume.running || !root._sourceVolumePending)
                 return
             root._sourceVolumePending = false
-            wpctlSetSourceVolume.command = ["wpctl", "set-volume", "@DEFAULT_AUDIO_SOURCE@", String(root._queuedSourceVolume)]
+            if (root._queuedSourceId !== Number(root.source?.id ?? -1)) return
+            wpctlSetSourceVolume.command = ["wpctl", "set-volume", root._queuedSourceId > 0 ? String(root._queuedSourceId) : "@DEFAULT_AUDIO_SOURCE@", String(root._queuedSourceVolume)]
             wpctlSetSourceVolume.running = true
         }
     }
@@ -354,21 +406,18 @@ Singleton {
     }
 
     function setDefaultNode(node, isSink: bool): void {
-        if (!node) return
-
-        if (isSink) {
-            root._pendingSink = node
-            Pipewire.preferredDefaultAudioSink = node;
-        } else {
-            Pipewire.preferredDefaultAudioSource = node;
-        }
-
+        if (!node || !Pipewire.nodes.values.includes(node) || node.isStream || node.isSink !== isSink || !node.audio) return
         const nodeId = Number(node.id ?? 0)
-        if (!Number.isFinite(nodeId) || nodeId <= 0 || wpctlSetDefaultDevice.running)
-            return
-
-        wpctlSetDefaultDevice.command = ["wpctl", "set-default", String(nodeId)]
-        wpctlSetDefaultDevice.running = true
+        if (!Number.isFinite(nodeId) || nodeId <= 0) return
+        if (isSink) {
+            root._pendingSink = node === root.rawSink ? null : node
+            if (root._pendingSink) pendingSinkTimeout.restart()
+            else pendingSinkTimeout.stop()
+            root._queuedDefaultSink = node
+        } else {
+            root._queuedDefaultSource = node
+        }
+        root._dispatchDefaultDevice()
     }
 
     function setDefaultSink(node) {
@@ -391,6 +440,8 @@ Singleton {
     // the new sink's initial volume isn't compared against the old sink's level
     // and we don't apply a stale ramp target to the wrong device.
     onSinkChanged: {
+        root._sinkVolumePending = false
+        sinkVolumeDispatch.stop()
         _sinkProtectionConn.lastReady = false
         _sinkProtectionConn.lastVolume = 0
         _rampTimerInternal.running = false
