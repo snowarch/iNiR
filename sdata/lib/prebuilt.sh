@@ -58,7 +58,7 @@ prebuilt_behind() {
     home="$(_prebuilt_home)"
     while IFS=$'\t' read -r part dest ver file sha repo with; do
         if [[ -n "$with" ]]; then
-            [[ -f "$home/$dest/$ver/.sha256" && "$(cat "$home/$dest/$ver/.$part.sha256" 2>/dev/null)" != "$sha" ]] &&
+            [[ -f "$home/$dest/$ver/.sha256" ]] && ! _prebuilt_addon_ready "$part" "$home/$dest/$ver" "$sha" &&
                 printf '%s\t%s\t%s\n' "$part" "missing" "$ver"
             continue
         fi
@@ -77,9 +77,25 @@ prebuilt_pending_addons() {
     home="$(_prebuilt_home)"
     while IFS=$'\t' read -r part dest ver file sha repo with; do
         [[ -n "$with" && -f "$home/$dest/$ver/.sha256" ]] || continue
-        [[ "$(cat "$home/$dest/$ver/.$part.sha256" 2>/dev/null)" != "$sha" ]] || continue
+        _prebuilt_addon_ready "$part" "$home/$dest/$ver" "$sha" && continue
         jq -r --arg p "$part" '.parts[$p].title // $p' "$(_prebuilt_pins)"
     done < <(prebuilt_parts)
+}
+
+# The marker attests the downloaded archive, not the continued presence of its files.
+_prebuilt_addon_files() {
+    local part="$1" dir="$2"
+    case "$part" in
+        qs-rs-webengine)
+            [[ -s "$dir/qml/QtWebEngine/qmldir" && -s "$dir/qml/QtWebChannel/qmldir" &&
+               -s "$dir/lib/libQt6WebEngineCore.so.6" && -x "$dir/libexec/QtWebEngineProcess" &&
+               -s "$dir/libexec/qt.conf" && -s "$dir/resources/qtwebengine_resources.pak" ]]
+            ;;
+        *) return 0 ;;
+    esac
+}
+_prebuilt_addon_ready() {
+    [[ "$(cat "$2/.$1.sha256" 2>/dev/null)" == "$3" ]] && _prebuilt_addon_files "$1" "$2"
 }
 
 # _prebuilt_unpack TARBALL DIR SHA PART WITH: a part into DIR whole, beside the old one until it is complete; an add-on
@@ -89,7 +105,8 @@ _prebuilt_unpack() {
     if [[ -n "$with" ]]; then
         x="${tarball%/*}/x"
         mkdir -p "$x" && tar -xzf "$tarball" -C "$x" --strip-components=1 --no-same-owner \
-            && cp -a "$x/." "$dir/" && printf '%s\n' "$sha" >"$dir/.$part.sha256"
+            && _prebuilt_addon_files "$part" "$x" \
+            && cp -a "$x/." "$dir/" && _prebuilt_addon_files "$part" "$dir" && printf '%s\n' "$sha" >"$dir/.$part.sha256"
         return
     fi
     rm -rf "$dir.new" && mkdir -p "$dir.new" \
@@ -124,7 +141,7 @@ _prebuilt_link_store() {
     src="$INIR_PREBUILT_STORE/$dest/$ver"
     dir="$(_prebuilt_home)/$dest/$ver"
     if [[ -n "$with" ]]; then
-        [[ "$(cat "$src/.$part.sha256" 2>/dev/null)" == "$sha" ]] ||
+        _prebuilt_addon_ready "$part" "$src" "$sha" ||
             printf '%s is not in this package; the iNiR package option for it adds it\n' \
                 "$(jq -r --arg p "$part" '.parts[$p].title // $p' "$(_prebuilt_pins)")" >&2
         return 0
@@ -157,7 +174,11 @@ prebuilt_fetch() {
             _prebuilt_link_store "$part" "$dest" "$ver" "$sha" "$with" || return 1
             continue
         fi
-        [[ "$(cat "$mark" 2>/dev/null)" == "$sha" ]] && continue
+        if [[ -n "$with" ]]; then
+            _prebuilt_addon_ready "$part" "$dir" "$sha" && continue
+        else
+            [[ "$(cat "$mark" 2>/dev/null)" == "$sha" ]] && continue
+        fi
         url="$(_prebuilt_url "$part" "$ver" "$file" "$repo")"
         tmp="$(mktemp -d)" || return 1
         if curl -fsSL --retry 2 --max-time 900 -o "$tmp/$file" "$url" \
@@ -194,11 +215,11 @@ prebuilt_fetch_addon() {
         printf 'The shell uses system Qt; install the Qt WebEngine package from your distribution and restart iNiR\n' >&2
         return 1
     fi
-    if [[ "$(readlink "$current" 2>/dev/null)" != "$ver" || "$(cat "$dir/.sha256" 2>/dev/null)" != "$parent_sha" ]]; then
+    if [[ "$(readlink "$current" 2>/dev/null)" != "$ver" || "$(cat "$dir/.sha256" 2>/dev/null)" != "$parent_sha" || ! -x "$dir/bin/qs" ]]; then
         printf 'The add-on requires the exact installed runtime %s; run inir update or restore the matching runtime first\n' "$ver" >&2
         return 1
     fi
-    if [[ "$(cat "$dir/.$part.sha256" 2>/dev/null)" == "$sha" ]]; then
+    if _prebuilt_addon_ready "$part" "$dir" "$sha"; then
         return 0
     fi
     if [[ -L "$dir" || -n "${INIR_PREBUILT_STORE:-}" ]]; then
@@ -206,7 +227,7 @@ prebuilt_fetch_addon() {
         return 1
     fi
     INIR_PREBUILT_WANT="$part" prebuilt_fetch "$part" "$parent_sha" "$ver" "$sha" || return 1
-    [[ "$(readlink "$current" 2>/dev/null)" == "$ver" && "$(cat "$dir/.sha256" 2>/dev/null)" == "$parent_sha" && "$(cat "$dir/.$part.sha256" 2>/dev/null)" == "$sha" ]]
+    [[ "$(readlink "$current" 2>/dev/null)" == "$ver" && "$(cat "$dir/.sha256" 2>/dev/null)" == "$parent_sha" && -x "$dir/bin/qs" ]] && _prebuilt_addon_ready "$part" "$dir" "$sha"
 }
 
 # A retained rollback snapshot owns its runtime generation. Never prune it
