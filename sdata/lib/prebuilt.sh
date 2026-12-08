@@ -138,9 +138,15 @@ _prebuilt_link_store() {
 }
 prebuilt_fetch() {
     local home part dest ver file sha repo with dir mark tmp url
+    local only="${1:-}" expected_parent="${2:-}" expected_version="${3:-}" expected_sha="${4:-}" found=false
     home="$(_prebuilt_home)"
     while IFS=$'\t' read -r part dest ver file sha repo with; do
+        [[ -z "$only" || "$part" == "$only" ]] || continue
+        found=true
         dir="$home/$dest/$ver"
+        if [[ -n "$only" ]]; then
+            [[ -n "$with" && "$ver" == "$expected_version" && "$sha" == "$expected_sha" && ! -L "$dir" && "$(cat "$dir/.sha256" 2>/dev/null)" == "$expected_parent" && "$(readlink "$home/$dest/current" 2>/dev/null)" == "$ver" ]] || return 1
+        fi
         mark="$dir/.sha256"
         if [[ -n "$with" ]]; then
             # over its part's folder, so that part comes first (the pins list it first)
@@ -156,14 +162,51 @@ prebuilt_fetch() {
         tmp="$(mktemp -d)" || return 1
         if curl -fsSL --retry 2 --max-time 900 -o "$tmp/$file" "$url" \
             && [[ "$(sha256sum "$tmp/$file" | cut -d' ' -f1)" == "$sha" ]] \
+            && { [[ -z "$only" ]] || [[ ! -L "$dir" && "$(cat "$dir/.sha256" 2>/dev/null)" == "$expected_parent" && "$(readlink "$home/$dest/current" 2>/dev/null)" == "$ver" ]]; } \
             && _prebuilt_unpack "$tmp/$file" "$dir" "$sha" "$part" "$with"; then
             rm -rf "$tmp"
         else
-            rm -rf "$tmp" "$dir.new"
+            rm -rf "$tmp"
+            [[ -n "$with" ]] || rm -rf "$dir.new"
             printf '%s %s: could not get or verify %s\n' "$part" "$ver" "$url" >&2
             return 1
         fi
     done < <(prebuilt_parts)
+    [[ -z "$only" || "$found" == true ]]
+}
+
+# An interactive add-on install is not an update. Only unpack the requested
+# add-on onto the exact installed, active parent generation; never fetch or
+# replace its parent or unrelated binaries. Package/store builds are read-only.
+prebuilt_fetch_addon() {
+    local part="$1" pins parent dest ver sha parent_sha current dir
+    pins="$(_prebuilt_pins)"
+    [[ "${INIR_PREBUILT:-1}" == 1 && -f "$pins" ]] || return 1
+    parent="$(jq -er --arg p "$part" '.parts[$p].with | select(type == "string" and length > 0)' "$pins")" || return 1
+    dest="$(jq -er --arg p "$part" '.parts[$p].dest | select(. == "runtime")' "$pins")" || return 1
+    ver="$(jq -er --arg p "$parent" --arg d "$dest" '.parts[$p] | select(.dest == $d) | .version | select(type == "string" and test("^[A-Za-z0-9._-]+$"))' "$pins")" || return 1
+    [[ "$ver" != . && "$ver" != .. ]] || return 1
+    sha="$(jq -er --arg p "$part" --arg arch "$(uname -m)" '.parts[$p] | select((.arch // "x86_64") == $arch) | .sha256 | select(test("^[0-9a-f]{64}$"))' "$pins")" || return 1
+    parent_sha="$(jq -er --arg p "$parent" '.parts[$p].sha256 | select(test("^[0-9a-f]{64}$"))' "$pins")" || return 1
+    dir="$(_prebuilt_home)/$dest/$ver"
+    current="$(_prebuilt_home)/$dest/current"
+    if [[ ! -L "$current" ]]; then
+        printf 'The shell uses system Qt; install the Qt WebEngine package from your distribution and restart iNiR\n' >&2
+        return 1
+    fi
+    if [[ "$(readlink "$current" 2>/dev/null)" != "$ver" || "$(cat "$dir/.sha256" 2>/dev/null)" != "$parent_sha" ]]; then
+        printf 'The add-on requires the exact installed runtime %s; run inir update or restore the matching runtime first\n' "$ver" >&2
+        return 1
+    fi
+    if [[ "$(cat "$dir/.$part.sha256" 2>/dev/null)" == "$sha" ]]; then
+        return 0
+    fi
+    if [[ -L "$dir" || -n "${INIR_PREBUILT_STORE:-}" ]]; then
+        printf 'The add-on must be provided by the runtime package; not modifying its files\n' >&2
+        return 1
+    fi
+    INIR_PREBUILT_WANT="$part" prebuilt_fetch "$part" "$parent_sha" "$ver" "$sha" || return 1
+    [[ "$(readlink "$current" 2>/dev/null)" == "$ver" && "$(cat "$dir/.sha256" 2>/dev/null)" == "$parent_sha" && "$(cat "$dir/.$part.sha256" 2>/dev/null)" == "$sha" ]]
 }
 
 # A retained rollback snapshot owns its runtime generation. Never prune it

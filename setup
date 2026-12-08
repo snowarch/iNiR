@@ -2507,23 +2507,11 @@ _update_dependencies() {
 # setup webengine: Qt WebEngine for the Web Apps tab, now (the tab offers it while it is missing). qs-rs gets its
 # add-on (sdata/lib/prebuilt.sh); Quickshell takes the system's.
 run_webengine() {
-    local home ver rc=0
-    home="$(_prebuilt_home)"
-    if [[ ! -L "$home/runtime/current" ]]; then
-        tui_error "The shell is not on iNiR's qs-rs, so it takes Qt WebEngine from your system: install your distribution's qt6-webengine and restart the shell"
-        return 1
-    fi
-    ver="$(jq -r '.parts as $p | $p["qs-rs-webengine"] | select(.sha256 != "") | $p[.with].version' "$(_prebuilt_pins)" 2>/dev/null)"
-    if [[ -z "$ver" ]]; then
-        tui_error "Qt WebEngine for qs-rs is not released yet"
-        return 1
-    fi
-    if [[ "$(readlink "$home/runtime/current")" != "$ver" ]]; then
-        tui_error "Qt WebEngine comes with qs-rs $ver: run inir update first"
-        return 1
-    fi
-    if ! INIR_PREBUILT_WANT=qs-rs-webengine prebuilt_fetch; then
-        tui_error "Could not get Qt WebEngine; try again once online"
+    local payload rc=0
+    payload="$(doctor_payload_root)" || { tui_error "Installed runtime payload unavailable"; return 1; }
+    local REPO_ROOT="$payload"
+    if ! prebuilt_fetch_addon qs-rs-webengine; then
+        tui_error "Could not get Qt WebEngine for the installed runtime"
         return 25
     fi
     tui_success "Qt WebEngine is in; restarting the shell"
@@ -2537,7 +2525,7 @@ run_webengine() {
     else
         bash "${REPO_ROOT}/scripts/inir" restart >/dev/null 2>&1 || rc=1
     fi
-    ((rc != 1))
+    ((rc == 0))
 }
 
 # Recover the exact snapshot taken by this update, not a guessed recent snapshot.
@@ -3424,10 +3412,11 @@ case "$COMMAND" in
         _args=("${SUBCMD_ARGS[@]:1}")
         case "$_action" in
             dependencies|fonts) ;;
+            runtime-addon) [[ ${#_args[@]} -eq 1 && "${_args[0]}" == qs-rs-webengine ]] || exit 2 ;;
             *) [[ ${#_args[@]} -eq 0 ]] || exit 2 ;;
         esac
         case "$_action" in
-            cli-binary|launcher|desktop-integration|service-sync|runtime-addons)
+            cli-binary|launcher|desktop-integration|service-sync|runtime-addons|runtime-addon)
                 REPO_ROOT="$(doctor_payload_root)" || {
                     printf 'Installed payload unavailable for repair provider %s\n' "$_action" >&2
                     exit 1
@@ -3456,6 +3445,7 @@ case "$COMMAND" in
             yt-dlp) install-ytdlp ;;
             deno) ensure-ytmusic-js-runtime ;;
             runtime-addons) prebuilt_fetch ;;
+            runtime-addon) prebuilt_fetch_addon "${_args[0]}" ;;
             *) printf 'Unknown repair provider: %s\n' "$_action" >&2; exit 2 ;;
         esac
         ;;
