@@ -2102,6 +2102,28 @@ apply_qt_logging_rules() {
     esac
 }
 
+prepare_runtime_environment() {
+    local dir="$1" mode="${2:-full}" status helper
+    for helper in "$launcher_root/sdata/lib/native-cli.sh" "$dir/sdata/lib/native-cli.sh"; do
+        [[ -r "$helper" ]] || continue
+        source "$helper"
+        if declare -F inir_native_launch_environment >/dev/null; then
+            if inir_native_launch_environment "$qs_bin" "$dir" "$script_dir/$(basename -- "${BASH_SOURCE[0]}")"; then
+                return 0
+            else
+                status=$?
+            fi
+            [[ "$status" == 127 ]] || return "$status"
+            break
+        fi
+    done
+    [[ "$mode" == window ]] || apply_shell_scale
+    [[ "$mode" == repair ]] || apply_qt_runtime_env
+    if [[ "$mode" == full || "$mode" == window ]]; then
+        apply_qt_logging_rules
+    fi
+}
+
 resolve_config_dir() {
     if [[ -n "$config_dir" ]]; then
         if [[ ! -f "$config_dir/shell.qml" ]]; then
@@ -2220,9 +2242,7 @@ ensure_running_instance() {
         return 0
     fi
 
-    apply_shell_scale
-    apply_qt_runtime_env
-    apply_qt_logging_rules
+    prepare_runtime_environment "$dir" || return $?
     check_qs_abi
     start_background "$dir"
     wait_for_start "$dir"
@@ -2531,8 +2551,7 @@ open_detached_qml_window() {
         return 0
     fi
 
-    apply_qt_runtime_env
-    apply_qt_logging_rules
+    prepare_runtime_environment "$dir" window || return $?
     exec 9>&-
     exec "$(shell_exec_bin)" -n -p "$qml_path"
 }
@@ -2703,10 +2722,10 @@ run_repair() {
         return
     fi
 
+    prepare_runtime_environment "$dir" repair || return $?
     printf '\n== restarting shell ==\n'
     kill_shell "$dir"
     sleep 1
-    apply_shell_scale
     start_background "$dir"
     if ! wait_for_start "$dir"; then
         echo "Timed out waiting for iNiR to start during repair" >&2
@@ -4556,8 +4575,7 @@ case "$command_name" in
             esac
         done
         resolve_config_dir
-        apply_shell_scale
-        apply_qt_runtime_env
+        prepare_runtime_environment "$config_dir" start || exit $?
         check_qs_abi
         check_setup_version_sync "$config_dir"
         if has_instances "$config_dir"; then
@@ -4628,9 +4646,7 @@ case "$command_name" in
         # ── Normal run path (manual invocation) ──
         resolve_config_dir
         apply_hot_reload_policy_for_dir "$config_dir"
-        apply_shell_scale
-        apply_qt_runtime_env
-        apply_qt_logging_rules
+        prepare_runtime_environment "$config_dir" || exit $?
         check_qs_abi
         check_setup_version_sync "$config_dir"
         if has_instances "$config_dir"; then
@@ -4676,9 +4692,7 @@ case "$command_name" in
             esac
         done
         resolve_config_dir
-        apply_shell_scale
-        apply_qt_runtime_env
-        apply_qt_logging_rules
+        prepare_runtime_environment "$config_dir" || exit $?
         check_qs_abi
         if [[ ":${XDG_CURRENT_DESKTOP:-}:" =~ :(jay|Jay): ]]; then
             restart_shell "$config_dir" "$restart_quiet"

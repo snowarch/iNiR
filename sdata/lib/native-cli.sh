@@ -16,6 +16,44 @@ inir_native_cli() {
     return 127
 }
 
+inir_native_launch_environment() {
+    local delta status record name index count
+    local -a records=()
+    [[ -z "${INIR_NO_CLI:-}" && -z "${INIR_NATIVE_LEGACY:-}" ]] || return 127
+    delta="$(mktemp "${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/inir-launch-env.XXXXXXXX")" || return 1
+    if inir_native_cli launch-environment "$@" > "$delta"; then
+        if ! mapfile -d '' -t records < "$delta"; then
+            rm -f -- "$delta"
+            return 1
+        fi
+    else
+        status=$?
+        rm -f -- "$delta"
+        return "$status"
+    fi
+    rm -f -- "$delta" || return 1
+    count=${#records[@]}
+    if (( count == 0 )) || [[ -n "${records[count-1]}" ]]; then
+        echo 'Invalid native launch environment' >&2
+        return 1
+    fi
+    for ((index=0; index<count-1; index++)); do
+        name=${records[index]%%=*}
+        if [[ ! "$name" =~ ^[a-zA-Z_][a-zA-Z0-9_]*$ ]]; then
+            echo 'Invalid native launch environment name' >&2
+            return 1
+        fi
+    done
+    for ((index=0; index<count-1; index++)); do
+        record=${records[index]}
+        if [[ "$record" == *=* ]]; then
+            export "$record" || return 1
+        else
+            unset "$record" || return 1
+        fi
+    done
+}
+
 # Classify into existing setup arrays without hiding query errors in a process
 # substitution. Installed packages can be retained for callers using --needed.
 inir_native_packages() {

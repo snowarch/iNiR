@@ -62,5 +62,11 @@ pre-dispatch readiness response may be retried, on that same instance. An operat
 does not run the Bash launcher a second time. Thumbnail batches that announced their native protocol follow the
 same boundary: the failed batch completes its queue without launching another writer over its partial results.
 
+Remaining launcher-owned starts and detached windows use `inir cli launch-environment` to obtain the same
+session, GPU, bundled Qt, scaling and logging policy as the native lifecycle. The adapter reads only changed
+environment entries and removals as NUL-terminated records, never shell code. It verifies the complete response
+before applying it and propagates operational failures. The previous environment functions are kept only for
+older binaries and explicit compatibility mode; they are not an alternative policy on a capable CLI.
+
 Status: accepted; replaces ADR-0006's "the binary is optional". ADR-0006's hand-over rules stand for the commands
 still in bash.
