@@ -445,46 +445,50 @@ Singleton {
         _rampTimerInternal.running = false
     }
 
-    Connections { // Protection against sudden volume changes
-        id: _sinkProtectionConn
-        target: sink?.audio ?? null
+    // Observe the actual audio object's identity outside Connections. Its
+    // own property change is not a signal of the connected audio device.
+    QtObject {
+        id: sinkProtection
+        readonly property var audio: root.sink?.audio ?? null
         property bool lastReady: false
         property real lastVolume: 0
-        // Do not read this Connections object from onSinkChanged: its target
-        // binding itself reads sink during singleton initialization.
-        function onTargetChanged() {
+        onAudioChanged: {
             lastReady = false
             lastVolume = 0
         }
+    }
+
+    Connections { // Protection against sudden volume changes
+        target: sinkProtection.audio
         function onVolumeChanged() {
             if (!(Config.options?.audio?.protection?.enable ?? false)) return;
             if (!sink?.ready || !sink?.audio) return;
             const newVolume = sink.audio.volume;
             // when resuming from suspend, we should not write volume to avoid pipewire volume reset issues
             if (isNaN(newVolume) || newVolume === undefined || newVolume === null) {
-                lastReady = false;
-                lastVolume = 0;
+                sinkProtection.lastReady = false;
+                sinkProtection.lastVolume = 0;
                 return;
             }
-            if (!lastReady) {
-                lastVolume = newVolume;
-                lastReady = true;
+            if (!sinkProtection.lastReady) {
+                sinkProtection.lastVolume = newVolume;
+                sinkProtection.lastReady = true;
                 return;
             }
             const maxAllowedIncrease = (Config.options?.audio?.protection?.maxAllowedIncrease ?? 10) / 100; 
             const maxAllowed = (Config.options?.audio?.protection?.maxAllowed ?? 99) / 100;
 
-            if (newVolume - lastVolume > maxAllowedIncrease) {
-                root._queueSinkVolume(lastVolume)
+            if (newVolume - sinkProtection.lastVolume > maxAllowedIncrease) {
+                root._queueSinkVolume(sinkProtection.lastVolume)
                 root.sinkProtectionTriggered(Translation.tr("It rose more than %1% at once").arg(Math.round(maxAllowedIncrease * 100)));
                 return
             } else if (newVolume > maxAllowed || newVolume > root.hardMaxValue) {
                 root.sinkProtectionTriggered(Translation.tr("%1% is the most allowed").arg(Math.round(maxAllowed * 100)));
-                lastVolume = Math.min(lastVolume, maxAllowed)
-                root._queueSinkVolume(lastVolume)
+                sinkProtection.lastVolume = Math.min(sinkProtection.lastVolume, maxAllowed)
+                root._queueSinkVolume(sinkProtection.lastVolume)
                 return
             }
-            lastVolume = newVolume;
+            sinkProtection.lastVolume = newVolume;
         }
     }
 
