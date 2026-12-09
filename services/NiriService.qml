@@ -161,6 +161,7 @@ Singleton {
         fetchOutputsProcess.running = false
         root._umbrielWorkspaces = null
         root._umbrielQueue = []
+        root._umbrielAcknowledgedFocus = null
         umbrielRequest.remaining = []
         umbrielRequest.acknowledged = false
         umbrielRequestTimeout.stop()
@@ -208,6 +209,7 @@ Singleton {
             : false
     }
     property var _umbrielQueue: []
+    property var _umbrielAcknowledgedFocus: null
     property var _umbrielUnmapped: ({})
     property var _umbrielWorkspaces: null
 
@@ -227,6 +229,10 @@ Singleton {
                 // A refusal, malformed response or disconnect cancels only
                 // the remainder of this logical request, never later requests.
                 if (!acknowledged) remaining = []
+                else if (current.action === "window-focus")
+                    root._umbrielAcknowledgedFocus = current.window
+                else if (current.action !== "window-move-to-workspace" && current.action !== "window-toggle-fullscreen")
+                    root._umbrielAcknowledgedFocus = null
                 current = null
                 umbrielRequestTimeout.stop()
                 Qt.callLater(root._umbrielNext)
@@ -270,9 +276,15 @@ Singleton {
         if (!eventStreamSocket.isConnected || umbrielRequest.current)
             return
         if (umbrielRequest.remaining.length === 0) {
-            if (root._umbrielQueue.length === 0) return
-            umbrielRequest.remaining = root._umbrielQueue[0]
-            root._umbrielQueue = root._umbrielQueue.slice(1)
+            while (root._umbrielQueue.length > 0 && umbrielRequest.remaining.length === 0) {
+                const batch = root._umbrielQueue[0]
+                root._umbrielQueue = root._umbrielQueue.slice(1)
+                umbrielRequest.remaining = Array.isArray(batch) ? batch : root._umbrielRequests(batch, true)
+            }
+            if (umbrielRequest.remaining.length === 0) {
+                root._umbrielAcknowledgedFocus = null
+                return
+            }
         }
         umbrielRequest.current = umbrielRequest.remaining[0]
         umbrielRequest.remaining = umbrielRequest.remaining.slice(1)
@@ -280,7 +292,16 @@ Singleton {
         umbrielRequest.connected = true
     }
 
-    function _umbrielRequests(request): var {
+    function _umbrielEnqueueAction(request): bool {
+        if (!root.umbriel || !eventStreamSocket.isConnected || root._umbrielRequests(request).length === 0)
+            return false
+        root._umbrielQueue = root._umbrielQueue.concat([request])
+        if (!umbrielRequest.current)
+            root._umbrielNext()
+        return true
+    }
+
+    function _umbrielRequests(request, dispatch = false): var {
         const requests = UmbrielModel.actionRequests(root._umbrielIds, request, {
             rin: CompositorService.isRin,
             workspaceRef: id => {
@@ -288,6 +309,8 @@ Singleton {
                 return ws ? { workspace: ws.idx, output: ws.output } : null
             },
             focusedWindowKey: () => {
+                if (dispatch && root._umbrielAcknowledgedFocus !== null)
+                    return root._umbrielAcknowledgedFocus
                 const focused = root.liveWindows.find(w => w.is_focused)
                 return focused ? UmbrielModel.windowKey(root._umbrielIds, focused.id) : null
             }
@@ -1374,7 +1397,7 @@ Singleton {
         if (root.hyprland)
             return root._hyprAct(request)
         if (root.umbriel)
-            return root._umbrielSend(root._umbrielRequests(request))
+            return root._umbrielEnqueueAction(request)
         if (!CompositorService.isNiri || !requestSocket.socketConnected)
             return false
         requestSocket.send(request)
@@ -1391,7 +1414,7 @@ Singleton {
         if (root.hyprland)
             return root._hyprAct(request)
         if (root.umbriel)
-            return root._umbrielSend(root._umbrielRequests(request))
+            return root._umbrielEnqueueAction(request)
         if (!requestSocket.socketConnected)
             return false
         requestSocket.send(request)
