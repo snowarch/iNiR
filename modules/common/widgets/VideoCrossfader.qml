@@ -167,6 +167,7 @@ Item {
         ? root._slotAHasFrame : root._slotBHasFrame)
     readonly property bool covers: root.hasFrame || poster.status === Image.Ready
     readonly property bool posterReady: poster.status === Image.Ready
+    readonly property bool mediaFailed: root.media.length > 0 && root._unplayable === root.media
 
     function _activePlayer(): var { return root.activeSlot === 0 ? playerA : playerB }
     function _inactivePlayer(): var { return root.activeSlot === 0 ? playerB : playerA }

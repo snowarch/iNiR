@@ -24,7 +24,7 @@ Item {
         : Wallpapers.isVideoFile(target) ? target : ""
     readonly property bool incomingReady: busy && (fromVideo
         ? still.showingRequested && still.source === swap.to
-        : video.media === swap.to && video.currentFrame)
+        : video.media === swap.to && (video.currentFrame || (video.mediaFailed && video.posterReady)))
     readonly property bool visualTransition: animating
     visible: busy
     z: 40
