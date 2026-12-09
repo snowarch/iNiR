@@ -284,6 +284,13 @@ filter_available_packages() {
   local -n pkgs="$pkg_array_name"
   local -a available=()
   local pkg
+  if declare -F inir_native_packages >/dev/null; then
+    local native_status
+    if inir_native_packages debian true available MISSING_REPO_PKGS "${pkgs[@]}"; then
+      pkgs=("${available[@]}"); return 0
+    else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
+  fi
 
   for pkg in "${pkgs[@]}"; do
     if apt_pkg_available "$pkg"; then

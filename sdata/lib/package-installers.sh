@@ -146,6 +146,15 @@ power_profiles_enable() {
 
 # Use elevate() when USE_ELEVATE is set (graphical mode), otherwise use sudo
 pkg_sudo() {
+  if declare -F inir_native_cli >/dev/null; then
+    case "${1:-}" in
+      pacman|xbps-install|apt|apt-get|dnf|moss|zypper|rpm|dpkg)
+        local native_status
+        if SKIP_ALLDEPS="${SKIP_ALLDEPS:-false}" USE_ELEVATE="${USE_ELEVATE:-false}" inir_native_cli dependency-provider run auto "$@"; then return 0; else native_status=$?; fi
+        [[ "$native_status" == 127 ]] || return "$native_status"
+        ;;
+    esac
+  fi
   # --skip-deps means the user owns their packages: no step installs any.
   if [[ "${SKIP_ALLDEPS:-false}" == "true" ]] && pkg_command_installs "$@"; then
     echo -e "${STY_YELLOW:-}  Skipped with --skip-deps: $*${STY_RST:-}" >&2

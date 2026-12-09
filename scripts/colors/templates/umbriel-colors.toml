@@ -1,0 +1,47 @@
+# Written by iNiR from the theme on every colour change; edits here are lost. Your own: config.d/90-user-extra.toml.
+
+[colors]
+background = "${surface_container_FF}"
+text_primary = "${on_surface_FF}"
+text_muted = "${on_surface_variant_FF}"
+accent_primary = "${primary_FF}"
+accent_secondary = "${tertiary_FF}"
+warning = "${tertiary_FF}"
+error = "${error_FF}"
+insert_hint = "${primary_55}"
+shadow = "#00000070"
+
+[colors.border]
+focused = "${primary_FF}"
+unfocused = "${outline_variant_FF}"
+outer = "${surface_FF}"
+
+[colors.overview]
+background_tint = "${surface_66}"
+workspace_background = "${surface_container_low_88}"
+badge = "${primary_FF}"
+
+[colors.tab_bar]
+background = "${surface_container_FF}"
+text = "${on_surface_variant_FF}"
+active = "${primary_FF}"
+active_text = "${on_primary_FF}"
+active_unfocused = "${surface_container_highest_FF}"
+active_unfocused_text = "${on_surface_FF}"
+urgent = "${error_FF}"
+urgent_text = "${on_error_FF}"
+
+[colors.title_bar]
+background = "${surface_container_high_FF}"
+background_unfocused = "${surface_container_FF}"
+text = "${on_surface_FF}"
+text_unfocused = "${on_surface_variant_FF}"
+close = "${error_FF}"
+close_glyph = "${on_error_FF}"
+close_glyph_hover = "${on_error_FF}"
+maximize = "${primary_FF}"
+maximize_glyph = "${on_primary_FF}"
+maximize_glyph_hover = "${on_primary_FF}"
+minimize = "${tertiary_FF}"
+minimize_glyph = "${on_tertiary_FF}"
+minimize_glyph_hover = "${on_tertiary_FF}"

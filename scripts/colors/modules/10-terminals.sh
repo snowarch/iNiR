@@ -3,6 +3,7 @@ set -euo pipefail
 
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/module-runtime.sh"
 COLOR_MODULE_ID="terminals"
+native_target "$@"
 
 SCSS_FILE="$STATE_DIR/user/generated/material_colors.scss"
 APP_PALETTE_FILE="$STATE_DIR/user/generated/app-palette.json"

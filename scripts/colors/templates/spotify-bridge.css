@@ -1,0 +1,52 @@
+/* === iNiR CSS variable bridge - auto-generated, do not edit === */
+:root {
+  --spice-text:                #${hex_on_surface};
+  --spice-subtext:             #${hex_on_surface_variant};
+  --spice-main:                #${hex_surface};
+  --spice-sidebar:             #${hex_surface_container_low};
+  --spice-player:              #${hex_surface_container};
+  --spice-card:                #${hex_surface_container_high};
+  --spice-shadow:              #${hex_shadow};
+  --spice-selected-row:        #${hex_on_surface_variant};
+  --spice-button:              #${hex_primary};
+  --spice-button-active:       #${hex_secondary_container};
+  --spice-button-disabled:     #${hex_outline_variant};
+  --spice-tab-active:          #${hex_surface_container_highest};
+  --spice-notification:        #${hex_tertiary};
+  --spice-notification-error:  #${hex_error};
+  --spice-misc:                #${hex_outline};
+
+  /* Tones color.ini does not carry */
+  --spice-main-secondary:      #${hex_surface_container};
+  --spice-main-elevated:       #${hex_surface_container_high};
+  --spice-highlight:           #${hex_surface_container_high};
+  --spice-highlight-elevated:  #${hex_surface_container_highest};
+  --spice-nav-active:          #${hex_primary_container};
+  --spice-nav-active-text:     #${hex_on_primary_container};
+  --spice-playback-bar:        #${hex_on_surface_variant};
+  --spice-play-button:         #${hex_primary};
+  --spice-play-button-active:  #${hex_secondary_container};
+  --spice-button-secondary:    #${hex_on_surface_variant};
+  --spice-hover:               ${spice_hover};
+  --spice-active:              ${spice_active};
+  --spice-border:              #${hex_outline_variant};
+
+  /* RGB variants used for rgba() calls */
+  --spice-rgb-text:            ${rgb_on_surface};
+  --spice-rgb-subtext:         ${rgb_on_surface_variant};
+  --spice-rgb-main:            ${rgb_surface};
+  --spice-rgb-sidebar:         ${rgb_surface_container_low};
+  --spice-rgb-player:          ${rgb_surface_container};
+  --spice-rgb-card:            ${rgb_surface_container_high};
+  --spice-rgb-shadow:          ${rgb_shadow};
+  --spice-rgb-selected-row:    ${rgb_on_surface_variant};
+  --spice-rgb-button:          ${rgb_primary};
+  --spice-rgb-button-active:   ${rgb_secondary_container};
+  --spice-rgb-button-disabled: ${rgb_outline_variant};
+  --spice-rgb-tab-active:      ${rgb_surface_container_highest};
+  --spice-rgb-notification:    ${rgb_tertiary};
+  --spice-rgb-notification-error: ${rgb_error};
+  --spice-rgb-misc:            ${rgb_outline};
+  --spice-rgb-main-secondary:  ${rgb_surface_container};
+}
+/* === end iNiR CSS variable bridge === */

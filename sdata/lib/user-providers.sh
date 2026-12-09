@@ -32,6 +32,33 @@ JETBRAINS_NERD_VERSION="3.5.1"
 JETBRAINS_NERD_SHA256="04d5e8f903693f9dd13e16f867e994834e681eb3c72c0d337a770dcda09010cf"
 JETBRAINS_NERD_URL="https://github.com/ryanoasis/nerd-fonts/releases/download/v${JETBRAINS_NERD_VERSION}/JetBrainsMono.tar.xz"
 
+# The native provider owns download verification and confined extraction.
+# Historical CLIs keep this bootstrap recipe until the published floor moves.
+prepare_user_archive() {
+  local url="$1" sha="$2" target="$3" strip="${4:-0}" native_status
+  if declare -F inir_native_cli >/dev/null; then
+    if inir_native_cli third-party archive "$url" "$sha" "$target" "$strip"; then return 0; else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
+  fi
+  [[ ! -e "$target" && ! -L "$target" ]] || return 1
+  local temp archive
+  temp="$(mktemp -d)" || return 1
+  archive="$temp/download"
+  if ! curl -fsSL --max-time 300 -o "$archive" "$url" \
+      || ! printf '%s  %s\n' "$sha" "$archive" | sha256sum -c - >/dev/null 2>&1 \
+      || ! mkdir -p "$target"; then
+    rm -rf "$temp"
+    return 1
+  fi
+  if [[ "$url" == *.zip ]]; then
+    [[ "$strip" == 0 ]] && unzip -q "$archive" -d "$target"; native_status=$?
+  else
+    tar -xf "$archive" --strip-components="$strip" -C "$target"; native_status=$?
+  fi
+  rm -rf "$temp"
+  if [[ "$native_status" != 0 ]]; then rm -rf "$target"; return "$native_status"; fi
+}
+
 install_user_adw_gtk3() {
   local data_home theme_dir marker_dir marker temp_dir archive
   data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
@@ -46,10 +73,7 @@ install_user_adw_gtk3() {
 
   temp_dir="$(mktemp -d)" || return 1
   archive="$temp_dir/adw-gtk3.tar.xz"
-  if ! curl -fsSL --max-time 90 -o "$archive" "$ADW_GTK3_URL" \
-      || ! printf '%s  %s\n' "$ADW_GTK3_SHA256" "$archive" | sha256sum -c - >/dev/null \
-      || ! mkdir -p "$temp_dir/extract" \
-      || ! tar -xJf "$archive" -C "$temp_dir/extract" \
+  if ! prepare_user_archive "$ADW_GTK3_URL" "$ADW_GTK3_SHA256" "$temp_dir/extract" 0 \
       || [[ ! -d "$temp_dir/extract/adw-gtk3" || ! -d "$temp_dir/extract/adw-gtk3-dark" ]]; then
     rm -rf "$temp_dir"
     log_warning "Could not provision verified adw-gtk3 v${ADW_GTK3_VERSION}"
@@ -80,11 +104,9 @@ install_user_whitesur_icons() {
 
   temp_dir="$(mktemp -d)" || return 1
   archive="$temp_dir/whitesur-icons.tar.gz"
-  source_dir="$temp_dir/WhiteSur-icon-theme-${WHITESUR_ICON_VERSION}"
+  source_dir="$temp_dir/source"
   stage="$temp_dir/stage"
-  if ! curl -fsSL --max-time 90 -o "$archive" "$WHITESUR_ICON_URL" \
-      || ! printf '%s  %s\n' "$WHITESUR_ICON_SHA256" "$archive" | sha256sum -c - >/dev/null \
-      || ! tar -xzf "$archive" -C "$temp_dir" \
+  if ! prepare_user_archive "$WHITESUR_ICON_URL" "$WHITESUR_ICON_SHA256" "$source_dir" 1 \
       || [[ ! -x "$source_dir/install.sh" ]] \
       || ! mkdir -p "$stage" \
       || ! (cd "$source_dir" && ./install.sh -d "$stage" -t default >/dev/null 2>&1) \
@@ -122,10 +144,7 @@ install_user_capitaine_cursors() {
   temp_dir="$(mktemp -d)" || return 1
   archive="$temp_dir/capitaine.zip"
   extract_dir="$temp_dir/extract"
-  if ! curl -fsSL --max-time 90 -o "$archive" "$CAPITAINE_URL" \
-      || ! printf '%s  %s\n' "$CAPITAINE_SHA256" "$archive" | sha256sum -c - >/dev/null \
-      || ! mkdir -p "$extract_dir" \
-      || ! unzip -q "$archive" -d "$extract_dir" \
+  if ! prepare_user_archive "$CAPITAINE_URL" "$CAPITAINE_SHA256" "$extract_dir" 0 \
       || [[ ! -d "$extract_dir/$dark" || ! -d "$extract_dir/$light" ]]; then
     rm -rf "$temp_dir"
     log_warning "Could not provision verified Capitaine cursors ${CAPITAINE_VERSION}"
@@ -153,6 +172,11 @@ install_user_visual_themes() {
 }
 
 install_user_verified_file() {
+  if declare -F inir_native_cli >/dev/null; then
+    local native_status
+    if inir_native_cli third-party file "$2" "$3" "$4"; then return 0; else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
+  fi
   local label="$1" url="$2" expected_sha="$3" target="$4"
   local tmp
 
@@ -177,6 +201,14 @@ install_user_roboto_flex() {
   data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
   font_dir="$data_home/fonts"
   target="$font_dir/RobotoFlex.ttf"
+
+  if declare -F inir_native_cli >/dev/null; then
+    local native_status
+    if inir_native_cli third-party font \
+        "https://github.com/googlefonts/roboto-flex/releases/download/${ROBOTO_FLEX_VERSION}/roboto-flex-fonts.zip" \
+        "$ROBOTO_FLEX_SHA256" "$target" "$ROBOTO_FLEX_FONT_SHA256"; then return 0; else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
+  fi
 
   if [[ -s "$target" ]] \
       && printf '%s  %s\n' "$ROBOTO_FLEX_FONT_SHA256" "$target" | sha256sum -c - >/dev/null 2>&1; then
@@ -308,10 +340,7 @@ install_user_jetbrains_nerd() {
 
   temp_dir="$(mktemp -d "${TMPDIR:-/tmp}/inir-jbm.XXXXXX")" || return 1
   archive="$temp_dir/JetBrainsMono.tar.xz"
-  if ! curl -fsSL --max-time 300 -o "$archive" "$JETBRAINS_NERD_URL" \
-      || ! printf '%s  %s\n' "$JETBRAINS_NERD_SHA256" "$archive" | sha256sum -c - >/dev/null 2>&1 \
-      || ! mkdir -p "$temp_dir/extract" \
-      || ! tar -xJf "$archive" -C "$temp_dir/extract" --wildcards 'JetBrainsMonoNerdFont-*.ttf' \
+  if ! prepare_user_archive "$JETBRAINS_NERD_URL" "$JETBRAINS_NERD_SHA256" "$temp_dir/extract" 0 \
       || ! compgen -G "$temp_dir/extract/JetBrainsMonoNerdFont-*.ttf" >/dev/null; then
     rm -rf "$temp_dir"
     log_warning "Could not provision verified JetBrains Mono Nerd Font ${JETBRAINS_NERD_VERSION}"
@@ -331,6 +360,11 @@ install_user_jetbrains_nerd() {
 # install_user_binary NAME VERSION URL SHA256 [MEMBER]: a pinned upstream program into XDG_BIN_HOME. MEMBER is its path
 # inside a tar archive; without one the download is the program itself.
 install_user_binary() {
+  if declare -F inir_native_cli >/dev/null; then
+    local native_status
+    if inir_native_cli third-party binary "$@"; then return 0; else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
+  fi
   local name="$1" version="$2" url="$3" sha="$4" member="${5:-}"
   local target marker_dir marker temp_dir file
   target="${XDG_BIN_HOME:-$HOME/.local/bin}/$name"
@@ -418,11 +452,9 @@ install_darkly_source() {
 
   temp_dir="$(mktemp -d)" || return 1
   archive="$temp_dir/darkly.tar.gz"
-  source_dir="$temp_dir/Darkly-${DARKLY_VERSION}"
+  source_dir="$temp_dir/source"
   build_dir="$temp_dir/build"
-  if ! curl -fsSL --max-time 120 -o "$archive" "$DARKLY_SOURCE_URL" \
-      || ! printf '%s  %s\n' "$DARKLY_SOURCE_SHA256" "$archive" | sha256sum -c - >/dev/null 2>&1 \
-      || ! tar -xzf "$archive" -C "$temp_dir"; then
+  if ! prepare_user_archive "$DARKLY_SOURCE_URL" "$DARKLY_SOURCE_SHA256" "$source_dir" 1; then
     rm -rf "$temp_dir"
     log_warning "Could not fetch verified Darkly v${DARKLY_VERSION} source"
     return 1

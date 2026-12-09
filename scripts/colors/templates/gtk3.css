@@ -1,0 +1,170 @@
+/*
+ * GTK Colors - Generated with iNiR theming
+ * This file is overwritten when you change wallpaper
+ */
+
+@define-color accent_color ${PRIMARY};
+@define-color accent_fg_color ${ON_PRIMARY};
+@define-color accent_bg_color ${PRIMARY};
+
+@define-color window_bg_color ${BG};
+@define-color window_fg_color ${FG};
+
+@define-color headerbar_bg_color ${APP_HEADERBAR_BG};
+@define-color headerbar_fg_color ${FG};
+
+@define-color popover_bg_color ${APP_POPOVER_BG};
+@define-color popover_fg_color ${ON_SURFACE};
+
+@define-color view_bg_color ${BG};
+@define-color view_fg_color ${FG};
+
+@define-color card_bg_color ${APP_CARD_BG};
+@define-color card_fg_color ${ON_SURFACE};
+
+@define-color success_color ${FG_POSITIVE};
+@define-color warning_color ${FG_NEUTRAL};
+@define-color error_color ${FG_NEGATIVE};
+@define-color destructive_color ${FG_NEGATIVE};
+@define-color success_bg_color ${FG_POSITIVE};
+@define-color warning_bg_color ${FG_NEUTRAL};
+@define-color error_bg_color ${FG_NEGATIVE};
+@define-color destructive_bg_color ${FG_NEGATIVE};
+@define-color success_fg_color ${BG};
+@define-color warning_fg_color ${BG};
+@define-color error_fg_color ${BG};
+@define-color destructive_fg_color ${BG};
+
+@define-color sidebar_bg_color ${APP_SIDEBAR_BG};
+@define-color sidebar_fg_color ${FG};
+@define-color sidebar_border_color ${BG};
+@define-color sidebar_backdrop_color ${BG};
+
+headerbar {
+    background-color: ${APP_HEADERBAR_BG};
+    box-shadow: none;
+    border-bottom: none;
+}
+
+headerbar separator {
+    background-color: transparent;
+}
+
+.nautilus-window .sidebar,
+.nautilus-window sidebar,
+placessidebar,
+placessidebar list {
+    background-color: ${APP_SIDEBAR_BG};
+    color: ${FG};
+    border-right: none;
+}
+
+placessidebar row {
+    background-color: transparent;
+    color: ${FG};
+}
+
+placessidebar row:hover {
+    background-color: ${ROW_HOVER_BG};
+}
+
+placessidebar row:selected,
+placessidebar row:selected:hover {
+    background-color: ${ROW_ACTIVE_BG};
+    color: ${ROW_SELECTED_FG};
+}
+
+placessidebar image {
+    color: inherit;
+}
+
+.view {
+    background-color: ${BG};
+}
+
+separator.sidebar {
+    background-color: transparent;
+    min-width: 0;
+}
+
+/* Generic file/list selection. xdg-desktop-portal-gtk can use GtkTreeView
+ * independently of Nautilus, so sidebar-only rules are not sufficient. */
+treeview.view:selected,
+.view:selected,
+list row:selected,
+listbox row:selected {
+    background-color: ${ROW_ACTIVE_BG};
+    color: ${ROW_SELECTED_FG};
+}
+
+treeview.view:selected:hover,
+.view:selected:hover,
+list row:selected:hover,
+listbox row:selected:hover {
+    background-color: ${ROW_ACTIVE_HOVER_BG};
+    color: ${ROW_SELECTED_FG};
+}
+
+/* Context menus and popovers */
+popover,
+popover.background {
+    background-color: ${APP_POPOVER_BG};
+    color: ${ON_SURFACE};
+}
+
+menu,
+.context-menu,
+.popup {
+    background-color: ${APP_POPOVER_BG};
+    color: ${ON_SURFACE};
+}
+
+menuitem {
+    color: ${ON_SURFACE};
+}
+
+menuitem:hover,
+menuitem:selected {
+    background-color: ${ROW_HOVER_BG};
+}
+
+menuitem:active,
+menuitem:selected:active {
+    background-color: ${ROW_ACTIVE_BG};
+    color: ${ROW_SELECTED_FG};
+}
+
+button:hover {
+    background-color: ${ROW_HOVER_BG};
+}
+
+button:active {
+    background-color: ${ROW_ACTIVE_BG};
+    color: ${ROW_SELECTED_FG};
+}
+
+button.suggested-action:not(.flat):not(:disabled) {
+    background-color: @accent_bg_color;
+    color: @accent_fg_color;
+    text-shadow: none;
+}
+
+button.suggested-action:not(.flat):not(:disabled):hover {
+    background-color: mix(@accent_bg_color, ${ACTION_TINT}, 0.08);
+}
+
+button.suggested-action:not(.flat):not(:disabled):active,
+button.suggested-action:not(.flat):not(:disabled):checked {
+    background-color: mix(@accent_bg_color, ${ACTION_TINT}, 0.15);
+}
+
+entry:focus,
+textview:focus,
+spinbutton:focus {
+    border-color: alpha(${PRIMARY}, 0.60);
+    box-shadow: 0 0 0 1px alpha(${PRIMARY}, 0.25) inset;
+}
+
+menu separator {
+    background-color: alpha(${ON_SURFACE}, 0.12);
+}

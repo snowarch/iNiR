@@ -480,7 +480,7 @@ install_packages() {
   local description="$2"
   local -n pkgs="$pkg_array_name"
 
-  filter_available_packages "$pkg_array_name"
+  filter_available_packages "$pkg_array_name" || return $?
 
   if [[ ${#pkgs[@]} -eq 0 ]]; then
     log_warning "No ${description} available in current repositories, skipping"

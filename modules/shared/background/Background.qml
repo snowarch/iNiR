@@ -1969,6 +1969,7 @@ Scope {
                 VideoCrossfader {
                     id: videoWallpaper
                     anchors.fill: parent
+                    publishOutput: bgRoot.screenName
                     visible: opacity > 0 && !blurLoader.active && !bgRoot.backdropActive && !bgRoot.rinLiveVideoLayer
                     opacity: videoWallpaper.presents && !bgRoot.rinLiveVideoLayer ? 1 : 0
                     Behavior on opacity {

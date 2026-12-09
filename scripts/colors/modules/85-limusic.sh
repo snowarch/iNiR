@@ -7,6 +7,7 @@ set -euo pipefail
 
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/module-runtime.sh"
 COLOR_MODULE_ID="limusic"
+native_target "$@"
 
 LIMUSIC_CSS="$XDG_CONFIG_HOME/limusic/matugen.css"
 COLORS_JSON="$STATE_DIR/user/generated/app-palette.json"
@@ -45,50 +46,27 @@ generate_limusic_css() {
   chart4=$(read_hex 'app_accent_container // .primary_container' "#304578")
   chart5=$(read_hex outline "#8e9099")
 
-  cat <<EOCSS
-/* iNiR — LiMusic. Generated from the current palette; edits are overwritten. */
-
-/* Outranks LiMusic's presets (.dark.theme-x is 0,2,0) without a class of its own, so it holds
-   whichever preset or mode is selected. */
-html:root:root {
-  --foreground: ${fg};
-  --card-foreground: ${fg};
-  --popover-foreground: ${fg};
-  --primary: ${accent};
-  --primary-foreground: ${on_accent};
-  --secondary-foreground: ${fg};
-  --muted-foreground: ${subtext};
-  --accent: ${accent};
-  --accent-foreground: ${on_accent};
-  --destructive: ${error};
-  --border: ${border};
-  --input: ${border};
-  --ring: ${accent};
-  --chart-1: ${accent};
-  --chart-2: ${chart2};
-  --chart-3: ${chart3};
-  --chart-4: ${chart4};
-  --chart-5: ${chart5};
-  --sidebar-foreground: ${fg};
-  --sidebar-primary: ${accent};
-  --sidebar-primary-foreground: ${on_accent};
-  --sidebar-accent-foreground: ${fg};
-  --sidebar-border: ${border};
-  --sidebar-ring: ${accent};
-  color-scheme: $(theme_mode);
-}
-
-/* Fills. "Adapt colors to artwork" tints these from the cover, so they step aside while it is on. */
-html:root:root:not(.art-tint) {
-  --background: ${bg};
-  --card: ${card};
-  --popover: ${popover};
-  --secondary: ${raised};
-  --muted: ${raised};
-  --sidebar: ${sidebar};
-  --sidebar-accent: ${hover};
-}
-EOCSS
+  local mode
+  mode="$(theme_mode)"
+  sed \
+    -e "s/\${bg}/$bg/g" \
+    -e "s/\${fg}/$fg/g" \
+    -e "s/\${card}/$card/g" \
+    -e "s/\${popover}/$popover/g" \
+    -e "s/\${raised}/$raised/g" \
+    -e "s/\${hover}/$hover/g" \
+    -e "s/\${subtext}/$subtext/g" \
+    -e "s/\${border}/$border/g" \
+    -e "s/\${accent}/$accent/g" \
+    -e "s/\${on_accent}/$on_accent/g" \
+    -e "s/\${sidebar}/$sidebar/g" \
+    -e "s/\${error}/$error/g" \
+    -e "s/\${chart2}/$chart2/g" \
+    -e "s/\${chart3}/$chart3/g" \
+    -e "s/\${chart4}/$chart4/g" \
+    -e "s/\${chart5}/$chart5/g" \
+    -e "s/\${mode}/$mode/g" \
+    "$SCRIPT_DIR/templates/limusic.css"
 }
 
 # LiMusic releases before #351 have no way in. A small GTK module (webkit-theme/inir-webkit-theme.c) adds the

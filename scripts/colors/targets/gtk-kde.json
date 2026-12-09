@@ -2,6 +2,7 @@
   "id": "gtk-kde",
   "label": "GTK and KDE",
   "module": "20-gtk-kde.sh",
+  "native": "gtk-kde",
   "category": "desktop",
   "inputs": [
     "app-palette.json",

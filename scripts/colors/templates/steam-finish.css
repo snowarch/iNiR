@@ -1,0 +1,92 @@
+
+/* iNiR: a selection is the accent's container, as in every themed app; the accent itself is kept for actions */
+._3pSPluBgf0NeR1kkCLWMhR._3pSPluBgf0NeR1kkCLWMhR.eNLOx4LVceeMwRvTVWh3 {
+    background-color: var(--md-sys-color-primary-container) !important;
+}
+._3pSPluBgf0NeR1kkCLWMhR._3pSPluBgf0NeR1kkCLWMhR.eNLOx4LVceeMwRvTVWh3:hover {
+    background-color: color-mix(in srgb, var(--md-sys-color-primary-container), var(--md-sys-color-on-primary-container) 8%) !important;
+}
+.eNLOx4LVceeMwRvTVWh3.eNLOx4LVceeMwRvTVWh3 ._3O48LaKWcabKx07xdrt1TH,
+._3pSPluBgf0NeR1kkCLWMhR.eNLOx4LVceeMwRvTVWh3:hover ._3O48LaKWcabKx07xdrt1TH {
+    color: var(--md-sys-color-on-primary-container) !important;
+}
+._3pSPluBgf0NeR1kkCLWMhR._3pSPluBgf0NeR1kkCLWMhR:not(.eNLOx4LVceeMwRvTVWh3):hover ._3O48LaKWcabKx07xdrt1TH {
+    color: var(--md-sys-color-on-surface) !important;
+}
+
+/* Dropdowns read as fields, not buttons */
+body .DialogDropDown.DialogDropDown, ._3few7361SOf4k_YuKCmM62 .DialogDropDown.DialogDropDown,
+._2J170P0ckFcUIlsDU13MLS ._DialogInputContainer._DialogInputContainer,
+._3_7wzN0kdchWheVyim6nmo .DialogDropDown.DialogDropDown, ._1UeO0R_NRSTMbWLI02pecg .DialogDropDown.DialogDropDown {
+    color: var(--md-sys-color-on-surface) !important;
+    background: var(--md-sys-color-surface-container-highest) !important;
+}
+body .DialogDropDown.DialogDropDown:hover, ._3few7361SOf4k_YuKCmM62 .DialogDropDown.DialogDropDown:hover,
+._2J170P0ckFcUIlsDU13MLS ._DialogInputContainer._DialogInputContainer:hover,
+._3_7wzN0kdchWheVyim6nmo .DialogDropDown.DialogDropDown:hover, ._1UeO0R_NRSTMbWLI02pecg .DialogDropDown.DialogDropDown:hover {
+    color: var(--md-sys-color-on-surface) !important;
+    background: color-mix(in srgb, var(--md-sys-color-surface-container-highest), var(--md-sys-color-on-surface) 8%) !important;
+}
+body .DialogDropDown_CurrentDisplay.DialogDropDown_CurrentDisplay { color: var(--md-sys-color-on-surface) !important; }
+body .DialogDropDown_Arrow .SVGIcon_DownArrowContextMenu.SVGIcon_DownArrowContextMenu,
+._2J170P0ckFcUIlsDU13MLS ._DialogInputContainer .DialogDropDown_Arrow svg {
+    color: var(--md-sys-color-on-surface-variant) !important;
+    fill: var(--md-sys-color-on-surface-variant) !important;
+}
+
+/* The library's type picker (Games, Software, ...) */
+._1ZS_xta5HMXzR8JgxDH6n7._1ZS_xta5HMXzR8JgxDH6n7 ._2PF_m-I5yte3WnQhpcz8RC {
+    background: var(--md-sys-color-surface-container-highest) !important;
+}
+._1ZS_xta5HMXzR8JgxDH6n7._1ZS_xta5HMXzR8JgxDH6n7 ._2PF_m-I5yte3WnQhpcz8RC:hover {
+    background: color-mix(in srgb, var(--md-sys-color-surface-container-highest), var(--md-sys-color-on-surface) 8%) !important;
+}
+._1ZS_xta5HMXzR8JgxDH6n7._1ZS_xta5HMXzR8JgxDH6n7 ._2PF_m-I5yte3WnQhpcz8RC,
+._1ZS_xta5HMXzR8JgxDH6n7._1ZS_xta5HMXzR8JgxDH6n7 ._2PF_m-I5yte3WnQhpcz8RC * {
+    color: var(--md-sys-color-on-surface) !important;
+}
+._1ZS_xta5HMXzR8JgxDH6n7._1ZS_xta5HMXzR8JgxDH6n7 ._2PF_m-I5yte3WnQhpcz8RC svg,
+._1ZS_xta5HMXzR8JgxDH6n7._1ZS_xta5HMXzR8JgxDH6n7 ._2PF_m-I5yte3WnQhpcz8RC svg polygon {
+    color: var(--md-sys-color-on-surface-variant) !important;
+    fill: var(--md-sys-color-on-surface-variant) !important;
+}
+
+/* Library section headers are labels, not bars */
+._2sYIghGVXJr6tsQVvcryy8._2sYIghGVXJr6tsQVvcryy8 {
+    background: transparent !important;
+    color: var(--md-sys-color-on-surface-variant) !important;
+}
+._2sYIghGVXJr6tsQVvcryy8._2sYIghGVXJr6tsQVvcryy8:hover,
+._2sYIghGVXJr6tsQVvcryy8._2sYIghGVXJr6tsQVvcryy8._1dcGFHhye9BeEOg7CkFNQG,
+._2sYIghGVXJr6tsQVvcryy8._2sYIghGVXJr6tsQVvcryy8.sXMOsx8OIRalBMxO9yFY5 {
+    background: color-mix(in srgb, transparent, var(--md-sys-color-on-surface) 6%) !important;
+}
+._2sYIghGVXJr6tsQVvcryy8._2sYIghGVXJr6tsQVvcryy8 ._3cV3O8FnPQqpJO5kIMUlLX { color: var(--md-sys-color-on-surface-variant) !important; }
+
+/* A game without art is a tile of the palette, not Steam's olive placeholder with grey-gradient text */
+._1R9r2OBCxAmtuUVrgBEUBw:has(._13fGPw2BaM5wWIahr2xNKt) { background: var(--md-sys-color-surface-container-high) !important; }
+._1R9r2OBCxAmtuUVrgBEUBw:has(._13fGPw2BaM5wWIahr2xNKt) img { opacity: 0 !important; }
+._13fGPw2BaM5wWIahr2xNKt._13fGPw2BaM5wWIahr2xNKt {
+    background-image: none !important;
+    -webkit-text-fill-color: var(--md-sys-color-on-surface-variant) !important;
+    color: var(--md-sys-color-on-surface-variant) !important;
+}
+
+/* Shelf headers are labels, not rules */
+._2W0O30CG0Q1UtW0Oq2-p6N._2W0O30CG0Q1UtW0Oq2-p6N { background: transparent !important; }
+
+/* Menus are windows of their own with no alpha: a rounded plate showed black in its corners. The window is the
+   plate, square and in the menu's colour; the items keep their rounded fill inside it. */
+html.MillenniumWindow_ContextMenu, body.ContextMenuPopupBody.ContextMenuPopupBody {
+    background: var(--md-sys-color-surface-container) !important;
+    box-shadow: none !important;
+}
+body.ContextMenuPopupBody .PP7LM0Ow1K5qkR8WElLpt.PP7LM0Ow1K5qkR8WElLpt,
+body.ContextMenuPopupBody ._2yAm5LY_eu-Vg_52l0HFlM._2yAm5LY_eu-Vg_52l0HFlM {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+body.ContextMenuPopupBody ._1n7Wloe5jZ6fSuvV18NNWI.contextMenuItem.contextMenuItem { border-radius: 8px !important; }
+
+/* What's New titles clamp at two lines but clip at their padding, where the top of a third line showed */
+.DVBcpUzJ0x6kaRMfug0OJ.DVBcpUzJ0x6kaRMfug0OJ { overflow: clip !important; overflow-clip-margin: content-box !important; }

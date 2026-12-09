@@ -346,11 +346,23 @@ if [[ -n "${ONLY_MISSING_DEPS:-}" ]]; then
 
   if [[ ${#_miss_pkgs[@]} -gt 0 ]]; then
     _pending_pkgs=()
+    _unavailable_pkgs=()
+    _native_status=127
+    if declare -F inir_native_packages >/dev/null; then
+      if inir_native_packages void false _pending_pkgs _unavailable_pkgs "${_miss_pkgs[@]}"; then _native_status=0; else _native_status=$?; fi
+    fi
+    if [[ "$_native_status" == 127 ]]; then
     for _miss_pkg in "${_miss_pkgs[@]}"; do
       if ! xbps-query -p pkgver "$_miss_pkg" >/dev/null 2>&1; then
         _pending_pkgs+=("$_miss_pkg")
       fi
     done
+    elif [[ "$_native_status" != 0 ]]; then
+      return "$_native_status"
+    elif [[ ${#_unavailable_pkgs[@]} -gt 0 ]]; then
+      log_error "Unavailable Void packages: ${_unavailable_pkgs[*]}"
+      return 1
+    fi
     _miss_pkgs=("${_pending_pkgs[@]}")
   fi
 

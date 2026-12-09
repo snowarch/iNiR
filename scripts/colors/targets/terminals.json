@@ -2,6 +2,7 @@
   "id": "terminals",
   "label": "Terminals",
   "module": "10-terminals.sh",
+  "native": "terminals",
   "category": "terminal",
   "inputs": ["app-palette.json", "palette.json", "terminal.json", "material_colors.scss"],
   "description": "Generate and reload terminal color schemes from the terminal palette.",

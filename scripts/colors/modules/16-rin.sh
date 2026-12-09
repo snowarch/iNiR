@@ -6,6 +6,7 @@ set -euo pipefail
 
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/module-runtime.sh"
 COLOR_MODULE_ID="rin"
+native_target "$@"
 
 META="$STATE_DIR/user/generated/theme-meta.json"
 

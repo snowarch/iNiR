@@ -455,6 +455,20 @@ Singleton {
     // The wallpaper is drawn as glyphs: the shell draws the picture itself, since the effect reads it.
     readonly property bool glyphs: Config.options?.background?.effects?.glyphs?.enable ?? false
     // One visible wallpaper publishes its phase and scene geometry per output. Render targets stay in their own windows.
+    // The desktop owns playback. Secondary surfaces on that output can read
+    // its native decoded frames instead of opening another decoder.
+    property var videoSources: ({})
+    function publishVideoSource(output: string, owner: Item): void {
+        if (!output || videoSources[output] === owner) return
+        videoSources = Object.assign({}, videoSources, { [output]: owner })
+    }
+    function clearVideoSource(output: string, owner: Item): void {
+        if (videoSources[output] !== owner) return
+        const next = Object.assign({}, videoSources)
+        delete next[output]
+        videoSources = next
+    }
+
     property var glyphPhases: ({})
     function publishGlyphPhase(output: string, owner: Item, path: string, subject: string, clock: real,
             grow: real, moving: bool, scene: rect, frameChanged: bool): void {

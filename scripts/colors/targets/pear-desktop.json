@@ -2,6 +2,7 @@
   "id": "pear-desktop",
   "label": "Pear Desktop (YouTube Music)",
   "module": "80-pear-desktop.sh",
+  "native": "pear-desktop",
   "category": "app",
   "inputs": ["app-palette.json", "palette.json", "colors.json"],
   "description": "Apply Material You theming to YouTube Music desktop and keep live CSS reload via CDP.",

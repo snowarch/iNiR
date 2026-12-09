@@ -7,6 +7,7 @@ set -euo pipefail
 
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/module-runtime.sh"
 COLOR_MODULE_ID="chrome"
+[[ "${1:-}" == --prepare-policy-dirs ]] || native_target "$@"
 
 POLICY_FILE="ii-theme.json"
 POLICY_DECLINED_FILE="$STATE_DIR/user/generated/chrome-policy.declined"
@@ -175,4 +176,9 @@ main() {
   done
 }
 
-main "$@"
+if [[ "${1:-}" == --prepare-policy-dirs ]]; then
+  shift
+  prepare_policy_dirs "$@"
+else
+  main "$@"
+fi

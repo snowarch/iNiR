@@ -17,6 +17,9 @@
 #         ~/.config/spicetify/Themes/InirTUI/{color.ini,user.css}
 
 set -euo pipefail
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/module-runtime.sh"
+COLOR_MODULE_ID="spicetify"
+native_target "$@"
 
 # ─── Configuration ─────────────────────────────────────────────────────────────
 
@@ -189,6 +192,13 @@ derive_spicetify_colors() {
   SPICE_COLORS[notification]="${COLORS[tertiary]}"
   SPICE_COLORS[error]="${COLORS[error]}"
   SPICE_COLORS[shadow]="${COLORS[shadow]}"
+  local key value
+  for key in "${!COLORS[@]}"; do
+    value=$(strip_hash "${COLORS[$key]}")
+    printf -v "hex_$key" '%s' "$value"
+    value=$(hex_to_rgb "${COLORS[$key]}")
+    printf -v "rgb_$key" '%s' "$value"
+  done
 }
 
 # ─── Theme generation ───────────────────────────────────────────────────────────
@@ -196,50 +206,13 @@ derive_spicetify_colors() {
 generate_color_ini() {
   local color_file="$1"
 
-  cat > "$color_file" << EOF
-[${SCHEME_NAME}]
-text               = $(strip_hash "${SPICE_COLORS[text]}")
-subtext            = $(strip_hash "${SPICE_COLORS[subtext]}")
-main               = $(strip_hash "${SPICE_COLORS[main]}")
-sidebar            = $(strip_hash "${SPICE_COLORS[sidebar]}")
-player             = $(strip_hash "${SPICE_COLORS[player]}")
-card               = $(strip_hash "${SPICE_COLORS[card]}")
-shadow             = $(strip_hash "${SPICE_COLORS[shadow]}")
-selected-row       = $(strip_hash "${SPICE_COLORS[subtext]}")
-button             = $(strip_hash "${SPICE_COLORS[accent]}")
-button-active      = $(strip_hash "${SPICE_COLORS[selection_hover]}")
-button-disabled    = $(strip_hash "${SPICE_COLORS[disabled]}")
-tab-active         = $(strip_hash "${SPICE_COLORS[popup]}")
-highlight          = $(strip_hash "${SPICE_COLORS[card]}")
-highlight-elevated = $(strip_hash "${SPICE_COLORS[popup]}")
-main-elevated      = $(strip_hash "${SPICE_COLORS[card]}")
-notification       = $(strip_hash "${SPICE_COLORS[notification]}")
-notification-error = $(strip_hash "${SPICE_COLORS[error]}")
-misc               = $(strip_hash "${SPICE_COLORS[border]}")
-EOF
+  render_color_template "$SCRIPT_DIR/templates/spotify-colors.ini" > "$color_file"
 }
 
 generate_tui_color_ini() {
   local color_file="$1"
 
-  cat > "$color_file" << EOF
-[${SCHEME_NAME}]
-accent             = $(strip_hash "${SPICE_COLORS[accent]}")
-accent-active      = $(strip_hash "${SPICE_COLORS[accent]}")
-accent-inactive    = $(strip_hash "${SPICE_COLORS[disabled]}")
-banner             = $(strip_hash "${SPICE_COLORS[accent]}")
-border-active      = $(strip_hash "${SPICE_COLORS[accent]}")
-border-inactive    = $(strip_hash "${SPICE_COLORS[border]}")
-header             = $(strip_hash "${SPICE_COLORS[subtext]}")
-highlight          = $(strip_hash "${SPICE_COLORS[card]}")
-highlight-elevated = $(strip_hash "${SPICE_COLORS[popup]}")
-main-elevated      = $(strip_hash "${SPICE_COLORS[card]}")
-main               = $(strip_hash "${SPICE_COLORS[main]}")
-notification       = $(strip_hash "${SPICE_COLORS[notification]}")
-notification-error = $(strip_hash "${SPICE_COLORS[error]}")
-subtext            = $(strip_hash "${SPICE_COLORS[subtext]}")
-text               = $(strip_hash "${SPICE_COLORS[text]}")
-EOF
+  render_color_template "$SCRIPT_DIR/templates/spotify-tui-colors.ini" > "$color_file"
 }
 
 regenerate_user_css_bridge() {
@@ -266,58 +239,7 @@ regenerate_user_css_bridge() {
 
   # ── Build the bridge block ────────────────────────────────────────────────
   local bridge_block
-  bridge_block="/* === iNiR CSS variable bridge - auto-generated, do not edit === */
-:root {
-  --spice-text:                #$(strip_hash "${COLORS[on_surface]}");
-  --spice-subtext:             #$(strip_hash "${COLORS[on_surface_variant]}");
-  --spice-main:                #$(strip_hash "${COLORS[surface]}");
-  --spice-sidebar:             #$(strip_hash "${COLORS[surface_container_low]}");
-  --spice-player:              #$(strip_hash "${COLORS[surface_container]}");
-  --spice-card:                #$(strip_hash "${COLORS[surface_container_high]}");
-  --spice-shadow:              #$(strip_hash "${COLORS[shadow]}");
-  --spice-selected-row:        #$(strip_hash "${COLORS[on_surface_variant]}");
-  --spice-button:              #$(strip_hash "${COLORS[primary]}");
-  --spice-button-active:       #$(strip_hash "${COLORS[secondary_container]}");
-  --spice-button-disabled:     #$(strip_hash "${COLORS[outline_variant]}");
-  --spice-tab-active:          #$(strip_hash "${COLORS[surface_container_highest]}");
-  --spice-notification:        #$(strip_hash "${COLORS[tertiary]}");
-  --spice-notification-error:  #$(strip_hash "${COLORS[error]}");
-  --spice-misc:                #$(strip_hash "${COLORS[outline]}");
-
-  /* Tones color.ini does not carry */
-  --spice-main-secondary:      #$(strip_hash "$main_secondary");
-  --spice-main-elevated:       #$(strip_hash "$main_elevated");
-  --spice-highlight:           #$(strip_hash "$highlight");
-  --spice-highlight-elevated:  #$(strip_hash "$highlight_elevated");
-  --spice-nav-active:          #$(strip_hash "$nav_active");
-  --spice-nav-active-text:     #$(strip_hash "$nav_active_text");
-  --spice-playback-bar:        #$(strip_hash "$playback_bar");
-  --spice-play-button:         #$(strip_hash "$play_button");
-  --spice-play-button-active:  #$(strip_hash "$play_button_active");
-  --spice-button-secondary:    #$(strip_hash "$button_secondary");
-  --spice-hover:               ${spice_hover};
-  --spice-active:              ${spice_active};
-  --spice-border:              #$(strip_hash "$spice_border");
-
-  /* RGB variants used for rgba() calls */
-  --spice-rgb-text:            $(hex_to_rgb "${COLORS[on_surface]}");
-  --spice-rgb-subtext:         $(hex_to_rgb "${COLORS[on_surface_variant]}");
-  --spice-rgb-main:            $(hex_to_rgb "${COLORS[surface]}");
-  --spice-rgb-sidebar:         $(hex_to_rgb "${COLORS[surface_container_low]}");
-  --spice-rgb-player:          $(hex_to_rgb "${COLORS[surface_container]}");
-  --spice-rgb-card:            $(hex_to_rgb "${COLORS[surface_container_high]}");
-  --spice-rgb-shadow:          $(hex_to_rgb "${COLORS[shadow]}");
-  --spice-rgb-selected-row:    $(hex_to_rgb "${COLORS[on_surface_variant]}");
-  --spice-rgb-button:          $(hex_to_rgb "${COLORS[primary]}");
-  --spice-rgb-button-active:   $(hex_to_rgb "${COLORS[secondary_container]}");
-  --spice-rgb-button-disabled: $(hex_to_rgb "${COLORS[outline_variant]}");
-  --spice-rgb-tab-active:      $(hex_to_rgb "${COLORS[surface_container_highest]}");
-  --spice-rgb-notification:    $(hex_to_rgb "${COLORS[tertiary]}");
-  --spice-rgb-notification-error: $(hex_to_rgb "${COLORS[error]}");
-  --spice-rgb-misc:            $(hex_to_rgb "${COLORS[outline]}");
-  --spice-rgb-main-secondary:  $(hex_to_rgb "$main_secondary");
-}
-/* === end iNiR CSS variable bridge === */"
+  bridge_block="$(render_color_template "$SCRIPT_DIR/templates/spotify-bridge.css")"
 
   # ── Replace only the bridge block in user.css (keep everything else) ──────
   # Every copy goes (stale duplicates from older runs too) and one fresh block
@@ -336,31 +258,7 @@ regenerate_playback_controls_fix() {
   playback_rgb="$(hex_to_rgb "${COLORS[on_surface_variant]}")"
 
   local playback_block
-  playback_block="/* === iNiR playback controls fix - auto-generated === */
-.main-playbackBar__slider,
-.playback-bar__progress-time-elapsed,
-.main-playbackBar__slider::before {
-  --spice-rgb-selected-row: $playback_rgb;
-}
-
-.control-button,
-.main-connectToDevice-button {
-  color: var(--spice-subtext) !important;
-}
-
-.control-button:hover,
-.main-connectToDevice-button:hover {
-  color: var(--spice-text) !important;
-}
-
-.progress-bar {
-  --spice-rgb-selected-row: $playback_rgb;
-}
-
-.progress-bar__bg {
-  background-color: rgba($playback_rgb, 0.3) !important;
-}
-/* === end iNiR playback controls fix === */"
+  playback_block="$(render_color_template "$SCRIPT_DIR/templates/spotify-playback.css")"
 
   "$ACCEL_RUN" spicetify-block "$css_file" playback "$playback_block"
 
@@ -400,39 +298,7 @@ regenerate_tui_color_bridge() {
   [[ -f "$css_file" ]] || return 0
 
   local color_block
-  color_block="/* === iNiR TUI color bridge - auto-generated === */
-:root {
-  --spice-accent:             #$(strip_hash "${SPICE_COLORS[accent]}");
-  --spice-accent-active:      #$(strip_hash "${SPICE_COLORS[accent]}");
-  --spice-accent-inactive:    #$(strip_hash "${SPICE_COLORS[disabled]}");
-  --spice-banner:             #$(strip_hash "${SPICE_COLORS[accent]}");
-  --spice-border-active:      #$(strip_hash "${SPICE_COLORS[accent]}");
-  --spice-border-inactive:    #$(strip_hash "${SPICE_COLORS[border]}");
-  --spice-header:             #$(strip_hash "${SPICE_COLORS[subtext]}");
-  --spice-highlight:          #$(strip_hash "${SPICE_COLORS[card]}");
-  --spice-highlight-elevated: #$(strip_hash "${SPICE_COLORS[popup]}");
-  --spice-main-elevated:      #$(strip_hash "${SPICE_COLORS[card]}");
-  --spice-main:               #$(strip_hash "${SPICE_COLORS[main]}");
-  --spice-notification:       #$(strip_hash "${SPICE_COLORS[notification]}");
-  --spice-notification-error: #$(strip_hash "${SPICE_COLORS[error]}");
-  --spice-subtext:            #$(strip_hash "${SPICE_COLORS[subtext]}");
-  --spice-text:               #$(strip_hash "${SPICE_COLORS[text]}");
-
-  --spice-rgb-accent:             $(hex_to_rgb "${SPICE_COLORS[accent]}");
-  --spice-rgb-accent-active:      $(hex_to_rgb "${SPICE_COLORS[accent]}");
-  --spice-rgb-accent-inactive:    $(hex_to_rgb "${SPICE_COLORS[disabled]}");
-  --spice-rgb-banner:             $(hex_to_rgb "${SPICE_COLORS[accent]}");
-  --spice-rgb-border-active:      $(hex_to_rgb "${SPICE_COLORS[accent]}");
-  --spice-rgb-border-inactive:    $(hex_to_rgb "${SPICE_COLORS[border]}");
-  --spice-rgb-header:             $(hex_to_rgb "${SPICE_COLORS[subtext]}");
-  --spice-rgb-highlight:          $(hex_to_rgb "${SPICE_COLORS[card]}");
-  --spice-rgb-main:               $(hex_to_rgb "${SPICE_COLORS[main]}");
-  --spice-rgb-notification:       $(hex_to_rgb "${SPICE_COLORS[notification]}");
-  --spice-rgb-notification-error: $(hex_to_rgb "${SPICE_COLORS[error]}");
-  --spice-rgb-subtext:            $(hex_to_rgb "${SPICE_COLORS[subtext]}");
-  --spice-rgb-text:               $(hex_to_rgb "${SPICE_COLORS[text]}");
-}
-/* === end iNiR TUI color bridge === */"
+  color_block="$(render_color_template "$SCRIPT_DIR/templates/spotify-tui-colors.css")"
 
   "$ACCEL_RUN" spicetify-block "$css_file" colors "$color_block"
 
@@ -447,45 +313,9 @@ regenerate_tui_overrides() {
   mono_font=$(jq -r '.appearance.typography.monospaceFont // empty' "$(inir_config_dir)/config.json" 2>/dev/null) || true
   mono_font="${mono_font:-JetBrainsMono Nerd Font}"
   local tui_block
-  tui_block="/* === iNiR TUI overrides - auto-generated === */
-:root { --inir-mono: \"${mono_font}\"; }
-$(cat "$TUI_FINISH_CSS" 2>/dev/null)
-
-.player-controls__buttons,
-.main-nowPlayingBar-extraControls {
-  opacity: 0.68;
-}
-
-.player-controls__buttons:hover,
-.player-controls__buttons:focus-within,
-.main-nowPlayingBar-extraControls:hover,
-.main-nowPlayingBar-extraControls:focus-within {
-  opacity: 1;
-}
-
-.main-playPauseButton-button,
-button[data-testid='control-button-playpause'] > span,
-.main-nowPlayingBar-extraControls button,
-.main-connectToDevice-button {
-  color: var(--spice-subtext) !important;
-}
-
-.main-playPauseButton-button:hover,
-.main-playPauseButton-button:focus,
-button[data-testid='control-button-playpause']:hover > span,
-.main-nowPlayingBar-extraControls button:hover,
-.main-nowPlayingBar-extraControls button:focus-visible,
-.main-connectToDevice-button:hover,
-.main-connectToDevice-button:focus-visible {
-  color: var(--spice-text) !important;
-}
-
-button[data-testid='control-button-shuffle'][aria-checked='true'],
-button[data-testid='control-button-repeat'][aria-checked='true'],
-button[data-testid='control-button-repeat'][aria-checked='mixed'] {
-  color: var(--spice-accent-active) !important;
-}
-/* === end iNiR TUI overrides === */"
+  local tui_finish
+  tui_finish="$(cat "$TUI_FINISH_CSS" 2>/dev/null)"
+  tui_block="$(render_color_template "$SCRIPT_DIR/templates/spotify-tui-overrides.css")"
 
   "$ACCEL_RUN" spicetify-block "$css_file" tui "$tui_block"
 

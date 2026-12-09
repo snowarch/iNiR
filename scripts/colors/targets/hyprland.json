@@ -1,0 +1,9 @@
+{
+  "id": "hyprland",
+  "label": "Hyprland",
+  "module": "17-hyprland.sh",
+  "native": "hyprland",
+  "category": "compositor",
+  "inputs": ["colors.json"],
+  "description": "Theme the borders and group bars of the managed Hyprland configuration."
+}

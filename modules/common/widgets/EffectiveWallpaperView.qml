@@ -144,6 +144,7 @@ Item {
                 visible: root.videoFrame
                 sourceComponent: VideoCrossfader {
                     source: root.path
+                    mirrorOutput: root.glyphBackdrop ? root.monitorName : ""
                     fillMode: Wallpapers.videoFillFor(Wallpapers.fillMode)
                     shouldPlay: root.motion
                     enableTransitions: false

@@ -200,6 +200,7 @@ Variants {
             VideoCrossfader {
                 id: backdropVideo
                 anchors.fill: parent
+                mirrorOutput: WallpaperListener.getMonitorName(backdropWindow.modelData)
                 anchors.margins: parent.mediaMargin
                 visible: !backdropWindow.useAuroraStyle && backdropWindow.liveVideo && !(glyphs.active && glyphs.ownSubject)
                 source: visible ? backdropWindow.wallpaperPathRaw : ""
@@ -322,6 +323,7 @@ Variants {
             VideoCrossfader {
                 id: auroraVideoWallpaper
                 anchors.fill: parent
+                mirrorOutput: WallpaperListener.getMonitorName(backdropWindow.modelData)
                 anchors.margins: parent.mediaMargin
                 visible: backdropWindow.useAuroraStyle && backdropWindow.liveVideo
                 source: visible ? backdropWindow.wallpaperPathRaw : ""

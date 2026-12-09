@@ -5,6 +5,11 @@
 # symlink to <source> when it is already that small. --check only reports whether <output>
 # is current (exit 0) or needs building (exit 1); --again builds it even if it looks current.
 set -uo pipefail
+source "$(dirname -- "${BASH_SOURCE[0]}")/../lib/accel.sh"
+if [[ -z "${INIR_MEDIA_LEGACY:-}" && -x "$INIR_ACCEL" ]] &&
+    [[ "$("$INIR_ACCEL" video-playback-native --capability 2>/dev/null)" == video-playback-native-v1 ]]; then
+    exec "$INIR_ACCEL" video-playback-native "$@"
+fi
 source "$(dirname -- "${BASH_SOURCE[0]}")/../lib/media-cache.sh"
 
 check=0
