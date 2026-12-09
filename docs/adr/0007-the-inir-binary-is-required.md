@@ -69,6 +69,12 @@ rsync for directory payloads. An exclusive snapshot lease, private staging and a
 partial snapshots from being published. Retention only removes recognized snapshots with matching metadata.
 The schema-2 format and existing rollback orchestration remain compatible with previously published CLIs.
 
+The prebuilt provider also prepares the private CLI candidate and publishes it through `inir cli cli-stage`.
+Its native stage records the installed and prepared identities; publication uses the same executable lock as
+the downloader, verifies the previous bytes against the snapshot, and refuses changed or missing stage
+records. A previously published CLI may still prepare the historical stage format before its replacement
+can run. Unavailable downloads retain a runnable, unmodified previous candidate, never partially verified bytes.
+
 An IPC call to a known handler on an identified live instance returns the actual runtime result. Only a confirmed
 pre-dispatch readiness response may be retried, on that same instance. An operational or ambiguous delivery failure
 does not run the Bash launcher a second time. Thumbnail batches that announced their native protocol follow the

@@ -129,6 +129,11 @@ install_inir_cli_binary() {
 # The caller owns the stage until the runtime checkpoint is complete.
 stage_inir_cli_binary() {
   local dest="$1" previous="$2" stage
+  if declare -F inir_native_cli >/dev/null && [[ -z "${INIR_PREBUILT_LEGACY:-}" ]]; then
+    local native_status
+    if inir_native_cli cli-stage prepare "${REPO_ROOT}/sdata/prebuilt.json" "$dest" "$previous"; then return 0; else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
+  fi
   mkdir -p "$dest" || return 1
   stage="$(mktemp -d "$dest/.inir-preflight-XXXXXXXX")" || return 1
   if [[ -n "$previous" ]] && {
@@ -149,6 +154,11 @@ stage_inir_cli_binary() {
 # concurrent CLI replacement rather than overwriting another update.
 activate_staged_inir_cli() {
   local stage="$1" dest="$2" previous="$3" snapshot="$4"
+  if declare -F inir_native_cli >/dev/null && [[ -z "${INIR_PREBUILT_LEGACY:-}" ]]; then
+    local native_status
+    if inir_native_cli cli-stage activate "$stage" "$dest" "$previous" "$snapshot"; then return 0; else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
+  fi
   [[ "$stage" == "$dest"/.inir-preflight-* && -x "$stage/inir" ]] || return 1
   if [[ -n "$previous" ]]; then
     cmp -s "$previous" "$snapshot" || return 1
