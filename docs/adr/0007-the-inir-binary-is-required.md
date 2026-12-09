@@ -76,6 +76,11 @@ units, drop-ins and linked runtime checkouts are protected. A complete native sn
 required member is lost, rather than falling through to the legacy reader. Older snapshot shapes and CLIs keep
 their compatibility reader. Individual publications are guarded; this is not a single cross-layer atomic commit.
 
+Setup delegates its restart postcondition to the native session owner through `inir cli restart-verify`.
+Only a new systemd invocation's journal can prove configuration and family readiness, and the active
+process is rechecked before accepting it. Explicit load failures retain their diagnostics; unavailable
+supervisors, journals and timeouts are unconfirmed rather than evidence of a broken configuration.
+
 The prebuilt provider also prepares the private CLI candidate and publishes it through `inir cli cli-stage`.
 Its native stage records the installed and prepared identities; publication uses the same executable lock as
 the downloader, verifies the previous bytes against the snapshot, and refuses changed or missing stage

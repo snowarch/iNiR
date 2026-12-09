@@ -137,6 +137,11 @@ cleanup_old_backups() {
 # The service owns the shell: it is never killed by hand or started twice (KillMode=process keeps this script alive).
 restart_shell_and_verify() {
     local timeout="${1:-30}" since out deadline loaded_at=0
+    if declare -F inir_native_cli >/dev/null; then
+        local native_status
+        if inir_native_cli restart-verify "$timeout"; then return 0; else native_status=$?; fi
+        [[ "$native_status" == 127 ]] || return "$native_status"
+    fi
     command -v systemctl >/dev/null 2>&1 && systemctl --user cat inir.service >/dev/null 2>&1 || return 2
     since=$(date +%s)
     # --no-block: the unit is Type=dbus, so a shell that never loads would hold restart until its start timeout
