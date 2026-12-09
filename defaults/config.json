@@ -1875,6 +1875,7 @@
             "design": "iris",
             "glass": {
                 "mode": "off",
+                "fillStyle": "adaptive",
                 "tint": 58,
                 "blur": 100,
                 "edgeLight": 14,
