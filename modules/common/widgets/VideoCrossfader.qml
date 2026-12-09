@@ -43,6 +43,59 @@ Item {
     // Decoded no faster than this; 0 keeps the copy's own rate.
     property int decodeFps: 0
     property bool glyphPlayback: false
+    // Only the desktop publishes; secondary surfaces opt into the same
+    // output's timeline. Previews and independent videos keep their players.
+    property string publishOutput: ""
+    property string mirrorOutput: ""
+    readonly property bool relayAvailable: SystemInfo.runtimeHas(["video-frame-relay"])
+    readonly property var frameSinkA: outputA.videoSink
+    readonly property var frameSinkB: outputB.videoSink
+    readonly property real frameOpacityA: outputA.opacity
+    readonly property real frameOpacityB: outputB.opacity
+    readonly property bool canPublish: root.relayAvailable && root.publishOutput.length > 0
+        && !root.mirrorOutput && root.visible && root.hasFrame && root.source.length > 0
+    property string _publishedOutput: ""
+    function syncPublisher(): void {
+        if (_publishedOutput && (!canPublish || _publishedOutput !== publishOutput)) {
+            Wallpapers.clearVideoSource(_publishedOutput, root)
+            _publishedOutput = ""
+        }
+        if (canPublish && _publishedOutput !== publishOutput) {
+            _publishedOutput = publishOutput
+            Wallpapers.publishVideoSource(_publishedOutput, root)
+        }
+    }
+    onCanPublishChanged: publishTimer.restart()
+    onPublishOutputChanged: publishTimer.restart()
+    Component.onDestruction: if (_publishedOutput) Wallpapers.clearVideoSource(_publishedOutput, root)
+    Timer { id: publishTimer; interval: 0; onTriggered: root.syncPublisher() }
+
+    readonly property Item mirrorProvider: {
+        if (!root.relayAvailable || !root.mirrorOutput || !root.source) return null
+        const candidate = Wallpapers.videoSources[root.mirrorOutput]
+        if (!candidate || candidate === root || !candidate.canPublish || candidate.source !== root.source
+            || candidate.glyphPlayback !== root.glyphPlayback) return null
+        if (root.shouldPlay && !candidate.shouldPlay) return null
+        if (!root.shouldPlay && !candidate.currentFrame) return null
+        // A reduced derivative must not replace a larger or faster source.
+        if (candidate._decodeHeight > 0 && (root._decodeHeight <= 0 || candidate._decodeHeight < root._decodeHeight)) return null
+        if (candidate.decodeFps > 0 && (root.decodeFps <= 0 || candidate.decodeFps < root.decodeFps)) return null
+        return candidate
+    }
+    readonly property bool mirrored: mirrorLoader.item?.ready ?? false
+    property bool _mirrorTimedOut: false
+    readonly property bool mirrorPending: root.mirrorProvider !== null && mirrorLoader.status !== Loader.Error && !root._mirrorTimedOut
+    onMirrorProviderChanged: root._mirrorTimedOut = false
+    Timer {
+        interval: 650
+        running: root.mirrorPending && !root.mirrored
+        onTriggered: root._mirrorTimedOut = true
+    }
+    onMirroredChanged: {
+        if (root.mirrored) root._mirrorTimedOut = false
+        applySource.restart()
+        root.presentationChanged()
+    }
     // On, `frameShown()` comes with every frame the shown slot gets, for a reader that keeps pace with the video.
     property bool reportFrames: false
     signal frameShown()
@@ -50,16 +103,18 @@ Item {
     // even when playback is paused or the next derivative is not ready.
     signal presentationChanged()
     readonly property bool visualTransition: (root.opacity > 0 && root.opacity < 1) || cleanupTimer.running
+        || (root.mirrored && root.shouldPlay && root.mirrorProvider?.visualTransition === true)
     onVisualTransitionChanged: root.presentationChanged()
     onHasFrameChanged: root.presentationChanged()
     onPresentsChanged: root.presentationChanged()
     onActiveSlotChanged: root.presentationChanged()
-    readonly property bool currentFrame: root.hasFrame && root._activePlayer().mediaPath === root.media
+    readonly property bool currentFrame: root.mirrored ? (root.mirrorProvider?.currentFrame ?? false)
+        : root.hasFrame && root._activePlayer().mediaPath === root.media
     readonly property bool waitingForGlyphCopy: root.glyphPlayback && root.source.length > 0 && !root._wanted
     readonly property bool replaceWithPoster: root.waitingForGlyphCopy && !root.currentFrame && poster.status === Image.Ready
     onReplaceWithPosterChanged: if (root.replaceWithPoster) applySource.restart()
     // An auto-sized player waits for its size instead of opening the full file first.
-    readonly property string optimizedSource: !root.media || (root.fastPreview && root._previewMedia === root.media) || (root.decodeHeight < 0 && root.height <= 0)
+    readonly property string optimizedSource: root.mirrored || root.mirrorPending || !root.media || (root.fastPreview && root._previewMedia === root.media) || (root.decodeHeight < 0 && root.height <= 0)
         || (root.glyphPlayback && (root.decodeHeight <= 0 || root.decodeFps <= 0)) ? ""
         : Wallpapers.videoPlaybackPath(root.media, root._decodeHeight, root.decodeFps, root.glyphPlayback)
     readonly property string playbackSource: root._previewMedia === root.media && root.media.length > 0
@@ -96,8 +151,8 @@ Item {
     property bool _loopCut: false
     property bool _slotAHasFrame: false
     property bool _slotBHasFrame: false
-    readonly property bool hasFrame: root.activeSlot === 0
-        ? root._slotAHasFrame : root._slotBHasFrame
+    readonly property bool hasFrame: root.mirrored || (root.activeSlot === 0
+        ? root._slotAHasFrame : root._slotBHasFrame)
     readonly property bool covers: root.hasFrame || poster.status === Image.Ready
 
     function _activePlayer(): var { return root.activeSlot === 0 ? playerA : playerB }
@@ -125,7 +180,7 @@ Item {
         }
         applySource.restart()
     }
-    Component.onCompleted: applySource.restart()
+    Component.onCompleted: { applySource.restart(); publishTimer.restart() }
     onShouldPlayChanged: root._syncPlayback()
 
     Timer {
@@ -161,6 +216,15 @@ Item {
     function _applySource(): void {
         const next = root._wanted
         root._relapping = false
+        if (root.mirrored) {
+            root._cancelPendingLoad()
+            cleanupTimer.stop()
+            stall.stop()
+            root._blend = 1
+            playerA.entry = ""
+            playerB.entry = ""
+            return
+        }
         if (!root.media || root._unplayable === root.media) {
             root._cancelPendingLoad()
             playerA.entry = ""
@@ -275,7 +339,7 @@ Item {
     Timer {
         interval: 500
         repeat: true
-        running: root.seamlessLoop && !root._loopCut && root.shouldPlay && root.loopBlend > 0 && root.hasFrame && root.visible
+        running: !root.mirrored && root.seamlessLoop && !root._loopCut && root.shouldPlay && root.loopBlend > 0 && root.hasFrame && root.visible
         onTriggered: {
             const active = root._activePlayer()
             if (active.duration < 6000 || root._loadingSource || cleanupTimer.running) return
@@ -369,7 +433,7 @@ Item {
         anchors.fill: parent
         endOfStreamPolicy: (root.releaseOnCover || root.glyphPlayback) ? VideoOutput.KeepLastFrame : VideoOutput.ClearOutput
         fillMode: root.fillMode
-        visible: opacity > 0
+        visible: !root.mirrored && opacity > 0
         opacity: !root._slotAHasFrame ? 0 : root.activeSlot === 0 ? (root._paced ? root._blend : 1) : (root._paced ? 1 - root._blend : 0)
         Behavior on opacity {
             enabled: Appearance.animationsEnabled && !root._paced
@@ -386,7 +450,7 @@ Item {
         anchors.fill: parent
         endOfStreamPolicy: (root.releaseOnCover || root.glyphPlayback) ? VideoOutput.KeepLastFrame : VideoOutput.ClearOutput
         fillMode: root.fillMode
-        visible: opacity > 0
+        visible: !root.mirrored && opacity > 0
         opacity: !root._slotBHasFrame ? 0 : root.activeSlot === 1 ? (root._paced ? root._blend : 1) : (root._paced ? 1 - root._blend : 0)
         Behavior on opacity {
             enabled: Appearance.animationsEnabled && !root._paced
@@ -420,12 +484,36 @@ Item {
 
     Connections {
         target: root.activeSlot === 0 ? outputA.videoSink : outputB.videoSink
-        enabled: root.reportFrames
+        enabled: root.reportFrames && !root.mirrored
         function onVideoFrameChanged(): void {
             if (root._blend < 1)
                 root._blend = Math.min(1, (Date.now() - root._swapAt) / Math.max(1, root._fade))
             root.frameShown()
         }
+    }
+
+    // Old runtimes never instantiate the native component. A failed or absent
+    // relay leaves the original two-slot decoder path untouched.
+    Loader {
+        id: mirrorLoader
+        anchors.fill: parent
+        active: root.mirrorProvider !== null
+        visible: root.mirrored
+        source: active ? Qt.resolvedUrl("WallpaperVideoReplica.qml") : ""
+        onLoaded: {
+            item.provider = Qt.binding(() => root.mirrorProvider)
+            item.fillMode = Qt.binding(() => root.fillMode)
+            item.maxFps = Qt.binding(() => root.decodeFps)
+            item.playing = Qt.binding(() => root.shouldPlay)
+        }
+    }
+    Connections {
+        target: mirrorLoader.item
+        function onFrameShown(): void { if (root.reportFrames) root.frameShown() }
+    }
+    Connections {
+        target: root.mirrorProvider
+        function onPresentationChanged(): void { if (root.mirrored) root.presentationChanged() }
     }
 
     // No audioOutput is assigned, so wallpapers stay silent.
