@@ -185,6 +185,24 @@ restore_snapshot() {
     }
     commit_before="$(jq -r '.commit_before // "unknown"' "$meta")"
     schema="$(jq -r '.schema // 1' "$meta")"
+    # Complete schema-2 snapshots have a native checkpoint and saved version
+    # record. Older snapshot shapes keep their historical reader. A failure
+    # from the native owner must never start a second restore.
+    if [[ "$schema" == 2 && ( "$(jq -r '.native_restore // false' "$meta")" == true ||
+          ( -d "$snapshot_dir/hub" && -f "$snapshot_dir/installed-version.json" ) ) ]] &&
+        declare -F inir_native_cli >/dev/null; then
+        local native_status native_expect="" native_cli_dest=""
+        [[ "$auto" != true ]] || native_expect="${HUB_INSTALLED_REGISTRY:-}"
+        if [[ "${INIR_FETCH_CLI:-1}" == 1 && -z "${INIR_CLI:-}" ]]; then
+            native_cli_dest="${INIR_CLI_DEST:-${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli}/inir"
+        fi
+        if inir_native_cli snapshot-restore "$SNAPSHOTS_DIR" "$snapshot_id" "$XDG_CONFIG_HOME" "$INIR_CONFIG_DIR" \
+            "${XDG_STATE_HOME:-$HOME/.local/state}" "${XDG_DATA_HOME:-$HOME/.local/share}" "$(_prebuilt_pins)" \
+            "${XDG_BIN_HOME:-$HOME/.local/bin}" "$REPO_ROOT" "$native_expect" "$auto" "$native_cli_dest"; then
+            return 0
+        else native_status=$?; fi
+        [[ "$native_status" == 127 ]] || return "$native_status"
+    fi
     local backup_runtime="$snapshot_dir/inir"
     [[ -d "$backup_runtime" ]] || backup_runtime="$snapshot_dir/ii"
     [[ -f "$backup_runtime/scripts/inir" ]] || { log_error "Snapshot runtime is incomplete"; return 1; }

@@ -67,7 +67,14 @@ do not write a redundant record into their source checkout.
 native Hub checkpoint and prebuilt link validation, copies the previous executable and profile files, and uses
 rsync for directory payloads. An exclusive snapshot lease, private staging and a no-replacement rename prevent
 partial snapshots from being published. Retention only removes recognized snapshots with matching metadata.
-The schema-2 format and existing rollback orchestration remain compatible with previously published CLIs.
+Complete schema-2 snapshots also use `inir cli snapshot-restore`. Preflight checks the saved version identity,
+Hub checkpoint and registry baseline, runtime links, directory and file destinations, and the saved CLI before
+stopping the shell through its existing launcher. The native owner reuses Hub and prebuilt transactions, rsync
+for the directory payloads, guarded file replacement, and the session integration provider for generated launchers
+and user units. It stages the old CLI with the same publication receipt and restores it last. Personal launchers,
+units, drop-ins and linked runtime checkouts are protected. A complete native snapshot stays on this path if a
+required member is lost, rather than falling through to the legacy reader. Older snapshot shapes and CLIs keep
+their compatibility reader. Individual publications are guarded; this is not a single cross-layer atomic commit.
 
 The prebuilt provider also prepares the private CLI candidate and publishes it through `inir cli cli-stage`.
 Its native stage records the installed and prepared identities; publication uses the same executable lock as
