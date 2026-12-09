@@ -370,9 +370,12 @@ Singleton {
         const updates = ({})
         if (Config.getNestedValue("background.widgets." + key + "." + own, "auto") !== "auto")
             updates["background.widgets." + key + "." + own] = "auto"
-        if (Object.keys(updates).length > 0)
+        if (Object.keys(updates).length > 0) {
+            DesktopEditHistory.trackBasePaths(Object.keys(updates))
             Config.setNestedValues(updates)
+        }
         for (const record of DesktopWidgetLayout.records) {
+            if (DesktopWidgetLayout.isLockScope(record.output)) continue
             const value = record?.widgets?.[key]?.[own]
             if (value !== undefined && value !== "auto")
                 DesktopWidgetLayout.setValue(String(record.output), key, own, "auto")

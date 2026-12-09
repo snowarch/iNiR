@@ -436,7 +436,7 @@ AbstractWidget {
     }
     // Taking a widget away while a shelf is out sends it into its picture there.
     function takeAway(): void {
-        const tile = DesktopEditStage.tiles[root.configEntryName]
+        const tile = DesktopEditStage.tile(root.outputName, root.configEntryName)
         if (tile && DesktopEditStage.hosted(root.outputName) && root.animationsActive)
             DesktopEditStage.depart(root.outputName, root.configEntryName, tile)
         else

@@ -503,13 +503,13 @@ ShellRoot {
         /// Create a new widget scaffold in the widgets directory
         function create(name: string): string {
             if (!name || name.length === 0) return "Usage: inir customWidgets create <name>"
-            CustomWidgets.create(name)
+            if (!CustomWidgets.create(name)) return CustomWidgets.operationError
             return `Creating widget "${name}" in ${CustomWidgets.widgetsDir}/${name}/...`
         }
         /// Remove a custom widget by ID
         function remove(widgetId: string): string {
             if (!widgetId || widgetId.length === 0) return "Usage: inir customWidgets remove <id>"
-            CustomWidgets.remove(widgetId)
+            if (!CustomWidgets.remove(widgetId)) return CustomWidgets.operationError
             return `Removing widget "${widgetId}"...`
         }
     }

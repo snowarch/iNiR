@@ -224,8 +224,22 @@ Singleton {
     // ── Adding and taking away from the shelf ──
     // A widget taken from the shelf lands where it was dropped (`at`, desktop px, its centre) or on a free spot, and
     // grows out of the picture it was (`from`, screen px). One taken back shrinks into its picture before it goes.
-    // key -> rect (screen px) of its picture on the shelf, published by the family that draws one.
+    // Each output owns its shelf geometry; a second shelf cannot overwrite
+    // the target of an animation on the first one.
+    property var tilesByOutput: ({})
+    // Compatibility for already installed family versions. New shelves publish
+    // by output; remove the legacy field when the supported Hub floor advances.
     property var tiles: ({})
+    function setTiles(output: string, tiles: var): void {
+        if (!output) return
+        const next = Object.assign({}, root.tilesByOutput)
+        if (tiles && Object.keys(tiles).length) next[output] = tiles
+        else delete next[output]
+        root.tilesByOutput = next
+    }
+    function tile(output: string, key: string): var {
+        return root.tilesByOutput[output]?.[key] ?? root.tiles[key] ?? null
+    }
     property var arrivals: ({})
     property var departures: ({})
     // `at` with `exact` is a plan: the widget takes that spot as it is. `glide`: the widget was out already and slides.
@@ -234,6 +248,7 @@ Singleton {
         next[output + "::" + key] = { at: at, from: from, glide: Boolean(glide) }
         root.arrivals = next
         DesktopWidgetLayout.setEnabledOn(output, key, true)
+        root.releaseDeparture(output, key)
     }
     function arrival(output: string, key: string): var { return root.arrivals[output + "::" + key] ?? null }
     function arrived(output: string, key: string): void {
@@ -242,23 +257,46 @@ Singleton {
         root.arrivals = next
     }
     function depart(output: string, key: string, to: var): void {
-        const next = Object.assign({}, root.departures)
-        next[output + "::" + key] = { to: to }
-        root.departures = next
-        departTimer.restart()
+        if (GlobalStates.widgetEditMode && root.departDuration > 0 && to) {
+            const next = Object.assign({}, root.departures)
+            next[output + "::" + key] = { to: to }
+            root.departures = next
+            departTimer.restart()
+        }
+        // The user's action is a model mutation now, not a timer callback.
+        // Slots retain the outgoing delegate only for its visual animation.
+        // Undo, Cancel, hotplug and family changes cannot race a late write.
+        DesktopWidgetLayout.setEnabledOn(output, key, false)
     }
     function departure(output: string, key: string): var { return root.departures[output + "::" + key] ?? null }
-    readonly property int departDuration: 240
+    function releaseDeparture(output: string, key: string): void {
+        const id = output + "::" + key
+        if (!root.departures[id]) return
+        const next = Object.assign({}, root.departures)
+        delete next[id]
+        root.departures = next
+        if (!Object.keys(next).length) departTimer.stop()
+    }
+    function clearWidgetTransitions(): void {
+        departTimer.stop()
+        root.departures = ({})
+        root.arrivals = ({})
+        root.carry = null
+    }
+    readonly property int departDuration: FamilyStyle.duration(240)
+    onDepartDurationChanged: if (root.departDuration <= 0) root.clearWidgetTransitions()
     Timer {
         id: departTimer
         interval: root.departDuration
-        onTriggered: {
-            const gone = Object.keys(root.departures)
-            root.departures = ({})
-            for (const id of gone) {
-                const cut = id.indexOf("::")
-                DesktopWidgetLayout.setEnabledOn(id.slice(0, cut), id.slice(cut + 2), false)
-            }
+        onTriggered: root.departures = ({})
+    }
+    Connections {
+        target: GlobalStates
+        function onWidgetEditModeChanged(): void {
+            if (GlobalStates.widgetEditMode) return
+            root.clearWidgetTransitions()
+            root.tilesByOutput = ({})
+            root.tiles = ({})
         }
     }
 

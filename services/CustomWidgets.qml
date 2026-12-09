@@ -10,68 +10,121 @@ import qs.modules.common.functions
 Singleton {
     id: root
 
-    // Discovered custom widgets: [{ id, name, icon, qmlPath, dirPath, ... }]
     property list<var> widgets: []
     readonly property bool ready: _scanDone
     readonly property string widgetsDir: `${Directories.configPath}/inir/widgets`
-
+    readonly property bool standalone: Quickshell.env("INIR_STANDALONE_WINDOW") === "1"
+    property string scanError: ""
+    property string operationError: ""
     property bool _scanDone: false
-    // Raised by every reload. Qt keeps what it compiled per URL for the life of the engine, so a widget
-    // updated in its folder would keep running its old code; each reload loads widgets through a new
-    // folder of links (`inir-accel scan-widgets`), and the .qml, its .js and imports compile again.
+    property bool _native: false
+    property bool _checked: false
+    property bool _scanBusy: false
+    property bool _queued: true
+    property bool _forceQueued: false
     property int _generation: 0
+    readonly property string _session: String(Date.now())
 
-    Component.onCompleted: _scan()
+    Component.onCompleted: capability.running = true
 
-    // A widget's service (widget.json "service": its state and IPC) lives while the widget is installed, not only
-    // while one of its faces shows: a keybind reaches the radio with no face on screen.
     Instantiator {
-        model: root.widgets.filter(w => w.servicePath.length > 0)
+        model: ScriptModel {
+            objectProp: "servicePath"
+            values: root.standalone ? [] : root.widgets.filter(w => w.servicePath.length > 0)
+        }
         delegate: Loader {
             required property var modelData
             source: modelData.servicePath
         }
     }
+
     Connections {
         target: Config
-        function onReadyChanged() {
-            root._seedMissingConfig();
-        }
-        function onCustomWidgetDataSyncedChanged() {
-            root._seedMissingConfig();
-        }
+        function onReadyChanged() { root._seedMissingConfig() }
+        function onCustomWidgetDataSyncedChanged() { root._seedMissingConfig() }
     }
 
     function reload(): void {
-        root._generation += 1;
-        root._scanDone = false;
-        root.widgets = [];
-        _scan();
+        root._requestScan(true)
+        if (root.standalone) ShellExec.ipc("customWidgets", "reload")
     }
 
-    function _scan(): void {
-        _scanProcess.running = true;
+    function refresh(): void { root._requestScan(false) }
+
+    function _requestScan(force: bool): void {
+        root._queued = true
+        root._forceQueued = root._forceQueued || force
+        root._nextScan()
     }
 
-    // Single process that finds and reads all manifests, outputs JSON array
+    function _nextScan(): void {
+        if (!root._checked || root._scanBusy || !root._queued) return
+        root._queued = false
+        const force = root._forceQueued
+        root._forceQueued = false
+        root._scanBusy = true
+        root._generation++
+        _scanProcess.command = root._native
+            ? [Directories.inir, "cli", "widgets", "scan", String(Quickshell.processId), root._session, force ? "reload" : "refresh"]
+            : [Directories.scriptsPath + "/lib/accel-run", "scan-widgets", root.widgetsDir,
+                "p" + Quickshell.processId + "-" + root._session + "-" + root._generation]
+        _scanProcess.running = true
+    }
+
+    function _scanFinished(): void {
+        root._scanBusy = false
+        Qt.callLater(root._nextScan)
+    }
+
+    Process {
+        id: capability
+        command: [Directories.inir, "cli", "widgets", "--probe"]
+        stdout: StdioCollector { id: capabilityOut }
+        onExited: code => {
+            root._native = code === 0 && capabilityOut.text.trim() === "widgets-v1"
+            root._checked = true
+            root._nextScan()
+            root._nextMutation()
+        }
+    }
+
     Process {
         id: _scanProcess
-        command: [Directories.scriptsPath + "/lib/accel-run", "scan-widgets", root.widgetsDir, String(root._generation)]
-        running: false
-
-        stdout: StdioCollector {
-            id: _scanCollector
-            onStreamFinished: {
-                const output = (_scanCollector.text ?? "").trim();
-                root._parseResults(output || "[]");
+        stdout: StdioCollector { id: _scanCollector }
+        stderr: StdioCollector { id: _scanStderr }
+        onExited: code => {
+            if (code !== 0) {
+                root.scanError = _scanStderr.text.trim() || "Widget discovery failed"
+                root._scanFinished()
+                return
+            }
+            try {
+                const reply = JSON.parse(_scanCollector.text)
+                const entries = root._native ? reply.entries : reply
+                if (!Array.isArray(entries)) throw new Error("Invalid widget catalogue")
+                const next = root._parseResults(entries)
+                root.scanError = root._native ? (reply.issues ?? []).join("\n") : ""
+                root._publish(next)
+            } catch (e) {
+                root.scanError = String(e)
+                root._scanFinished()
             }
         }
+    }
 
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode !== 0 && !root._scanDone) {
-                root._scanDone = true;
-            }
-        }
+    function _publish(next: var): void {
+        const kept = root.widgets.filter(w => next.some(n => n.id === w.id && n.qmlPath === w.qmlPath && n.servicePath === w.servicePath))
+        if (kept.length !== root.widgets.length) {
+            root.widgets = kept
+            Qt.callLater(() => root._completeScan(next))
+        } else root._completeScan(next)
+    }
+
+    function _completeScan(next: var): void {
+        root._scanDone = true
+        root._seedMissingConfig(next)
+        if (JSON.stringify(root.widgets) !== JSON.stringify(next)) root.widgets = next
+        root._scanFinished()
     }
 
     // Validate manifest fields, returns array of warning strings (empty = valid)
@@ -87,74 +140,67 @@ Singleton {
             for (const key in m.configKeys) {
                 const spec = m.configKeys[key];
                 const validTypes = ["int", "real", "bool", "string"];
-                if (spec.type && validTypes.indexOf(spec.type) < 0)
+                if (spec?.type && validTypes.indexOf(spec.type) < 0)
                     warnings.push(`${id}: configKey "${key}" has unknown type "${spec.type}"`);
             }
         }
         return warnings;
     }
 
-    function _parseResults(jsonStr: string): void {
-        try {
-            const entries = JSON.parse(jsonStr);
-            const result = [];
-            for (const entry of entries) {
-                const m = entry.manifest;
-                const warnings = root._validateManifest(entry.id, m, entry.dir);
-                if (warnings.length > 0)
-                    console.warn("[CustomWidgets]", warnings.join("; "));
-                const qmlFile = m.main || (entry.id.charAt(0).toUpperCase() + entry.id.slice(1) + ".qml");
-                const load = entry.load || entry.dir;
-                // A face per family, under the family's id: { main, slots, desktop }, `main` or `desktop` at least. `desktop` names the widget's own
-                // drawing for each of that family's widget designs ({ "<design>": "File.qml" }): worn on the desktop
-                // in place of `main`'s card while the person has that design.
-                const faces = {};
-                for (const key of Object.keys(m)) {
-                    const face = m[key];
-                    const file = face && typeof face === "object" && typeof face.main === "string" ? face.main.trim() : "";
-                    const desktop = {};
-                    const drawn = face && typeof face === "object" && !Array.isArray(face) && face.desktop && typeof face.desktop === "object" ? face.desktop : {};
-                    for (const design of Object.keys(drawn)) {
-                        if (typeof drawn[design] === "string" && drawn[design].trim().length > 0)
-                            desktop[design] = `file://${load}/${drawn[design].trim()}`;
-                    }
-                    if (file.length > 0 || Object.keys(desktop).length > 0)
-                        faces[key] = { path: file.length > 0 ? `file://${load}/${file}` : "", slots: Array.isArray(face.slots) ? face.slots : [], desktop: desktop };
+    function _parseResults(entries: var): var {
+        const result = [];
+        for (const entry of entries) {
+            if (typeof entry.id !== "string" || entry.id.startsWith(".") || !entry.manifest || typeof entry.manifest !== "object" || Array.isArray(entry.manifest)) continue
+            const m = entry.manifest;
+            const warnings = root._validateManifest(entry.id, m, entry.dir);
+            if (warnings.length > 0)
+                console.warn("[CustomWidgets]", warnings.join("; "));
+            const qmlFile = m.main || (entry.id.charAt(0).toUpperCase() + entry.id.slice(1) + ".qml");
+            const load = entry.load || entry.dir;
+            // A face per family, under the family's id: { main, slots, desktop }, `main` or `desktop` at least. `desktop` names the widget's own
+            // drawing for each of that family's widget designs ({ "<design>": "File.qml" }): worn on the desktop
+            // in place of `main`'s card while the person has that design.
+            const faces = {};
+            for (const key of Object.keys(m)) {
+                const face = m[key];
+                const file = face && typeof face === "object" && typeof face.main === "string" ? face.main.trim() : "";
+                const desktop = {};
+                const drawn = face && typeof face === "object" && !Array.isArray(face) && face.desktop && typeof face.desktop === "object" ? face.desktop : {};
+                for (const design of Object.keys(drawn)) {
+                    if (typeof drawn[design] === "string" && drawn[design].trim().length > 0)
+                        desktop[design] = `file://${load}/${drawn[design].trim()}`;
                 }
-                result.push({
-                    id: entry.id,
-                    name: m.name || entry.id,
-                    icon: m.icon || "widgets",
-                    version: m.version || "1.0",
-                    author: m.author || "",
-                    description: m.description || "",
-                    category: m.category || "",
-                    qmlPath: `file://${load}/${qmlFile}`,
-                    servicePath: typeof m.service === "string" && m.service.trim().length > 0 ? `file://${load}/${m.service.trim()}` : "",
-                    faces: faces,
-                    dirPath: entry.dir,
-                    configKeys: m.configKeys || {},
-                    options: Array.isArray(m.options) ? m.options : [],
-                    conditions: m.conditions || {},
-                    resizableAxes: m.resizableAxes || {},
-                    defaultSize: m.defaultSize || { width: 200, height: 100 },
-                    sizes: Array.isArray(m.sizes) ? m.sizes : [],
-                    defaultConfig: m.defaultConfig || {},
-                    keyboardFocus: m.keyboardFocus === true,
-                    valid: warnings.length === 0,
-                    warnings: warnings
-                });
+                if (file.length > 0 || Object.keys(desktop).length > 0)
+                    faces[key] = { path: file.length > 0 ? `file://${load}/${file}` : "", slots: Array.isArray(face.slots) ? face.slots : [], desktop: desktop };
             }
-            // Ready before the list: a widget's copy from the last load (a singleton holding its IPC) sees itself
-            // gone and steps aside before the new copy registers the same target.
-            root._scanDone = true;
-            root.widgets = result;
-        } catch (e) {
-            console.warn("[CustomWidgets] Failed to parse manifests:", e);
+            result.push({
+                id: entry.id,
+                managed: entry.managed === true,
+                name: m.name || entry.id,
+                icon: m.icon || "widgets",
+                version: m.version || "1.0",
+                author: m.author || "",
+                description: m.description || "",
+                category: m.category || "",
+                qmlPath: `file://${load}/${qmlFile}`,
+                servicePath: typeof m.service === "string" && m.service.trim().length > 0 ? `file://${load}/${m.service.trim()}` : "",
+                faces: faces,
+                dirPath: entry.dir,
+                configKeys: m.configKeys || {},
+                options: Array.isArray(m.options) ? m.options : [],
+                conditions: m.conditions || {},
+                resizableAxes: m.resizableAxes || {},
+                defaultSize: m.defaultSize || { width: 200, height: 100 },
+                sizes: Array.isArray(m.sizes) ? m.sizes : [],
+                defaultConfig: m.defaultConfig || {},
+                keyboardFocus: m.keyboardFocus === true,
+                valid: warnings.length === 0,
+                warnings: warnings
+            });
         }
-        root._scanDone = true;
-        root._seedMissingConfig();
+        return result;
     }
+
 
     function _readCustomConfig(widgetId: string, key: string): var {
         return Config.getNestedValue("background.widgets.custom." + widgetId + "." + key, undefined);
@@ -203,16 +249,16 @@ Singleton {
         for (const key in configKeys)
             defaults[key] = root._defaultForSpec(configKeys[key]);
         for (const option of widget.options || [])
-            if (option.key && option.default !== undefined && !option.shell) defaults[option.key] = option.default;
+            if (option?.key && option.default !== undefined && !option.shell) defaults[option.key] = option.default;
         return defaults;
     }
 
-    function _seedMissingConfig(): void {
-        if (!Config.ready || !Config.customWidgetDataSynced || !root._scanDone || root.widgets.length === 0)
+    function _seedMissingConfig(entries = root.widgets): void {
+        if (!Config.ready || !Config.customWidgetDataSynced || !root._scanDone || entries.length === 0)
             return;
         let updates = {};
-        for (let i = 0; i < root.widgets.length; i++) {
-            const widget = root.widgets[i];
+        for (let i = 0; i < entries.length; i++) {
+            const widget = entries[i];
             const defaults = root._widgetDefaults(widget, i);
             for (const key in defaults) {
                 if (root._readCustomConfig(widget.id, key) === undefined)
@@ -234,8 +280,11 @@ Singleton {
     }
 
     // Create a new widget from template
-    function create(name: string): void {
-        if (!name || name.length === 0) return;
+    function create(name: string): bool {
+        if (!/^[a-z][a-z0-9-]{0,63}$/.test(name) || name === "constructor" || name === "prototype") {
+            root.operationError = "Widget name must start with a letter and contain lowercase letters, digits and dashes"
+            return false
+        }
         const pascal = name.charAt(0).toUpperCase() + name.slice(1).replace(/-([a-z])/g, (_, c) => c.toUpperCase());
         // Each installed plugin that offers a face for custom widgets hands its template over (plugin.json `customWidget`).
         const faces = {};
@@ -264,47 +313,7 @@ Singleton {
             resizableAxes: { uniform: "widgetScale" },
             defaultSize: { width: 200, height: 80 }
         });
-        _createProcess.widgetName = name;
-        _createProcess.manifest = JSON.stringify(manifest, null, 4);
-        _createProcess.templates = templates;
-        _createProcess.running = true;
-    }
-
-    // Delete a widget by removing its directory
-    function remove(widgetId: string): void {
-        if (!widgetId || widgetId.length === 0 || _removeProcess.running) return;
-        _removeProcess.widgetId = widgetId;
-        _removeProcess.running = true;
-    }
-
-    // Install the built-in example widget
-    function installExample(): void {
-        _installExampleProcess.running = true;
-    }
-
-    // Open widget directory in file manager
-    function openWidgetDir(widgetId: string): void {
-        const dirPath = widgetId ? `${root.widgetsDir}/${widgetId}` : root.widgetsDir;
-        Qt.openUrlExternally("file://" + dirPath);
-    }
-
-    // Widget template generator — creates scaffold with all imports, services, and patterns
-    Process {
-        id: _createProcess
-        property string widgetName: ""
-        property string _pascalName: widgetName.charAt(0).toUpperCase() + widgetName.slice(1).replace(/-([a-z])/g, (_, c) => c.toUpperCase())
-        property string manifest: ""
-        property var templates: []
-        running: false
-        // The manifest and the templates' paths come in as arguments, never inside the script.
-        command: ["bash", "-c", `
-            dir="${root.widgetsDir}/${_createProcess.widgetName}"
-            mkdir -p "$dir"
-            printf '%s\\n' "$1" > "$dir/widget.json"
-            shift
-            for template in "$@"; do cp "$template" "$dir/"; done
-            cat > "$dir/${_createProcess._pascalName}.qml" << 'QML'
-// ${_createProcess._pascalName} — custom iNiR desktop widget
+        const source = `// ${pascal} — custom iNiR desktop widget
 // Full SDK reference: inir-hub guides/widgets.md
 // Example widget: defaults/widgets/example-widget/
 
@@ -322,7 +331,7 @@ import qs.modules.shared.background.widgets // AbstractBackgroundWidget base cla
 AbstractBackgroundWidget {
     id: root
 
-    configEntryName: "custom.${_createProcess.widgetName}"
+    configEntryName: "custom.${name}"
     defaultConfig: ({
         placementStrategy: "free", widgetScale: 100, widgetOpacity: 100,
         colorMode: "auto", dim: 0, x: 200, y: 200
@@ -337,7 +346,7 @@ AbstractBackgroundWidget {
     // Read your widget's config keys with null-safe access:
     //   _readConfigKey("label") ?? "fallback"
     // Write config:
-    //   Config.setNestedValue("background.widgets.custom.${_createProcess.widgetName}.label", value)
+    //   Config.setNestedValue("background.widgets.custom.${name}.label", value)
 
     // Card background using inherited appearance controls
     Rectangle {
@@ -372,7 +381,7 @@ AbstractBackgroundWidget {
             }
         }
         StyledText {
-            text: root._readConfigKey("label") ?? "${_createProcess._pascalName}"
+            text: root._readConfigKey("label") ?? "${pascal}"
             font.pixelSize: Math.round(Appearance.font.pixelSize.small * root.scaleFactor)
             color: ColorUtils.applyAlpha(root.colText, 0.6)
             anchors.horizontalCenter: parent.horizontalCenter
@@ -404,59 +413,143 @@ AbstractBackgroundWidget {
     //   Fonts:    Appearance.font.pixelSize.{small,normal,large,huge}, .family.{main,numbers,monospace}
     //   Rounding: Appearance.rounding.{small,normal,large,full}
     //   root.colText adapts to wallpaper brightness automatically
-}
-QML
-            echo "done"
-        `, "bash", _createProcess.manifest].concat(_createProcess.templates)
-        stdout: StdioCollector {
-            onStreamFinished: root.reload()
+}`;
+        root._enqueue({ verb: "create", id: name, args: [name, JSON.stringify(manifest, null, 4), source, ...templates] })
+        return true
+    }
+
+    function remove(widgetId: string): bool {
+        if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(widgetId)) {
+            root.operationError = "Invalid widget id"
+            return false
         }
+        root._enqueue({ verb: "remove", id: widgetId, args: [widgetId] })
+        return true
     }
 
-    // Remove a widget directory
-    Process {
-        id: _removeProcess
-        property string widgetId: ""
-        running: false
-        // Held aside in the runtime dir until the Undo notice is gone.
-        command: ["bash", "-c", 'd="${XDG_RUNTIME_DIR:-/tmp}/inir-undo"; mkdir -p "$d" && h="$(mktemp -d -p "$d" widget-XXXXXX)" '
-            + '&& mv -- "$1/$2" "$h/" && echo "$h"', "remove", root.widgetsDir, _removeProcess.widgetId]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.reload()
-                const held = (text ?? "").trim()
-                const id = _removeProcess.widgetId
-                if (held.length === 0) return
-                Undo.offer(Translation.tr("Removed %1").arg(id),
-                    () => _restoreProcess.exec(["bash", "-c", 'mv -- "$1/$2" "$3/" && rmdir -- "$1"', "restore", held, id, root.widgetsDir]),
-                    () => Quickshell.execDetached(["rm", "-rf", "--", held]))
-            }
-        }
+    function installExample(): void {
+        root._enqueue({ verb: "example", id: "example-widget", args: [root._exampleWidgetPath] })
     }
 
-    Process {
-        id: _restoreProcess
-        onExited: root.reload()
+    function openWidgetDir(widgetId: string): void {
+        const dirPath = widgetId ? `${root.widgetsDir}/${widgetId}` : root.widgetsDir
+        Qt.openUrlExternally("file://" + dirPath)
     }
 
-    // Path to shipped example widget
     readonly property string _exampleWidgetPath: FileUtils.trimFileProtocol(Quickshell.shellPath("defaults/widgets/example-widget"))
+    property var _mutations: []
+    property var _current: null
 
-    // Copy example widget from defaults
+    function _enqueue(job: var): void {
+        root._mutations = root._mutations.concat([job])
+        root._nextMutation()
+    }
+
+    function _nextMutation(): void {
+        if (!root._checked || root._current !== null || root._mutations.length === 0) return
+        root._current = root._mutations[0]
+        root._mutations = root._mutations.slice(1)
+        root.operationError = ""
+        const job = root._current
+        mutation.command = root._native
+            ? [Directories.inir, "cli", "widgets", job.verb, ...job.args]
+            : root._legacyCommand(job)
+        mutation.running = true
+    }
+
+    function _changed(): void {
+        root.refresh()
+        if (root.standalone) ShellExec.ipc("hub", "changed", ["widget"])
+        else Hub.refreshCached()
+    }
+
     Process {
-        id: _installExampleProcess
-        running: false
-        command: ["bash", "-c", `
-            src="${root._exampleWidgetPath}"
-            dest="${root.widgetsDir}/example-widget"
-            [ -d "$src" ] || { echo "fail"; exit 1; }
-            [ -e "$dest" ] && { echo "exists"; exit 0; }
-            mkdir -p "$dest"
-            cp -r "$src"/* "$dest"/
-            echo "done"
-        `]
-        stdout: StdioCollector {
-            onStreamFinished: root.reload()
+        id: mutation
+        stdout: StdioCollector { id: mutationOut }
+        stderr: StdioCollector { id: mutationError }
+        onExited: code => {
+            const job = root._current
+            if (code !== 0) {
+                root.operationError = mutationError.text.trim() || ("Widget " + job.verb + " failed")
+                console.warn("[CustomWidgets]", root.operationError)
+            } else {
+                if (job.verb !== "discard") root._changed()
+                if (job.verb === "remove") {
+                    try {
+                        const reply = JSON.parse(mutationOut.text)
+                        if (reply.undo) {
+                            const args = [job.id, String(reply.undo)]
+                            Undo.offer(Translation.tr("Removed %1").arg(job.id),
+                                () => root._enqueue({ verb: "restore", id: job.id, args: args }),
+                                () => root._enqueue({ verb: "discard", id: job.id, args: args }))
+                        }
+                    } catch (e) {
+                        root.operationError = String(e)
+                    }
+                }
+            }
+            root._current = null
+            Qt.callLater(root._nextMutation)
         }
     }
+
+    function _legacyCommand(job: var): var {
+        return ["bash", "-c", root._legacyMutation, "inir-widgets", root.widgetsDir, Directories.inir,
+            (Quickshell.env("XDG_STATE_HOME") || Directories.homePath + "/.local/state"), job.verb, ...job.args]
+    }
+
+    // Only for CLI releases without widgets-v1. Values are positional arguments.
+    readonly property string _legacyMutation: `
+set -eu
+root="$1"; cli="$2"; state="$3"; verb="$4"; shift 4
+mkdir -p "$root"
+case "$verb" in
+create|example)
+    if [ "$verb" = create ]; then id="$1"; manifest="$2"; source="$3"; shift 3; else id=example-widget; fi
+    [ ! -e "$root/$id" ] && [ ! -L "$root/$id" ] || { echo "$id already exists" >&2; exit 3; }
+    stage=$(mktemp -d -p "$root" .local-create-XXXXXXXX)
+    trap 'rm -rf -- "$stage"' EXIT
+    if [ "$verb" = create ]; then
+        main=$(printf '%s' "$manifest" | jq -er .main)
+        for face in "$@"; do cp -- "$face" "$stage/"; done
+        printf '%s\n' "$manifest" >"$stage/widget.json"
+        printf '%s' "$source" >"$stage/$main"
+    else
+        cp -a -- "$1/." "$stage/"
+    fi
+    chmod 755 "$stage"
+    mv -T -n -- "$stage" "$root/$id"
+    [ ! -e "$stage" ] || { echo "$id already exists" >&2; exit 3; }
+    ;;
+remove)
+    id="$1"
+    registry="$state/inir/hub/installed.json"
+    if [ -f "$registry" ]; then
+        kind=$(jq -er --arg id "$id" '.items[$id].kind // ""' "$registry")
+        if [ "$kind" = widget ]; then
+            "$cli" hub remove "$id" --json >/dev/null
+            printf '%s\n' '{"managed":true}'
+            exit 0
+        fi
+    fi
+    [ -f "$root/$id/widget.json" ] || exit 7
+    held=$(mktemp -d -p "$root" .local-undo-XXXXXXXX)
+    printf '%s' "$id" > "$held/id"
+    if ! mv -T -- "$root/$id" "$held/widget"; then rm -rf -- "$held"; exit 1; fi
+    printf '{"undo":"%s"}\n' "\${held##*/}"
+    ;;
+restore|discard)
+    id="$1"; token="$2"
+    case "$token" in .local-undo-*) ;; *) exit 2;; esac
+    case "$token" in */*) exit 2;; esac
+    held="$root/$token"
+    [ -d "$held" ] && [ ! -L "$held" ] && [ "$(cat "$held/id")" = "$id" ] || exit 6
+    if [ "$verb" = restore ]; then
+        mv -T -n -- "$held/widget" "$root/$id"
+        [ ! -e "$held/widget" ] && [ ! -L "$held/widget" ] || { echo "$id already exists; undo copy retained" >&2; exit 3; }
+    fi
+    rm -rf -- "$held"
+    ;;
+esac
+`
 }
