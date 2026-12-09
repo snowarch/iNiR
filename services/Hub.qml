@@ -607,40 +607,14 @@ Singleton {
             failures[job.id] = String(reply?.error ?? "The hub tool did not answer")
             root.failures = failures
         } else {
-            for (const result of Array.from(reply.results ?? [])) {
-                if (result.kind === "widget")
-                    CustomWidgets.reload()
+            const results = Array.from(reply.results ?? [])
+            if (results.some(result => result.kind === "widget")) CustomWidgets.refresh()
+            for (const result of results)
                 root.changed(String(result.kind), String(result.id))
-            }
         }
         root.refreshCached()
         root._next()
     }
-    // A widget the Hub removed leaves no module behind on the Island. Its settings stay in config, so
-    // installing it again brings it back as it was. Only Hub widgets that are gone from disk qualify:
-    // your own widgets are never touched.
-    function _forgetRemovedWidgets(): void {
-        if (!root.loaded || !CustomWidgets.ready)
-            return
-        const present = CustomWidgets.widgets.map(widget => String(widget.id))
-        const gone = id => {
-            const item = root.find(id)
-            return item !== null && item.kind === "widget" && !item.installed && !present.includes(id)
-        }
-        for (const key of ["leftModules", "centerModules", "rightModules"]) {
-            const modules = Array.from(Config.options?.iris?.bar?.[key] ?? [])
-            const kept = modules.filter(module => !(String(module).startsWith("custom:") && gone(String(module).slice(7))))
-            if (kept.length !== modules.length)
-                Config.setNestedValue(`iris.bar.${key}`, kept)
-        }
-    }
-    Connections {
-        target: CustomWidgets
-        function onReadyChanged(): void {
-            root._forgetRemovedWidgets()
-        }
-    }
-
     // After an action: the same catalogue, only the installed state changed.
     function refreshCached(): void {
         if (statusProcess.running) {
@@ -716,7 +690,6 @@ Singleton {
                 root.error = reachable ? "" : String(root.sources[0]?.error ?? "")
                 root.checkedAt = Date.now()
                 root.loaded = true
-                root._forgetRemovedWidgets()
                 root._publishSoon.restart()
             }
         }
@@ -747,7 +720,7 @@ Singleton {
     Process {
         id: actionProcess
         // It reads the catalogue again itself; no `hub changed` call back into this shell.
-        environment: ({ INIR_HUB_FROM_SHELL: "1", INIR_RUNTIME_DIR: root._runtimeDir })
+        environment: ({ INIR_HUB_FROM_SHELL: Quickshell.env("INIR_STANDALONE_WINDOW") === "1" ? "" : "1", INIR_RUNTIME_DIR: root._runtimeDir })
         stdout: StdioCollector {
             id: actionOut
             onStreamFinished: {
@@ -839,7 +812,7 @@ Singleton {
         function changed(kind: string): string {
             const every = kind.length === 0 || kind === "all"
             if (every || kind === "widget")
-                CustomWidgets.reload()
+                CustomWidgets.refresh()
             for (const entry of root.kinds)
                 if (every || entry.id === kind)
                     root.changed(entry.id, "")
