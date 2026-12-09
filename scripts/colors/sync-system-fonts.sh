@@ -10,6 +10,13 @@ if [[ $# -ne 3 || -z "$1" || -z "$2" || ! "$3" =~ ^[1-9][0-9]*$ ]]; then
     exit 2
 fi
 
+colors_dir="$(cd "${BASH_SOURCE[0]%/*}" && pwd -P)"
+source "$colors_dir/../lib/accel.sh"
+if [[ -z "${INIR_APP_TARGETS_LEGACY:-}" && -x "$INIR_ACCEL" ]] &&
+   [[ "$("$INIR_ACCEL" sync-system-fonts-native --capability 2>/dev/null)" == sync-system-fonts-native-v1 ]]; then
+    exec "$INIR_ACCEL" sync-system-fonts-native "$colors_dir" "$@"
+fi
+
 main_font="$1"
 mono_font="$2"
 font_size="$3"
@@ -26,7 +33,7 @@ fi
 
 status=0
 # The faces the shell and its plugins ship, where fontconfig looks (one owner: link-bundled-fonts.sh)
-"$(dirname "${BASH_SOURCE[0]}")/link-bundled-fonts.sh" || status=1
+"$colors_dir/link-bundled-fonts.sh" || status=1
 
 if command -v gsettings >/dev/null 2>&1; then
     gsettings set org.gnome.desktop.interface font-name "$main_font $font_size" || status=1
@@ -72,7 +79,6 @@ fi
 
 # Steam, Pear and Spotify carry the face in their generated themes: a new face reaches them only by running them again.
 if [[ "$(grep -s '^gtk-font-name=' "$config_home/gtk-3.0/settings.ini")" != "$gtk_font_before" ]]; then
-    colors_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
     for module in 70-steam.sh 80-pear-desktop.sh 50-spicetify.sh; do
         bash "$colors_dir/modules/$module" >/dev/null 2>&1 || true
     done
