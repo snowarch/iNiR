@@ -204,9 +204,9 @@ function actionRequests(ids, request, ctx) {
         if (lost(id)) return []
         const key = win(id)
         const focused = ctx.focusedWindowKey()
-        if (!key || key === focused) return requests
+        if (!key) return requests
         const before = [_a("window-focus", { window: key })]
-        const after = restore && focused ? [_a("window-focus", { window: focused })] : []
+        const after = restore && focused && focused !== key ? [_a("window-focus", { window: focused })] : []
         return before.concat(requests, after)
     }
     switch (name) {
