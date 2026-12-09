@@ -1123,7 +1123,7 @@ check_version_tracking() {
         else
             local repo_ver=$(get_repo_version 2>/dev/null || echo "unknown")
             local repo_commit=$(get_repo_commit 2>/dev/null || echo "unknown")
-            set_installed_version "$repo_ver" "$repo_commit" "doctor"
+            set_installed_version "$repo_ver" "$repo_commit" "doctor" || { doctor_fail "Could not write version tracking"; return 1; }
             if [[ "$repair_source" == "incomplete" ]]; then
                 doctor_fix "Repaired incomplete version tracking"
             else

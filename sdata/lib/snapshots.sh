@@ -28,6 +28,19 @@ create_snapshot() (
         || commit_before="$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
     version_before="$(get_installed_version 2>/dev/null || echo unknown)"
     [[ "$commit_before" =~ ^([a-fA-F0-9]{7,64}|unknown)$ ]] || return 1
+    if declare -F inir_native_cli >/dev/null; then
+        local native_cli native_status
+        native_cli="$(inir_cli_binary_path 2>/dev/null)" || native_cli=""
+        if [[ -n "$native_cli" ]]; then
+            if inir_native_cli snapshot create "$SNAPSHOTS_DIR" "$XDG_CONFIG_HOME" "$INIR_CONFIG_DIR" \
+                "${XDG_STATE_HOME:-$HOME/.local/state}" "${XDG_DATA_HOME:-$HOME/.local/share}" "$(_prebuilt_pins)" \
+                "${INIR_SNAPSHOT_CLI_BEFORE:-$native_cli}" "${HUB_PREPARED_REGISTRY:-}" \
+                "$commit_before" "$version_before" "$reason" "$description" "$commit_after" "$MAX_SNAPSHOTS"; then
+                return 0
+            else native_status=$?; fi
+            [[ "$native_status" == 127 ]] || return "$native_status"
+        fi
+    fi
     snapshot_id="$(date +%Y%m%d-%H%M%S-%N)-$commit_before"
     snapshot_dir="$SNAPSHOTS_DIR/$snapshot_id"
     mkdir -p "$SNAPSHOTS_DIR" || return 1
@@ -98,6 +111,11 @@ create_snapshot() (
 # List snapshots
 ###############################################################################
 list_snapshots() {
+    if declare -F inir_native_cli >/dev/null; then
+        local native_status
+        if inir_native_cli snapshot list "$SNAPSHOTS_DIR"; then return 0; else native_status=$?; fi
+        [[ "$native_status" == 127 ]] || return "$native_status"
+    fi
     [[ ! -d "$SNAPSHOTS_DIR" ]] && return
     
     for dir in $(ls -1t "$SNAPSHOTS_DIR" 2>/dev/null); do

@@ -57,6 +57,18 @@ from its own VERSION and Git identity; a copied installation keeps its installed
 checkout advances. A package-managed or unrelated test payload cannot overwrite another installation's metadata.
 An already correct record stays untouched. The old discovery pipeline runs only if the new capability is absent.
 
+Setup uses the same record publisher through `inir cli version-record`. It verifies the checkout identity for
+source installs, retains package-owned metadata and unknown fields, refuses nonregular destinations, and
+publishes each file atomically. The legacy text file remains for older readers; a failed write is an installation
+failure, not success. Updates use their existing rollback path when either metadata write fails. Linked installs
+do not write a redundant record into their source checkout.
+
+`internal/installer` owns snapshot creation, listing and retention through `inir cli snapshot`. It reuses the
+native Hub checkpoint and prebuilt link validation, copies the previous executable and profile files, and uses
+rsync for directory payloads. An exclusive snapshot lease, private staging and a no-replacement rename prevent
+partial snapshots from being published. Retention only removes recognized snapshots with matching metadata.
+The schema-2 format and existing rollback orchestration remain compatible with previously published CLIs.
+
 An IPC call to a known handler on an identified live instance returns the actual runtime result. Only a confirmed
 pre-dispatch readiness response may be retried, on that same instance. An operational or ambiguous delivery failure
 does not run the Bash launcher a second time. Thumbnail batches that announced their native protocol follow the

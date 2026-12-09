@@ -464,11 +464,24 @@ get_version_repo_path() {
     esac
 }
 
+_native_version_record() {
+    declare -F inir_native_cli >/dev/null || return 127
+    INIR_INSTALL_MODE="${INIR_INSTALL_MODE:-}" INIR_UPDATE_STRATEGY="${INIR_UPDATE_STRATEGY:-}" \
+        INIR_REPO_PATH="${INIR_REPO_PATH:-}" INIR_PACKAGE_MANAGER="${INIR_PACKAGE_MANAGER:-}" \
+        INIR_PACKAGE_NAME="${INIR_PACKAGE_NAME:-}" INIR_PACKAGE_UPDATE_HINT="${INIR_PACKAGE_UPDATE_HINT:-}" \
+        INIR_DEPENDENCIES="${INIR_DEPENDENCIES:-}" inir_native_cli version-record "$@"
+}
+
 write_version_info_json() {
     local file="$1"
     local version="$2"
     local commit="$3"
     local source="$4"
+    local native_status
+    if _native_version_record write "$file" "$REPO_ROOT" "$XDG_CONFIG_HOME_RESOLVED" "$CONFIG_DIR" "$version" "$commit" "$source"; then
+        return 0
+    else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
     local timestamp=$(date -Iseconds)
     local repo_path
     local install_mode
@@ -483,7 +496,7 @@ write_version_info_json() {
     install_mode="$(get_install_mode)"
     update_strategy="$(get_update_strategy)"
 
-    mkdir -p "$(dirname "$file")"
+    mkdir -p "$(dirname "$file")" || return 1
 
     if command -v jq &>/dev/null; then
         jq -n \
@@ -549,8 +562,13 @@ set_installed_version() {
     local version="${1:-$(get_repo_version)}"
     local commit="${2:-$(get_repo_commit)}"
     local source="${3:-git}"
+    local native_status
+    if _native_version_record set "$VERSION_FILE_LOCAL" "$REPO_ROOT" "$XDG_CONFIG_HOME_RESOLVED" "$CONFIG_DIR" "$version" "$commit" "$source"; then
+        return 0
+    else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
     
-    write_version_info_json "$VERSION_FILE_LOCAL" "$version" "$commit" "$source"
+    write_version_info_json "$VERSION_FILE_LOCAL" "$version" "$commit" "$source" || return $?
 
     # Also update old format for backwards compatibility
     echo "$version" > "${CONFIG_DIR}/version"

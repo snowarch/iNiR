@@ -1128,9 +1128,9 @@ fi
 #####################################################################################
 # Create version.json for ShellUpdates service
 #####################################################################################
-if [[ -n "${II_TARGET}" && -d "${II_TARGET}" ]]; then
+if [[ -n "${II_TARGET}" && -d "${II_TARGET}" && "$(get_install_mode)" != repo-link ]]; then
   # the commit from git, or from a package's payload (Nix), as the update reads it
-  write_version_info_json "${II_TARGET}/version.json" "$(get_repo_version)" "$(get_repo_commit)" "setup-install"
+  write_version_info_json "${II_TARGET}/version.json" "$(get_repo_version)" "$(get_repo_commit)" "setup-install" || return $?
   log_success "Version tracking configured"
 fi
 

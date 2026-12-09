@@ -1889,7 +1889,11 @@ run_install() {
     # Set version tracking for a real install.
     inir_event stage finish
     tui_task_run 3 "recording version"
-    set_installed_version "$(get_repo_version)" "$(get_repo_commit)" "setup"
+    if ! set_installed_version "$(get_repo_version)" "$(get_repo_commit)" "setup"; then
+        tui_task_fail 3 "version tracking failed"
+        tui_error "Could not record the installed version"
+        return 1
+    fi
     is_packaged_setup && inir_write_package_stamp "$REPO_ROOT"
     tui_task_done 3 "$(get_repo_version)"
     tui_task_finalize
@@ -3096,13 +3100,13 @@ run_update() {
     fi
 
     # Update version
-    set_installed_version "$repo_ver" "$repo_commit" "update"
+    set_installed_version "$repo_ver" "$repo_commit" "update" || { _update_rollback_failure "$snapshot_id" "Installed version tracking failed"; return 25; }
 
     # Write runtime version.json only for repo-copy (separate target dir).
     # For repo-link (src==tgt) this would pollute the repo root — skip it;
     # the canonical tracking is already in the config dir via set_installed_version.
     if [[ -d "$II_TARGET" && "$src_real" != "$tgt_real" ]]; then
-        write_version_info_json "${II_TARGET}/version.json" "$repo_ver" "$repo_commit" "setup-update"
+        write_version_info_json "${II_TARGET}/version.json" "$repo_ver" "$repo_commit" "setup-update" || { _update_rollback_failure "$snapshot_id" "Runtime version tracking failed"; return 25; }
     fi
 
     tui_success "Files synced"
