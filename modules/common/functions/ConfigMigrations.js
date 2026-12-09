@@ -304,7 +304,10 @@ const slotFactoryValues = {
     "background.transition": [[1, "background.transition.duration", 800, 0],
         [2, "background.transition.type", "slatTurn", "editorialFolio"],
         [2, "background.transition.type", "sunlitArcade", "editorialAperture"],
-        [2, "background.transition.type", "paperHeart", "editorialDiptych"]],
+        [2, "background.transition.type", "paperHeart", "editorialDiptych"],
+        [3, "background.transition.type", "editorialFolio", "cropRelay"],
+        [3, "background.transition.type", "editorialAperture", "softWarp"],
+        [3, "background.transition.type", "editorialDiptych", "photoCutout"]],
     "material": [
         // The left sidebar's widgets sat 8 px apart and read cramped (his 11-12).
         [1, "material.sidebar.widgets.spacing", 8, 24],

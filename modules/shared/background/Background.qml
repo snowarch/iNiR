@@ -547,7 +547,8 @@ Scope {
         // Bumped whenever what the wallpaper layer shows can change (picture, parallax, Afterglow arriving): iRiS glass
         // copies the layer only after a bump instead of every frame the desktop redraws.
         property int wallpaperLayerRevision: 0
-        readonly property bool wallpaperLayerAnimating: bgRoot.internalShaderTransitionRequested
+        readonly property bool wallpaperLayerAnimating: wallpaper.visualTransition || handoff.visualTransition
+            || (!glyphsLoader.active && videoWallpaper.visualTransition)
         // Direct texture consumers follow every rendered frame. Cropped
         // frosted materials need only 15 Hz, like other secondary surfaces;
         // avoid a separate full-rate crop for each widget.

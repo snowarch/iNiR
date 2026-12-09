@@ -82,12 +82,22 @@ Item {
     // A still that is cold when its surface opens fades in instead of popping onto a body already drawn; a warm one
     // (cached, or kept warm by its owner) is there on the first frame. Once shown, a new wallpaper replaces it in place.
     property bool revealed: false
-    onPictureReadyChanged: if (root.pictureReady) root.revealed = true
+    onPictureReadyChanged: {
+        if (root.pictureReady) root.revealed = true
+        root.refreshMap()
+    }
+    onVideoFrameChanged: refreshMap()
 
     readonly property real dim: Wallpapers.desktopDim
     // A moving wallpaper is a subtree: sampling it costs a pass per frame, so only samplers ask.
     readonly property Item textureItem: root.sharedTexture ?? mappedTexture.item ?? glyphs.item?.texture ?? grade.item?.texture ?? still
     readonly property Item stillItem: still
+    // A bounded video consumer samples the actual forwarded frames, not
+    // every animation tick of the window containing its material.
+    readonly property bool pacedMap: root.playsVideo && root.decodeFps > 0 && !root.wearsGlyphs && !root.wearsGrade
+    function refreshMap(): void { mappedTexture.item?.scheduleUpdate() }
+    onPacedMapChanged: refreshMap()
+    onDimChanged: refreshMap()
 
     Item {
         id: canvas
@@ -100,11 +110,14 @@ Item {
             id: content
             anchors.fill: parent
             opacity: root.revealed ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: root.revealDuration; easing.type: Easing.OutCubic } }
+            Behavior on opacity { NumberAnimation { id: revealAnimation; duration: root.revealDuration; easing.type: Easing.OutCubic } }
 
             Image {
                 id: still
-                onStatusChanged: glyphs.pictureInvalidated()
+                onStatusChanged: {
+                    glyphs.pictureInvalidated()
+                    root.refreshMap()
+                }
                 anchors.fill: parent
                 visible: !root.isGif && !root.videoFrame && root.stillUrl.length > 0
                 source: root.wearsGlyphs && root.videoFrame ? "" : root.stillUrl
@@ -134,7 +147,10 @@ Item {
                 sourceSize: root.fillMode === Image.Tile || root.fillMode === Image.Pad ? Qt.size(0, 0)
                     : glyphs.item?.readSize ?? root.decodeSize
                 onCurrentFrameChanged: glyphs.item?.pictureFrame()
-                onStatusChanged: glyphs.pictureInvalidated()
+                onStatusChanged: {
+                    glyphs.pictureInvalidated()
+                    root.refreshMap()
+                }
             }
 
             Loader {
@@ -152,9 +168,15 @@ Item {
                     decodeFps: glyphs.item?.readFps ?? root.decodeFps
                     glyphPlayback: root.wearsGlyphs
                     seamlessLoop: !root.wearsGlyphs || !!glyphs.options.smoothLoop
-                    reportFrames: root.wearsGlyphs
-                    onFrameShown: glyphs.item?.pictureFrame()
-                    onPresentationChanged: glyphs.pictureInvalidated()
+                    reportFrames: root.wearsGlyphs || root.pacedMap
+                    onFrameShown: {
+                        glyphs.item?.pictureFrame()
+                        if (root.pacedMap) root.refreshMap()
+                    }
+                    onPresentationChanged: {
+                        glyphs.pictureInvalidated()
+                        root.refreshMap()
+                    }
                 }
             }
 
@@ -208,12 +230,15 @@ Item {
         sourceComponent: ShaderEffectSource {
             sourceItem: canvas
             sourceRect: Qt.rect(-canvas.x, -canvas.y, root.width, root.height)
-            live: true
+            live: !root.pacedMap || revealAnimation.running
             hideSource: false
             mipmap: root.mipmapped
             smooth: true
             textureSize: root.decodeSize.width > 0 && root.decodeSize.height > 0 ? root.decodeSize
                 : Qt.size(Math.max(1, Math.round(root.width)), Math.max(1, Math.round(root.height)))
+            onSourceRectChanged: scheduleUpdate()
+            onTextureSizeChanged: scheduleUpdate()
+            Component.onCompleted: scheduleUpdate()
         }
     }
 }

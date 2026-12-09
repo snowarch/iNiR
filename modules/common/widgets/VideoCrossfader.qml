@@ -56,6 +56,13 @@ Item {
     property string transitionType: Config.options?.background?.transition?.type ?? "crossfade"
     property string frameShader: ""
     readonly property real frameShaderProgress: root._blend
+    readonly property bool shaderCompositing: !root.mirrored && root.frameShader !== "" && root._slotAHasFrame && root._slotBHasFrame
+    function slotOpacity(slot: int): real {
+        if (!(slot === 0 ? root._slotAHasFrame : root._slotBHasFrame)) return 0
+        if (root.shaderCompositing) return 1
+        if (slot === root.activeSlot) return root._blend
+        return cleanupTimer.running && root._blend < 1 ? 1 : 0
+    }
     readonly property bool canPublish: root.relayAvailable && root.publishOutput.length > 0
         && !root.mirrorOutput && root.visible && root.hasFrame && root.source.length > 0
     property string _publishedOutput: ""
@@ -496,7 +503,8 @@ Item {
         endOfStreamPolicy: (root.releaseOnCover || root.glyphPlayback) ? VideoOutput.KeepLastFrame : VideoOutput.ClearOutput
         fillMode: root.fillMode
         visible: !root.mirrored && opacity > 0
-        opacity: !root._slotAHasFrame ? 0 : root.activeSlot === 0 ? root._blend : 1 - root._blend
+        z: root.activeSlot === 0 ? 1 : 0
+        opacity: root.slotOpacity(0)
     }
 
     VideoOutput {
@@ -505,7 +513,8 @@ Item {
         endOfStreamPolicy: (root.releaseOnCover || root.glyphPlayback) ? VideoOutput.KeepLastFrame : VideoOutput.ClearOutput
         fillMode: root.fillMode
         visible: !root.mirrored && opacity > 0
-        opacity: !root._slotBHasFrame ? 0 : root.activeSlot === 1 ? root._blend : 1 - root._blend
+        z: root.activeSlot === 1 ? 1 : 0
+        opacity: root.slotOpacity(1)
     }
 
     Connections {
@@ -541,7 +550,8 @@ Item {
     Loader {
         id: cinematicLoader
         anchors.fill: parent
-        active: !root.mirrored && root.frameShader !== "" && root._slotAHasFrame && root._slotBHasFrame
+        z: 2
+        active: root.shaderCompositing
         sourceComponent: WallpaperVideoTransition {
             shaderName: root.frameShader || "softWarp"
             outgoing: root.activeSlot === 0 ? outputB : outputA
@@ -549,6 +559,7 @@ Item {
             progress: root.frameShaderProgress
             captureHeight: root.glyphPlayback ? root._decodeHeight : 0
             liveFrames: root.shouldPlay
+            onShaderFailed: root.frameShader = ""
         }
     }
 

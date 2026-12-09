@@ -101,7 +101,6 @@ Item {
     // Editorial reveals are a final-screen operation. Cell classification,
     // statistics and the bloom field need not be recomputed at display rate.
     readonly property int editorialIntro: root.settings.intro === "folio" ? 1 : root.settings.intro === "aperture" ? 2 : 0
-    readonly property bool editorialRevealActive: root.editorialIntro > 0 && root.sceneGrow < 1
     readonly property bool sceneMoving: root.mirroredPhase?.moving ?? root.moving
     readonly property Item texture: root.cached ? screenCache : null
     readonly property int mirroredFrame: root.mirroredPhase?.frame ?? -1
@@ -188,17 +187,21 @@ Item {
         if (!root.seen || !root.animated) return
         const now = Date.now()
         root._lastFrame = now
+        if (root.sampleDue(now)) root.step(now, true)
+    }
+    function sampleDue(now: real): bool {
         // Decoder callbacks can bunch up or jitter around the nominal 15 Hz.
         // Pace by a deadline rather than dropping a frame after every short interval.
         const period = 1000 / root.readFps
-        if (now + Math.min(8, period * 0.12) < root._nextSample) return
-        root._nextSample = Math.max(now - period, root._nextSample) + period
-        root.step(now, true)
+        if (now + Math.min(8, period * 0.12) < root._nextSample) return false
+        root._nextSample = root._nextSample === 0 || now - root._nextSample >= period
+            ? now + period : root._nextSample + period
+        return true
     }
 
     Timer {
         id: ticker
-        interval: root.pictureTransitioning ? Math.round(1000 / root.readFps) : growing.running ? 33 : root.smoothMotion || root.animated ? Math.round(1000 / root.readFps) : Math.max(Math.round(1000 / root.readFps), Math.round(1000 / (7 * Math.max(1, root.settings.shimmer / 100))))
+        interval: root.pictureTransitioning || growing.running || root.smoothMotion || root.animated ? Math.round(1000 / root.readFps) : Math.max(Math.round(1000 / root.readFps), Math.round(1000 / (7 * Math.max(1, root.settings.shimmer / 100))))
         repeat: true
         running: root.seen && (root.moving || (root.animated && !root.framed && root.mirroredPhase === null) || growing.running || root.pictureTransitioning)
         onRunningChanged: {
@@ -208,7 +211,8 @@ Item {
         onTriggered: {
             // While the picture's frames drive it, this only stands in when they stop coming.
             const now = Date.now()
-            if (root.framed && now - root._lastFrame < 150 && (!growing.running || now - root._lastStep < 50)) return
+            if (root.framed && now - root._lastFrame < Math.max(150, 2000 / root.readFps)) return
+            if (!root.sampleDue(now)) return
             // A motion-only step must not upload the same video frame again.
             root.step(now, root.pictureTransitioning || (root.animated && !root.framed))
         }
@@ -409,6 +413,6 @@ Item {
         visible: root.cached
         sourceItem: root.cached ? screenPass : null
         hideSource: root.cached
-        live: !root.paced || root.editorialRevealActive
+        live: !root.paced
     }
 }

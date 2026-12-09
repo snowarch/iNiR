@@ -12,19 +12,14 @@ ShaderEffect {
     required property real progress
     property int captureHeight: 0
     property bool liveFrames: true
+    property bool outgoingLive: liveFrames
+    property bool incomingLive: liveFrames
     signal shaderFailed()
     readonly property size captureSize: captureHeight > 0
         ? Qt.size(Math.max(1, Math.round(width * captureHeight / Math.max(1, height))), captureHeight)
         : Qt.size(0, 0)
     property var source1: fromFrame
     property var source2: toFrame
-    // Video and mixed-media swaps deliberately use the clean 2D fallback;
-    // a still depth map is not a valid map for moving video content.
-    property var depth1: fromFrame
-    property var depth2: toFrame
-    property vector2d depthStrength: Qt.vector2d(0,0)
-    property vector2d depthTransform1: Qt.vector2d(1,1)
-    property vector2d depthTransform2: Qt.vector2d(1,1)
     property var source: fromFrame
     property var fromImage: fromFrame
     property var toImage: toFrame
@@ -50,7 +45,7 @@ ShaderEffect {
         visible: false
         sourceItem: root.outgoing
         textureSize: root.captureSize
-        live: root.liveFrames
+        live: root.outgoingLive
         hideSource: root.visible
     }
     ShaderEffectSource {
@@ -58,7 +53,7 @@ ShaderEffect {
         visible: false
         sourceItem: root.incoming
         textureSize: root.captureSize
-        live: root.liveFrames
+        live: root.incomingLive
         hideSource: root.visible
     }
 }

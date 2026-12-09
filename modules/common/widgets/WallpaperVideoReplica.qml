@@ -17,7 +17,7 @@ Item {
     property real presentedOpacityA: 0
     property real presentedOpacityB: 0
     property string presentedShader: ""
-    readonly property real presentedProgress: presentedSlot === 0 ? presentedOpacityA : presentedOpacityB
+    property real presentedProgress: 1
     readonly property Component relayType: Qt.createComponent("Quickshell", "VideoFrameRelay", Component.PreferSynchronous, root)
     readonly property bool ready: provider !== null && (presentedSlot === 0 ? !!relayA.item?.ready : !!relayB.item?.ready)
     signal frameShown()
@@ -28,6 +28,7 @@ Item {
         root.presentedOpacityA = root.provider.frameOpacityA
         root.presentedOpacityB = root.provider.frameOpacityB
         root.presentedShader = root.provider.frameShader
+        root.presentedProgress = root.provider.frameShaderProgress
     }
     onProviderChanged: syncPresentation(true)
     onPlayingChanged: if (root.playing) syncPresentation(true)
@@ -37,6 +38,7 @@ Item {
         function onFrameOpacityAChanged(): void { root.syncPresentation(false) }
         function onFrameOpacityBChanged(): void { root.syncPresentation(false) }
         function onFrameShaderChanged(): void { root.syncPresentation(false) }
+        function onFrameShaderProgressChanged(): void { root.syncPresentation(false) }
     }
 
     VideoOutput {
@@ -44,6 +46,7 @@ Item {
         anchors.fill: parent
         fillMode: root.fillMode
         opacity: root.presentedOpacityA
+        z: root.presentedSlot === 0 ? 1 : 0
         visible: (relayA.item?.ready ?? false) && opacity > 0
     }
     VideoOutput {
@@ -51,10 +54,12 @@ Item {
         anchors.fill: parent
         fillMode: root.fillMode
         opacity: root.presentedOpacityB
+        z: root.presentedSlot === 1 ? 1 : 0
         visible: (relayB.item?.ready ?? false) && opacity > 0
     }
     Loader {
         id: cinematicLoader
+        z: 2
         anchors.fill: parent
         active: root.presentedShader !== "" && (relayA.item?.ready ?? false) && (relayB.item?.ready ?? false)
         sourceComponent: WallpaperVideoTransition {
@@ -64,6 +69,7 @@ Item {
             progress: root.presentedProgress
             captureHeight: root.provider?.glyphPlayback ? root.provider._decodeHeight : 0
             liveFrames: root.playing
+            onShaderFailed: root.presentedShader = ""
         }
     }
     Loader {

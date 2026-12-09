@@ -24,7 +24,7 @@ Item {
         : Wallpapers.isVideoFile(target) ? target : ""
     readonly property bool incomingReady: busy && (fromVideo
         ? still.showingRequested && still.source === swap.to
-        : video.media === swap.to && (video.currentFrame || (!video.hasFrame && video.posterReady)))
+        : video.media === swap.to && video.currentFrame)
     readonly property bool visualTransition: animating
     visible: busy
     z: 40
@@ -118,7 +118,9 @@ Item {
             incoming: root.fromVideo ? root.still : root.video
             progress: root.progress
             captureHeight: root.captureHeight
-            liveFrames: root.video.shouldPlay || !root.video.currentFrame
+            liveFrames: root.video.shouldPlay
+            outgoingLive: root.fromVideo && liveFrames
+            incomingLive: !root.fromVideo && liveFrames
             onShaderFailed: root.finish()
         }
     }

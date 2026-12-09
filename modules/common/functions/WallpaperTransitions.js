@@ -2,8 +2,7 @@
 
 // Editorial timings are authored against a linear timeline. All other
 // styles keep their configured easing; automatic timing is per style.
-const studio = { photoCutout: 3400, cropRelay: 3000, softWarp: 1800,
-    editorialFolio: 2400, editorialAperture: 2200, editorialDiptych: 2600 };
+const studio = { photoCutout: 3400, cropRelay: 3000, softWarp: 1800 };
 const timings = { none: 0, simple: 1000, fade: 1400, crossfade: 1400,
     fadeThrough: 1600, blurFade: 1800, zoom: 1800, slide: 1600, push: 1600,
     left: 1600, right: 1600, top: 1600, bottom: 1600, wipe: 1600, wave: 1900,
@@ -15,7 +14,8 @@ const timings = { none: 0, simple: 1000, fade: 1400, crossfade: 1400,
 const shaders = ["circlePit", "circleSelect", "magic", "Doom", "Peel", "transition",
     "pixelate", "stripes", "crt", "dissolve", "glitch", "ripple", "shatter",
     "inirMelt", "inirVeil", "inirFracture", "inirInk", "inirPrism"].concat(Object.keys(studio));
-const retired = { slatTurn: "editorialFolio", sunlitArcade: "editorialAperture", paperHeart: "editorialDiptych" };
+const retired = { slatTurn: "cropRelay", sunlitArcade: "softWarp", paperHeart: "photoCutout",
+    editorialFolio: "cropRelay", editorialAperture: "softWarp", editorialDiptych: "photoCutout" };
 function canonical(type) { return retired[type] ?? type; }
 function isStudio(type) { return Object.prototype.hasOwnProperty.call(studio, canonical(type)); }
 function isShader(type) { return shaders.includes(canonical(type)) || type === "shaderRandom"; }
