@@ -3240,7 +3240,7 @@ Scope {
 
                 // Custom user widgets from ~/.config/inir/widgets/
                 Repeater {
-                    model: CustomWidgets.ready ? CustomWidgets.widgets : []
+                    model: ScriptModel { objectProp: "qmlPath"; values: CustomWidgets.ready ? CustomWidgets.widgets : [] }
                     DesktopWidgetSlot {
                         required property var modelData
                         required property int index
