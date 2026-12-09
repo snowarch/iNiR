@@ -52,6 +52,10 @@ Item {
     readonly property var frameSinkB: outputB.videoSink
     readonly property real frameOpacityA: outputA.opacity
     readonly property real frameOpacityB: outputB.opacity
+    property string transitionType: Config.options?.background?.transition?.type ?? "crossfade"
+    readonly property var cinematicTypes: ["photoCutout", "cropRelay", "softWarp"]
+    property string frameShader: ""
+    readonly property real frameShaderProgress: root.activeSlot === 0 ? root.frameOpacityA : root.frameOpacityB
     readonly property bool canPublish: root.relayAvailable && root.publishOutput.length > 0
         && !root.mirrorOutput && root.visible && root.hasFrame && root.source.length > 0
     property string _publishedOutput: ""
@@ -124,7 +128,7 @@ Item {
     property bool enableTransitions: true
     property int transitionBaseDuration: 800
 
-    readonly property int effectiveDuration: (root.enableTransitions && Appearance.animationsEnabled)
+    readonly property int effectiveDuration: (root.enableTransitions && Appearance.animationsEnabled && root.transitionType !== "none")
         ? Appearance.calcEffectiveDuration(root.transitionBaseDuration) : 0
 
     // A loop never cuts: a little before the end the same file starts again in the other slot and the two blend.
@@ -217,6 +221,7 @@ Item {
         const next = root._wanted
         root._relapping = false
         if (root.mirrored) {
+            root.frameShader = ""
             root._cancelPendingLoad()
             cleanupTimer.stop()
             stall.stop()
@@ -226,6 +231,7 @@ Item {
             return
         }
         if (!root.media || root._unplayable === root.media) {
+            root.frameShader = ""
             root._cancelPendingLoad()
             playerA.entry = ""
             playerB.entry = ""
@@ -275,6 +281,7 @@ Item {
         if (incoming.entry === next && (incomingSlot === 0 ? root._slotAHasFrame : root._slotBHasFrame)) {
             root._slotReady(incomingSlot, next)
         } else {
+            root.frameShader = ""
             incoming.show(next)
         }
         root._syncPlayback()
@@ -353,6 +360,13 @@ Item {
             return
         if (slotIndex === root.activeSlot)
             return
+        root.frameShader = ""
+        // A same-video derivative or seamless loop stays a normal blend.
+        if (!root._relapping && root._fade > 0 && root._activePlayer().mediaPath !== root._inactivePlayer().mediaPath) {
+            if (root.cinematicTypes.includes(root.transitionType)) root.frameShader = root.transitionType
+            else if (root.transitionType === "shaderRandom")
+                root.frameShader = root.cinematicTypes[Math.floor(Math.random() * root.cinematicTypes.length)]
+        }
         root._loadingSource = ""
         root._swapAt = Date.now()
         root._blend = root._fade > 0 ? 0 : 1
@@ -403,6 +417,7 @@ Item {
             if (root._loadingSource && stale.entry === root._loadingSource)
                 return
             root._blend = 1
+            root.frameShader = ""
             stale.entry = ""
             root._relapping = false
         }
@@ -439,7 +454,7 @@ Item {
             enabled: Appearance.animationsEnabled && !root._paced
             NumberAnimation {
                 duration: root._fade
-                easing.type: Easing.BezierSpline
+                easing.type: root.frameShader ? Easing.Linear : Easing.BezierSpline
                 easing.bezierCurve: Appearance.animationCurves.standard
             }
         }
@@ -456,7 +471,7 @@ Item {
             enabled: Appearance.animationsEnabled && !root._paced
             NumberAnimation {
                 duration: root._fade
-                easing.type: Easing.BezierSpline
+                easing.type: root.frameShader ? Easing.Linear : Easing.BezierSpline
                 easing.bezierCurve: Appearance.animationCurves.standard
             }
         }
@@ -489,6 +504,20 @@ Item {
             if (root._blend < 1)
                 root._blend = Math.min(1, (Date.now() - root._swapAt) / Math.max(1, root._fade))
             root.frameShown()
+        }
+    }
+
+    Loader {
+        id: cinematicLoader
+        anchors.fill: parent
+        active: !root.mirrored && root.frameShader !== "" && root._slotAHasFrame && root._slotBHasFrame
+        sourceComponent: WallpaperVideoTransition {
+            shaderName: root.frameShader || "softWarp"
+            outgoing: root.activeSlot === 0 ? outputB : outputA
+            incoming: root.activeSlot === 0 ? outputA : outputB
+            progress: root.frameShaderProgress
+            captureHeight: root.glyphPlayback ? root._decodeHeight : 0
+            liveFrames: root.shouldPlay
         }
     }
 

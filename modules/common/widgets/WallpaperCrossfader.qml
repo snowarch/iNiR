@@ -16,14 +16,20 @@ Item {
     property bool hold: false
     // A video or a format Qt cannot read shows its still; until there is one, what shows stays. A file that changed
     // under the same name (Wallpapers.fileRevisions) loads again with the usual transition.
-    readonly property string _file: Wallpapers.stillPathFor(root.source)
+    // Edit stages can supply stillUrlFor() (a file URL with a numeric cache
+    // revision). Strip only that URL query before resolving the path, never
+    // a literal '?' in a raw filename or an encoded '%3F'.
+    readonly property string _sourcePath: root.source.startsWith("file:")
+        ? root.source.replace(/\?\d+$/, "") : root.source
+    readonly property string _file: Wallpapers.stillPathFor(root._sourcePath)
     readonly property string _wanted: {
         if (root.source === "")
             return ""
         if (root._file === "" || root.hold)
             return internal.displayedSource
-        const revision = Wallpapers.stillRevision(root.source)
-        return revision === 0 ? root._file : root._file + "\n" + revision
+        const revision = Wallpapers.stillRevision(root._sourcePath)
+        const urlRevision = root._sourcePath !== root.source ? root.source.slice(root._sourcePath.length) : ""
+        return revision === 0 && !urlRevision ? root._file : root._file + "\n" + revision + urlRevision
     }
     property int fillMode: Image.PreserveAspectCrop
     property size sourceSize
@@ -59,7 +65,8 @@ Item {
     readonly property var shaderTransitionTypes: [
         "circlePit", "circleSelect", "magic", "Doom", "Peel", "transition",
         "pixelate", "stripes", "crt", "dissolve", "glitch", "ripple", "shatter",
-        "inirMelt", "inirVeil", "inirFracture", "inirInk", "inirPrism"
+        "inirMelt", "inirVeil", "inirFracture", "inirInk", "inirPrism",
+        "photoCutout", "cropRelay", "softWarp"
     ]
     readonly property bool shaderTransitionRequested: isShaderTransitionType(transitionType)
         || String(transitionType ?? "") === "shaderRandom"
@@ -306,7 +313,7 @@ Item {
         from: 0
         to: 1
         duration: root.transitionDuration
-        easing.type: Easing.BezierSpline
+        easing.type: ["photoCutout", "cropRelay", "softWarp"].includes(root._activeShader) ? Easing.Linear : Easing.BezierSpline
         easing.bezierCurve: root.transitionProgressCurve
         onFinished: root._onTransitionEnd()
     }
@@ -930,6 +937,7 @@ Item {
         property real aspectY: 1
         property vector2d aspectRatio: Qt.vector2d(aspectX, aspectY)
         property vector2d origin: Qt.vector2d(0.5, 0.5)
+        property vector2d resolution: Qt.vector2d(width, height)
 
         fragmentShader: root._activeShader !== ""
             ? Qt.resolvedUrl("wallpaperTransitions/" + root._activeShader + ".frag.qsb")

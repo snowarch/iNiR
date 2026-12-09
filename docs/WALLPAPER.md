@@ -32,6 +32,7 @@ In iRiS: **iRiS Settings › Wallpaper › Wallpaper shuffle** (**Shuffle wallpa
 ## Transitions and renderer
 
 - **Settings › Wallpaper › Motion › Wallpaper transitions**: pick a **Transition style** such as Fade, Wipe, Grow, Dissolve or Glitch. **Random** picks one at random. Waffle: **Waffle Settings › Background › Wallpaper transitions**. iRiS: **iRiS Settings › Wallpaper › Transition**.
+- **Photo Cutout**, **Crop Relay** and **Soft Warp** are available in all shell families. They animate both image-to-image and video-to-video changes; video-to-image changes retain the normal media handoff. For videos, Random shader chooses from these three effects. Same-video loops are unaffected, and the additional shader textures are released after each transition.
 - **Settings › Wallpaper › Source › Wallpaper renderer**: **Standard** is the default. **Interactive web** shows a local HTML file or a web page as the wallpaper. It runs on your system's Qt even when the shell runs on qs-rs, so it needs your distribution's Qt 6 WebEngine and LayerShellQt packages; `inir webengine` only covers the Web Apps tab. In iRiS: **Renderer** and **Takes clicks and keys** in **iRiS Settings › Wallpaper › Library**.
 
 ## Videos and GIFs

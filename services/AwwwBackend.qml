@@ -215,7 +215,7 @@ Singleton {
             "circlePit", "circleSelect", "magic", "Doom", "Peel", "transition",
             "pixelate", "stripes", "crt", "dissolve", "glitch", "ripple",
             "shatter", "inirMelt", "inirVeil", "inirFracture", "inirInk",
-            "inirPrism", "shaderRandom"
+            "inirPrism", "photoCutout", "cropRelay", "softWarp", "shaderRandom"
         ].includes(String(type ?? ""))
     }
 

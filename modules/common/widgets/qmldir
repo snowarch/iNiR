@@ -139,6 +139,7 @@ WallpaperGlyphs 1.0 WallpaperGlyphs.qml
 WallpaperCrossfader 1.0 WallpaperCrossfader.qml
 VideoCrossfader 1.0 VideoCrossfader.qml
 WallpaperVideoReplica 1.0 WallpaperVideoReplica.qml
+WallpaperVideoTransition 1.0 WallpaperVideoTransition.qml
 ZzzBurst 1.0 ZzzBurst.qml
 ZzzGhostMark 1.0 ZzzGhostMark.qml
 ZzzGlyphBadge 1.0 ZzzGlyphBadge.qml

@@ -16,6 +16,8 @@ Item {
     property int presentedSlot: 0
     property real presentedOpacityA: 0
     property real presentedOpacityB: 0
+    property string presentedShader: ""
+    readonly property real presentedProgress: presentedSlot === 0 ? presentedOpacityA : presentedOpacityB
     readonly property Component relayType: Qt.createComponent("Quickshell", "VideoFrameRelay", Component.PreferSynchronous, root)
     readonly property bool ready: provider !== null && (presentedSlot === 0 ? !!relayA.item?.ready : !!relayB.item?.ready)
     signal frameShown()
@@ -25,6 +27,7 @@ Item {
         root.presentedSlot = root.provider.activeSlot
         root.presentedOpacityA = root.provider.frameOpacityA
         root.presentedOpacityB = root.provider.frameOpacityB
+        root.presentedShader = root.provider.frameShader
     }
     onProviderChanged: syncPresentation(true)
     onPlayingChanged: if (root.playing) syncPresentation(true)
@@ -33,6 +36,7 @@ Item {
         function onActiveSlotChanged(): void { root.syncPresentation(false) }
         function onFrameOpacityAChanged(): void { root.syncPresentation(false) }
         function onFrameOpacityBChanged(): void { root.syncPresentation(false) }
+        function onFrameShaderChanged(): void { root.syncPresentation(false) }
     }
 
     VideoOutput {
@@ -48,6 +52,19 @@ Item {
         fillMode: root.fillMode
         opacity: root.presentedOpacityB
         visible: (relayB.item?.ready ?? false) && opacity > 0
+    }
+    Loader {
+        id: cinematicLoader
+        anchors.fill: parent
+        active: root.presentedShader !== "" && (relayA.item?.ready ?? false) && (relayB.item?.ready ?? false)
+        sourceComponent: WallpaperVideoTransition {
+            shaderName: root.presentedShader || "softWarp"
+            outgoing: root.presentedSlot === 0 ? outputB : outputA
+            incoming: root.presentedSlot === 0 ? outputA : outputB
+            progress: root.presentedProgress
+            captureHeight: root.provider?.glyphPlayback ? root.provider._decodeHeight : 0
+            liveFrames: root.playing
+        }
     }
     Loader {
         id: relayA
