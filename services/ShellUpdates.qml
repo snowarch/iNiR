@@ -140,6 +140,7 @@ Singleton {
     property string remoteVersion: ""     // VERSION from remote branch
     property string localVersion: ""      // Current local VERSION
     property var localModifications: []   // Files user modified vs manifest
+    property string localModificationsError: ""
 
     // Current system info (always available after first check)
     property string installedCommit: ""   // Commit hash from manifest
@@ -328,6 +329,7 @@ Singleton {
         root.remoteVersion = ""
         if (!root.nativeUpdateContext) root.localVersion = ""
         root.localModifications = []
+        root.localModificationsError = ""
         commitLogProc.running = true
     }
 
@@ -991,7 +993,8 @@ Singleton {
         running: false
         command: [
             "bash", "-c",
-            "cat '" + root.repoPath + "/VERSION' 2>/dev/null || cat '" + root.configDir + "/VERSION' 2>/dev/null || echo ''"
+            "cat \"$1/VERSION\" 2>/dev/null || cat \"$2/VERSION\" 2>/dev/null || echo ''",
+            "_", root.repoPath, root.configDir
         ]
         stdout: StdioCollector {
             onStreamFinished: {
@@ -1278,7 +1281,8 @@ Singleton {
         running: false
         command: [
             "bash", "-c",
-            "git -C '" + root.repoPath + "' show 'origin/" + root._remoteBranch + ":CHANGELOG.md' 2>/dev/null | head -200"
+            "git -C \"$1\" show \"$2\" 2>/dev/null | head -200",
+            "_", root.repoPath, "origin/" + root._remoteBranch + ":CHANGELOG.md"
         ]
         stdout: StdioCollector {
             onStreamFinished: {
@@ -1286,19 +1290,50 @@ Singleton {
             }
         }
         onExited: (exitCode, exitStatus) => {
-            localModsProc.running = true
+            localModsProbe.running = true
         }
     }
 
     // Detail Step 5: Detect local modifications via manifest checksums
     Process {
+        id: localModsProbe
+        command: [Directories.inir, "cli", "runtime-maintenance", "modifications", "--probe"]
+        stdout: StdioCollector { id: localModsCapability }
+        onExited: code => {
+            if (code === 0 && localModsCapability.text.trim() === "manifest-modifications-v1")
+                localModsNative.running = true
+            else localModsProc.running = true
+        }
+    }
+
+    Process {
+        id: localModsNative
+        command: [Directories.inir, "cli", "runtime-maintenance", "modifications", root.configDir, root.repoPath]
+        stdout: StdioCollector { id: localModsOutput }
+        stderr: StdioCollector { id: localModsError }
+        onExited: code => {
+            try {
+                if (code !== 0)
+                    throw new Error(localModsError.text.trim() || "Native manifest comparison failed")
+                const paths = JSON.parse(localModsOutput.text)
+                if (!Array.isArray(paths) || !paths.every(path => typeof path === "string"))
+                    throw new Error("Invalid native manifest comparison")
+                root.localModifications = paths
+            } catch (error) {
+                // A native failure is not permission to run another scanner.
+                root.localModificationsError = String(error)
+            }
+            root.isFetchingDetails = false
+        }
+    }
+
+    // Previously published CLIs only.
+    Process {
         id: localModsProc
         running: false
         command: [
             "bash", "-c",
-            "manifest='" + root.manifestPath + "'; " +
-            "target='" + root.configDir + "'; " +
-            "repo='" + root.repoPath + "'; " +
+            "manifest=$1; target=$2; repo=$3; " +
             "[[ -f \"$manifest\" ]] || exit 0; " +
             "while IFS=: read -r path checksum; do " +
             "  [[ \"$path\" =~ ^# ]] && continue; " +
@@ -1312,7 +1347,8 @@ Singleton {
             "    local_hash=$(sha256sum \"$target/$path\" 2>/dev/null | cut -d' ' -f1); " +
             "    [[ -n \"$repo_hash\" && \"$repo_hash\" != \"$local_hash\" ]] && echo \"$path\"; " +
             "  fi; " +
-            "done < \"$manifest\""
+            "done < \"$manifest\"",
+            "_", root.manifestPath, root.configDir, root.repoPath
         ]
         stdout: StdioCollector {
             onStreamFinished: {

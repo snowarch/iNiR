@@ -1335,7 +1335,7 @@ Scope {
                 // ── Footer with actions ──
                 // ── Update error banner ──
                 Rectangle {
-                    visible: ShellUpdates.lastError.length > 0
+                    visible: ShellUpdates.lastError.length > 0 || ShellUpdates.localModificationsError.length > 0
                     Layout.fillWidth: true
                     Layout.leftMargin: 24
                     Layout.rightMargin: 24
@@ -1368,7 +1368,7 @@ Scope {
                         }
                         StyledText {
                             Layout.fillWidth: true
-                            text: ShellUpdates.lastError
+                            text: ShellUpdates.lastError || ShellUpdates.localModificationsError
                             font.pixelSize: Appearance.font.pixelSize.smallest
                             color: Appearance.colors.colError
                             wrapMode: Text.WordWrap
