@@ -5,13 +5,15 @@ pragma ComponentBehavior: Bound
 
 import Quickshell
 import Quickshell.Io
+import Quickshell.Networking as NativeNetwork
 import QtQuick
 import qs.modules.common.functions
 import qs.services
 import qs.services.network
 
 /**
- * Network service with nmcli.
+ * Native NetworkManager link state; nmcli remains the compatibility path and
+ * handles interactive Wi-Fi operations.
  */
 Singleton {
     id: root
@@ -219,10 +221,37 @@ Singleton {
 
     signal networkChanged()
 
+    readonly property bool _nativeStatus: SystemInfo.runtimeHas(["network-link-state"])
+
+    function _applyNativeLink(): void {
+        if (root._destroying || root.simulatedLink.length > 0) return
+        const state = NativeNetwork.Networking.linkState
+        root.ethernet = state.ethernet
+        root.wifi = state.wifi
+        root.wifiDevice = state.wifiDevice
+        root.wifiEnabled = state.wifiEnabled
+        root.wifiStatus = state.wifiStatus
+        root.connectivity = state.connectivity
+        root.networkName = state.name
+        root.networkStrength = state.strength
+    }
+
+    Connections {
+        target: root._nativeStatus ? NativeNetwork.Networking : null
+        ignoreUnknownSignals: true
+        function onLinkStateChanged() { root._applyNativeLink() }
+        function onConnectionsChanged() { root.update() }
+    }
+
     // Actual update logic
     function _doUpdate() {
         if (root.simulatedLink.length > 0)
             return;
+        if (root._nativeStatus) {
+            root._applyNativeLink()
+            root.networkChanged()
+            return
+        }
         root.networkChanged();
         updateConnectionType.startCheck();
         wifiStatusProcess.running = true
@@ -233,7 +262,7 @@ Singleton {
     property bool _destroying: false
 
     Component.onCompleted: {
-        subscriber.running = true
+        if (!root._nativeStatus) subscriber.running = true
         // Prime initial state even when NetworkManager is unavailable.
         Qt.callLater(() => root.update())
     }
@@ -248,7 +277,7 @@ Singleton {
     Timer {
         id: monitorRetry
         interval: 1500
-        onTriggered: if (!root._destroying) subscriber.running = true
+        onTriggered: if (!root._destroying && !root._nativeStatus) subscriber.running = true
     }
 
     Process {
@@ -256,7 +285,7 @@ Singleton {
         running: false
         command: ShellExec.parentBoundArgs(["nmcli", "monitor"])
         onStarted: root.update()
-        onRunningChanged: if (!running && !root._destroying) monitorRetry.restart()
+        onRunningChanged: if (!running && !root._destroying && !root._nativeStatus) monitorRetry.restart()
         stdout: SplitParser {
             onRead: root.update()
         }
@@ -370,7 +399,7 @@ Singleton {
     Process {
         id: wifiStatusProcess
         command: ["nmcli", "radio", "wifi"]
-        Component.onCompleted: running = true
+        Component.onCompleted: running = !root._nativeStatus
         environment: ({
             LANG: "C",
             LC_ALL: "C"
