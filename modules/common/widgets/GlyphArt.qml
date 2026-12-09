@@ -34,7 +34,10 @@ Item {
     // A poster or crossfade can change without a decoder delivering a frame.
     // Sample only while the visual transition runs, then settle once.
     property bool pictureTransitioning: false
-    onPictureTransitioningChanged: invalidatePicture()
+    onPictureTransitioningChanged: {
+        root._nextSample = 0
+        root.invalidatePicture()
+    }
     onAnimatedChanged: {
         root._nextSample = 0
         root._lastFrame = 0
@@ -128,7 +131,7 @@ Item {
     // While steps drive it (motion, a video or GIF read) each stage is drawn once per step, by the step. Left live,
     // every stage that redrew asked Qt for one more frame of the whole window after it, and drew itself again in it.
     readonly property bool paced: ((root.replica && root.mirroredPhase !== null && (root.sceneMoving || root.animated))
-        || root.moving || (root.animated && root.seen) || growing.running)
+        || root.moving || ((root.animated || root.pictureTransitioning) && root.seen) || growing.running)
     function redraw(compose): void {
         if (compose !== false) {
             composed.scheduleUpdate()
@@ -191,9 +194,9 @@ Item {
 
     Timer {
         id: ticker
-        interval: growing.running ? 33 : root.smoothMotion || root.animated ? Math.round(1000 / root.readFps) : Math.max(Math.round(1000 / root.readFps), Math.round(1000 / (7 * Math.max(1, root.settings.shimmer / 100))))
+        interval: root.pictureTransitioning ? Math.round(1000 / root.readFps) : growing.running ? 33 : root.smoothMotion || root.animated ? Math.round(1000 / root.readFps) : Math.max(Math.round(1000 / root.readFps), Math.round(1000 / (7 * Math.max(1, root.settings.shimmer / 100))))
         repeat: true
-        running: root.seen && (root.moving || (root.animated && !root.framed && root.mirroredPhase === null) || growing.running || (root.animated && root.pictureTransitioning))
+        running: root.seen && (root.moving || (root.animated && !root.framed && root.mirroredPhase === null) || growing.running || root.pictureTransitioning)
         onRunningChanged: {
             root._lastStep = running ? Date.now() : 0
             if (!running) root._lastFrame = 0
@@ -203,7 +206,7 @@ Item {
             const now = Date.now()
             if (root.framed && now - root._lastFrame < 150 && (!growing.running || now - root._lastStep < 50)) return
             // A motion-only step must not upload the same video frame again.
-            root.step(now, root.animated && (!root.framed || root.pictureTransitioning))
+            root.step(now, root.pictureTransitioning || (root.animated && !root.framed))
         }
     }
 
@@ -288,7 +291,7 @@ Item {
         textureSize: root.sampleSize
         smooth: true
         mipmap: true
-        live: !root.animated
+        live: !root.animated && !root.pictureTransitioning
     }
 
     ShaderEffect {

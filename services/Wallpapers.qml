@@ -10,11 +10,19 @@ import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Io
 import "root:"
+import "../modules/common/functions/WallpaperTransitions.js" as TransitionPolicy
 
 Singleton {
     id: root
 
     signal wallpaperBlurTransitionRequested(var targetMonitors, int durationMs)
+    readonly property string transitionType: Config.options?.background?.transition?.type ?? "crossfade"
+    readonly property int configuredTransitionDuration: Config.options?.background?.transition?.duration ?? 0
+    readonly property bool transitionEnabled: (Config.options?.background?.transition?.enable ?? true)
+        && Appearance.animationsEnabled && transitionType !== "none"
+    readonly property bool studioTransition: TransitionPolicy.isStudio(transitionType) || transitionType === "shaderRandom"
+    readonly property int transitionBaseMs: TransitionPolicy.duration(transitionType, configuredTransitionDuration)
+    readonly property int transitionMs: transitionEnabled ? Appearance.calcEffectiveDuration(transitionBaseMs) : 0
 
     readonly property bool _debugWallpaperUrls: (Quickshell.env("INIR_DEBUG_WALLPAPER_URLS") ?? "") === "1"
 
@@ -1213,7 +1221,7 @@ Singleton {
     function _wallpaperTransitionSettleMs(): int {
         return Math.max(
             AwwwBackend.active ? (AwwwBackend.transitionDurationMs + 400) : 0,
-            Appearance.calcEffectiveDuration(Config.options?.background?.transition?.duration ?? 800)
+            root.transitionMs
         )
     }
 

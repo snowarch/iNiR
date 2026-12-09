@@ -24,8 +24,10 @@ Loader {
     // The picture tells each new frame through the item's `pictureFrame()` (a playing video).
     property bool framed: false
     property bool pictureTransitioning: false
+    property bool mediaTransitions: Wallpapers.transitionEnabled
+    onPictureTransitioningChanged: if (root.pictureTransitioning && root.mediaTransitions && !root.ownSubject) root.item?.settle()
     function pictureInvalidated(): void { root.item?.invalidatePicture() }
-    onPathChanged: root.pictureInvalidated()
+    onPathChanged: if (!root.ownSubject) root.pictureInvalidated()
     onPictureReadyChanged: if (root.pictureReady) root.pictureInvalidated()
     property bool publishPhase: false
     property bool replica: false
@@ -94,10 +96,18 @@ Loader {
         framed: root.framed
         pictureTransitioning: root.pictureTransitioning
 
-        readonly property string subject: art.source + root.path + art.word
+        readonly property string subject: art.source + (art.ownSubject ? art.word : root.path)
+        property string previousPath: ""
+        property string previousSource: ""
         onSubjectChanged: {
             art.invalidatePicture()
-            if (!root.replica && Appearance.animationsEnabled) art.appear()
+            const mediaChange = !art.ownSubject && art.previousSource === art.source
+                && art.previousPath !== "" && art.previousPath !== root.path
+            art.previousPath = root.path
+            art.previousSource = art.source
+            if (!root.replica && Appearance.animationsEnabled && !(mediaChange && root.mediaTransitions))
+                art.appear()
+            else art.settle()
             root.publish(false)
         }
         // Video replicas sample their own decoder's frames. Publish only real

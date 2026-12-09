@@ -91,7 +91,7 @@ Item {
         property: "opacity"
         from: 1
         to: 0
-        duration: Config.options?.background?.transition?.duration ?? 700
+        duration: Math.max(0, Wallpapers.transitionMs)
         easing.type: Easing.BezierSpline
         easing.bezierCurve: [0.54, 0, 0.34, 0.99, 1, 1]
         onFinished: root._end()

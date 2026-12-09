@@ -8,6 +8,7 @@ import Quickshell.Io
 import qs.modules.common
 import qs.modules.common.functions
 import qs.services
+import "../modules/common/functions/WallpaperTransitions.js" as TransitionPolicy
 
 Singleton {
     id: root
@@ -17,7 +18,7 @@ Singleton {
     readonly property int transitionFps: Config.options?.background?.backend?.awww?.transitionFps ?? 60
     readonly property int simpleStep: Config.options?.background?.backend?.awww?.simpleStep ?? 5
     readonly property int spatialStep: Config.options?.background?.backend?.awww?.spatialStep ?? 30
-    readonly property int transitionDurationMs: Config.options?.background?.transition?.duration ?? 800
+    readonly property int transitionDurationMs: Wallpapers.transitionBaseMs
     readonly property var transitionBezier: Config.options?.background?.transition?.bezier ?? [0.54, 0.0, 0.34, 0.99]
     readonly property bool transitionsEnabled: Config.options?.background?.transition?.enable ?? true
     readonly property string transitionType: Config.options?.background?.transition?.type ?? "crossfade"
@@ -211,12 +212,7 @@ Singleton {
     }
 
     function isInternalShaderTransitionType(type): bool {
-        return [
-            "circlePit", "circleSelect", "magic", "Doom", "Peel", "transition",
-            "pixelate", "stripes", "crt", "dissolve", "glitch", "ripple",
-            "shatter", "inirMelt", "inirVeil", "inirFracture", "inirInk",
-            "inirPrism", "photoCutout", "cropRelay", "softWarp", "shaderRandom"
-        ].includes(String(type ?? ""))
+        return TransitionPolicy.isShader(String(type ?? ""))
     }
 
     function normalizedAwwwTransitionType(type, directionValue = transitionDirection): string {

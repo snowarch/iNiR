@@ -1730,7 +1730,8 @@ JsonAdapter {
             // Shader assets are transient overlays; awww remains the final static renderer.
             property string type: "random"
             property string direction: "right"
-            property int duration: 800 // ms
+            property int duration: 0
+            property int factoryLook: 1
             property list<var> bezier: [0.54, 0.0, 0.34, 0.99]
         }
         property bool hideUpscaleNotification: false

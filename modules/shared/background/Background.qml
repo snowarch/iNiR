@@ -576,7 +576,8 @@ Scope {
         property real _lastWallpaperSwitch: 0
         property bool previewBrisk: false
         readonly property int wallpaperTransitionMs: {
-            const base = Config.options?.background?.transition?.duration ?? 800
+            const base = Wallpapers.transitionBaseMs
+            if (Wallpapers.studioTransition) return base
             return bgRoot.editStaged && Wallpapers.internalPreviewActive ? Math.min(base, 260)
                 : bgRoot.previewBrisk && Wallpapers.internalPreviewActive ? Math.min(base, 340) : base
         }
@@ -939,7 +940,7 @@ Scope {
             && !bgRoot.backdropActive
         
         readonly property int _wallpaperTransitionDurationMs: {
-            const transitionBaseDuration = Config.options?.background?.transition?.duration ?? 800
+            const transitionBaseDuration = Wallpapers.transitionBaseMs
             const qmlTransitionDuration = (Config.options?.background?.transition?.enable ?? true)
                 ? Appearance.calcEffectiveDuration(transitionBaseDuration)
                 : 0
@@ -1279,7 +1280,7 @@ Scope {
                     enableTransitions: Config.options?.background?.transition?.enable ?? true
                     transitionType: Config.options?.background?.transition?.type ?? "crossfade"
                     transitionDirection: Config.options?.background?.transition?.direction ?? "right"
-                    transitionBaseDuration: bgRoot.wallpaperTransitionMs
+                    transitionBaseDuration: Wallpapers.studioTransition ? Wallpapers.configuredTransitionDuration : bgRoot.wallpaperTransitionMs
                     fillMode: Wallpapers.imageFillFor(bgRoot.fillMode)
                     sourceSize: bgRoot.fillMode === "tile" || bgRoot.fillMode === "center" ? Qt.size(0, 0)
                         : Qt.size(Math.ceil((bgRoot.screen?.width ?? 0) * bgRoot.devicePixelRatio),
@@ -1313,7 +1314,7 @@ Scope {
                     source: bgRoot.wallpaperIsVideo ? bgRoot.wallpaperPathRaw : ""
                     fillMode: Wallpapers.videoFillFor(bgRoot.fillMode)
                     enableTransitions: Config.options?.background?.transition?.enable ?? true
-                    transitionBaseDuration: Config.options?.background?.transition?.duration ?? 800
+                    transitionBaseDuration: Wallpapers.configuredTransitionDuration
                     shouldPlay: bgRoot.wallpaperIsVideo && bgRoot.enableAnimation && !GlobalStates.screenLocked
                         && !Appearance._gameModeActive && !Wallpapers.batteryPauseActive
                         && Wallpapers.videoMotionAllowedOn(bgRoot.screenName)
@@ -1721,11 +1722,11 @@ Scope {
                 // under it: changing it or leaving it starts from that.
                 readonly property bool liveCovers: bgRoot.wallpaperIsVideo && videoWallpaper.opacity === 1
                 readonly property bool needsStaticTexture: !bgRoot.backdropActive
-                    && (!wallpaperContainer.liveCovers || bgRoot.editStaged)
+                    && (!wallpaperContainer.liveCovers || bgRoot.editStaged || handoff.busy)
                     && !bgRoot.rinBackgroundLayerActive
                     && (showInternalStaticWallpaper || localBlurNeedsStaticTexture
                         || lockBlurNeedsStaticTexture
-                        || bgRoot.internalShaderTransitionRequested)
+                        || bgRoot.internalShaderTransitionRequested || handoff.busy)
                 readonly property real panOffsetX: bgRoot.effectiveHasPan ? (bgRoot.panX * (bgRoot.parallaxTotalX / 2)) : 0
                 readonly property real panOffsetY: bgRoot.effectiveHasPan ? (bgRoot.panY * (bgRoot.parallaxTotalY / 2)) : 0
                 readonly property real targetX: bgRoot.spanning ? Wallpapers.spanArea.x - bgRoot.screen.x
@@ -1763,7 +1764,7 @@ Scope {
                 width: targetWidth
                 height: targetHeight
                 // Animate container resize so it blends with the crossfader transition
-                readonly property int _transitionBaseDuration: Config.options?.background?.transition?.duration ?? 800
+                readonly property int _transitionBaseDuration: Wallpapers.transitionBaseMs
                 readonly property int _transitionDur: Appearance.calcEffectiveDuration(_transitionBaseDuration)
                 readonly property var _transitionBezierRaw: Config.options?.background?.transition?.bezier ?? [0.54, 0.0, 0.34, 0.99]
                 readonly property list<real> _transitionBezierCurve: {
@@ -1836,8 +1837,9 @@ Scope {
                             || AwwwBackend.shaderHandoffPending)
                     anchors.fill: parent
                     visible: !bgRoot.webWallpaperActive && !blurLoader.active && !bgRoot.backdropActive
-                        && !wallpaperContainer.liveCovers && !bgRoot.rinBackgroundLayerActive
-                    opacity: (wallpaperContainer.showInternalStaticWallpaper
+                        && (!wallpaperContainer.liveCovers || handoff.busy) && !bgRoot.rinBackgroundLayerActive
+                    z: handoff.busy && !handoff.fromVideo ? 1 : 0
+                    opacity: (handoff.busy || wallpaperContainer.showInternalStaticWallpaper
                         || wallpaper.shaderOverlayHeld ? 1 : 0) * (bgRoot.editStaged ? 1 : bgRoot._awwwRevealOpacity)
                     // The backdrop replaces the desktop wallpaper outright: this
                     // crossfader is hidden, blurAlwaysLoader is off, and the lock
@@ -1850,19 +1852,19 @@ Scope {
                         && !wallpaper.shaderOverlayHeld
                     source: (bgRoot.webWallpaperActive || bgRoot.wallpaperSafetyTriggered || !wallpaperContainer.needsStaticTexture
                         || (!bgRoot.editStaged && glyphsLoader.active && glyphsLoader.ownSubject))
-                        ? "" : bgRoot.wallpaperPath
-                    hold: bgRoot.wallpaperIsVideo && !bgRoot.editStaged
+                        ? "" : handoff.stillPath
+                    hold: handoff.busy ? !handoff.fromVideo : bgRoot.wallpaperIsVideo && !bgRoot.editStaged
                     // NEVER use crossfader transitions when awww is active — awww handles all transitions.
                     // When parallax is on, the crossfader fades out to reveal awww's native transition.
                     // A scaling awww does not draw (fit, stretch, tile, center, span) hides its transition: this one runs.
-                    enableTransitions: (bgRoot.editStaged || !AwwwBackend.active
+                    enableTransitions: !handoff.busy && (bgRoot.editStaged || !AwwwBackend.active
                             || bgRoot.internalShaderTransitionRequested
                             || bgRoot.textureWallpaperActive
                             || !AwwwBackend.supportsFillMode(bgRoot.fillMode))
                         && (Config.options?.background?.transition?.enable ?? true)
                     transitionType: Config.options?.background?.transition?.type ?? "crossfade"
                     transitionDirection: Config.options?.background?.transition?.direction ?? "right"
-                    transitionBaseDuration: bgRoot.wallpaperTransitionMs
+                    transitionBaseDuration: Wallpapers.studioTransition ? Wallpapers.configuredTransitionDuration : bgRoot.wallpaperTransitionMs
                     fillMode: Wallpapers.imageFillFor(bgRoot.fillMode)
                     // Decoded at the size it is drawn, not the file's: a 6000 px wallpaper was held twice at full size
                     // (~70 MB each) for a 1080p output. Crop and fit are then decoded at their optimal size (Qt's
@@ -1970,10 +1972,11 @@ Scope {
                     id: videoWallpaper
                     anchors.fill: parent
                     publishOutput: bgRoot.screenName
-                    visible: opacity > 0 && !blurLoader.active && !bgRoot.backdropActive && !bgRoot.rinLiveVideoLayer
+                    visible: (opacity > 0 || handoff.busy) && !blurLoader.active && !bgRoot.backdropActive && !bgRoot.rinLiveVideoLayer
+                    z: handoff.busy && handoff.fromVideo ? 1 : 0
                     opacity: videoWallpaper.presents && !bgRoot.rinLiveVideoLayer ? 1 : 0
                     Behavior on opacity {
-                        enabled: Appearance.animationsEnabled
+                        enabled: Appearance.animationsEnabled && !handoff.managed
                         animation: NumberAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                     }
                     // The family loader can keep this whole tree alive after a
@@ -1985,15 +1988,15 @@ Scope {
                     source: {
                         if (bgRoot.webWallpaperActive || bgRoot.wallpaperSafetyTriggered || bgRoot.backdropActive || bgRoot.rinLiveVideoLayer) return "";
                         if (!bgRoot._familyOwnsScreen || (glyphsLoader.active && glyphsLoader.ownSubject)) return "";
-                        return bgRoot.wallpaperIsVideo ? bgRoot.wallpaperPathRaw : "";
+                        return handoff.videoPath;
                     }
-                    linger: bgRoot._familyOwnsScreen ? bgRoot.wallpaperTransitionMs + 450 : 0
+                    linger: bgRoot._familyOwnsScreen && !handoff.managed ? bgRoot.wallpaperTransitionMs + 450 : 0
                     fastPreview: bgRoot.editStaged && !glyphsLoader.item
                     releaseOnCover: bgRoot.editStaged
                     coverReady: wallpaper.showingRequested
                     fillMode: Wallpapers.videoFillFor(bgRoot.fillMode)
                     enableTransitions: Config.options?.background?.transition?.enable ?? true
-                    transitionBaseDuration: bgRoot.wallpaperTransitionMs
+                    transitionBaseDuration: Wallpapers.studioTransition ? Wallpapers.configuredTransitionDuration : bgRoot.wallpaperTransitionMs
                     // Under the glyphs the video is only read, at the glyph grid's size and pace.
                     decodeHeight: glyphsLoader.item?.videoReadHeight ?? -1
                     decodeFps: glyphsLoader.item ? glyphsLoader.item.readFps : 0
@@ -2024,6 +2027,21 @@ Scope {
                         radius: Math.round((bgRoot.effectsOptions.blurRadius ?? 22) * Math.max(0, Math.min(1, (bgRoot.effectsOptions.thumbnailBlurStrength ?? 50) / 100)))
                         // See #159 — cap samples to bound fragment shader cost
                         samples: Math.min(33, radius * 2 + 1)
+                    }
+                }
+                WallpaperMediaHandoff {
+                    id: handoff
+                    anchors.fill: parent
+                    path: bgRoot.wallpaperPathRaw
+                    available: bgRoot._familyOwnsScreen && !bgRoot.webWallpaperActive
+                        && !bgRoot.wallpaperSafetyTriggered && !bgRoot.backdropActive && !bgRoot.rinBackgroundLayerActive
+                        && !blurLoader.active && !(glyphsLoader.active && glyphsLoader.ownSubject)
+                    still: wallpaper
+                    video: videoWallpaper
+                    captureHeight: glyphsLoader.item?.videoReadHeight ?? 0
+                    onVisualTransitionChanged: {
+                        glyphsLoader.pictureInvalidated()
+                        bgRoot.wallpaperLayerRevision++
                     }
                 }
             }
@@ -2057,7 +2075,7 @@ Scope {
                 picture: bgRoot.glyphsActive ? (textureLoader.item ?? wallpaperContainer) : null
                 path: bgRoot.wallpaperPathRaw
                 output: bgRoot.monitorName
-                pictureTransitioning: wallpaper.visualTransition || videoWallpaper.visualTransition
+                pictureTransitioning: handoff.visualTransition || wallpaper.visualTransition || videoWallpaper.visualTransition
                     || (gifWallpaper.opacity > 0 && gifWallpaper.opacity < 1)
                 framed: textureLoader.item === null && ((bgRoot.wallpaperIsVideo && videoWallpaper.shouldPlay)
                     || (bgRoot.wallpaperIsGif && gifWallpaper.playing))

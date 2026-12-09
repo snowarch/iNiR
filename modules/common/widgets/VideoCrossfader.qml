@@ -5,6 +5,7 @@ import qs.modules.common.functions
 import qs.services
 import QtQuick
 import QtMultimedia
+import "../functions/WallpaperTransitions.js" as TransitionPolicy
 
 /**
  * Two-slot video player that crossfades between sources.
@@ -53,7 +54,7 @@ Item {
     readonly property real frameOpacityA: outputA.opacity
     readonly property real frameOpacityB: outputB.opacity
     property string transitionType: Config.options?.background?.transition?.type ?? "crossfade"
-    readonly property var cinematicTypes: ["photoCutout", "cropRelay", "softWarp"]
+    readonly property var cinematicTypes: TransitionPolicy.shaders
     property string frameShader: ""
     readonly property real frameShaderProgress: root.activeSlot === 0 ? root.frameOpacityA : root.frameOpacityB
     readonly property bool canPublish: root.relayAvailable && root.publishOutput.length > 0
@@ -126,17 +127,18 @@ Item {
     property int fillMode: VideoOutput.PreserveAspectCrop
     property bool shouldPlay: true
     property bool enableTransitions: true
-    property int transitionBaseDuration: 800
+    property int transitionBaseDuration: Wallpapers.configuredTransitionDuration
 
     readonly property int effectiveDuration: (root.enableTransitions && Appearance.animationsEnabled && root.transitionType !== "none")
-        ? Appearance.calcEffectiveDuration(root.transitionBaseDuration) : 0
+        ? Appearance.calcEffectiveDuration(TransitionPolicy.duration(root.frameShader || root.transitionType, root.transitionBaseDuration)) : 0
 
     // A loop never cuts: a little before the end the same file starts again in the other slot and the two blend.
     // Off, or for a clip too short to blend, the player loops by itself.
     property bool seamlessLoop: true
     readonly property int loopBlend: Appearance.animationsEnabled ? 1100 : 0
     property bool _relapping: false
-    readonly property int _fade: root._relapping ? root.loopBlend : root.effectiveDuration
+    property int _swapDuration: 0
+    readonly property int _fade: cleanupTimer.running ? root._swapDuration : root._relapping ? root.loopBlend : root.effectiveDuration
     // While frames are reported and it plays, the blend steps with the shown slot's frames: an opacity animation ran
     // at the display's rate (75 frames a second for every loop's blend) under glyphs that read it fifteen times a second.
     readonly property bool _paced: root.reportFrames && root.shouldPlay && Appearance.animationsEnabled
@@ -158,6 +160,7 @@ Item {
     readonly property bool hasFrame: root.mirrored || (root.activeSlot === 0
         ? root._slotAHasFrame : root._slotBHasFrame)
     readonly property bool covers: root.hasFrame || poster.status === Image.Ready
+    readonly property bool posterReady: poster.status === Image.Ready
 
     function _activePlayer(): var { return root.activeSlot === 0 ? playerA : playerB }
     function _inactivePlayer(): var { return root.activeSlot === 0 ? playerB : playerA }
@@ -362,17 +365,16 @@ Item {
             return
         root.frameShader = ""
         // A same-video derivative or seamless loop stays a normal blend.
-        if (!root._relapping && root._fade > 0 && root._activePlayer().mediaPath !== root._inactivePlayer().mediaPath) {
-            if (root.cinematicTypes.includes(root.transitionType)) root.frameShader = root.transitionType
-            else if (root.transitionType === "shaderRandom")
-                root.frameShader = root.cinematicTypes[Math.floor(Math.random() * root.cinematicTypes.length)]
+        if (!root._relapping && root.effectiveDuration > 0 && root._activePlayer().mediaPath !== root._inactivePlayer().mediaPath) {
+            root.frameShader = TransitionPolicy.resolve(root.transitionType)
         }
+        root._swapDuration = root._relapping ? root.loopBlend : root.effectiveDuration
         root._loadingSource = ""
         root._swapAt = Date.now()
+        cleanupTimer.restart()
         root._blend = root._fade > 0 ? 0 : 1
         root.activeSlot = slotIndex
         root._syncPlayback()
-        cleanupTimer.restart()
     }
 
     function _handleFrame(slotIndex: int, player: var): void {
@@ -426,7 +428,7 @@ Item {
     // Until a frame plays, the video's still: opening the file shows the picture, not a hole in the desktop.
     Timer {
         id: posterHold
-        interval: Math.max(root._fade, 1) + 120
+        interval: 120
     }
     Image {
         id: poster
@@ -451,10 +453,10 @@ Item {
         visible: !root.mirrored && opacity > 0
         opacity: !root._slotAHasFrame ? 0 : root.activeSlot === 0 ? (root._paced ? root._blend : 1) : (root._paced ? 1 - root._blend : 0)
         Behavior on opacity {
-            enabled: Appearance.animationsEnabled && !root._paced
+            enabled: Appearance.animationsEnabled && !root._paced && cleanupTimer.running
             NumberAnimation {
                 duration: root._fade
-                easing.type: root.frameShader ? Easing.Linear : Easing.BezierSpline
+                easing.type: TransitionPolicy.isStudio(root.frameShader) ? Easing.Linear : Easing.BezierSpline
                 easing.bezierCurve: Appearance.animationCurves.standard
             }
         }
@@ -468,10 +470,10 @@ Item {
         visible: !root.mirrored && opacity > 0
         opacity: !root._slotBHasFrame ? 0 : root.activeSlot === 1 ? (root._paced ? root._blend : 1) : (root._paced ? 1 - root._blend : 0)
         Behavior on opacity {
-            enabled: Appearance.animationsEnabled && !root._paced
+            enabled: Appearance.animationsEnabled && !root._paced && cleanupTimer.running
             NumberAnimation {
                 duration: root._fade
-                easing.type: root.frameShader ? Easing.Linear : Easing.BezierSpline
+                easing.type: TransitionPolicy.isStudio(root.frameShader) ? Easing.Linear : Easing.BezierSpline
                 easing.bezierCurve: Appearance.animationCurves.standard
             }
         }
