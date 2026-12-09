@@ -54,6 +54,12 @@ prebuilt_unpinned() {
 # link on another version (an older release, a dev build) or its folder not the pinned sha256. `inir version` reads
 # the same links, so what it calls behind is what `inir update` brings, even with the base already up to date.
 prebuilt_behind() {
+    if declare -F inir_native_cli >/dev/null && [[ -z "${INIR_PREBUILT_LEGACY:-}" ]]; then
+        local native_status
+        if inir_native_cli runtime-bundle behind "$(_prebuilt_pins)"; then return 0; else native_status=$?; fi
+        [[ "$native_status" == 127 ]] || return "$native_status"
+    fi
+    _prebuilt_legacy_ready || return $?
     local home part dest ver file sha repo with have
     home="$(_prebuilt_home)"
     while IFS=$'\t' read -r part dest ver file sha repo with; do
@@ -153,7 +159,25 @@ _prebuilt_link_store() {
     [[ "$(readlink "$dir")" == "$src" ]] && return 0
     mkdir -p "${dir%/*}" && rm -rf "$dir" && ln -s "$src" "$dir"
 }
+# Old published CLIs may use the compatibility implementation only when no
+# native transaction is awaiting recovery. Never let legacy cleanup erase it.
+_prebuilt_legacy_ready() {
+    local home journal
+    home="$(_prebuilt_home)"
+    for journal in "$home/.prebuilt.pending.json" "$home"/{runtime,accel,files}/.inir-stage-*.json; do
+        if [[ -e "$journal" || -L "$journal" ]]; then
+            printf 'A compatible CLI is required to recover %s\n' "$journal" >&2
+            return 1
+        fi
+    done
+}
 prebuilt_fetch() {
+    if [[ $# == 0 ]] && declare -F inir_native_cli >/dev/null && [[ -z "${INIR_PREBUILT_LEGACY:-}" ]]; then
+        local native_status
+        if inir_native_cli runtime-bundle fetch "$(_prebuilt_pins)"; then return 0; else native_status=$?; fi
+        [[ "$native_status" == 127 ]] || return "$native_status"
+    fi
+    _prebuilt_legacy_ready || return $?
     local home part dest ver file sha repo with dir mark tmp url
     local only="${1:-}" expected_parent="${2:-}" expected_version="${3:-}" expected_sha="${4:-}" found=false
     home="$(_prebuilt_home)"
@@ -272,6 +296,15 @@ prebuilt_snapshot_uses() {
 # prebuilt_activate: each part's `current` link on its pinned version, accel's hooks, and of the older versions
 # only the one current pointed at before (what a rollback goes back to)
 prebuilt_activate() {
+    if declare -F inir_native_cli >/dev/null && [[ -z "${INIR_PREBUILT_LEGACY:-}" ]]; then
+        local native_status
+        if inir_native_cli runtime-bundle activate "$(_prebuilt_pins)"; then
+            if [[ "${INIR_PREBUILT:-1}" == 1 ]]; then prebuilt_accel_hooks && prebuilt_files_hooks; fi
+            return $?
+        else native_status=$?; fi
+        [[ "$native_status" == 127 ]] || return "$native_status"
+    fi
+    _prebuilt_legacy_ready || return $?
     local home part dest ver file sha repo with prev old
     home="$(_prebuilt_home)"
     while IFS=$'\t' read -r part dest ver file sha repo with; do
@@ -446,6 +479,12 @@ shell_qs_own_qt() {
 
 # prebuilt_links / prebuilt_restore_links FILE: the current links, saved with a snapshot and put back with it
 prebuilt_links() {
+    if declare -F inir_native_cli >/dev/null && [[ -z "${INIR_PREBUILT_LEGACY:-}" ]]; then
+        local native_status
+        if inir_native_cli runtime-bundle links "$(_prebuilt_pins)"; then return 0; else native_status=$?; fi
+        [[ "$native_status" == 127 ]] || return "$native_status"
+    fi
+    _prebuilt_legacy_ready || return $?
     local dest destinations
     destinations="$(jq -er '[.parts[].dest] | unique[]' "$(_prebuilt_pins)")" || return 1
     while read -r dest; do
@@ -456,6 +495,12 @@ prebuilt_links() {
 # Validate every target before changing any link. Absolute development overrides
 # are valid too; a missing pinned runtime must not silently erase current.
 prebuilt_validate_links() {
+    if declare -F inir_native_cli >/dev/null && [[ -z "${INIR_PREBUILT_LEGACY:-}" ]]; then
+        local native_status
+        if inir_native_cli runtime-bundle validate-links "$(_prebuilt_pins)" "$1"; then return 0; else native_status=$?; fi
+        [[ "$native_status" == 127 ]] || return "$native_status"
+    fi
+    _prebuilt_legacy_ready || return $?
     local dest target home path
     home="$(_prebuilt_home)"
     [[ -f "$1" ]] || return 0
@@ -471,6 +516,15 @@ prebuilt_validate_links() {
     done < "$1"
 }
 prebuilt_restore_links() {
+    if declare -F inir_native_cli >/dev/null && [[ -z "${INIR_PREBUILT_LEGACY:-}" ]]; then
+        local native_status
+        if inir_native_cli runtime-bundle restore-links "$(_prebuilt_pins)" "$1"; then
+            prebuilt_accel_hooks && prebuilt_files_hooks
+            return $?
+        else native_status=$?; fi
+        [[ "$native_status" == 127 ]] || return "$native_status"
+    fi
+    _prebuilt_legacy_ready || return $?
     local dest target home
     home="$(_prebuilt_home)"
     [[ -f "$1" ]] || return 0

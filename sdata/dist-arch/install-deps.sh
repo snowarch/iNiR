@@ -316,6 +316,13 @@ mapfile -t _all_official < <(printf '%s\n' "${_all_official[@]}" | awk 'NF' | so
 if $_keep_existing_quickshell; then
   mapfile -t _all_official < <(printf '%s\n' "${_all_official[@]}" | grep -vx 'quickshell' || true)
 fi
+REPO_FALLBACK_PACKAGES=()
+_repo_installable=()
+_native_status=127
+if declare -F inir_native_packages >/dev/null; then
+  if inir_native_packages arch false _repo_installable REPO_FALLBACK_PACKAGES "${_all_official[@]}"; then _native_status=0; else _native_status=$?; fi
+fi
+if [[ "$_native_status" == 127 ]]; then
 mapfile -t _missing_official < <(pacman -T "${_all_official[@]}" 2>/dev/null || true)
 REPO_FALLBACK_PACKAGES=()
 _repo_installable=()
@@ -331,6 +338,10 @@ for pkg in "${_missing_official[@]}"; do
     REPO_FALLBACK_PACKAGES+=("$pkg")
   fi
 done
+
+elif [[ "$_native_status" != 0 ]]; then
+  return "$_native_status"
+fi
 
 if [[ ${#_repo_installable[@]} -gt 0 ]]; then
   log_info "Installing ${#_repo_installable[@]} missing packages from official repos..."

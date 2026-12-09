@@ -75,6 +75,7 @@ trap 'type _tui_kill_spinner &>/dev/null && _tui_kill_spinner 2>/dev/null || tru
 source ./sdata/lib/environment-variables.sh
 source ./sdata/lib/functions.sh
 source ./sdata/lib/tui.sh
+source ./sdata/lib/native-cli.sh
 source ./sdata/lib/package-installers.sh
 source ./sdata/lib/user-providers.sh
 source ./sdata/lib/dist-determine.sh
@@ -2326,8 +2327,8 @@ refresh_sddm_theme_on_update() {
 # failed once, a dev build left on the machine): `inir version` calls them behind and points here. A new qs-rs runs
 # once the shell restarts, which is checked; one that does not load goes back to the runtime the shell had.
 _update_engines() {
-    local behind before now rc part have want
-    behind="$(prebuilt_behind)"
+    local behind before now rc part have want links
+    behind="$(prebuilt_behind)" || return 1
     [[ -n "$behind" && -z "$(prebuilt_unpinned)" ]] || return 0
     tui_info "Bringing $(cut -f1 <<<"$behind" | paste -sd ' ') to this version's builds..."
     if ! prebuilt_fetch; then
@@ -2335,30 +2336,44 @@ _update_engines() {
         return 1
     fi
     before="$(readlink "$(_prebuilt_home)/runtime/current" 2>/dev/null)"
-    prebuilt_activate
+    links="$(mktemp "${TMPDIR:-/tmp}/inir-engine-links.XXXXXXXX")" || return 1
+    if ! prebuilt_links > "$links"; then
+        rm -f -- "$links"
+        return 1
+    fi
+    if ! prebuilt_activate; then
+        if ! prebuilt_restore_links "$links"; then
+            tui_error "Runtime activation failed; recovery links were preserved in $links"
+            return 1
+        fi
+        rm -f -- "$links"
+        return 1
+    fi
     while IFS=$'\t' read -r part have want; do
         tui_success "$part: $have -> $want"
     done <<<"$behind"
     now="$(readlink "$(_prebuilt_home)/runtime/current" 2>/dev/null)"
-    [[ "$now" != "$before" ]] || return 0
+    if [[ "$now" == "$before" ]]; then rm -f -- "$links"; return 0; fi
     if [[ -z "${NIRI_SOCKET:-}${WAYLAND_DISPLAY:-}" ]] || inir_user_service_is_masked \
         || ! has_usable_systemd_user_manager || ! systemctl --user cat inir.service >/dev/null 2>&1; then
         tui_info "qs-rs $now runs from the shell's next start"
+        rm -f -- "$links"
         return 0
     fi
     restart_shell_and_verify 30
     rc=$?
     if ((rc == 1)); then
-        if [[ -n "$before" && -d "$(_prebuilt_home)/runtime/$before" ]]; then
-            ln -sfn "$before" "$(_prebuilt_home)/runtime/current"
-        else
-            prebuilt_runtime_off
+        if ! prebuilt_restore_links "$links"; then
+            tui_error "The previous runtime links could not be restored; recovery links were preserved in $links"
+            return 1
         fi
         restart_shell_and_verify 30 || true
         tui_warn "qs-rs $now did not start here, so the shell went back to ${before:-Quickshell}; inir update tries again"
+        rm -f -- "$links"
         return 1
     fi
     ((rc == 0)) && tui_success "Shell restarted on qs-rs $now"
+    rm -f -- "$links"
     return 0
 }
 
@@ -2905,7 +2920,13 @@ run_update() {
         [[ -z "$cli_stage" ]] || rm -rf -- "$cli_stage"
         return 25
     fi
-    if [[ -n "$(prebuilt_behind)" ]]; then
+    local pending_engines
+    if ! pending_engines="$(prebuilt_behind)"; then
+        _report_update_failure 25 "Could not verify the installed runtime generations; update stopped before sync"
+        [[ -z "$cli_stage" ]] || rm -rf -- "$cli_stage"
+        return 25
+    fi
+    if [[ -n "$pending_engines" ]]; then
         tui_info "Fetching qs-rs and inir-accel..."
         if ! prebuilt_fetch; then
             _report_update_failure 25 "Could not get qs-rs and inir-accel, so nothing changed$(_net_cause "$(jq -r .manifest "${REPO_ROOT}/sdata/prebuilt.json" 2>/dev/null)" github.com). inir update tries again"

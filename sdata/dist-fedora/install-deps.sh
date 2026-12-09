@@ -394,7 +394,7 @@ for pkg in "${FEDORA_REPO_PKGS[@]}"; do
   fi
 done
 
-dnf_pkgs_available_batch FEDORA_INSTALLABLE_PKGS FEDORA_REPO_FALLBACK_PKGS "${_regular_pkgs[@]}" "${_quickshell_pkgs[@]}"
+dnf_pkgs_available_batch FEDORA_INSTALLABLE_PKGS FEDORA_REPO_FALLBACK_PKGS "${_regular_pkgs[@]}" "${_quickshell_pkgs[@]}" || return $?
 
 if [[ ${#FEDORA_INSTALLABLE_PKGS[@]} -gt 0 ]]; then
   log_info "Installing ${#FEDORA_INSTALLABLE_PKGS[@]} packages from Fedora/RPM Fusion repositories..."

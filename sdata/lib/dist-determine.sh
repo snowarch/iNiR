@@ -275,6 +275,11 @@ print_os_group_id_functions=(
 # OS_GROUP_ID empty and returns 1, never prompting or exiting.
 detect_distro_quietly(){
   [[ -n "${OS_GROUP_ID:-}" ]] && return 0
+  if declare -F inir_native_cli >/dev/null; then
+    local native_status
+    if _inir_native_distro; then [[ -n "$OS_GROUP_ID" ]]; return $?; else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
+  fi
   local fn quiet=true
   for fn in "${print_os_group_id_functions[@]}"; do
     $fn
@@ -293,12 +298,21 @@ detect_distro(){
   OS_VERSION=""
   OS_PRETTY_NAME=""
   
-  for fn in "${print_os_group_id_functions[@]}"; do
-    $fn
-    # Stop at first match
-    [[ -n "$OS_GROUP_ID" ]] && break
-  done
-  
+  local native_status=127
+  if declare -F inir_native_cli >/dev/null; then
+    if _inir_native_distro; then native_status=0; else native_status=$?; fi
+  fi
+  if [[ "$native_status" == 127 ]]; then
+    for fn in "${print_os_group_id_functions[@]}"; do
+      $fn
+      [[ -n "$OS_GROUP_ID" ]] && break
+    done
+  elif [[ "$native_status" != 0 ]]; then
+    return "$native_status"
+  elif ! ${quiet:-false} && [[ -n "$OS_GROUP_ID" ]]; then
+    printf 'Detected: %s (%s)\n' "$OS_PRETTY_NAME" "$OS_GROUP_ID"
+  fi
+
   if [[ -z "$OS_GROUP_ID" ]]; then
     echo -e "${STY_RED}Could not detect distribution.${STY_RST}"
     echo ""
@@ -338,6 +352,7 @@ detect_distro(){
 
 # Check if running on immutable/atomic distro
 is_immutable_distro() {
+  [[ "${OS_IMMUTABLE:-false}" != true ]] || return 0
   case "$OS_SPECIFIC_ID" in
     silverblue|kinoite|microos) return 0 ;;
     *) return 1 ;;
@@ -392,4 +407,18 @@ print_distro_summary() {
   is_immutable_distro && echo "  Type: Immutable/Atomic"
   uses_systemd && echo "  Init: systemd" || echo "  Init: other"
   echo ""
+}
+
+_inir_native_distro() {
+  local result
+  local -a fields
+  if result="$(inir_native_cli dependency-provider distro)"; then :; else return $?; fi
+  mapfile -t fields <<< "$result"
+  [[ ${#fields[@]} == 6 ]] || return 1
+  OS_GROUP_ID="${fields[0]}"
+  [[ "$OS_GROUP_ID" != unknown ]] || OS_GROUP_ID=""
+  OS_SPECIFIC_ID="${fields[1]}"
+  OS_VERSION="${fields[2]}"
+  OS_PRETTY_NAME="${fields[3]}"
+  OS_IMMUTABLE="${fields[5]}"
 }

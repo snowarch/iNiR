@@ -9,26 +9,28 @@
 # The binary that runs here, in the order the launcher looks for it.
 inir_native_integration() {
   [[ -z "${INIR_NO_CLI:-}" && -z "${INIR_INTEGRATION_LEGACY:-}" ]] || return 127
-  local cli
+  local cli native_status
   for cli in "${INIR_CLI:-}" "${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli/inir" \
              /usr/local/lib/inir/inir /usr/lib/inir/inir; do
     [[ -n "$cli" && -f "$cli" && -x "$cli" ]] || continue
     [[ "$("$cli" cli integration --probe 2>/dev/null)" == integration-v1 ]] || continue
-    "$cli" cli integration "$@"
-    return $?
+    if "$cli" cli integration "$@"; then return 0; else native_status=$?; fi
+    [[ "$native_status" != 127 ]] || native_status=126
+    return "$native_status"
   done
   return 127
 }
 
 inir_native_runtime_addon() {
   [[ -z "${INIR_NO_CLI:-}" && -z "${INIR_PREBUILT_LEGACY:-}" ]] || return 127
-  local cli
+  local cli native_status
   for cli in "${INIR_CLI:-}" "${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli/inir" \
              /usr/local/lib/inir/inir /usr/lib/inir/inir; do
     [[ -n "$cli" && -f "$cli" && -x "$cli" ]] || continue
     [[ "$("$cli" cli runtime-addon --probe 2>/dev/null)" == runtime-addon-v1 ]] || continue
-    "$cli" cli runtime-addon install "$@"
-    return $?
+    if "$cli" cli runtime-addon install "$@"; then return 0; else native_status=$?; fi
+    [[ "$native_status" != 127 ]] || native_status=126
+    return "$native_status"
   done
   return 127
 }
@@ -79,6 +81,11 @@ require_inir_cli_binary() {
 
 install_inir_cli_binary() {
   [[ "${INIR_FETCH_CLI:-1}" == 1 ]] || return 0
+  if declare -F inir_native_cli >/dev/null && [[ -z "${INIR_PREBUILT_LEGACY:-}" ]]; then
+    local native_status
+    if inir_native_cli runtime-bundle cli "${REPO_ROOT}/sdata/prebuilt.json" "${INIR_CLI_DEST:-${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli}"; then return 0; else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
+  fi
   local arch
   case "$(uname -m)" in
     x86_64) arch=amd64 ;;

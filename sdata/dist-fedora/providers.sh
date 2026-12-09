@@ -22,6 +22,11 @@ fedora_detect() {
 # Batch check which packages are available from configured repos.
 # Populates the arrays passed as $1 (available) and $2 (missing).
 dnf_pkgs_available_batch() {
+  if declare -F inir_native_packages >/dev/null; then
+    local native_status
+    if inir_native_packages fedora true "$1" "$2" "${@:3}"; then return 0; else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
+  fi
   local -n _avail=$1 _miss=$2
   shift 2
   local -a pkgs=("$@")
