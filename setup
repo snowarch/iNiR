@@ -2360,6 +2360,7 @@ _update_engines() {
         rm -f -- "$links"
         return 0
     fi
+    _write_update_status "success"
     restart_shell_and_verify 30
     rc=$?
     if ((rc == 1)); then
@@ -2676,8 +2677,11 @@ run_update() {
         if [[ "$(cat "$(inir_package_stamp_file)" 2>/dev/null)" == "$(inir_package_stamp "$REPO_ROOT")" ]]; then
             tui_info "The base comes with your package (${update_hint:-your package manager}); checking the hub"
             _update_hub_plugins || true
+            if ! _update_engines; then
+                _report_update_failure 25 "Could not verify or activate this package's runtime builds"
+                return 25
+            fi
             _write_update_status "success"
-            _update_engines || true
             tui_success "iNiR is up to date with your package"
             return 0
         fi
@@ -2856,11 +2860,13 @@ run_update() {
                 return 25
             fi
             _update_hub_plugins || true
+            if ! _update_engines; then
+                _report_update_failure 25 "Runtime update failed; review the recovery result above"
+                return 25
+            fi
             # last: each step above reports progress, and a progress marker left behind reads as an update in flight
             # to the shell, which kept showing the update card (11-04)
             _write_update_status "success"
-            # after success, as the full update does before its restart: the restarted shell reads no update in flight
-            _update_engines || true
             return 0
         else
             # Local repo ahead of installed: a snapshot before the sync
