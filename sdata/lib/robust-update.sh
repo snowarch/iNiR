@@ -16,11 +16,25 @@ II_MANIFEST_FILE="${II_TARGET}/.inir-manifest"
 # Manifest Management
 #####################################################################################
 
+reconcile_runtime_manifest() {
+    local source="$1" target="$2" native_status
+    if declare -F inir_native_cli >/dev/null && [[ -z "${INIR_PAYLOAD_LEGACY:-}" ]]; then
+        if inir_native_cli runtime-maintenance reconcile "$source" "$target"; then return 0; else native_status=$?; fi
+        [[ "$native_status" == 127 ]] || return "$native_status"
+    fi
+    generate_manifest "$source" "$target/.inir-manifest" && cleanup_orphans "$target" "$target/.inir-manifest"
+}
+
 # Generate manifest of all files that should exist in the installation
 # v2 format includes checksums for code files to detect user modifications
 generate_manifest() {
     local repo_root="$1"
     local manifest_file="$2"
+    if declare -F inir_native_cli >/dev/null && [[ -z "${INIR_PAYLOAD_LEGACY:-}" ]]; then
+        local native_status
+        if inir_native_cli runtime-maintenance write "$repo_root" "$manifest_file"; then return 0; else native_status=$?; fi
+        [[ "$native_status" == 127 ]] || return "$native_status"
+    fi
     local commit
     commit=$(git -C "$repo_root" rev-parse --short HEAD 2>/dev/null || echo "unknown")
     local entries
@@ -45,6 +59,11 @@ generate_manifest() {
 get_orphan_files() {
     local target_dir="$1"
     local manifest_file="$2"
+    if declare -F inir_native_cli >/dev/null && [[ -z "${INIR_PAYLOAD_LEGACY:-}" ]]; then
+        local native_status
+        if inir_native_cli runtime-maintenance orphans "$REPO_ROOT" "$target_dir" "$manifest_file"; then return 0; else native_status=$?; fi
+        [[ "$native_status" == 127 ]] || return "$native_status"
+    fi
     local runtime_root_manifest="${REPO_ROOT}/sdata/runtime-root-files.txt"
     local runtime_dirs_manifest="${REPO_ROOT}/sdata/runtime-payload-dirs.txt"
 
@@ -186,6 +205,12 @@ cleanup_orphans() {
     local target_dir="$1"
     local manifest_file="$2"
     local dry_run="${3:-false}"
+    if declare -F inir_native_cli >/dev/null && [[ -z "${INIR_PAYLOAD_LEGACY:-}" ]]; then
+        local native_status native_op=clean
+        [[ "$dry_run" != true ]] || native_op=orphans
+        if inir_native_cli runtime-maintenance "$native_op" "$REPO_ROOT" "$target_dir" "$manifest_file"; then return 0; else native_status=$?; fi
+        [[ "$native_status" == 127 ]] || return "$native_status"
+    fi
 
     local orphans
     orphans=$(get_orphan_files "$target_dir" "$manifest_file") || return 1

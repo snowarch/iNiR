@@ -81,6 +81,12 @@ Only a new systemd invocation's journal can prove configuration and family readi
 process is rechecked before accepting it. Explicit load failures retain their diagnostics; unavailable
 supervisors, journals and timeouts are unconfirmed rather than evidence of a broken configuration.
 
+The payload owner also publishes installed manifests and reconciles orphan files through
+`inir cli runtime-maintenance`. Doctor and setup share the guarded manifest publisher; unchanged
+records retain their identity. Cleanup verifies the complete manifest against the source policy,
+does not traverse plugin links, and retains private files, optional assets and source directories.
+Missing capability alone selects the previous shell implementation.
+
 The prebuilt provider also prepares the private CLI candidate and publishes it through `inir cli cli-stage`.
 Its native stage records the installed and prepared identities; publication uses the same executable lock as
 the downloader, verifies the previous bytes against the snapshot, and refuses changed or missing stage

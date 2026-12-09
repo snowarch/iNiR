@@ -3064,11 +3064,7 @@ run_update() {
         fi
     fi
 
-    # Generate manifest
-    generate_manifest "$II_SOURCE" "${II_TARGET}/.inir-manifest" || { _update_rollback_failure "$snapshot_id" "Runtime manifest failed"; return 25; }
-
-    # Remove orphan files left from previous versions
-    cleanup_orphans "$II_TARGET" "${II_TARGET}/.inir-manifest" || { _update_rollback_failure "$snapshot_id" "Runtime cleanup failed"; return 25; }
+    reconcile_runtime_manifest "$II_SOURCE" "$II_TARGET" || { _update_rollback_failure "$snapshot_id" "Runtime manifest or cleanup failed"; return 25; }
 
     # Already in the cache: this only fails on a full disk or something sitting at a plugin's path
     if ((${#hub_plugins[@]})) && ! hub_install_plugins "${hub_plugins[@]}"; then
