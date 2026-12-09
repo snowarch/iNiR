@@ -2706,7 +2706,6 @@
   "Niri": "Niri",
   "More Settings": "Cài đặt khác",
   "Every widget's own options": "Tùy chọn riêng của từng tiện ích",
-  "Computer": "Máy tính",
   "iNiR": "iNiR",
   "Alt": "Alt",
   "Ctrl": "Ctrl",
@@ -4274,5 +4273,10 @@
   "Crop Relay": "Chuyển khung ảnh",
   "Soft Warp": "Biến dạng nhẹ",
   "Aperture": "Khung mở",
-  "How long the wallpaper transition takes": "Thời lượng chuyển hình nền"
+  "How long the wallpaper transition takes": "Thời lượng chuyển hình nền",
+  "Navigation width": "Chiều rộng điều hướng",
+  "Settings density": "Mật độ giao diện cài đặt",
+  "Show labels": "Hiện nhãn",
+  "Settings UI": "Giao diện người dùng cài đặt",
+  "Sidebar": "Thanh bên"
 }

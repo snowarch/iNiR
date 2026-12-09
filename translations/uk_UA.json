@@ -2706,7 +2706,6 @@
   "Niri": "Niri",
   "More Settings": "Інші параметри",
   "Every widget's own options": "Власні параметри кожного віджета",
-  "Computer": "Комп'ютер",
   "iNiR": "iNiR",
   "Alt": "Alt",
   "Ctrl": "Ctrl",
@@ -4274,5 +4273,10 @@
   "Crop Relay": "Зміна кадру",
   "Soft Warp": "М’яке викривлення",
   "Aperture": "Апертура",
-  "How long the wallpaper transition takes": "Тривалість переходу між шпалерами"
+  "How long the wallpaper transition takes": "Тривалість переходу між шпалерами",
+  "Navigation width": "Ширина навігації",
+  "Settings density": "Щільність налаштувань",
+  "Show labels": "Показувати підписи",
+  "Settings UI": "Інтерфейс налаштування",
+  "Sidebar": "Бічна панель"
 }

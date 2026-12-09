@@ -2706,7 +2706,6 @@
   "Niri": "Niri",
   "More Settings": "Pengaturan Lainnya",
   "Every widget's own options": "Opsi setiap widget",
-  "Computer": "Komputer",
   "iNiR": "iNiR",
   "Alt": "Alt",
   "Ctrl": "Ctrl",
@@ -4274,5 +4273,10 @@
   "Crop Relay": "Estafet bingkai",
   "Soft Warp": "Distorsi lembut",
   "Aperture": "Bukaan",
-  "How long the wallpaper transition takes": "Berapa lama transisi wallpaper berlangsung"
+  "How long the wallpaper transition takes": "Berapa lama transisi wallpaper berlangsung",
+  "Navigation width": "Lebar navigasi",
+  "Settings density": "Kepadatan pengaturan",
+  "Show labels": "Tampilkan label",
+  "Settings UI": "UI Pengaturan",
+  "Sidebar": "Bilah samping"
 }

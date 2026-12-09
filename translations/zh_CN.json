@@ -2706,7 +2706,6 @@
   "Niri": "Niri",
   "More Settings": "更多设置",
   "Every widget's own options": "每个小部件自己的选项",
-  "Computer": "计算机",
   "iNiR": "iNiR",
   "Alt": "Alt",
   "Ctrl": "Ctrl",
@@ -4274,5 +4273,10 @@
   "Crop Relay": "裁切接力",
   "Soft Warp": "柔和变形",
   "Aperture": "光圈",
-  "How long the wallpaper transition takes": "壁纸过渡时长"
+  "How long the wallpaper transition takes": "壁纸过渡时长",
+  "Navigation width": "导航栏宽度",
+  "Settings density": "设置界面密度",
+  "Show labels": "显示标签",
+  "Settings UI": "设置界面",
+  "Sidebar": "侧边栏"
 }

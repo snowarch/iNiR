@@ -2073,6 +2073,16 @@
             "hoverExpand": true,
             "hoverDelay": 300,
             "pageWidth": 440,
+            "expandedLayout": "pages",
+            "dashboardWidth": 1000,
+            "dashboardCards": [
+                "weather",
+                "profile",
+                "clock",
+                "calendar",
+                "resources",
+                "media"
+            ],
             "navItems": [
                 "media",
                 "activity",
@@ -2649,7 +2659,8 @@
     },
     "waffles": {
         "settings": {
-            "useMaterialStyle": false
+            "useMaterialStyle": false,
+            "navigation": "auto"
         },
         "modules": {
             "sidebarLeft": false,
@@ -2825,7 +2836,10 @@
         },
         "startMenu": {
             "sizePreset": "normal",
-            "scale": 1
+            "scale": 1,
+            "layout": "balanced",
+            "columns": 6,
+            "showLabels": true
         },
         "widgetsPanel": {
             "showDateTime": true,
@@ -3677,11 +3691,13 @@
             "showPowerButtons": true,
             "appearance": {
                 "density": "comfortable",
+                "layout": "auto",
                 "cardOpacity": 1,
                 "showCardTitles": true
             },
             "subtitle": "",
             "widthRatio": 0.62,
+            "savedLayout": "",
             "layout": {
                 "left": [
                     "welcome",
@@ -3706,6 +3722,8 @@
         "settingsUi": {
             "overlayMode": true,
             "easyMode": false,
+            "density": "comfortable",
+            "navigationWidth": "auto",
             "categories": "",
             "overlayAppearance": {
                 "scrimDim": 35,

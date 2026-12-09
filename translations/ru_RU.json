@@ -2706,7 +2706,6 @@
   "Niri": "Niri",
   "More Settings": "Другие настройки",
   "Every widget's own options": "Собственные параметры каждого виджета",
-  "Computer": "Компьютер",
   "iNiR": "iNiR",
   "Alt": "Alt",
   "Ctrl": "Ctrl",
@@ -4274,5 +4273,10 @@
   "Crop Relay": "Смена кадра",
   "Soft Warp": "Мягкое искажение",
   "Aperture": "Апертура",
-  "How long the wallpaper transition takes": "Длительность перехода между фоновыми изображениями"
+  "How long the wallpaper transition takes": "Длительность перехода между фоновыми изображениями",
+  "Navigation width": "Ширина навигации",
+  "Settings density": "Плотность настроек",
+  "Show labels": "Показывать подписи",
+  "Settings UI": "Интерфейс настроек",
+  "Sidebar": "Боковая панель"
 }

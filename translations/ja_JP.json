@@ -2706,7 +2706,6 @@
   "Niri": "Niri",
   "More Settings": "その他の設定",
   "Every widget's own options": "各ウィジェット固有のオプション",
-  "Computer": "コンピューター",
   "iNiR": "iNiR",
   "Alt": "Alt",
   "Ctrl": "Ctrl",
@@ -4274,5 +4273,10 @@
   "Crop Relay": "フレームリレー",
   "Soft Warp": "ソフトワープ",
   "Aperture": "アパーチャ",
-  "How long the wallpaper transition takes": "壁紙の切り替え時間"
+  "How long the wallpaper transition takes": "壁紙の切り替え時間",
+  "Navigation width": "ナビゲーションの幅",
+  "Settings density": "設定画面の密度",
+  "Show labels": "ラベルを表示",
+  "Settings UI": "設定UI",
+  "Sidebar": "サイドバー"
 }

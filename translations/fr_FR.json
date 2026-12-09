@@ -2706,7 +2706,6 @@
   "Niri": "Niri",
   "More Settings": "Plus de paramètres",
   "Every widget's own options": "Les options propres à chaque widget",
-  "Computer": "Ordinateur",
   "iNiR": "iNiR",
   "Alt": "Alt",
   "Ctrl": "Ctrl",
@@ -4274,5 +4273,10 @@
   "Crop Relay": "Relais de cadrage",
   "Soft Warp": "Déformation douce",
   "Aperture": "Ouverture",
-  "How long the wallpaper transition takes": "Durée de la transition du fond d’écran"
+  "How long the wallpaper transition takes": "Durée de la transition du fond d’écran",
+  "Navigation width": "Largeur de navigation",
+  "Settings density": "Densité des paramètres",
+  "Show labels": "Afficher les libellés",
+  "Settings UI": "Interface utilisateur des paramètres",
+  "Sidebar": "Barre latérale"
 }

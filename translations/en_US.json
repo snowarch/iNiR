@@ -2802,7 +2802,6 @@
   "Niri": "Niri",
   "More Settings": "More Settings",
   "Every widget's own options": "Every widget's own options",
-  "Computer": "Computer",
   "iNiR": "iNiR",
   "Alt": "Alt",
   "Ctrl": "Ctrl",
@@ -4370,5 +4369,10 @@
   "Crop Relay": "Crop Relay",
   "Soft Warp": "Soft Warp",
   "Aperture": "Aperture",
-  "How long the wallpaper transition takes": "How long the wallpaper transition takes"
+  "How long the wallpaper transition takes": "How long the wallpaper transition takes",
+  "Navigation width": "Navigation width",
+  "Settings density": "Settings density",
+  "Show labels": "Show labels",
+  "Settings UI": "Settings UI",
+  "Sidebar": "Sidebar"
 }

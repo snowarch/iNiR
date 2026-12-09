@@ -2706,7 +2706,6 @@
   "Niri": "Niri",
   "More Settings": "Diğer ayarlar",
   "Every widget's own options": "Her widget'ın kendi seçenekleri",
-  "Computer": "Bilgisayar",
   "iNiR": "iNiR",
   "Alt": "Alt",
   "Ctrl": "Ctrl",
@@ -4274,5 +4273,10 @@
   "Crop Relay": "Kadraj geçişi",
   "Soft Warp": "Yumuşak bükülme",
   "Aperture": "Açıklık",
-  "How long the wallpaper transition takes": "Duvar kâğıdı geçişinin ne kadar sürdüğü"
+  "How long the wallpaper transition takes": "Duvar kâğıdı geçişinin ne kadar sürdüğü",
+  "Navigation width": "Gezinme genişliği",
+  "Settings density": "Ayarların yoğunluğu",
+  "Show labels": "Etiketleri göster",
+  "Settings UI": "Ayarlar UI'si",
+  "Sidebar": "Kenar çubuğu"
 }
