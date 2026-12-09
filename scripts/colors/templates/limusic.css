@@ -1,0 +1,42 @@
+/* iNiR — LiMusic. Generated from the current palette; edits are overwritten. */
+
+/* Outranks LiMusic's presets (.dark.theme-x is 0,2,0) without a class of its own, so it holds
+   whichever preset or mode is selected. */
+html:root:root {
+  --foreground: ${fg};
+  --card-foreground: ${fg};
+  --popover-foreground: ${fg};
+  --primary: ${accent};
+  --primary-foreground: ${on_accent};
+  --secondary-foreground: ${fg};
+  --muted-foreground: ${subtext};
+  --accent: ${accent};
+  --accent-foreground: ${on_accent};
+  --destructive: ${error};
+  --border: ${border};
+  --input: ${border};
+  --ring: ${accent};
+  --chart-1: ${accent};
+  --chart-2: ${chart2};
+  --chart-3: ${chart3};
+  --chart-4: ${chart4};
+  --chart-5: ${chart5};
+  --sidebar-foreground: ${fg};
+  --sidebar-primary: ${accent};
+  --sidebar-primary-foreground: ${on_accent};
+  --sidebar-accent-foreground: ${fg};
+  --sidebar-border: ${border};
+  --sidebar-ring: ${accent};
+  color-scheme: ${mode};
+}
+
+/* Fills. "Adapt colors to artwork" tints these from the cover, so they step aside while it is on. */
+html:root:root:not(.art-tint) {
+  --background: ${bg};
+  --card: ${card};
+  --popover: ${popover};
+  --secondary: ${raised};
+  --muted: ${raised};
+  --sidebar: ${sidebar};
+  --sidebar-accent: ${hover};
+}

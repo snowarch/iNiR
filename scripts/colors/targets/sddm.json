@@ -2,6 +2,7 @@
   "id": "sddm",
   "label": "SDDM",
   "module": "60-sddm.sh",
+  "native": "sddm",
   "category": "login",
   "inputs": ["app-palette.json", "palette.json"],
   "description": "Sync the current generated palette into the shipped SDDM theme assets.",

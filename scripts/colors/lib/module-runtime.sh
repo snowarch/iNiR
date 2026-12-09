@@ -19,6 +19,14 @@ PLUGINS_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)/modules"
 # What a plugin's module sources to get these helpers: it cannot find this file from where it is installed.
 export INIR_COLOR_RUNTIME="$SCRIPT_DIR/lib/module-runtime.sh"
 
+native_target() {
+  [[ -z "${INIR_APP_TARGETS_LEGACY:-}" ]] || return 0
+  source "$SCRIPT_DIR/../lib/accel.sh"
+  if [[ -x "$INIR_ACCEL" ]] && [[ "$("$INIR_ACCEL" app-target-native --capability "$COLOR_MODULE_ID" 2>/dev/null)" == app-target-native-v1 ]]; then
+    exec "$INIR_ACCEL" app-target-native "$SCRIPT_DIR" "$COLOR_MODULE_ID" "$@"
+  fi
+}
+
 ensure_generated_dirs() {
   mkdir -p "$STATE_DIR/user/generated"
 }
@@ -233,4 +241,18 @@ list_declared_theming_modules() {
     target_manifest_enabled "$manifest" || continue
     resolve_target_module_path "$manifest" || true
   done < <(list_theming_target_manifests)
+}
+
+render_color_template() {
+  local input output="" token key prefix
+  local pattern='\$\{([A-Za-z_][A-Za-z0-9_]*)\}'
+  input="$(<"$1")"
+  while [[ "$input" =~ $pattern ]]; do
+    token="${BASH_REMATCH[0]}" key="${BASH_REMATCH[1]}"
+    [[ -v "$key" ]] || return 1
+    prefix="${input%%"$token"*}"
+    output+="${prefix}${!key}"
+    input="${input#*"$token"}"
+  done
+  printf '%s\n' "$output$input"
 }

@@ -5,6 +5,7 @@ set -euo pipefail
 
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/lib/module-runtime.sh"
 COLOR_MODULE_ID="umbriel"
+native_target "$@"
 
 UMBRIEL_CONFIG="$XDG_CONFIG_HOME/umbriel/config.toml"
 COLORS_FILE="$STATE_DIR/user/generated/colors.json"

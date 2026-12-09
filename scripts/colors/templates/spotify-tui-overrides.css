@@ -1,0 +1,39 @@
+/* === iNiR TUI overrides - auto-generated === */
+:root { --inir-mono: "${mono_font}"; }
+${tui_finish}
+
+.player-controls__buttons,
+.main-nowPlayingBar-extraControls {
+  opacity: 0.68;
+}
+
+.player-controls__buttons:hover,
+.player-controls__buttons:focus-within,
+.main-nowPlayingBar-extraControls:hover,
+.main-nowPlayingBar-extraControls:focus-within {
+  opacity: 1;
+}
+
+.main-playPauseButton-button,
+button[data-testid='control-button-playpause'] > span,
+.main-nowPlayingBar-extraControls button,
+.main-connectToDevice-button {
+  color: var(--spice-subtext) !important;
+}
+
+.main-playPauseButton-button:hover,
+.main-playPauseButton-button:focus,
+button[data-testid='control-button-playpause']:hover > span,
+.main-nowPlayingBar-extraControls button:hover,
+.main-nowPlayingBar-extraControls button:focus-visible,
+.main-connectToDevice-button:hover,
+.main-connectToDevice-button:focus-visible {
+  color: var(--spice-text) !important;
+}
+
+button[data-testid='control-button-shuffle'][aria-checked='true'],
+button[data-testid='control-button-repeat'][aria-checked='true'],
+button[data-testid='control-button-repeat'][aria-checked='mixed'] {
+  color: var(--spice-accent-active) !important;
+}
+/* === end iNiR TUI overrides === */

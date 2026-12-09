@@ -1,0 +1,33 @@
+/* === iNiR TUI color bridge - auto-generated === */
+:root {
+  --spice-accent:             #${hex_primary};
+  --spice-accent-active:      #${hex_primary};
+  --spice-accent-inactive:    #${hex_outline_variant};
+  --spice-banner:             #${hex_primary};
+  --spice-border-active:      #${hex_primary};
+  --spice-border-inactive:    #${hex_outline};
+  --spice-header:             #${hex_on_surface_variant};
+  --spice-highlight:          #${hex_surface_container_high};
+  --spice-highlight-elevated: #${hex_surface_container_highest};
+  --spice-main-elevated:      #${hex_surface_container_high};
+  --spice-main:               #${hex_surface};
+  --spice-notification:       #${hex_tertiary};
+  --spice-notification-error: #${hex_error};
+  --spice-subtext:            #${hex_on_surface_variant};
+  --spice-text:               #${hex_on_surface};
+
+  --spice-rgb-accent:             ${rgb_primary};
+  --spice-rgb-accent-active:      ${rgb_primary};
+  --spice-rgb-accent-inactive:    ${rgb_outline_variant};
+  --spice-rgb-banner:             ${rgb_primary};
+  --spice-rgb-border-active:      ${rgb_primary};
+  --spice-rgb-border-inactive:    ${rgb_outline};
+  --spice-rgb-header:             ${rgb_on_surface_variant};
+  --spice-rgb-highlight:          ${rgb_surface_container_high};
+  --spice-rgb-main:               ${rgb_surface};
+  --spice-rgb-notification:       ${rgb_tertiary};
+  --spice-rgb-notification-error: ${rgb_error};
+  --spice-rgb-subtext:            ${rgb_on_surface_variant};
+  --spice-rgb-text:               ${rgb_on_surface};
+}
+/* === end iNiR TUI color bridge === */

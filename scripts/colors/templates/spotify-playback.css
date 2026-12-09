@@ -1,0 +1,25 @@
+/* === iNiR playback controls fix - auto-generated === */
+.main-playbackBar__slider,
+.playback-bar__progress-time-elapsed,
+.main-playbackBar__slider::before {
+  --spice-rgb-selected-row: ${rgb_on_surface_variant};
+}
+
+.control-button,
+.main-connectToDevice-button {
+  color: var(--spice-subtext) !important;
+}
+
+.control-button:hover,
+.main-connectToDevice-button:hover {
+  color: var(--spice-text) !important;
+}
+
+.progress-bar {
+  --spice-rgb-selected-row: ${rgb_on_surface_variant};
+}
+
+.progress-bar__bg {
+  background-color: rgba(${rgb_on_surface_variant}, 0.3) !important;
+}
+/* === end iNiR playback controls fix === */

@@ -1,0 +1,25 @@
+ytmusic-chip-cloud-chip-renderer[is-selected] a.ytmusic-chip-cloud-chip-renderer,
+ytmusic-chip-cloud-chip-renderer[chip-style="STYLE_PRIMARY"] a.ytmusic-chip-cloud-chip-renderer {
+  background-color: var(--inir-accent) !important;
+}
+ytmusic-chip-cloud-chip-renderer[is-selected] a.ytmusic-chip-cloud-chip-renderer,
+ytmusic-chip-cloud-chip-renderer[is-selected] a.ytmusic-chip-cloud-chip-renderer .text.ytmusic-chip-cloud-chip-renderer,
+ytmusic-chip-cloud-chip-renderer[chip-style="STYLE_PRIMARY"] a.ytmusic-chip-cloud-chip-renderer,
+ytmusic-chip-cloud-chip-renderer[chip-style="STYLE_PRIMARY"] a.ytmusic-chip-cloud-chip-renderer .text.ytmusic-chip-cloud-chip-renderer {
+  color: var(--inir-on-accent) !important;
+  --iron-icon-fill-color: var(--inir-on-accent) !important;
+  --icon-color: var(--inir-on-accent) !important;
+}
+/* The white pills (Save, Add to library) read as YouTube's filled mono button */
+ytmusic-chip-cloud-chip-renderer[chip-style="STYLE_TRANSPARENT"]:not([is-selected]) a.ytmusic-chip-cloud-chip-renderer,
+ytmusic-chip-cloud-chip-renderer[chip-style="STYLE_SECONDARY"]:not([is-selected]) a.ytmusic-chip-cloud-chip-renderer {
+  background-color: var(--inir-fg) !important;
+}
+ytmusic-chip-cloud-chip-renderer[chip-style="STYLE_TRANSPARENT"]:not([is-selected]) a.ytmusic-chip-cloud-chip-renderer,
+ytmusic-chip-cloud-chip-renderer[chip-style="STYLE_TRANSPARENT"]:not([is-selected]) .text.ytmusic-chip-cloud-chip-renderer,
+ytmusic-chip-cloud-chip-renderer[chip-style="STYLE_SECONDARY"]:not([is-selected]) a.ytmusic-chip-cloud-chip-renderer,
+ytmusic-chip-cloud-chip-renderer[chip-style="STYLE_SECONDARY"]:not([is-selected]) .text.ytmusic-chip-cloud-chip-renderer {
+  color: var(--inir-bg) !important;
+  --iron-icon-fill-color: var(--inir-bg) !important;
+  --icon-color: var(--inir-bg) !important;
+}
