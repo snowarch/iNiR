@@ -20,7 +20,7 @@ Singleton {
     readonly property int spatialStep: Config.options?.background?.backend?.awww?.spatialStep ?? 30
     readonly property int transitionDurationMs: Wallpapers.transitionBaseMs
     readonly property var transitionBezier: Config.options?.background?.transition?.bezier ?? [0.54, 0.0, 0.34, 0.99]
-    readonly property bool transitionsEnabled: Config.options?.background?.transition?.enable ?? true
+    readonly property bool transitionsEnabled: Wallpapers.transitionEnabled
     readonly property string transitionType: Config.options?.background?.transition?.type ?? "crossfade"
     readonly property string transitionDirection: Config.options?.background?.transition?.direction ?? "right"
     readonly property bool internalShaderTransitionActive: transitionsEnabled

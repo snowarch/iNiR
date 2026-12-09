@@ -24,11 +24,24 @@ Loader {
     // The picture tells each new frame through the item's `pictureFrame()` (a playing video).
     property bool framed: false
     property bool pictureTransitioning: false
-    property bool mediaTransitions: Wallpapers.transitionEnabled
-    onPictureTransitioningChanged: if (root.pictureTransitioning && root.mediaTransitions && !root.ownSubject) root.item?.settle()
+    // Keep the outgoing art settled during decoding; reveal only the requested media.
+    property bool requestedReady: pictureReady
+    property string revealedSubject: ""
+    function revealIfReady(): void {
+        if (!root.item || !root.pictureReady || (!root.ownSubject && !root.requestedReady)) return
+        const subject = root.item.subject
+        if (root.revealedSubject === subject) return
+        root.revealedSubject = subject
+        root.item.invalidatePicture()
+        if (!root.replica && Appearance.animationsEnabled) root.item.appear()
+        else root.item.settle()
+        root.publish(false)
+    }
+    onRequestedReadyChanged: if (requestedReady) revealCheck.restart()
+    Timer { id: revealCheck; interval: 0; onTriggered: root.revealIfReady() }
     function pictureInvalidated(): void { root.item?.invalidatePicture() }
-    onPathChanged: if (!root.ownSubject) root.pictureInvalidated()
-    onPictureReadyChanged: if (root.pictureReady) root.pictureInvalidated()
+    onPathChanged: if (!root.ownSubject) { root.item?.settle(); revealCheck.restart() }
+    onPictureReadyChanged: if (root.pictureReady) { root.pictureInvalidated(); revealCheck.restart() }
     property bool publishPhase: false
     property bool replica: false
     property real cellScale: 1
@@ -52,8 +65,8 @@ Loader {
     onOutputChanged: { root.clearPhase(); root.publish(false) }
     onPublishPhaseChanged: if (root.publishPhase) root.publish(false); else root.clearPhase()
     onSceneRectChanged: root.publish(false)
-    onActiveChanged: if (!root.active) root.clearPhase()
-    onLoaded: root.publish(false)
+    onActiveChanged: if (!root.active) { root.revealedSubject = ""; root.clearPhase() }
+    onLoaded: { root.publish(false); revealCheck.restart() }
     Component.onDestruction: root.clearPhase()
     readonly property bool seen: root.live && (Config.options?.background?.enableAnimation ?? true)
         && !GlobalStates.screenLocked && !Appearance._gameModeActive && !Wallpapers.batteryPauseActive
@@ -97,18 +110,9 @@ Loader {
         pictureTransitioning: root.pictureTransitioning
 
         readonly property string subject: art.source + (art.ownSubject ? art.word : root.path)
-        property string previousPath: ""
-        property string previousSource: ""
         onSubjectChanged: {
-            art.invalidatePicture()
-            const mediaChange = !art.ownSubject && art.previousSource === art.source
-                && art.previousPath !== "" && art.previousPath !== root.path
-            art.previousPath = root.path
-            art.previousSource = art.source
-            if (!root.replica && Appearance.animationsEnabled && !(mediaChange && root.mediaTransitions))
-                art.appear()
-            else art.settle()
-            root.publish(false)
+            art.settle()
+            revealCheck.restart()
         }
         // Video replicas sample their own decoder's frames. Publish only real
         // phase changes (or unframed sources), not every decoded video frame.

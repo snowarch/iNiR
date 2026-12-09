@@ -301,7 +301,10 @@ function _factoryLook(obj) {
 // Material's and NiHiL's factory values that moved, on iRiS's terms above: the old factory value alone changes, once.
 // Each slot's schema declares its `factoryLook` at the last step, so a fresh file never takes one.
 const slotFactoryValues = {
-    "background.transition": [[1, "background.transition.duration", 800, 0]],
+    "background.transition": [[1, "background.transition.duration", 800, 0],
+        [2, "background.transition.type", "slatTurn", "editorialFolio"],
+        [2, "background.transition.type", "sunlitArcade", "editorialAperture"],
+        [2, "background.transition.type", "paperHeart", "editorialDiptych"]],
     "material": [
         // The left sidebar's widgets sat 8 px apart and read cramped (his 11-12).
         [1, "material.sidebar.widgets.spacing", 8, 24],

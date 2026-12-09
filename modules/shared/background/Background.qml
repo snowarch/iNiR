@@ -915,7 +915,7 @@ Scope {
         readonly property bool backdropActive: (bgRoot.deskOptions.backdrop?.enable ?? false) && (bgRoot.deskOptions.backdrop?.hideWallpaper ?? false)
 
         readonly property bool internalShaderTransitionRequested:
-            (Config.options?.background?.transition?.enable ?? true)
+            Wallpapers.transitionEnabled
             && !bgRoot.webWallpaperActive
             && AwwwBackend.isInternalShaderTransitionType(
                 Config.options?.background?.transition?.type ?? "crossfade")
@@ -940,11 +940,8 @@ Scope {
             && !bgRoot.backdropActive
         
         readonly property int _wallpaperTransitionDurationMs: {
-            const transitionBaseDuration = Wallpapers.transitionBaseMs
-            const qmlTransitionDuration = (Config.options?.background?.transition?.enable ?? true)
-                ? Appearance.calcEffectiveDuration(transitionBaseDuration)
-                : 0
-            const awwwTransitionDuration = AwwwBackend.active ? AwwwBackend.transitionDurationMs : 0
+            const qmlTransitionDuration = Wallpapers.transitionMs
+            const awwwTransitionDuration = AwwwBackend.active && AwwwBackend.transitionsEnabled ? AwwwBackend.transitionDurationMs : 0
             return Math.max(qmlTransitionDuration, awwwTransitionDuration)
         }
         property bool parallaxTransitionActive: false
@@ -1004,7 +1001,7 @@ Scope {
 
             const crossfaderTransitionsEnabled = (!AwwwBackend.active
                     || bgRoot.internalShaderTransitionRequested)
-                && (Config.options?.background?.transition?.enable ?? true)
+                && Wallpapers.transitionEnabled
 
             if (!crossfaderTransitionsEnabled && bgRoot._wallpaperTransitionDurationMs <= 0)
                 return
@@ -1976,7 +1973,7 @@ Scope {
                     z: handoff.busy && handoff.fromVideo ? 1 : 0
                     opacity: videoWallpaper.presents && !bgRoot.rinLiveVideoLayer ? 1 : 0
                     Behavior on opacity {
-                        enabled: Appearance.animationsEnabled && !handoff.managed
+                        enabled: Appearance.animationsEnabled && !handoff.managed && !Wallpapers.glyphs
                         animation: NumberAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                     }
                     // The family loader can keep this whole tree alive after a
@@ -1990,10 +1987,10 @@ Scope {
                         if (!bgRoot._familyOwnsScreen || (glyphsLoader.active && glyphsLoader.ownSubject)) return "";
                         return handoff.videoPath;
                     }
-                    linger: bgRoot._familyOwnsScreen && !handoff.managed ? bgRoot.wallpaperTransitionMs + 450 : 0
+                    linger: bgRoot._familyOwnsScreen && !handoff.managed ? (glyphsLoader.active ? 1 : bgRoot.wallpaperTransitionMs + 450) : 0
                     fastPreview: bgRoot.editStaged && !glyphsLoader.item
-                    releaseOnCover: bgRoot.editStaged
-                    coverReady: wallpaper.showingRequested
+                    releaseOnCover: bgRoot.editStaged || glyphsLoader.active
+                    coverReady: !bgRoot.wallpaperIsVideo && (bgRoot.wallpaperIsGif ? gifWallpaper.status === AnimatedImage.Ready : wallpaper.showingRequested)
                     fillMode: Wallpapers.videoFillFor(bgRoot.fillMode)
                     enableTransitions: Config.options?.background?.transition?.enable ?? true
                     transitionBaseDuration: Wallpapers.studioTransition ? Wallpapers.configuredTransitionDuration : bgRoot.wallpaperTransitionMs
@@ -2067,6 +2064,7 @@ Scope {
 
             WallpaperGlyphs {
                 id: glyphsLoader
+                requestedReady: bgRoot.wallpaperIsVideo ? (videoWallpaper.currentFrame || videoWallpaper.replaceWithPoster) : (!videoWallpaper.presents && (bgRoot.wallpaperIsGif ? gifWallpaper.status === AnimatedImage.Ready : wallpaper.showingRequested))
                 cacheMipmaps: true
                 publishPhase: bgRoot._familyOwnsScreen && !bgRoot.backdropActive
                 live: bgRoot._familyOwnsScreen && !bgRoot.backdropActive && bgRoot.visible

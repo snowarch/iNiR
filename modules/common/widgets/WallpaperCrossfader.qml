@@ -60,6 +60,40 @@ Item {
     signal transitionStarted()
     signal transitionFinished()
 
+    // Depth is prepared ahead of a still transition. Only Aperture uses
+    // these optional textures; other styles and Glyph never request them.
+    readonly property bool wantsDepth: root.visible && root._canTransition
+        && TransitionPolicy.canonical(root.transitionType) === "editorialAperture"
+        && (root.fillMode === Image.PreserveAspectCrop || root.fillMode === Image.Stretch)
+    property bool depthFromReady: false
+    property bool depthToReady: false
+    function depthSource(entry: string): string {
+        return root.wantsDepth ? Wallpapers.depthMapFor(entry.split("\n")[0]) : ""
+    }
+    function depthTransform(image: Item): vector2d {
+        return root.fillMode === Image.Stretch ? Qt.vector2d(1,1)
+            : Qt.vector2d(root.width / Math.max(1, image.paintedWidth), root.height / Math.max(1, image.paintedHeight))
+    }
+    function queueDepth(): void {
+        if (root.wantsDepth && Wallpapers.depthAvailable) depthRequest.restart()
+    }
+    onWantsDepthChanged: queueDepth()
+    Timer {
+        id: depthRequest
+        interval: 0
+        onTriggered: {
+            if (!root.wantsDepth) return
+            Wallpapers.requestDepthMap(internal.displayedSource.split("\n")[0])
+            Wallpapers.requestDepthMap(root._file)
+        }
+    }
+    Connections {
+        target: Wallpapers
+        enabled: root.wantsDepth
+        function onDepthAvailableChanged(): void { root.queueDepth() }
+        function onDepthAllowedChanged(): void { root.queueDepth() }
+    }
+
     // ── Internal state ─────────────────────────────────────────────────
     property bool _transitioning: false
     readonly property bool visualTransition: root._transitioning
@@ -77,7 +111,8 @@ Item {
     readonly property bool _shaderRequestedActive: _transitioning && _activeShader !== ""
     readonly property bool _shaderRenderActive: _shaderRequestedActive
         && shaderTransition.shaderReady && shaderTransition.shaderPresented
-    readonly property bool _canTransition: enableTransitions && Appearance.animationsEnabled && _normalizedTransitionType(transitionType) !== "none"
+    property bool glyphPlayback: Wallpapers.glyphs
+    readonly property bool _canTransition: enableTransitions && !glyphPlayback && Appearance.animationsEnabled && _normalizedTransitionType(transitionType) !== "none"
     readonly property string _effectiveType: _canTransition ? _normalizedTransitionType(transitionType) : "none"
     readonly property real _zoomEnterFrom: 1.12
     readonly property real _wipeIncomingParallax: 0.08
@@ -146,7 +181,7 @@ Item {
     }
 
     function isShaderTransitionType(rawType): bool {
-        return shaderTransitionTypes.indexOf(String(rawType ?? "")) >= 0
+        return TransitionPolicy.isShader(String(rawType ?? ""))
     }
 
     function _resolvedShaderName(): string {
@@ -182,6 +217,10 @@ Item {
             return
 
         root._activeShader = root._resolvedShaderName()
+        // Snapshot availability before priming; never introduce depth
+        // halfway through an effect if a worker has just completed.
+        root.depthFromReady = root._activeShader === "editorialAperture" && (internal.activeIndex === 0 ? depthMap0.status : depthMap1.status) === Image.Ready
+        root.depthToReady = root._activeShader === "editorialAperture" && (internal.activeIndex === 0 ? depthMap1.status : depthMap0.status) === Image.Ready
         if (root._activeShader === "") {
             root._cancelShaderTexturePrime()
             internal.performSwitch()
@@ -502,7 +541,8 @@ Item {
             internal.loadPending()
     }
 
-    on_WantedChanged: internal.switchTo(root._wanted)
+    on_CanTransitionChanged: if (!root._canTransition && root._transitioning) root._onTransitionEnd()
+    on_WantedChanged: { internal.switchTo(root._wanted); root.queueDepth() }
 
     // A transition that never reports its end (a shader that does not present, a clock that stopped) must not hold
     // every later wallpaper behind it.
@@ -882,6 +922,23 @@ Item {
         }
     }
 
+    Image {
+        id: depthMap0
+        visible: false
+        source: root.depthSource(img0.entry)
+        asynchronous: true
+        cache: false
+        smooth: true
+    }
+    Image {
+        id: depthMap1
+        visible: false
+        source: root.depthSource(img1.entry)
+        asynchronous: true
+        cache: false
+        smooth: true
+    }
+
     // ShaderEffect samples Image texture providers without applying Image.fillMode.
     // Render each slot first so shader transitions receive the exact same
     // aspect-correct crop/fit pixels that the user sees before and after them.
@@ -928,6 +985,11 @@ Item {
         property var source: fromImage
         property var source1: fromImage
         property var source2: toImage
+        property var depth1: root.depthFromReady ? (samplerFromIndex === 0 ? depthMap0 : depthMap1) : fromImage
+        property var depth2: root.depthToReady ? (samplerToIndex === 0 ? depthMap0 : depthMap1) : toImage
+        property vector2d depthStrength: Qt.vector2d(root.depthFromReady ? 1 : 0, root.depthToReady ? 1 : 0)
+        property vector2d depthTransform1: root.depthTransform(internal.slotImage(samplerFromIndex))
+        property vector2d depthTransform2: root.depthTransform(internal.slotImage(samplerToIndex))
         property real time: progress * root.transitionDuration / 1000
         property real progress: root._clamp01(transitionState.progress)
         property real aspectX: width / Math.max(1, height)
@@ -997,6 +1059,7 @@ Item {
     }
 
     Component.onCompleted: {
+        root.queueDepth()
         if (root._wanted !== "") {
             img0.entry = root._wanted
             internal.displayedSource = root._wanted

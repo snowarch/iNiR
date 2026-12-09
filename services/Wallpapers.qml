@@ -19,10 +19,91 @@ Singleton {
     readonly property string transitionType: Config.options?.background?.transition?.type ?? "crossfade"
     readonly property int configuredTransitionDuration: Config.options?.background?.transition?.duration ?? 0
     readonly property bool transitionEnabled: (Config.options?.background?.transition?.enable ?? true)
-        && Appearance.animationsEnabled && transitionType !== "none"
+        && Appearance.animationsEnabled && transitionType !== "none" && !root.glyphs
     readonly property bool studioTransition: TransitionPolicy.isStudio(transitionType) || transitionType === "shaderRandom"
     readonly property int transitionBaseMs: TransitionPolicy.duration(transitionType, configuredTransitionDuration)
     readonly property int transitionMs: transitionEnabled ? Appearance.calcEffectiveDuration(transitionBaseMs) : 0
+
+    // Optional monocular depth maps. No model or inference lives in the
+    // shell. One low-priority worker at a time, and never block a media swap.
+    readonly property string depthPack: FileUtils.trimFileProtocol(Directories.genericData) + "/inir/models/wallpaper-depth"
+    readonly property string depthCache: Directories.genericCachePath + "/quickshell/wallpaper_depth"
+    readonly property bool depthAvailable: depthPackProbe.loaded && !depthUnavailable
+    property bool depthUnavailable: false
+    property var depthMaps: ({})
+    property var depthQueue: []
+    readonly property bool depthAllowed: depthAvailable && transitionEnabled
+        && !Appearance._gameModeActive && !GlobalStates.screenLocked && !batteryPauseActive
+    FileView {
+        id: depthPackProbe
+        path: root.transitionEnabled && TransitionPolicy.canonical(root.transitionType) === "editorialAperture" ? root.depthPack + "/VERSION_NUMBER" : ""
+        printErrors: false
+        watchChanges: false
+        onLoaded: root.depthUnavailable = false
+    }
+    function depthMapFor(path: string): string {
+        const clean = FileUtils.trimFileProtocol(path)
+        const entry = depthMaps[clean]
+        return entry && entry.revision === (fileRevisions[clean] ?? 0) ? entry.url : ""
+    }
+    function requestDepthMap(path: string): void {
+        const clean = FileUtils.trimFileProtocol(path)
+        if (!depthAllowed || !/\.(jpe?g|png|webp|bmp|tiff?)$/i.test(clean)) return
+        const revision = fileRevisions[clean] ?? 0
+        if (depthMaps[clean]?.revision === revision || (depthWorker.running && depthWorker.job.path === clean && depthWorker.job.revision === revision)) return
+        depthQueue = depthQueue.filter(j => j.path !== clean).slice(-2).concat([{path:clean, revision:revision}])
+        depthStart.restart()
+    }
+    onDepthAllowedChanged: {
+        if (!depthAllowed) {
+            depthQueue = []
+            if (depthWorker.running) depthWorker.running = false
+        }
+    }
+    Timer {
+        id: depthStart
+        interval: 120
+        onTriggered: {
+            if (!root.depthAllowed || depthWorker.running || !root.depthQueue.length) return
+            const queue = root.depthQueue.slice()
+            const job = queue.pop()
+            root.depthQueue = queue
+            if (job.revision !== (root.fileRevisions[job.path] ?? 0)) { restart(); return }
+            depthWorker.job = job
+            depthWorker.exec([Quickshell.shellPath("scripts/lib/accel-run"), "wallpaper-depth", job.path, root.depthCache, root.depthPack])
+        }
+    }
+    Timer {
+        interval: 12000
+        running: depthWorker.running
+        onTriggered: depthWorker.running = false
+    }
+    Process {
+        id: depthWorker
+        property var job: ({})
+        stdout: StdioCollector { id: depthOut }
+        stderr: StdioCollector { id: depthErr }
+        onExited: exitCode => {
+            if (!root.depthAllowed) return
+            const path = depthWorker.job.path
+            const revision = depthWorker.job.revision
+            const file = depthOut.text.trim()
+            if (revision === (root.fileRevisions[path] ?? 0)) {
+                const maps = Object.assign({}, root.depthMaps)
+                delete maps[path]
+                // Keep only recent path lookups. The native cache has its
+                // own larger, bounded disk LRU.
+                const keys = Object.keys(maps)
+                for (const key of keys.slice(0, Math.max(0, keys.length - 15))) delete maps[key]
+                maps[path] = { revision: revision, url: exitCode === 0 && file.startsWith(root.depthCache + "/depth-") ? FileUtils.fileUrl(file) : "" }
+                root.depthMaps = maps
+            }
+            if (exitCode === 77) root.depthUnavailable = true
+            else if (exitCode !== 0 && exitCode !== 15 && depthErr.text.trim())
+                console.warn("[Wallpapers] Depth preparation:", depthErr.text.trim().slice(0, 240))
+            if (root.depthQueue.length) depthStart.restart()
+        }
+    }
 
     readonly property bool _debugWallpaperUrls: (Quickshell.env("INIR_DEBUG_WALLPAPER_URLS") ?? "") === "1"
 

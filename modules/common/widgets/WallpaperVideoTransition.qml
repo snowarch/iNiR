@@ -18,6 +18,13 @@ ShaderEffect {
         : Qt.size(0, 0)
     property var source1: fromFrame
     property var source2: toFrame
+    // Video and mixed-media swaps deliberately use the clean 2D fallback;
+    // a still depth map is not a valid map for moving video content.
+    property var depth1: fromFrame
+    property var depth2: toFrame
+    property vector2d depthStrength: Qt.vector2d(0,0)
+    property vector2d depthTransform1: Qt.vector2d(1,1)
+    property vector2d depthTransform2: Qt.vector2d(1,1)
     property var source: fromFrame
     property var fromImage: fromFrame
     property var toImage: toFrame

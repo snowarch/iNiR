@@ -305,7 +305,7 @@
             "type": "random",
             "direction": "right",
             "duration": 0,
-            "factoryLook": 1,
+            "factoryLook": 2,
             "bezier": [
                 0.54,
                 0,

@@ -54,9 +54,8 @@ Item {
     readonly property real frameOpacityA: outputA.opacity
     readonly property real frameOpacityB: outputB.opacity
     property string transitionType: Config.options?.background?.transition?.type ?? "crossfade"
-    readonly property var cinematicTypes: TransitionPolicy.shaders
     property string frameShader: ""
-    readonly property real frameShaderProgress: root.activeSlot === 0 ? root.frameOpacityA : root.frameOpacityB
+    readonly property real frameShaderProgress: root._blend
     readonly property bool canPublish: root.relayAvailable && root.publishOutput.length > 0
         && !root.mirrorOutput && root.visible && root.hasFrame && root.source.length > 0
     property string _publishedOutput: ""
@@ -129,7 +128,7 @@ Item {
     property bool enableTransitions: true
     property int transitionBaseDuration: Wallpapers.configuredTransitionDuration
 
-    readonly property int effectiveDuration: (root.enableTransitions && Appearance.animationsEnabled && root.transitionType !== "none")
+    readonly property int effectiveDuration: (root.enableTransitions && !root.glyphPlayback && Appearance.animationsEnabled && root.transitionType !== "none")
         ? Appearance.calcEffectiveDuration(TransitionPolicy.duration(root.frameShader || root.transitionType, root.transitionBaseDuration)) : 0
 
     // A loop never cuts: a little before the end the same file starts again in the other slot and the two blend.
@@ -141,7 +140,7 @@ Item {
     readonly property int _fade: cleanupTimer.running ? root._swapDuration : root._relapping ? root.loopBlend : root.effectiveDuration
     // While frames are reported and it plays, the blend steps with the shown slot's frames: an opacity animation ran
     // at the display's rate (75 frames a second for every loop's blend) under glyphs that read it fifteen times a second.
-    readonly property bool _paced: root.reportFrames && root.shouldPlay && Appearance.animationsEnabled
+    readonly property bool _paced: root.glyphPlayback && root.reportFrames && root.shouldPlay && Appearance.animationsEnabled
     property real _blend: 1
     property double _swapAt: 0
 
@@ -181,7 +180,7 @@ Item {
             released.stop()
             root._left = ""
             root._last = root.source
-        } else if (root.linger > 0 && root.hasFrame) {
+        } else if (root.linger > 0 && root.hasFrame && !(root.releaseOnCover && root.coverReady)) {
             root._left = root._last
             lingering.restart()
         }
@@ -226,6 +225,7 @@ Item {
         if (root.mirrored) {
             root.frameShader = ""
             root._cancelPendingLoad()
+            blendAnimation.stop()
             cleanupTimer.stop()
             stall.stop()
             root._blend = 1
@@ -234,6 +234,9 @@ Item {
             return
         }
         if (!root.media || root._unplayable === root.media) {
+            blendAnimation.stop()
+            cleanupTimer.stop()
+            root._blend = 1
             root.frameShader = ""
             root._cancelPendingLoad()
             playerA.entry = ""
@@ -247,6 +250,7 @@ Item {
             // A cold Glyph derivative can take seconds. Once the requested
             // poster is ready, do not keep an unrelated decoder covering it.
             if (root.replaceWithPoster) {
+                blendAnimation.stop()
                 cleanupTimer.stop()
                 root._blend = 1
                 playerA.entry = ""
@@ -266,7 +270,7 @@ Item {
 
         // No transition wanted, or nothing to fade from: use the visible slot
         // directly and never hold a second decoder.
-        if (!active.entry || !root.hasFrame || root.effectiveDuration <= 0) {
+        if (!active.entry || !root.hasFrame) {
             root._cancelPendingLoad()
             active.show(next)
             root._syncPlayback()
@@ -368,12 +372,21 @@ Item {
         if (!root._relapping && root.effectiveDuration > 0 && root._activePlayer().mediaPath !== root._inactivePlayer().mediaPath) {
             root.frameShader = TransitionPolicy.resolve(root.transitionType)
         }
+        blendAnimation.stop()
+        cleanupTimer.stop()
         root._swapDuration = root._relapping ? root.loopBlend : root.effectiveDuration
         root._loadingSource = ""
         root._swapAt = Date.now()
-        cleanupTimer.restart()
-        root._blend = root._fade > 0 ? 0 : 1
+        root._blend = root._swapDuration > 0 ? 0 : 1
         root.activeSlot = slotIndex
+        if (root._swapDuration <= 0) {
+            cleanupTimer.stop()
+            root._inactivePlayer().entry = ""
+            root.frameShader = ""
+        } else {
+            cleanupTimer.restart()
+            if (!root._paced) blendAnimation.restart()
+        }
         root._syncPlayback()
     }
 
@@ -410,14 +423,46 @@ Item {
         }
     }
 
+    // Animation progress is independent of the media's FPS (e.g. 24/30 FPS
+    // footage on a 75/144 Hz display). A single clock also keeps the two
+    // opacities and the replica on precisely the same phase.
+    NumberAnimation {
+        id: blendAnimation
+        target: root
+        property: "_blend"
+        from: 0
+        to: 1
+        duration: root._swapDuration
+        easing.type: TransitionPolicy.isStudio(root.frameShader) ? Easing.Linear : Easing.BezierSpline
+        easing.bezierCurve: Appearance.animationCurves.standard
+    }
+    on_PacedChanged: {
+        if (!cleanupTimer.running) return
+        // Motion can be paused mid-transition. Finish cleanly instead of
+        // waiting for a decoder frame which will never arrive.
+        if (root._paced) blendAnimation.stop()
+        else {
+            blendAnimation.stop()
+            root._blend = 1
+        }
+    }
+    onGlyphPlaybackChanged: if (root.glyphPlayback && root.frameShader) {
+        blendAnimation.stop()
+        cleanupTimer.stop()
+        root._blend = 1
+        root.frameShader = ""
+        if (!root._loadingSource) root._inactivePlayer().entry = ""
+    }
+
     // Release the slot that finished fading out so it stops decoding.
     Timer {
         id: cleanupTimer
-        interval: Math.max(root._fade, 1) + 80
+        interval: Math.max(root._swapDuration, 1) + 80
         onTriggered: {
             const stale = root._inactivePlayer()
             if (root._loadingSource && stale.entry === root._loadingSource)
                 return
+            blendAnimation.stop()
             root._blend = 1
             root.frameShader = ""
             stale.entry = ""
@@ -451,15 +496,7 @@ Item {
         endOfStreamPolicy: (root.releaseOnCover || root.glyphPlayback) ? VideoOutput.KeepLastFrame : VideoOutput.ClearOutput
         fillMode: root.fillMode
         visible: !root.mirrored && opacity > 0
-        opacity: !root._slotAHasFrame ? 0 : root.activeSlot === 0 ? (root._paced ? root._blend : 1) : (root._paced ? 1 - root._blend : 0)
-        Behavior on opacity {
-            enabled: Appearance.animationsEnabled && !root._paced && cleanupTimer.running
-            NumberAnimation {
-                duration: root._fade
-                easing.type: TransitionPolicy.isStudio(root.frameShader) ? Easing.Linear : Easing.BezierSpline
-                easing.bezierCurve: Appearance.animationCurves.standard
-            }
-        }
+        opacity: !root._slotAHasFrame ? 0 : root.activeSlot === 0 ? root._blend : 1 - root._blend
     }
 
     VideoOutput {
@@ -468,15 +505,7 @@ Item {
         endOfStreamPolicy: (root.releaseOnCover || root.glyphPlayback) ? VideoOutput.KeepLastFrame : VideoOutput.ClearOutput
         fillMode: root.fillMode
         visible: !root.mirrored && opacity > 0
-        opacity: !root._slotBHasFrame ? 0 : root.activeSlot === 1 ? (root._paced ? root._blend : 1) : (root._paced ? 1 - root._blend : 0)
-        Behavior on opacity {
-            enabled: Appearance.animationsEnabled && !root._paced && cleanupTimer.running
-            NumberAnimation {
-                duration: root._fade
-                easing.type: TransitionPolicy.isStudio(root.frameShader) ? Easing.Linear : Easing.BezierSpline
-                easing.bezierCurve: Appearance.animationCurves.standard
-            }
-        }
+        opacity: !root._slotBHasFrame ? 0 : root.activeSlot === 1 ? root._blend : 1 - root._blend
     }
 
     Connections {
@@ -503,7 +532,7 @@ Item {
         target: root.activeSlot === 0 ? outputA.videoSink : outputB.videoSink
         enabled: root.reportFrames && !root.mirrored
         function onVideoFrameChanged(): void {
-            if (root._blend < 1)
+            if (root._paced && root._blend < 1)
                 root._blend = Math.min(1, (Date.now() - root._swapAt) / Math.max(1, root._fade))
             root.frameShown()
         }

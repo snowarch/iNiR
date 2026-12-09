@@ -19,6 +19,7 @@ layout(std140, binding = 0) uniform buf {
     vec4 back;
     float atlasRows;
     float vignette;
+    vec2 reveal;
 } u;
 layout(binding = 1) uniform sampler2D cells;
 layout(binding = 2) uniform sampler2D atlas;
@@ -83,6 +84,22 @@ void main() {
         col.b = shiftedInk(g - off, cell, centre, lod).b;
     }
     if (u.screen.x > 0.0 && insideGrid(g)) col += textureLod(glowField, uv, 0.0).rgb * u.screen.x;
+    if (u.reveal.x > 0.5 && u.reveal.y < 1.0) {
+        // A quiet, soft-edged reveal in the final pass. It opens over the
+        // existing glyph grid; it does not distort the source picture.
+        float p = smoothstep(0.0, 1.0, u.reveal.y);
+        float d;
+        if (u.reveal.x < 1.5) {
+            // Folio: one broad diagonal sweep, like turning a printed page.
+            d = uv.x * 0.83 + uv.y * 0.17;
+        } else {
+            // Aperture: a rounded editorial frame expanding from the centre.
+            vec2 q = abs(uv - 0.5) * 2.0;
+            d = mix(max(q.x,q.y), length(q)/1.41421356, 0.22);
+        }
+        float front = p * 1.08 - d;
+        col *= smoothstep(-0.04, 0.04, front) * smoothstep(0.0, 0.035, u.reveal.y);
+    }
     col = 1.0 - exp(-col * 1.25);
     if (u.screen.y > 0.0) col *= 1.0 - u.screen.y * 0.45 * (0.5 - 0.5 * cos(6.2831853 * uv.y * u.grid.y));
     // Stable, inexpensive spatial noise, without a per-pixel sine.
