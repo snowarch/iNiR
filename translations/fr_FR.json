@@ -489,7 +489,6 @@
   "Hover delay": "Délai de survol",
   "How dark the vignette effect should be": "Dans quelle mesure l'effet de vignette doit-il être sombre",
   "How far the vignette extends from the edges": "Jusqu'où la vignette s'étend des bords",
-  "How long the transition takes in milliseconds. Ignored for 'Simple' and 'None' modes.": "Combien de temps prend la transition en millisecondes. Ignoré pour les modes « Simple » et « Aucun ».",
   "Humidity": "Humidité",
   "Ice pellets": "Des granules de glace",
   "Icon": "Icône",

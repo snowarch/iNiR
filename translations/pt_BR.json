@@ -489,7 +489,6 @@
   "Hover delay": "Atraso ao passar o mouse",
   "How dark the vignette effect should be": "Quão escuro o efeito de vinheta deve ser",
   "How far the vignette extends from the edges": "Até onde a vinheta se estende a partir das bordas",
-  "How long the transition takes in milliseconds. Ignored for 'Simple' and 'None' modes.": "Quanto tempo a transição leva em milissegundos. Ignorado nos modos \"Simples\" e \"Nenhum\".",
   "Humidity": "Umidade",
   "Ice pellets": "Pelotas de gelo",
   "Icon": "Ícone",

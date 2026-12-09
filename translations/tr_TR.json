@@ -489,7 +489,6 @@
   "Hover delay": "Üzerine gelme gecikmesi",
   "How dark the vignette effect should be": "Vinyet efektinin ne kadar koyu olması gerektiği",
   "How far the vignette extends from the edges": "Vinyetin kenarlardan ne kadar uzadığı",
-  "How long the transition takes in milliseconds. Ignored for 'Simple' and 'None' modes.": "Geçişin milisaniye cinsinden ne kadar sürdüğü. 'Basit' ve 'Yok' modları için yok sayılır.",
   "Humidity": "Nem",
   "Ice pellets": "Buz taneleri",
   "Icon": "Simge",

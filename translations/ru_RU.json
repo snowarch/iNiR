@@ -489,7 +489,6 @@
   "Hover delay": "Задержка при наведении",
   "How dark the vignette effect should be": "Насколько темным должен быть эффект виньетки",
   "How far the vignette extends from the edges": "Насколько далеко виньетка простирается от краев",
-  "How long the transition takes in milliseconds. Ignored for 'Simple' and 'None' modes.": "Длительность перехода в миллисекундах. Игнорируется для режимов «Простой» и «Нет».",
   "Humidity": "Влажность",
   "Ice pellets": "Ледяные гранулы",
   "Icon": "Значок",

@@ -489,7 +489,6 @@
   "Hover delay": "호버 지연",
   "How dark the vignette effect should be": "비네팅 효과는 얼마나 어두워야 할까요?",
   "How far the vignette extends from the edges": "비네트가 가장자리에서 확장되는 정도",
-  "How long the transition takes in milliseconds. Ignored for 'Simple' and 'None' modes.": "전환에 걸리는 시간(밀리초)입니다.'단순' 및 '없음' 모드에서는 무시됩니다.",
   "Humidity": "습도",
   "Ice pellets": "얼음 알갱이",
   "Icon": "아이콘",

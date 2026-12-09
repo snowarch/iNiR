@@ -489,7 +489,6 @@
   "Hover delay": "ホバー遅延",
   "How dark the vignette effect should be": "ビネット効果をどのくらい暗くするか",
   "How far the vignette extends from the edges": "ビネットがエッジからどのくらいの距離まで伸びるか",
-  "How long the transition takes in milliseconds. Ignored for 'Simple' and 'None' modes.": "移行にかかる時間 (ミリ秒)。「シンプル」モードと「なし」モードでは無視されます。",
   "Humidity": "湿度",
   "Ice pellets": "氷ペレット",
   "Icon": "アイコン",

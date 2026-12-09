@@ -489,7 +489,6 @@
   "Hover delay": "Затримка наведення",
   "How dark the vignette effect should be": "Наскільки темним має бути ефект віньєтки",
   "How far the vignette extends from the edges": "Як далеко віньєтка простягається від країв",
-  "How long the transition takes in milliseconds. Ignored for 'Simple' and 'None' modes.": "Скільки часу займає перехід у мілісекундах. Ігнорується для режимів «Простий» і «Немає».",
   "Humidity": "Вологість",
   "Ice pellets": "Крижані гранули",
   "Icon": "Значок",
