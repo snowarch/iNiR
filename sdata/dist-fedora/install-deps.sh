@@ -47,7 +47,7 @@ if [[ -n "${ONLY_MISSING_DEPS:-}" ]]; then
     [flock]="util-linux" [wlsunset]="wlsunset" [easyeffects]="easyeffects"
     [cava]="cava" [qalc]="qalculate" [yt-dlp]="yt-dlp"
     [socat]="socat" [brightnessctl]="brightnessctl" [slurp]="slurp"
-    [wf-recorder]="wf-recorder" [ffmpeg]="ffmpeg" [swappy]="swappy"
+    [gpu-screen-recorder]="gpu-screen-recorder" [ffmpeg]="ffmpeg" [swappy]="swappy"
     [tesseract]="tesseract" [blueman-manager]="blueman" [kwriteconfig6]="kf6-kconfig"
     [ddcutil]="ddcutil" [nm-connection-editor]="nm-connection-editor"
     [xdg-settings]="xdg-utils" [mpv]="mpv" [swaylock]="swaylock"
@@ -70,7 +70,7 @@ if [[ -n "${ONLY_MISSING_DEPS:-}" ]]; then
 
   for cmd in "${_fed_miss_cmds[@]}"; do
     case "$cmd" in
-      awww|awww-daemon|gowall|hyprpicker|missioncenter|songrec)
+      awww|awww-daemon|gowall|hyprpicker|missioncenter|songrec|gpu-screen-recorder)
         [[ " ${_fed_special_cmds[*]} " == *" ${cmd} "* ]] || _fed_special_cmds+=("$cmd")
         ;;
       checkupdates|go)
@@ -127,6 +127,7 @@ if [[ -n "${ONLY_MISSING_DEPS:-}" ]]; then
       hyprpicker) install_hyprpicker_fedora || _fed_unresolved+=("hyprpicker") ;;
       missioncenter) install_missioncenter_fedora || _fed_unresolved+=("missioncenter") ;;
       songrec) install_songrec_fedora || _fed_unresolved+=("songrec") ;;
+      gpu-screen-recorder) provider_gpu-screen-recorder || _fed_unresolved+=("gpu-screen-recorder") ;;
     esac
   done
 
@@ -320,7 +321,6 @@ FEDORA_SCREENCAPTURE_PKGS=(
   grim
   slurp
   swappy
-  wf-recorder
   ImageMagick
   tesseract
   tesseract-langpack-eng
@@ -446,6 +446,10 @@ if ! install_missioncenter_fedora; then
 fi
 if ${INSTALL_AUDIO:-true} && ! install_songrec_fedora; then
   log_warning "songrec is still missing — music recognition will be unavailable"
+fi
+
+if ${INSTALL_SCREENCAPTURE:-true}; then
+  provider_gpu-screen-recorder || log_warning "GPU Screen Recorder unavailable; screen recording stays off"
 fi
 
 provider_darkly

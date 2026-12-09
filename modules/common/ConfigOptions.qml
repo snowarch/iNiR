@@ -2346,10 +2346,13 @@ JsonAdapter {
         property bool showNotifications: true
         property string savePath: "" // Empty = use XDG Videos or ~/Videos
         property string qualityPreset: "balanced"
-        property string videoCodec: "libx264"
+        property int recorderBackendVersion: 0
+        property string videoCodec: "auto"
+        property string videoQuality: "high"
+        property string bitrateMode: "qp"
+        property string frameRateMode: "vfr"
         property string audioCodec: "aac"
         property string accelerationMode: "auto"
-        property string hardwareDevice: "/dev/dri/renderD128"
         property int fps: 60
         property int videoBitrateKbps: 12000
         property int audioBitrateKbps: 192
@@ -2357,12 +2360,7 @@ JsonAdapter {
         property string audioSource: "" // Legacy single-source override; retained for existing configs
         property string systemAudioSource: "" // Empty = default sink monitor
         property string microphoneSource: "" // Empty = default non-monitor source
-        property string audioBackend: ""
-        property int audioSampleRate: 48000
         property string pixelFormat: "yuv420p"
-        property string preset: "veryfast"
-        property int crf: 21
-        property string vaapiFilter: "scale_vaapi=format=nv12:out_range=full"
         property bool enableFallback: true
         property string recordingNameFormat: "recording_%Y-%m-%d_%H.%M.%S" // date(1) format for recording filenames (without extension)
         property JsonObject discordCompress: JsonObject {

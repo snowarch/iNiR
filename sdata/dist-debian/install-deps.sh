@@ -45,7 +45,7 @@ if [[ -n "${ONLY_MISSING_DEPS:-}" ]]; then
     [hyprpicker]="hyprpicker" [playerctl]="playerctl" [notify-send]="libnotify-bin"
     [flock]="util-linux" [wlsunset]="wlsunset" [easyeffects]="easyeffects"
     [cava]="cava" [qalc]="qalc" [yt-dlp]="yt-dlp" [socat]="socat"
-    [brightnessctl]="brightnessctl" [slurp]="slurp" [wf-recorder]="wf-recorder"
+    [brightnessctl]="brightnessctl" [slurp]="slurp" [gpu-screen-recorder]="gpu-screen-recorder-cli"
     [ffmpeg]="ffmpeg" [swappy]="swappy" [tesseract]="tesseract-ocr"
     [blueman-manager]="blueman" [kwriteconfig6]="libkf6config-bin" [ddcutil]="ddcutil"
     [nm-connection-editor]="network-manager-gnome" [xdg-settings]="xdg-utils" [mpv]="mpv"
@@ -75,7 +75,7 @@ if [[ -n "${ONLY_MISSING_DEPS:-}" ]]; then
 
   for cmd in "${_deb_miss_cmds[@]}"; do
     case "$cmd" in
-      awww|awww-daemon|gowall|missioncenter|songrec|xwayland-satellite|niri-session)
+      awww|awww-daemon|gowall|missioncenter|songrec|xwayland-satellite|niri-session|gpu-screen-recorder)
         [[ " ${_deb_special_cmds[*]} " == *" ${cmd} "* ]] || _deb_special_cmds+=("$cmd")
         ;;
       checkupdates|go)
@@ -134,6 +134,10 @@ if [[ -n "${ONLY_MISSING_DEPS:-}" ]]; then
       fi
       rm -rf "$_gowall_build"
     fi
+  fi
+
+  if [[ " ${_deb_special_cmds[*]} " == *" gpu-screen-recorder "* ]]; then
+    provider_gpu-screen-recorder || _deb_unresolved+=("gpu-screen-recorder")
   fi
 
   # The remaining special providers already have mature paths later in the full
@@ -387,7 +391,6 @@ fi
 DEBIAN_SCREENCAPTURE_PKGS=(
   grim
   slurp
-  wf-recorder
   imagemagick
   ffmpeg
   tesseract-ocr
@@ -528,6 +531,7 @@ fi
 
 if ${INSTALL_SCREENCAPTURE:-true}; then
   install_packages DEBIAN_SCREENCAPTURE_PKGS "screen capture packages"
+  provider_gpu-screen-recorder || log_warning "GPU Screen Recorder unavailable; screen recording stays off"
 fi
 
 if ${INSTALL_FONTS:-true}; then

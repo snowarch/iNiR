@@ -53,6 +53,7 @@ in
       programs.dconf.enable = lib.mkDefault true;
       programs.fish.enable = lib.mkDefault true;
       programs.ydotool.enable = lib.mkDefault true;
+      programs.gpu-screen-recorder.enable = lib.mkDefault true;
       hardware.i2c.enable = lib.mkDefault true;
       security.polkit.enable = true;
       security.pam.services.swaylock = { };

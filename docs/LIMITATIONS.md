@@ -30,7 +30,7 @@ Clipboard history needs `cliphist`. It keeps the latest 400 entries. Image entri
 ## Screenshots and recording
 
 - OCR needs Tesseract. The installer adds English, Spanish, Russian, Japanese, Chinese (Simplified and Traditional) and their vertical variants. Pick the language in Settings › Tools › Snipping (iRiS: Screenshots & Recording › Read text). Auto follows your system language.
-- Recording needs `wf-recorder`. Record with sound uses the audio set in Settings › Tools › Recording (Waffle: Interface › Screen Recording; iRiS: Screenshots & Recording › Recording). It defaults to system audio, not your microphone.
+- Recording needs GPU Screen Recorder 5.13.8 or newer and a physical display supported by its capture backend. GPU encoding also depends on the graphics driver; nested/virtual outputs are not direct KMS capture targets. On NixOS, enable `programs.gpu-screen-recorder.enable` if using only Home Manager. Record with sound uses the audio set in Settings › Tools › Recording (Waffle: Interface › Screen Recording; iRiS: Screenshots & Recording › Recording). It defaults to system audio, not your microphone.
 - Google Lens search (Super+Shift+A) sends the picture to Google. Do not use it if that matters to you.
 
 ## Theming

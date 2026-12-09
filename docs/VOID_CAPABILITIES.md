@@ -14,7 +14,7 @@ What works on Void Linux and how far it was checked. A capability counts as supp
 | Interactive web wallpaper | XBPS `qt6-webengine`, `layer-shell-qt` | VM |
 | Game Mode | Built in | VM. Manual on and off worked. `discover-overlay` is not on Void, so its switch stays hidden. Niri animation switching was not tested |
 | Screenshots | XBPS `grim`, `slurp`, `swappy`, `wl-clipboard`, `jq` | VM |
-| Screen recording | XBPS `wf-recorder`, `ffmpeg`, the PipeWire stack | VM |
+| Screen recording | GPU Screen Recorder (repository or pinned source provider), `ffmpeg`, PipeWire | Physical GPU required; not yet reverified on Void |
 | Clipboard history and paste | XBPS `wl-clipboard`, `cliphist`; pinned ydotool | VM. Superpaste was not tested on its own |
 | Cloudflare WARP | Pinned upstream package, run as an iNiR runit service | VM for install, daemon, socket, version and logging. Account registration, connection and trace are pending |
 | Mission Center | Flathub `io.missioncenter.MissionCenter` | VM |

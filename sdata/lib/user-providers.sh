@@ -634,3 +634,32 @@ build_umbriel_source() {
   fi
   log_success "Umbriel ${UMBRIEL_COMMIT:0:12} and its portal installed in $UMBRIEL_PREFIX"
 }
+
+# Native GPU Screen Recorder: distro packages first, pinned official source otherwise.
+# KMS needs the upstream capability on a root-owned helper, never on a home build.
+GSR_VERSION=6.2.1
+GSR_COMMIT=663efa8d52ec9c4914d521be82f67769a456fdc7
+gsr_compatible() {
+  local have
+  have="$(gpu-screen-recorder --version 2>/dev/null)" || return 1
+  [[ "$have" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]] || return 1
+  [[ "$(printf '%s\n' 5.13.8 "$have" | sort -V | head -1)" == 5.13.8 ]]
+}
+
+build_gsr_source() (
+  local tmp
+  tmp="$(mktemp -d "${TMPDIR:-/tmp}/inir-gsr-build.XXXXXX")" || return 1
+  trap 'rm -rf -- "$tmp"' EXIT
+  log_info "Building GPU Screen Recorder $GSR_VERSION from its pinned upstream revision"
+  git clone --depth 1 --branch "$GSR_VERSION" https://repo.dec05eba.com/gpu-screen-recorder "$tmp/src" &&
+    [[ "$(git -C "$tmp/src" rev-parse HEAD)" == "$GSR_COMMIT" ]] &&
+    meson setup "$tmp/build" "$tmp/src" --prefix /usr/local --buildtype release \
+      -Dsystemd=false -Dcapabilities=false -Dnvidia_suspend_fix=false -Dffmpeg_static=false &&
+    meson compile -C "$tmp/build" &&
+    [[ "$("$tmp/build/gpu-screen-recorder" --version)" == "$GSR_VERSION" ]] &&
+    pkg_sudo install -d -o root -g root -m0755 /usr/local/bin &&
+    pkg_sudo install -o root -g root -m0755 "$tmp/build/gsr-kms-server" /usr/local/bin/gsr-kms-server &&
+    pkg_sudo setcap cap_sys_admin+ep /usr/local/bin/gsr-kms-server &&
+    pkg_sudo install -o root -g root -m0755 "$tmp/build/gsr-cli" "$tmp/build/gpu-screen-recorder" /usr/local/bin/ &&
+    gsr_compatible
+)

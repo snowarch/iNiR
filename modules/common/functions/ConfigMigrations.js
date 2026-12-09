@@ -512,6 +512,28 @@ function _familyDesktops(obj) {
     return true;
 }
 
+// Step 1: move the recorder from FFmpeg-specific controls to the GPU recorder.
+function _gpuRecorder(obj) {
+    const r = obj.screenRecord;
+    if (!_isObject(r) || Number(r.recorderBackendVersion ?? 0) >= 1) return false;
+    const old = String(r.videoCodec ?? "libx264");
+    const codec = old.replace(/_(vaapi|nvenc)$/, "");
+    r.videoCodec = old === "libx264" ? (["cpu", "software"].includes(r.accelerationMode) ? "h264" : "auto")
+        : old === "libx265" ? "hevc" : ["h264", "hevc", "av1", "auto"].includes(codec) ? codec : "auto";
+    if (r.audioCodec === "libopus") r.audioCodec = "opus";
+    const profiles = {compact:"medium", balanced:"high", quality:"very_high", master:"ultra"};
+    const crf = Number(r.crf ?? 23);
+    if (r.videoQuality === undefined)
+        r.videoQuality = profiles[r.qualityPreset] ?? (crf <= 16 ? "ultra" : crf <= 20 ? "very_high" : crf <= 25 ? "high" : "medium");
+    if (r.bitrateMode === undefined)
+        r.bitrateMode = r.qualityPreset === "custom" && /_(vaapi|nvenc)$/.test(old) ? "cbr" : "qp";
+    if (r.frameRateMode === undefined) r.frameRateMode = "vfr";
+    for (const key of ["hardwareDevice", "audioBackend", "audioSampleRate", "preset", "crf", "vaapiFilter"])
+        delete r[key];
+    r.recorderBackendVersion = 1;
+    return true;
+}
+
 function migrate(obj) {
     if (!_isObject(obj)) return false;
     const fromV2 = Number(_get(obj, "iris.appearance.factoryLook") ?? 0) < 1;
@@ -525,6 +547,7 @@ function migrate(obj) {
     changed = _ownSounds(obj) || changed;
     changed = _factoryPanels(obj) || changed;
     changed = _familyDesktops(obj) || changed;
+    changed = _gpuRecorder(obj) || changed;
     for (const [from, to] of moves) {
         const value = _get(obj, from);
         if (value === undefined) continue;

@@ -226,3 +226,18 @@ provider_fonts-download() { install_user_fonts && install_user_jetbrains_nerd; }
 
 # adw-gtk3 is a moss package; the icon and cursor themes are not
 provider_themes-download() { install_user_whitesur_icons && install_user_capitaine_cursors; }
+
+provider_gpu-screen-recorder() {
+  gsr_compatible && return 0
+  if moss_list --available | grep -qxF gpu-screen-recorder; then
+    moss_add gpu-screen-recorder && gsr_compatible && return 0
+  fi
+  # /usr/local is the persistent /var/local link on AerynOS.
+  moss_add clang git meson ninja pkgconf 'binary(wayland-scanner)' 'binary(setcap)' \
+    'pkgconfig(vulkan)' 'pkgconfig(libavcodec)' 'pkgconfig(libavformat)' 'pkgconfig(libavutil)' \
+    'pkgconfig(libswresample)' 'pkgconfig(libavfilter)' 'pkgconfig(x11)' 'pkgconfig(xcomposite)' \
+    'pkgconfig(xrandr)' 'pkgconfig(xfixes)' 'pkgconfig(xdamage)' 'pkgconfig(libpulse)' \
+    'pkgconfig(libva)' 'pkgconfig(libva-drm)' 'pkgconfig(libdrm)' 'pkgconfig(libcap)' 'pkgconfig(wayland-egl)' \
+    'pkgconfig(wayland-client)' 'pkgconfig(dbus-1)' 'pkgconfig(libpipewire-0.3)' 'pkgconfig(libspa-0.2)' || return 1
+  build_gsr_source
+}

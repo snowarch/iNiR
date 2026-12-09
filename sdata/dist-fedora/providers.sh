@@ -539,3 +539,16 @@ if ! rpm -q rpmfusion-free-release &>/dev/null; then
     "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-${FEDORA_VERSION}.noarch.rpm"
 fi
 }
+
+provider_gpu-screen-recorder() {
+  gsr_compatible && return 0
+  if dnf_pkg_available gpu-screen-recorder; then
+    sudo dnf install $installflags gpu-screen-recorder && gsr_compatible && return 0
+  fi
+  sudo dnf install $installflags gcc git meson ninja-build pkgconf-pkg-config vulkan-headers libcap \
+    'pkgconfig(libavcodec)' 'pkgconfig(libavformat)' 'pkgconfig(libavutil)' 'pkgconfig(libswresample)' 'pkgconfig(libavfilter)' \
+    'pkgconfig(x11)' 'pkgconfig(xcomposite)' 'pkgconfig(xrandr)' 'pkgconfig(xfixes)' 'pkgconfig(xdamage)' 'pkgconfig(libpulse)' \
+    'pkgconfig(libva)' 'pkgconfig(libva-drm)' 'pkgconfig(libdrm)' 'pkgconfig(libcap)' 'pkgconfig(wayland-egl)' \
+    'pkgconfig(wayland-client)' 'pkgconfig(dbus-1)' 'pkgconfig(libpipewire-0.3)' 'pkgconfig(libspa-0.2)' || return 1
+  build_gsr_source
+}

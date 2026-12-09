@@ -77,7 +77,7 @@ let
       ];
     };
     ocr-vertical-models = { };
-    recording = { pkgs = with pkgs; [ swappy wf-recorder ffmpeg ]; };
+    recording = { pkgs = with pkgs; [ swappy gpu-screen-recorder ffmpeg ]; };
     swappy = { };
     ffmpeg-core = { pkgs = [ pkgs.ffmpeg ]; };
     fonts = {

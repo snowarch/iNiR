@@ -347,11 +347,11 @@ PanelWindow {
         const cropToStdout = `${cropBase} -`
         const cropInPlace = `${cropBase} '${StringUtils.shellSingleQuoteEscape(root.screenshotPath)}'`
         const cleanup = `rm '${StringUtils.shellSingleQuoteEscape(root.screenshotPath)}'`
-        // wf-recorder takes slurp's geometry: logical units in the global layout, not this
+        // GPU Screen Recorder takes slurp's geometry: logical units in the global layout, not this
         // output's physical pixels (#304: off on a second monitor or at any scale but 1).
         const outputLogical = root.useNiri ? NiriService.outputs?.[root.screen.name]?.logical : null
-        const recordX = Math.round(root.regionX + (outputLogical?.x ?? 0))
-        const recordY = Math.round(root.regionY + (outputLogical?.y ?? 0))
+        const recordX = Math.round(root.regionX + (outputLogical?.x ?? root.screen.x))
+        const recordY = Math.round(root.regionY + (outputLogical?.y ?? root.screen.y))
         const slurpRegion = `${recordX},${recordY} ${Math.round(root.regionWidth)}x${Math.round(root.regionHeight)}`
         const screenshotSaveDir = StringUtils.shellSingleQuoteEscape(Directories.screenshotsPath)
         const annotationCommand = `${(Config.options?.regionSelector?.annotation?.useSatty ?? false) ? "satty" : "swappy"} -f -`;
@@ -402,10 +402,10 @@ PanelWindow {
                 break;
             }
             case RegionSelection.SnipAction.Record:
-                snipProc.command = Directories.recordCommand.concat(["--region", slurpRegion])
+                snipProc.command = Directories.recordCommand.concat(["--region", slurpRegion, "--output", root.screen.name])
                 break;
             case RegionSelection.SnipAction.RecordWithSound:
-                snipProc.command = Directories.recordCommand.concat(["--region", slurpRegion, "--sound"])
+                snipProc.command = Directories.recordCommand.concat(["--region", slurpRegion, "--output", root.screen.name, "--sound"])
                 break;
             default:
                 root.dismiss();

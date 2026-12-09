@@ -1212,3 +1212,16 @@ fi
 ensure_danklinux_repo || log_warning "DankLinux repository unavailable: niri, Quickshell and xwayland-satellite will be built from source"
 log_repo_context
 }
+
+provider_gpu-screen-recorder() {
+  gsr_compatible && return 0
+  if apt_pkg_available gpu-screen-recorder-cli; then
+    sudo apt install $installflags gpu-screen-recorder-cli && gsr_compatible && return 0
+  fi
+  sudo apt install $installflags build-essential git meson ninja-build pkg-config libvulkan-dev \
+    libavcodec-dev libavformat-dev libavutil-dev libswresample-dev libavfilter-dev \
+    libx11-dev libxcomposite-dev libxrandr-dev libxfixes-dev libxdamage-dev libpulse-dev \
+    libva-dev libdrm-dev libcap-dev libcap2-bin libwayland-dev libegl-dev \
+    libpipewire-0.3-dev libspa-0.2-dev libdbus-1-dev || return 1
+  build_gsr_source
+}

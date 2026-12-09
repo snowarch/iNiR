@@ -16,10 +16,12 @@ On Arch, the installer uses the bundles in `sdata/dist-arch/`. Most packages com
 | `inir-core` | Niri, awww, portals, polkit, NetworkManager, nautilus, kitty, fish, gum, xwayland-satellite |
 | `inir-quickshell` | Quickshell and the Qt 6 and KDE libraries it loads |
 | `inir-audio` | PipeWire with WirePlumber, playerctl, pavucontrol, cava, EasyEffects, mpv, yt-dlp, deno, socat |
-| `inir-screencapture` | grim, slurp, swappy, wf-recorder, ffmpeg, ImageMagick, Tesseract with its language data |
+| `inir-screencapture` | grim, slurp, swappy, gpu-screen-recorder, ffmpeg, ImageMagick, Tesseract with its language data |
 | `inir-toolkit` | ydotool, wtype, upower, brightnessctl, ddcutil, geoclue, fprintd, swayidle, swaylock, blueman, libqalculate |
 | `inir-fonts` | fontconfig, Noto emoji, DejaVu, Liberation, Roboto, Kvantum, Plasma integration |
 | `inir-deps` | The same packages, listed directly, so orphan cleanup does not remove them. It has no files of its own |
+
+GPU Screen Recorder is the recording backend. Arch uses its native package; Debian/Ubuntu use `gpu-screen-recorder-cli` when available. Fedora, Void and AerynOS use native packages when present or the pinned upstream source provider. Source builds require compatible FFmpeg and GPU drivers. On NixOS the system module also configures the privileged KMS helper.
 
 Fonts and themes come from the official repositories where they exist: `adw-gtk-theme`, `capitaine-cursors`, `ttf-material-symbols-variable` and `ttf-jetbrains-mono-nerd`. `mission-center` is official too.
 

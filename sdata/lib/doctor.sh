@@ -94,7 +94,7 @@ check_dependencies() {
         "socat:socat"
         "brightnessctl:brightnessctl"
         "slurp:slurp"
-        "wf-recorder:wf-recorder"
+        "gpu-screen-recorder:gpu-screen-recorder"
         "ffmpeg:ffmpeg"
         "swappy:swappy"
         "tesseract:tesseract"

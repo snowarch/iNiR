@@ -1,6 +1,6 @@
 pkgname=inir-screencapture
 pkgver=1.0
-pkgrel=1
+pkgrel=2
 pkgdesc='iNiR - screenshot and recording dependency bundle'
 arch=(any)
 license=('GPL-3.0-only')
@@ -18,7 +18,7 @@ depends=(
   tesseract-data-chi_sim_vert
   tesseract-data-chi_tra
   tesseract-data-chi_tra_vert
-  wf-recorder
+  gpu-screen-recorder
   imagemagick
   ffmpeg
 )

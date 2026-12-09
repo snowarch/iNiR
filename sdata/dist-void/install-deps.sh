@@ -166,7 +166,6 @@ VOID_OCR_PACKAGES=(
 # Screencapture: screenshot, recording, annotation
 VOID_SCREENCAPTURE_PACKAGES=(
   swappy
-  wf-recorder
   ImageMagick
   ffmpeg
 )
@@ -277,6 +276,7 @@ if [[ -n "${ONLY_MISSING_DEPS:-}" ]]; then
   _need_font_providers=false
   _need_darkly=false
   _need_umbriel=false
+  _need_gsr=false
   _ocr_fallback_models=()
   read -r -a _miss_cmds <<<"$ONLY_MISSING_DEPS"
   for cmd in "${_miss_cmds[@]}"; do
@@ -319,6 +319,10 @@ if [[ -n "${ONLY_MISSING_DEPS:-}" ]]; then
           kf6-frameworkintegration-devel kf6-kdecoration-devel; do
         [[ " ${_miss_pkgs[*]} " == *" ${_miss_pkg} "* ]] || _miss_pkgs+=("$_miss_pkg")
       done
+      continue
+    fi
+    if [[ "$cmd" == gpu-screen-recorder ]]; then
+      _need_gsr=true
       continue
     fi
     # doctor asks for it when the Umbriel setup built is behind its pins or stopped starting
@@ -391,6 +395,9 @@ if [[ -n "${ONLY_MISSING_DEPS:-}" ]]; then
   if [[ ${#_ocr_fallback_models[@]} -gt 0 ]]; then
     install_void_ocr_models "${_ocr_fallback_models[@]}" || return 1
   fi
+  if $_need_gsr; then
+    provider_gpu-screen-recorder || return 1
+  fi
   if $_need_umbriel; then
     provider_umbriel || return 1
   fi
@@ -453,6 +460,7 @@ fi
 if ${INSTALL_SCREENCAPTURE:-true}; then
   tui_info "Installing screencapture packages..."
   v pkg_sudo xbps-install "${installflags[@]}" "${VOID_SCREENCAPTURE_PACKAGES[@]}"
+  provider_gpu-screen-recorder || log_warning "GPU Screen Recorder unavailable; screen recording stays off"
 fi
 
 # OCR belongs to both toolkit utilities and screencapture. Provision it once

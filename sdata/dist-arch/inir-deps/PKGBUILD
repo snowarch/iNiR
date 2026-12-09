@@ -7,7 +7,7 @@
 
 pkgname=inir-deps
 pkgver=3.2.0
-pkgrel=1
+pkgrel=2
 pkgdesc='iNiR desktop shell - dependency tracker (meta-package)'
 url='https://github.com/snowarch/inir'
 arch=(any)
@@ -82,7 +82,7 @@ depends=(
   grim
   slurp
   swappy
-  wf-recorder
+  gpu-screen-recorder
   xwayland-satellite
 
   #--- XDG Portals ---

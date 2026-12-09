@@ -471,11 +471,18 @@ void = { build = "ocr-vertical-models" }
 [[dep]]
 name = "recording"
 group = "screencapture"
-arch = ["swappy", "wf-recorder", "ffmpeg"]
-fedora = ["swappy", "wf-recorder"]
-debian = ["wf-recorder", "ffmpeg"]
-void = ["swappy", "wf-recorder", "ffmpeg"]
-aerynos = "wf-recorder"
+arch = ["swappy", "gpu-screen-recorder", "ffmpeg"]
+fedora = ["swappy"]
+debian = ["ffmpeg"]
+void = ["swappy", "ffmpeg"]
+
+[[dep]]
+name = "gpu-screen-recorder"
+group = "screencapture"
+fedora = { build = "gpu-screen-recorder" }
+debian = { build = "gpu-screen-recorder" }
+void = { build = "gpu-screen-recorder" }
+aerynos = { build = "gpu-screen-recorder" }
 
 [[dep]]
 name = "swappy"

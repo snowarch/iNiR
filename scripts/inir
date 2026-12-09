@@ -31,6 +31,13 @@ if [[ ":${_inir_desktop,,}:" == *:jay:* ]]; then
 fi
 unset _inir_desktop
 
+# The recording protocol changed with the GPU recorder. Never delegate old
+# recording verbs to a binary that could still launch the retired backend.
+case "${1:-}" in
+    __record) set -- __record-gsr "${@:2}" ;;
+    __recorder-pids) set -- __recorder-gsr-pids "${@:2}" ;;
+esac
+
 # The inir binary (snowarch/inir-cli) is the front door when it is installed: it does
 # what it knows and hands the rest back to this file (INIR_CLI_DELEGATED set). Nothing
 # here changes without it. INIR_NO_CLI=1 skips it; a binary that cannot run is skipped too.
@@ -4930,14 +4937,10 @@ case "$command_name" in
         export INIR_HANDOFF_LEGACY=1
         run_runtime_script "$config_dir" scripts/lib/runit-session.sh "$@"
         ;;
-    __record|__recorder-pids)
-        resolve_config_dir
-        export INIR_RECORDER_LEGACY=1
-        if [[ "$command_name" == __record ]]; then
-            run_runtime_script "$config_dir" scripts/videos/record.sh "$@"
-        else
-            run_runtime_script "$config_dir" scripts/videos/recorder-pids.sh "$@"
-        fi
+    __record-gsr|__recorder-gsr-pids)
+        # Only the compatible native CLI may manage recordings.
+        echo "GPU Screen Recorder requires the current iNiR CLI; update iNiR." >&2
+        exit 1
         ;;
     __clipboard-copy)
         resolve_config_dir

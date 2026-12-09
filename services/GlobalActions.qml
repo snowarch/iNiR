@@ -463,7 +463,7 @@ Singleton {
             description: Translation.tr("Start or stop fullscreen recording with the configured audio profile"),
             icon: "videocam",
             category: "tools",
-            keywords: ["record", "screen", "video", "capture", "wf-recorder", "audio", "microphone", "mic"],
+            keywords: ["record", "screen", "video", "capture", "gpu-screen-recorder", "audio", "microphone", "mic"],
             execute: () => {
                 const args = Directories.recordCommand.slice()
                 if (RecorderStatus.isRecording)
