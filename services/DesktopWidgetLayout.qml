@@ -103,7 +103,11 @@ Singleton {
         return [...others, { family: root.family, widgets: Object.assign({}, root.enables, enables) }]
     }
 
-    function restoreSnapshot(snapshot): void {
+    function desktopRecords(): var {
+        return root.records.filter(record => !root.isLockScope(record.output))
+    }
+
+    function restoreSnapshot(snapshot, desktopOnly = false): void {
         const updates = Object.assign({}, snapshot)
         const enables = ({})
         for (const path of Object.keys(updates)) {
@@ -113,7 +117,13 @@ Singleton {
             delete updates[path]
         }
         if (Object.keys(enables).length) updates[root.familyEnablesPath] = root._withEnables(enables)
-        if (root.recordsPath in updates) updates[root.recordsPath] = root.storeRecords(updates[root.recordsPath])
+        if (root.recordsPath in updates) {
+            const records = updates[root.recordsPath] ?? []
+            updates[root.recordsPath] = root.storeRecords(desktopOnly
+                ? records.filter(record => !root.isLockScope(record.output))
+                    .concat(root.records.filter(record => root.isLockScope(record.output)))
+                : records)
+        }
         if (!DesktopWidgetStacks.familySupportsStacks) delete updates["background.widgets.stacks"]
         if (root.layerOrderPath in updates) {
             const orders = Array.from(root.familyLayerOrders).filter(entry => entry?.family !== root.family)

@@ -78,6 +78,8 @@ Item {
         if (!arrival || !widget._geometryReady || arrival === root.landed)
             return
         root.landed = arrival
+        const reversing = shrinking.running || root.shelf < 1
+        if (shrinking.running) shrinking.stop()
         // A turn later: dropped from inside the handler of `arrival` it re-read itself (binding loop).
         Qt.callLater(DesktopEditStage.arrived, widget.outputName, widget.configEntryName)
         let spot = null
@@ -102,7 +104,7 @@ Item {
         if (!arrival.from || !widget.animationsActive)
             return
         root.shelfRect = root.fromScreen(arrival.from)
-        root.shelf = 0
+        if (!reversing) root.shelf = 0
         grow.restart()
     }
     readonly property var arrival: DesktopEditStage.arrival(root.widget.outputName, root.widget.configEntryName)
@@ -113,9 +115,17 @@ Item {
 
     readonly property var departure: DesktopEditStage.departure(root.widget.outputName, root.widget.configEntryName)
     onDepartureChanged: {
-        if (!root.departure)
+        if (!root.departure) {
+            if (shrinking.running) shrinking.stop()
+            // If the logical widget is shown again (Undo or a new arrival),
+            // continue from its current pose rather than snapping to one.
+            if (root.widget.parent?.shown && root.shelf < 1) {
+                if (root.widget.animationsActive) grow.restart()
+                else root.shelf = 1
+            }
             return
-        grow.stop()
+        }
+        if (grow.running) grow.stop()
         root.shelfRect = root.fromScreen(root.departure.to)
         shrinking.restart()
     }

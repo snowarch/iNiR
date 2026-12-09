@@ -65,16 +65,24 @@ Singleton {
         const keys = preset.widgets.map(entry => entry.key)
         for (const path of DesktopEditHistory.trackedPaths())
             if (path.endsWith(".enable"))
-                values[path] = keys.includes(path.split(".")[2]) && !path.includes(".custom.")
-        const records = DesktopEditHistory.plain(DesktopWidgetLayout.records)
+                values[path] = keys.includes(DesktopWidgetLayout.switchOf(path))
+        const records = DesktopEditHistory.plain(DesktopWidgetLayout.desktopRecords())
         const out = (Array.isArray(records) ? records : []).filter(record => !Quickshell.screens.some(screen => screen.name === record?.output))
         for (const screen of Quickshell.screens) {
             const old = (Array.isArray(records) ? records : []).find(record => record?.output === screen.name) ?? {}
-            const widgets = ({})
+            // A factory arrangement changes which widgets are out and where
+            // they sit. It does not erase per-output options of hidden widgets.
+            const widgets = Object.assign({}, old.widgets ?? {})
+            for (const key of Object.keys(widgets)) {
+                if (keys.includes(key)) continue
+                const widget = widgets[key]
+                if (widget.enable !== undefined)
+                    widgets[key] = Object.assign({}, widget, { enable: false })
+            }
             for (const entry of preset.widgets) {
                 const spot = root.factorySpot(entry, screen.width, screen.height)
                 widgets[entry.key] = Object.assign({}, old.widgets?.[entry.key] ?? {}, { x: spot.x, y: spot.y,
-                    placementStrategy: "free", "sizeClass": entry.size, sizeClass: entry.size, enable: true })
+                    placementStrategy: "free", sizeClass: entry.size, enable: true })
             }
             // This size's remembered places would win over the new ones; other sizes keep theirs.
             const layouts = Object.assign({}, old.layouts ?? {})
@@ -106,7 +114,7 @@ Singleton {
     function wear(id: string): void {
         const preset = root.find(id)
         if (!preset) return
-        DesktopWidgetLayout.restoreSnapshot(root.isFactory(id) ? root.factoryValues(preset) : preset.values)
+        DesktopWidgetLayout.restoreSnapshot(root.isFactory(id) ? root.factoryValues(preset) : preset.values, true)
         DesktopEditHistory.say(Translation.tr("Wearing %1").arg(preset.name))
     }
     function rename(id: string, name: string): void {
@@ -132,11 +140,18 @@ Singleton {
     // The one the desktop wears now, if any: the same snapshot, value for value.
     function wornId(): string {
         const snap = DesktopEditHistory.widgetSnapshot()
-        const now = JSON.stringify(snap)
-        const saved = root.presets.find(preset => JSON.stringify(Object.assign(DesktopEditHistory.widgetSnapshot(), preset.values)) === now)?.id ?? ""
+        const now = DesktopEditHistory.keyOf(snap)
+        const saved = root.presets.find(preset => {
+            const values = Object.assign({}, snap, preset.values)
+            if (DesktopWidgetLayout.recordsPath in values)
+                values[DesktopWidgetLayout.recordsPath] = (values[DesktopWidgetLayout.recordsPath] ?? [])
+                    .filter(record => !DesktopWidgetLayout.isLockScope(record.output))
+            return DesktopEditHistory.keyOf(values) === now
+        })?.id ?? ""
         if (saved.length > 0) return saved
         // A factory desktop is worn while exactly its widgets are out in its look; where they settled is theirs.
-        const out = Object.keys(snap).filter(path => path.endsWith(".enable") && snap[path] === true).map(path => path.split(".")[2]).sort()
+        const out = Object.keys(snap).filter(path => path.endsWith(".enable") && snap[path] === true)
+            .map(path => DesktopWidgetLayout.switchOf(path) || path).sort()
         return root.factory.find(preset => JSON.stringify(preset.widgets.map(entry => entry.key).sort()) === JSON.stringify(out)
             && snap["iris.widgets.material"] === preset.material && snap["iris.widgets.tint"] === preset.tint)?.id ?? ""
     }

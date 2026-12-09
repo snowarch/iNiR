@@ -171,14 +171,17 @@ Item {
             const r = root.screenRect(child.picture)
             out[child.key] = Qt.rect(r.x, Math.max(view.y, Math.min(view.y + view.height - r.height, r.y)), r.width, r.height)
         }
-        DesktopEditStage.tiles = out
+        DesktopEditStage.setTiles(root.outputName, out)
     }
     Timer { id: publishTimer; interval: 120; onTriggered: root.publishTiles() }
     onShownChanged: publishTimer.restart()
     onWidthChanged: publishTimer.restart()
     onHeightChanged: publishTimer.restart()
     onPageChanged: publishTimer.restart()
-    Component.onDestruction: { DesktopEditStage.tiles = ({}); DesktopEditStage.carry = null }
+    Component.onDestruction: {
+        DesktopEditStage.setTiles(root.outputName, null)
+        if (DesktopEditStage.carry?.output === root.outputName) DesktopEditStage.carry = null
+    }
 
     // ── Carrying a picture onto the card ──
     property Item carried: null

@@ -6,18 +6,22 @@ import qs.modules.common.widgets
 Loader {
     id: root
     property bool shown: true
+    // An outgoing delegate may own a custom exit animation. Retain its
+    // visual lifetime without keeping the logical control enabled.
+    property bool retaining: false
     property bool _animatingOut: false
-    opacity: shown ? 1 : 0
+    opacity: shown || retaining ? 1 : 0
     visible: opacity > 0
-    active: shown || _animatingOut
-    enabled: shown
+    active: shown || retaining || _animatingOut
+    enabled: shown && !retaining
 
     onShownChanged: {
         if (shown)
             _animatingOut = false
         else
-            _animatingOut = opacity > 0
+            _animatingOut = !retaining && opacity > 0
     }
+    onRetainingChanged: if (retaining) _animatingOut = false
 
     onOpacityChanged: {
         if (!shown && opacity <= 0)

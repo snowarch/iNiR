@@ -17,7 +17,7 @@ Singleton {
     // A family's own settings that arranging can change (where its bar or its popups sit): tracked with the widgets,
     // so Undo and Cancel take them back too. Leaf paths; one the config does not hold is left out.
     property var familyPaths: []
-    onFamilyPathsChanged: if (root.active) root.adopt()
+    onFamilyPathsChanged: if (root.active) root.trackBasePaths(root.familyPaths)
     property var editedBasePaths: []
     property var optionChanges: ({})
 
@@ -57,7 +57,7 @@ Singleton {
     // A global row may touch several leaf values in one operation. Seed all existing snapshots
     // before its first write, so undo can cross changes made before that row was touched.
     function trackBasePaths(paths: var): void {
-        if (!root.active) return
+        if (!root.active || !root.entry) return
         const relevant = paths.filter(path => path !== DesktopWidgetLayout.recordsPath
             && !DesktopWidgetLayout.switchOf(path) && Config.getNestedValue(path, undefined) !== undefined)
         const added = relevant.filter(path => !root.editedBasePaths.includes(path))
@@ -68,8 +68,8 @@ Singleton {
             for (const path of added)
                 if (!(path in snap)) snap[path] = root.plain(Config.getNestedValue(path, undefined))
         }
-        root.entryKey = JSON.stringify(root.entry)
-        root.lastKey = JSON.stringify(root.lastSnapshot)
+        root.entryKey = root.keyOf(root.entry)
+        root.lastKey = root.keyOf(root.lastSnapshot)
     }
     function trackedPaths(): var {
         // The widgets' look travels with them: a saved or factory desktop wears its material and accents too.
@@ -84,20 +84,26 @@ Singleton {
         }
         for (const custom of (CustomWidgets.ready ? CustomWidgets.widgets : []))
             out.push("background.widgets.custom." + custom.id + ".enable")
+        for (const id of Object.keys(Config.getNestedValue("background.widgets.mascotInstances", {}) ?? {}))
+            out.push("background.widgets.mascotInstances." + id + ".enable")
+        if (DesktopWidgetLayout.family === "waffle")
+            for (const key of ["clock", "calendar", "weather"])
+                out.push("waffles.background.widgets." + key + ".enable")
         return out
     }
     function plain(value: var): var {
         if (value === null || value === undefined || typeof value !== "object") return value
         if (value.length !== undefined && typeof value !== "string") return Array.from(value, item => root.plain(item))
         const out = {}
-        for (const key of Object.keys(value)) out[key] = root.plain(value[key])
+        for (const key of Object.keys(value).sort()) out[key] = root.plain(value[key])
         return out
     }
+    function keyOf(snapshot: var): string { return JSON.stringify(root.plain(snapshot)) }
     // The widgets alone, as a saved desktop holds them.
     function widgetSnapshot(): var {
         const values = {}
         for (const path of root.trackedPaths())
-            values[path] = root.plain(path === DesktopWidgetLayout.recordsPath ? DesktopWidgetLayout.records
+            values[path] = root.plain(path === DesktopWidgetLayout.recordsPath ? DesktopWidgetLayout.desktopRecords()
                 : path === DesktopWidgetLayout.layerOrderPath ? DesktopWidgetLayout.layerOrder
                 : DesktopWidgetLayout.switchOf(path) ? DesktopWidgetLayout.baseValue(DesktopWidgetLayout.switchOf(path), "enable", false)
                 : Config.getNestedValue(path, path.startsWith("iris.") ? "" : []))
@@ -119,31 +125,28 @@ Singleton {
     property var entry: null
     property string entryKey: ""
     // Something differs from how the desktop was when the mode opened.
-    readonly property bool changed: root.lastKey !== root.entryKey || root.wallpaperDraft.length > 0
+    readonly property bool changed: root.active && (root.lastKey !== root.entryKey || recordTimer.running || root.wallpaperDraft.length > 0)
+    readonly property bool canUndo: root.active && (root.undoStack.length > 0 || recordTimer.running)
+    readonly property bool canRedo: root.active && root.redoStack.length > 0
     property bool restoring: false
     property string notice: ""
     property bool exitPending: false
     function say(text: string): void { root.notice = text; noticeTimer.restart() }
     function reset(): void {
-        root.editedBasePaths = []
+        root.editedBasePaths = root.familyPaths.slice()
         root.optionChanges = ({})
         root.exitPending = false
         root.lastSnapshot = root.snapshot()
-        root.lastKey = JSON.stringify(root.lastSnapshot)
-        root.entry = root.lastSnapshot
+        root.lastKey = root.keyOf(root.lastSnapshot)
+        root.entry = root.plain(root.lastSnapshot)
         root.entryKey = root.lastKey
         root.undoStack = []
         root.redoStack = []
     }
-    // Paths a family names once the mode is open start from what they hold now, in the entry as in the last snapshot.
+    // A family may mount its editor after earlier changes, or destroy one
+    // output's view. Once adopted, its paths belong to the whole edit session.
     function adopt(): void {
-        const now = root.snapshot()
-        for (const snap of [root.entry, root.lastSnapshot])
-            if (snap)
-                for (const path of Object.keys(now))
-                    if (!(path in snap)) snap[path] = now[path]
-        root.entryKey = JSON.stringify(root.entry)
-        root.lastKey = JSON.stringify(root.lastSnapshot)
+        root.trackBasePaths(root.familyPaths)
     }
     // A wallpaper picked while arranging is a draft: the desktop shows it at once, Done applies it, and any other way out
     // (Escape, Cancel, another mode) puts back the one that was there. Previewed on the output it will land on, so
@@ -193,6 +196,7 @@ Singleton {
     }
     // Done: keeps the arrangement and applies the drafted wallpaper.
     function finish(): void {
+        root.flush()
         root.applyWallpaperDraft()
         GlobalStates.setWidgetEditMode(false)
     }
@@ -201,58 +205,62 @@ Singleton {
             root.exitPending = false
             return
         }
-        if (recordTimer.running) {
-            recordTimer.stop()
-            root.record()
-        }
+        root.flush()
         if (root.changed) root.exitPending = true
         else root.finish()
     }
     // Leaves the mode with everything as it was when it opened.
     function cancel(): void {
         root.dropWallpaperDraft()
-        if (root.entry && JSON.stringify(root.snapshot()) !== root.entryKey) {
-            root.restoring = true
-            DesktopWidgetLayout.restoreSnapshot(root.entry)
-        }
+        if (root.entry && root.keyOf(root.snapshot()) !== root.entryKey)
+            root.restore(root.entry)
+        DesktopEditStage.clearWidgetTransitions()
         GlobalStates.setWidgetEditMode(false)
+    }
+    function flush(): void {
+        recordTimer.stop()
+        if (root.active) root.record()
+    }
+    function restore(snapshot: var): void {
+        root.restoring = true
+        DesktopWidgetLayout.restoreSnapshot(snapshot, true)
+        // Config's batch update is synchronous. Read its normalized result
+        // now; a subsequent user action must not inherit a restoring flag.
+        recordTimer.stop()
+        root.record()
+        DesktopEditStage.clearWidgetTransitions()
     }
     function record(): void {
         const snap = root.snapshot()
-        const key = JSON.stringify(snap)
+        const key = root.keyOf(snap)
+        const restoring = root.restoring
+        root.restoring = false
         if (key === root.lastKey) return
-        if (root.lastSnapshot && !root.restoring) {
+        if (root.lastSnapshot && !restoring) {
             root.undoStack = root.undoStack.concat([root.lastSnapshot]).slice(-60)
             root.redoStack = []
         }
-        root.restoring = false
         root.lastSnapshot = snap
         root.lastKey = key
     }
     function undo(): void {
-        if (recordTimer.running) {
-            recordTimer.stop()
-            root.record()
-        }
+        if (!root.active) return
+        root.flush()
         if (root.undoStack.length === 0) return
         const previous = root.undoStack[root.undoStack.length - 1]
         root.undoStack = root.undoStack.slice(0, -1)
         root.redoStack = root.redoStack.concat([root.snapshot()])
-        root.restoring = true
-        DesktopWidgetLayout.restoreSnapshot(previous)
+        root.restore(previous)
         root.say(Translation.tr("Undone"))
     }
     function redo(): void {
-        if (recordTimer.running) {
-            recordTimer.stop()
-            root.record()
-        }
+        if (!root.active) return
+        root.flush()
         if (root.redoStack.length === 0) return
         const next = root.redoStack[root.redoStack.length - 1]
         root.redoStack = root.redoStack.slice(0, -1)
         root.undoStack = root.undoStack.concat([root.snapshot()])
-        root.restoring = true
-        DesktopWidgetLayout.restoreSnapshot(next)
+        root.restore(next)
         root.say(Translation.tr("Redone"))
     }
     Timer { id: noticeTimer; interval: 2400; onTriggered: root.notice = "" }
@@ -261,6 +269,7 @@ Singleton {
         target: Config
         enabled: root.active
         function onRevisionChanged(): void {
+            if (root.restoring) return
             root.exitPending = false
             recordTimer.restart()
         }
@@ -272,6 +281,14 @@ Singleton {
             root.restoring = false
             root.exitPending = false
             root.dropWallpaperDraft()
+            root.undoStack = []
+            root.redoStack = []
+            root.lastSnapshot = null
+            root.entry = null
+            root.lastKey = ""
+            root.entryKey = ""
+            root.editedBasePaths = []
+            root.optionChanges = ({})
         }
     }
 }
