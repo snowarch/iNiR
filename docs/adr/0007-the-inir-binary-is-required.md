@@ -46,8 +46,21 @@ before publishing add-on files. Per-file atomic replacement, a recovery journal 
 last support interrupted repair without moving the parent runtime directory or its running executable. Recovery
 preserves concurrent foreign edits and retains the recovery copy when it cannot safely restore a file.
 
-General runtime staging, distro package-manager work and missing-binary bootstrap retain their existing setup
-contracts. These scoped providers do not imply a whole-directory atomic swap or a published CLI pin upgrade.
+The CLI's `internal/prebuilt` also owns verified runtime bundle staging, publication and recovery; `internal/deps`
+owns distro detection, package classification, manager invocation and third-party staging. Existing setup adapters
+probe each provider independently. Missing-binary bootstrap, remaining installation orchestration and older published
+CLIs retain their compatibility contracts. These providers do not imply a published CLI pin upgrade.
+
+The shell update service resolves its repository and installed generation through `inir cli update-context`.
+Doctor and the update service share version-record validation and publication. A linked checkout is reconstructed
+from its own VERSION and Git identity; a copied installation keeps its installed generation even when its source
+checkout advances. A package-managed or unrelated test payload cannot overwrite another installation's metadata.
+An already correct record stays untouched. The old discovery pipeline runs only if the new capability is absent.
+
+An IPC call to a known handler on an identified live instance returns the actual runtime result. Only a confirmed
+pre-dispatch readiness response may be retried, on that same instance. An operational or ambiguous delivery failure
+does not run the Bash launcher a second time. Thumbnail batches that announced their native protocol follow the
+same boundary: the failed batch completes its queue without launching another writer over its partial results.
 
 Status: accepted; replaces ADR-0006's "the binary is optional". ADR-0006's hand-over rules stand for the commands
 still in bash.

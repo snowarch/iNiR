@@ -166,6 +166,7 @@ Singleton {
     property string repoPath: configDir  // Will be updated after reading version.json
     property string pendingRepoPath: ""
     property bool repoPathLoaded: false
+    property bool nativeUpdateContext: false
     readonly property string manifestPath: configDir + "/.inir-manifest"
     property string installMode: "unknown"
     property string updateStrategy: "unknown"
@@ -254,12 +255,13 @@ Singleton {
 
     function check(): void {
         if (!enabled || isChecking || hubCheck.running || isUpdating || simulated) return
+        if (!repoPathLoaded) return
         root._clock = Date.now()
         root.waitingForNetwork = !Network.online
         if (root.waitingForNetwork) return
         root.hubPending = []
         // A package brings the base (Nix, a distro package): only the hub's items are this shell's to check
-        if (managedExternally) {
+        if (managedExternally || !available) {
             hubCheck.running = true
             return
         }
@@ -318,13 +320,13 @@ Singleton {
 
     // Fetch detailed info for the overlay (commit log, changelog, local mods)
     function fetchDetails(): void {
-        if (isFetchingDetails || managedExternally) return
+        if (isFetchingDetails || managedExternally || !available) return
         if (root.simulated) return
         root.isFetchingDetails = true
         root.commitLog = ""
         root.remoteChangelog = ""
         root.remoteVersion = ""
-        root.localVersion = ""
+        if (!root.nativeUpdateContext) root.localVersion = ""
         root.localModifications = []
         commitLogProc.running = true
     }
@@ -495,9 +497,77 @@ Singleton {
         interval: 30000
         repeat: false
         running: root.enabled && Config.ready
-        onTriggered: {
-            print("[ShellUpdates] Loading repo path from version.json...")
-            loadRepoPathProc.running = true
+        onTriggered: root.resolveUpdateContext()
+    }
+
+    function resolveUpdateContext(): void {
+        if (!updateContextProbe.running && !updateContextProc.running)
+            updateContextProbe.running = true
+    }
+
+    function updateContextFailed(message: string): void {
+        root.repoPathLoaded = true
+        root.initialAvailabilityChecked = true
+        root.initialUpdateCheckDone = true
+        root.available = false
+        root.lastError = message
+        console.warn("[ShellUpdates] " + message)
+    }
+
+    function applyUpdateContext(value: var): void {
+        if (!value || typeof value.repoPath !== "string" || !value.repoPath.startsWith("/")
+                || typeof value.repoFound !== "boolean" || typeof value.installMode !== "string"
+                || typeof value.updateStrategy !== "string" || typeof value.installSource !== "string"
+                || typeof value.localVersion !== "string") {
+            root.updateContextFailed("Invalid native update context")
+            return
+        }
+        root.nativeUpdateContext = true
+        root.repoPath = value.repoPath
+        root.installMode = value.installMode
+        root.updateStrategy = value.updateStrategy
+        root.installSource = value.installSource
+        root.localVersion = value.localVersion
+        root.repoPathLoaded = true
+        if (root.managedExternally) {
+            root.available = false
+            root.initialAvailabilityChecked = true
+            root.initialUpdateCheckDone = true
+            root.check()
+        } else if (value.repoFound && root.selfUpdateSupported) {
+            availabilityProc.running = true
+        } else {
+            root.updateContextFailed("Repository not found")
+        }
+    }
+
+    Process {
+        id: updateContextProbe
+        command: [Directories.inir, "cli", "update-context", "--probe"]
+        stdout: StdioCollector { id: updateContextCapability }
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode === 0 && updateContextCapability.text.trim() === "update-context-v1")
+                updateContextProc.running = true
+            else
+                loadRepoPathProc.running = true
+        }
+    }
+
+    Process {
+        id: updateContextProc
+        command: [Directories.inir, "cli", "update-context", root.configDir]
+        stdout: StdioCollector { id: updateContextOutput }
+        stderr: StdioCollector { id: updateContextError }
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0) {
+                root.updateContextFailed(updateContextError.text.trim() || "Native update context failed")
+                return
+            }
+            try {
+                root.applyUpdateContext(JSON.parse(updateContextOutput.text))
+            } catch (error) {
+                root.updateContextFailed("Invalid native update context: " + error)
+            }
         }
     }
 
@@ -909,7 +979,8 @@ Singleton {
         }
         onExited: (exitCode, exitStatus) => {
             // Also read local VERSION on startup
-            localVersionStartupProc.running = true
+            if (root.nativeUpdateContext) root.check()
+            else localVersionStartupProc.running = true
         }
     }
 
@@ -1178,7 +1249,8 @@ Singleton {
             }
         }
         onExited: (exitCode, exitStatus) => {
-            localVersionProc.running = true
+            if (root.nativeUpdateContext) remoteChangelogProc.running = true
+            else localVersionProc.running = true
         }
     }
 

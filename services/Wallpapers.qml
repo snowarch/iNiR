@@ -1982,11 +1982,13 @@ print(json.dumps({"folders": folders}, ensure_ascii=True))
             }
         }
         onExited: (exitCode, exitStatus) => {
-            if (exitCode !== 0) {
+            if (exitCode !== 0 && !thumbgenProc.nativeProgress) {
                 thumbgenFallbackProc.command = [generateThumbnailsMagickScriptPath, "--size", thumbgenProc._size, "-d", FileUtils.trimFileProtocol(thumbgenProc.directory)]
                 thumbgenFallbackProc.running = true
                 return
             }
+            if (exitCode !== 0)
+                console.warn("[Wallpapers] Native thumbnail batch failed (exit " + exitCode + "): " + thumbgenProc.directory)
             root.thumbnailGenerated(thumbgenProc.directory)
             if (root._thumbnailBatchPending) thumbgenDebounce.restart()
         }
