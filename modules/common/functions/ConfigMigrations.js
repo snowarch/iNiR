@@ -100,6 +100,15 @@ function _isObject(v) {
     return v !== null && typeof v === "object" && !Array.isArray(v);
 }
 
+function _same(a, b) {
+    if (Array.isArray(a) || Array.isArray(b))
+        return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((item, i) => _same(item, b[i]));
+    if (_isObject(a) || _isObject(b))
+        return _isObject(a) && _isObject(b) && Object.keys(a).length === Object.keys(b).length
+            && Object.keys(a).every(key => _same(a[key], b[key]));
+    return a === b;
+}
+
 function _get(obj, path) {
     let node = obj;
     for (const key of path.split(".")) {
@@ -317,6 +326,9 @@ const slotFactoryValues = {
     "material": [
         // The left sidebar's widgets sat 8 px apart and read cramped (his 11-12).
         [1, "material.sidebar.widgets.spacing", 8, 24],
+        [2, "material.dashboard.layout",
+            { left: ["welcome", "clock", "system", "github"], center: ["notifications", "todo"], right: ["media", "weather", "calendar"] },
+            { left: ["welcome", "calendar", "github"], center: ["notifications", "media", "todo"], right: ["clock", "weather", "system"] }],
     ],
     "nihil": [
         // The wheel over an app in the dock or the dash walks through its windows (his 12-03); it switched workspaces.
@@ -332,7 +344,7 @@ function _slotFactoryLook(obj) {
         const at = Number(_get(obj, slot + ".factoryLook") ?? 0);
         if (at >= last) continue;
         for (const [since, path, before, after] of steps)
-            if (since > at && _get(obj, path) === before) _set(obj, path, after);
+            if (since > at && _same(_get(obj, path), before)) _set(obj, path, JSON.parse(JSON.stringify(after)));
         _set(obj, slot + ".factoryLook", last);
         changed = true;
     }

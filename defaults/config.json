@@ -3049,7 +3049,7 @@
         "retentionDays": 30
     },
     "material": {
-        "factoryLook": 1,
+        "factoryLook": 2,
         "style": {
             "globalStyle": "material",
             "island": {
@@ -3706,18 +3706,18 @@
             "layout": {
                 "left": [
                     "welcome",
-                    "clock",
-                    "system",
+                    "calendar",
                     "github"
                 ],
                 "center": [
                     "notifications",
+                    "media",
                     "todo"
                 ],
                 "right": [
-                    "media",
+                    "clock",
                     "weather",
-                    "calendar"
+                    "system"
                 ]
             },
             "github": {
