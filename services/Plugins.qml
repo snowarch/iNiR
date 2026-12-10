@@ -17,6 +17,8 @@ Singleton {
     property var manifests: ({})
     property int _read: 0
     property bool _seeded: false
+    // Components whose panel is not in the running shell's files yet, by folder (`_take`).
+    property var _waiting: ({})
     readonly property bool ready: root._seeded || (folders.status === FolderListModel.Ready && root._read >= folders.count)
     readonly property var families: Object.keys(root.manifests).filter(id => root.manifests[id].kind === "family").sort()
     // Components that bring a surface of their own (`parts.panel`). A component adds to the desktop without editing a
@@ -84,13 +86,31 @@ Singleton {
         let manifest = null
         try { manifest = JSON.parse(raw) } catch (e) { console.warn(`[Plugins] modules/${folder}/plugin.json: ${e}`) }
         if (manifest?.id === folder && typeof manifest.kind === "string") {
-            const next = Object.assign({}, root.manifests)
-            next[folder] = Object.assign({ provides: `modules/${folder}`, parts: {}, flags: {} }, manifest)
-            root.manifests = next
-            if (root._loadable !== null && !root._loadable.includes(folder))
-                arrived.restart()
+            const full = Object.assign({ provides: `modules/${folder}`, parts: {}, flags: {} }, manifest)
+            // A component installed after the shell started arrives file by file: its plugin.json can be readable
+            // before its panel. Keep it out of `components` and reload once the panel is here, so the shell never
+            // tries to load a file the running copy does not have yet. One caught mid-copy while the shell was
+            // starting is waited for the same way.
+            const panel = String(full.parts?.panel ?? "")
+            const live = Array.isArray(root._loadable) && !root._loadable.includes(folder)
+            if (full.kind === "component" && panel.length > 0
+                && (live || root._readNow(`${full.provides}/${panel}`).length === 0)) {
+                const waiting = Object.assign({}, root._waiting)
+                waiting[folder] = full
+                root._waiting = waiting
+                waitingParts.restart()
+            } else {
+                root._publish(folder, full)
+            }
         }
         root._read++
+    }
+    function _publish(folder: string, manifest: var): void {
+        const next = Object.assign({}, root.manifests)
+        next[folder] = manifest
+        root.manifests = next
+        if (root._loadable !== null && !root._loadable.includes(folder))
+            arrived.restart()
     }
 
     // The folder model answers only once the shell is up, and Config waits on this before its first read (1.3 s at
@@ -131,6 +151,32 @@ Singleton {
             const names = []
             for (let i = 0; i < folders.count; i++) names.push(String(folders.get(i, "fileName")))
             root._loadable = names
+        }
+    }
+
+    // A component installed while the shell runs is readable file by file: keep it out of `components` until its
+    // panel is there, then reload. The next run reads it from a tree that already has every file, so the shell
+    // never tries to load a panel the running copy does not have.
+    Timer {
+        id: waitingParts
+        interval: 300
+        repeat: true
+        onTriggered: {
+            const folders = Object.keys(root._waiting)
+            if (folders.length === 0) {
+                stop()
+                return
+            }
+            for (const folder of folders) {
+                const manifest = root._waiting[folder]
+                const panel = String(manifest?.parts?.panel ?? "")
+                if (panel.length > 0 && root._readNow(`${manifest.provides}/${panel}`).length === 0)
+                    continue
+                const rest = Object.assign({}, root._waiting)
+                delete rest[folder]
+                root._waiting = rest
+                arrived.restart()
+            }
         }
     }
 
