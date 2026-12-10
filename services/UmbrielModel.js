@@ -196,6 +196,15 @@ function actionRequests(ids, request, ctx) {
     const win = id => given(id) ? ids.window.key[id]
         ?? (typeof id === "string" && ids.window.num[id] !== undefined ? id : undefined) : undefined
     const lost = id => given(id) && !win(id)
+    // Umbriel's window-focus alone can leave the compositor's focused output
+    // on the previous monitor. Select the target workspace first, then its
+    // window. Keep same-output and scratchpad focus on the native fast path.
+    const focus = (key, fromOutput) => {
+        const ref = ctx.rin ? null : ctx.windowWorkspaceRef?.(key)
+        const requests = ref?.output && ref.output !== fromOutput
+            ? [_a("workspace-switch", ref)] : []
+        return requests.concat([_a("window-focus", { window: key })])
+    }
     // Umbriel's workspace moves act on the focused window: focus the one asked for first, and give focus back
     // after a silent move.
     const onWindow = (id, requests, restore) => {
@@ -205,8 +214,9 @@ function actionRequests(ids, request, ctx) {
         const key = win(id)
         const focused = ctx.focusedWindowKey()
         if (!key) return requests
-        const before = [_a("window-focus", { window: key })]
-        const after = restore && focused && focused !== key ? [_a("window-focus", { window: focused })] : []
+        const before = focus(key, ctx.currentOutput?.())
+        const after = restore && focused && focused !== key
+            ? focus(focused, ctx.windowWorkspaceRef?.(key)?.output ?? ctx.currentOutput?.()) : []
         return before.concat(requests, after)
     }
     switch (name) {
@@ -214,7 +224,7 @@ function actionRequests(ids, request, ctx) {
     case "MoveWindowToScratchpad": return onWindow(args.id, [_a("window-move-to-scratchpad", { scratchpad: args.scratchpad })], false)
     case "RestoreWindowFromScratchpad": return onWindow(args.id, [_a("window-restore-from-scratchpad", { scratchpad: args.scratchpad })], false)
     case "ToggleScratchpad": return [_a("scratchpad-toggle", { scratchpad: args.scratchpad })]
-    case "FocusWindow": return win(args.id) ? [_a("window-focus", { window: win(args.id) })] : []
+    case "FocusWindow": return win(args.id) ? focus(win(args.id), ctx.currentOutput?.()) : []
     case "CloseWindow": return lost(args.id) ? [] : [_a("window-close", { window: win(args.id) })]
     case "MinimizeWindow": return ctx.rin && !lost(args.id) ? [_a("window-minimize", { window: win(args.id) })] : []
     case "ToggleWindowFloating": return lost(args.id) ? [] : [_a("window-toggle-floating", { window: win(args.id) })]

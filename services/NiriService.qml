@@ -308,6 +308,12 @@ Singleton {
                 const ws = root.workspaces[id]
                 return ws ? { workspace: ws.idx, output: ws.output } : null
             },
+            currentOutput: () => root.currentOutput,
+            windowWorkspaceRef: key => {
+                const w = root.liveWindows.find(w => UmbrielModel.windowKey(root._umbrielIds, w.id) === key)
+                const ws = w && !w.scratchpad ? root.workspaces[w.workspace_id] : null
+                return ws ? { workspace: ws.idx, output: ws.output } : null
+            },
             focusedWindowKey: () => {
                 if (dispatch && root._umbrielAcknowledgedFocus !== null)
                     return root._umbrielAcknowledgedFocus
