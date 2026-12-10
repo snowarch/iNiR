@@ -1703,7 +1703,10 @@
                 "screenshot",
                 "terminal",
                 "settings",
-                "restart"
+                "restart",
+                "poweroff",
+                "reboot",
+                "logout"
             ]
         },
         "dock": {
@@ -1822,7 +1825,7 @@
                 }
             },
             "expandedRadius": 22,
-            "factoryLook": 4,
+            "factoryLook": 5,
             "preset": "iris",
             "morph": "direct",
             "tint": 0,
