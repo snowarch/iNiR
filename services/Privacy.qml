@@ -114,29 +114,83 @@ Singleton {
 
     // Cameras opened through V4L2 never show in PipeWire: look at who holds /dev/video* open, only while one exists
     // and only for a family that shows it (flag `cameraWatch`).
-    readonly property bool _cameraWatched: Plugins.flag(Plugins.active, "cameraWatch")
+    readonly property bool _cameraWatched: Config.ready && Plugins.flag(Plugins.active, "cameraWatch")
     property bool hasCamera: false
-    Process {
-        running: Config.ready && root._cameraWatched
-        command: ["sh", "-c", "ls /dev/video* >/dev/null 2>&1 && echo yes || echo no"]
-        stdout: StdioCollector { onStreamFinished: root.hasCamera = this.text.trim() === "yes" }
+    property bool _cameraLegacy: false
+    property int _cameraGeneration: 0
+    property bool _cameraPending: false
+
+    function refreshCameras(): void {
+        if (!root._cameraWatched) return
+        if (v4l2.running) {
+            root._cameraPending = true
+            return
+        }
+        v4l2.generation = root._cameraGeneration
+        v4l2.running = true
+    }
+    on_CameraWatchedChanged: {
+        root._cameraGeneration++
+        root._cameraPending = false
+        if (root._cameraWatched) {
+            Qt.callLater(root.refreshCameras)
+        } else {
+            v4l2.running = false
+            root.hasCamera = false
+            root.v4l2Apps = []
+        }
+    }
+    Component.onCompleted: Qt.callLater(root.refreshCameras)
+    Connections {
+        target: root._cameraWatched ? DeviceEvents : null
+        function onVideoDevicesChanged(): void { cameraSettle.restart() }
+    }
+    Timer {
+        id: cameraSettle
+        interval: 250
+        onTriggered: root.refreshCameras()
     }
     Timer {
         interval: 5000
         repeat: true
-        running: root.hasCamera && root._cameraWatched
-        triggeredOnStart: true
-        onTriggered: if (!v4l2.running) v4l2.running = true
-        onRunningChanged: if (!running) root.v4l2Apps = []
+        // Without udev, the cheap native presence scan also discovers hotplug.
+        running: root._cameraWatched && (root.hasCamera || !DeviceEvents.udevAvailable)
+        onTriggered: root.refreshCameras()
     }
     Process {
         id: v4l2
-        command: ["sh", "-c", "find /proc/[0-9]*/fd -maxdepth 1 -lname '/dev/video*' 2>/dev/null | cut -d/ -f3 | sort -u | while read -r p; do cat \"/proc/$p/comm\"; done 2>/dev/null | sort -u"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const names = this.text.split("\n").map(name => name.trim()).filter(name => name.length > 0
-                    && !["pipewire", "wireplumber"].includes(name))
-                if (JSON.stringify(names) !== JSON.stringify(root.v4l2Apps)) root.v4l2Apps = names
+        property int generation: 0
+        command: root._cameraLegacy
+            ? ["sh", "-c", "set -- /dev/video[0-9]*; if [ ! -e \"$1\" ]; then echo no; exit; fi; echo yes; find /proc/[0-9]*/fd -maxdepth 1 -lname '/dev/video*' 2>/dev/null | cut -d/ -f3 | sort -u | while read -r p; do cat \"/proc/$p/comm\"; done 2>/dev/null | sort -u"]
+            : [Quickshell.shellPath("scripts/lib/accel-run"), "camera-snapshot"]
+        stdout: StdioCollector { id: cameraOutput }
+        onExited: (code, status) => {
+            if (!root._cameraWatched) return
+            if (generation === root._cameraGeneration && status === 0) {
+                let snapshot = null
+                if (code === 0 && root._cameraLegacy) {
+                    const lines = cameraOutput.text.trim().split("\n")
+                    if (lines[0] === "yes" || lines[0] === "no")
+                        snapshot = { hasCamera: lines[0] === "yes", apps: lines.slice(1) }
+                } else if (code === 0) {
+                    try { snapshot = JSON.parse(cameraOutput.text) } catch (e) {}
+                }
+                // An older accel prints its help for an unknown command. Only
+                // capability absence, never a scan failure, selects the fallback.
+                if (!root._cameraLegacy && (code === 127 || (code === 0 && cameraOutput.text.trim().startsWith("inir-accel ")))) {
+                    root._cameraLegacy = true
+                    root._cameraPending = true
+                }
+                if (snapshot && typeof snapshot.hasCamera === "boolean" && Array.isArray(snapshot.apps)) {
+                    root.hasCamera = snapshot.hasCamera
+                    const names = snapshot.hasCamera ? snapshot.apps.filter(name => typeof name === "string"
+                        && name.length > 0 && !["pipewire", "wireplumber"].includes(name)) : []
+                    if (JSON.stringify(names) !== JSON.stringify(root.v4l2Apps)) root.v4l2Apps = names
+                }
+            }
+            if (root._cameraPending || generation !== root._cameraGeneration) {
+                root._cameraPending = false
+                Qt.callLater(root.refreshCameras)
             }
         }
     }
