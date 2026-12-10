@@ -82,6 +82,10 @@ Singleton {
     ]
 
     readonly property var rows: [
+        { group: "Arrangement", comp: "layout", key: "mode", label: Translation.tr("Arrangement"), kind: "choice", fallback: "scrolling", choices: data.picks([
+            ["scrolling", Translation.tr("Scrolling")], ["dwindle", Translation.tr("Dwindle")], ["master", Translation.tr("Main and stack")],
+            ["monocle", Translation.tr("One at a time")], ["stacking", Translation.tr("Floating")]
+        ]).filter(pick => CompositorConfig.layoutModes.includes(pick.value)) },
         { group: "Layout", comp: "layout", key: "gaps", label: Translation.tr("Inner gaps"), description: Translation.tr("Space between windows."), kind: "range", fallback: 16, min: 0, max: 64, unit: " px" },
         { group: "Layout", comp: "layout", key: "gap-outer", label: Translation.tr("Outer margin"), description: Translation.tr("Space between windows and the screen edge or shell."), kind: "range", fallback: 25, min: 0, max: 64, unit: " px" },
         { group: "Layout", comp: "layout", key: "center-focused-column", label: Translation.tr("Centre the focused column"), kind: "choice", read: "center_focused", fallback: "never", choices: [{label: Translation.tr("Never"),value:"never"},{label: Translation.tr("When it overflows"),value:"on-overflow"},{label: Translation.tr("Always"),value:"always"}], when: () => data.layoutMode() === "scrolling" },
