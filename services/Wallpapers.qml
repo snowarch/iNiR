@@ -775,7 +775,30 @@ Singleton {
             root._videoPlaybackQueue = root._videoPlaybackQueue.filter(queued => !root._sameVideoJob(queued, previous))
             root._discardVideoJob(previous)
         }
+        root._cancelObsoleteVideoJob(_videoCheckProc)
+        root._cancelObsoleteVideoJob(_videoPlaybackProc)
         if (job) root._requestVideoPlaybackCopy(job)
+    }
+
+    // The worker owns its decoder and staging directory. New native workers
+    // observe stdin as a cancellation pipe, reap their decoder, and return 6.
+    // Older workers ignore the byte and finish normally; never kill them
+    // externally and leave their ffmpeg child behind.
+    function _cancelObsoleteVideoJob(worker: var): void {
+        if (!worker.job || !worker.running || worker.cancelSent) return
+        if (root._videoJobCurrent(worker.job) && root._videoJobNeeded(worker.job)) return
+        worker.cancelSent = true
+        worker.write("cancel\n")
+    }
+
+    function _videoJobCancelled(job: var, checking: bool): void {
+        if (!root._videoJobCurrent(job)) return
+        if (root._videoJobNeeded(job)) {
+            // A reader can return while cancellation is in flight. Keep the
+            // same recipe (including a forced rebuild) and restart it.
+            if (checking) root._videoCheckQueue.unshift(job)
+            else root._videoPlaybackQueue.push(job)
+        } else root._discardVideoJob(job)
     }
 
     function _setVideoPlaybackState(key: string, state: string): void {
@@ -818,7 +841,7 @@ Singleton {
     }
 
     function _videoJobCurrent(job: var): bool {
-        return job.revision === (root.fileRevisions[job.path] ?? 0)
+        return !!job && job.revision === (root.fileRevisions[job.path] ?? 0)
     }
 
     function _runVideoChecks(): void {
@@ -832,6 +855,7 @@ Singleton {
                 continue
             }
             _videoCheckProc.job = job
+            _videoCheckProc.cancelSent = false
             _videoCheckProc.command = [root._videoPlaybackScript, "--check", job.path, job.output, String(job.tier), String(job.fps)].concat(job.glyph ? ["glyph"] : [])
             _videoCheckProc.running = true
             return
@@ -848,6 +872,7 @@ Singleton {
                 continue
             }
             _videoPlaybackProc.job = job
+            _videoPlaybackProc.cancelSent = false
             _videoPlaybackProc.command = [root._videoPlaybackScript].concat(job.again ? ["--again"] : [])
                 .concat([job.path, job.output, String(job.tier), String(job.fps)].concat(job.glyph ? ["glyph"] : []))
             _videoPlaybackProc.running = true
@@ -861,11 +886,17 @@ Singleton {
     Process {
         id: _videoCheckProc
         property var job: null
+        property bool cancelSent: false
+        stdinEnabled: true
+        environment: ({ INIR_VIDEO_CANCEL_STDIN: "1" })
+        onStarted: root._cancelObsoleteVideoJob(_videoCheckProc)
         onExited: exitCode => {
             const job = _videoCheckProc.job
             _videoCheckProc.job = null
             if (!root._videoJobCurrent(job)) { root._runVideoChecks(); return }
-            if (exitCode === 1) {
+            if (exitCode === 6) {
+                root._videoJobCancelled(job, true)
+            } else if (exitCode === 1) {
                 if (root._videoJobNeeded(job)) {
                     root._setVideoPlaybackState(job.key, "building")
                     root._videoPlaybackQueue.push(job)
@@ -881,10 +912,16 @@ Singleton {
     Process {
         id: _videoPlaybackProc
         property var job: null
+        property bool cancelSent: false
+        stdinEnabled: true
+        environment: ({ INIR_VIDEO_CANCEL_STDIN: "1" })
+        onStarted: root._cancelObsoleteVideoJob(_videoPlaybackProc)
         onExited: exitCode => {
             const job = _videoPlaybackProc.job
             _videoPlaybackProc.job = null
-            if (root._videoJobCurrent(job))
+            if (exitCode === 6)
+                root._videoJobCancelled(job, false)
+            else if (root._videoJobCurrent(job))
                 root._setVideoPlaybackState(job.key, exitCode === 0 ? job.output : "original")
             root._runVideoPlaybackQueue()
         }
