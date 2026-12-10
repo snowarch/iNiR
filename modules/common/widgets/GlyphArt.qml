@@ -52,7 +52,7 @@ Item {
         interval: 0
         onTriggered: {
             if (!root.shown || (!root.picture && !root.ownSubject)) return
-            cells.scheduleUpdate()
+            root.sampleCells()
             root.redraw()
             root.stepped(true)
         }
@@ -112,7 +112,7 @@ Item {
         const now = Date.now()
         if (now - root._lastMirrorStep < 1000 / root.readFps - 4) return
         root._lastMirrorStep = now
-        cells.scheduleUpdate()
+        root.sampleCells()
         root.redraw()
     }
     // The last intro frame must also recompose when its phase jumps to 1.
@@ -124,7 +124,7 @@ Item {
         root._lastMirrorStep = now
         root.redraw(root.composeMotion || (root.sceneGrow < 1 && root.editorialIntro === 0))
     }
-    onSettingsChanged: root.redraw()
+    onSettingsChanged: { stats.scheduleUpdate(); root.redraw() }
     onSheetChanged: root.redraw()
     onSetChanged: root.redraw()
     onInksChanged: root.redraw()
@@ -142,8 +142,12 @@ Item {
         }
         screenCache.scheduleUpdate()
     }
-    onColumnsChanged: root.redraw()
-    onRowsChanged: root.redraw()
+    function sampleCells(): void {
+        cells.scheduleUpdate()
+        stats.scheduleUpdate()
+    }
+    onColumnsChanged: { stats.scheduleUpdate(); root.redraw() }
+    onRowsChanged: { stats.scheduleUpdate(); root.redraw() }
     onWidthChanged: root.redraw()
     onHeightChanged: root.redraw()
     // The picture announces its own frames (a playing video calls `pictureFrame()` on each): the glyphs then move on
@@ -179,7 +183,7 @@ Item {
         const elapsed = root._lastStep > 0 ? Math.max(0, Math.min(250, now - root._lastStep)) : 0
         root._lastStep = now
         if (root.moving) root.clock += elapsed / 1000 * root.pace
-        if (samplePicture) cells.scheduleUpdate()
+        if (samplePicture) root.sampleCells()
         root.redraw(samplePicture || root.composeMotion || (growing.running && root.editorialIntro === 0))
         root.stepped(samplePicture)
     }
@@ -316,8 +320,9 @@ Item {
     }
     ShaderEffectSource {
         id: stats
-        // Statistics depend on the sampled picture and subject settings, not the animation clock.
-        live: true
+        // A paced picture and its statistics are sampled together. Leave automatic
+        // propagation in place for pictures that are not explicitly sampled.
+        live: cells.live
         sourceItem: statsStage
         hideSource: true
         smooth: false
