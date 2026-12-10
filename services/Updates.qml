@@ -19,7 +19,33 @@ Singleton {
     property bool _idleIo: false
     readonly property var _backends: ["pacman", "xbps", "moss"]
     readonly property var _probes: [["checkupdates", "--help"], ["xbps-install", "-V"], ["moss", "--version"]]
-    
+    readonly property bool hasVisibleConsumer: {
+        const options = Config.options
+        const panels = Array.from(options?.enabledPanels ?? [])
+        switch (String(options?.panelFamily ?? "")) {
+        case "ii": {
+            const bar = options?.material?.bar
+            if (!panels.includes("iiBar") || bar?.appearanceStyle !== "m3")
+                return false
+            const layouts = bar?.m3?.layouts ?? {}
+            return ["leftLayout", "middleLayout", "rightLayout"].some(zone =>
+                Array.from(layouts[zone] ?? []).includes("updatesCount"))
+        }
+        case "waffle":
+            return panels.includes("wBar")
+        case "iris":
+            return panels.includes("irisBar")
+                && (Array.from(options?.iris?.bar?.pieces ?? []).includes("updates")
+                    || options?.iris?.bubbles?.extras?.updates?.enable === true)
+        default:
+            return false
+        }
+    }
+    onHasVisibleConsumerChanged: {
+        if (hasVisibleConsumer && available)
+            Qt.callLater(() => root.refresh())
+    }
+
     readonly property bool updateAdvised: available && count > (Config.options?.updates?.adviseUpdateThreshold ?? 75)
     readonly property bool updateStronglyAdvised: available && count > (Config.options?.updates?.stronglyAdviseUpdateThreshold ?? 200)
 
@@ -40,7 +66,7 @@ Singleton {
     Timer {
         interval: (Config.options?.updates?.checkInterval ?? 120) * 60 * 1000
         repeat: true
-        running: Config.ready && root.available
+        running: Config.ready && root.available && root.hasVisibleConsumer
         onTriggered: {
             print("[Updates] Periodic update check due")
             root.refresh();
@@ -52,20 +78,13 @@ Singleton {
         // Nobody reads the count at boot; the first check waits for the desktop to settle.
         interval: 20000
         repeat: false
+        running: Config.ready && root.hasVisibleConsumer && !root.available
         onTriggered: {
+            if (!root.hasVisibleConsumer) return
             root._probeIndex = 0
             checkAvailabilityProc.running = true
         }
     }
-
-    Connections {
-        target: Config
-        function onReadyChanged() {
-            if (Config.ready) availabilityDefer.start()
-        }
-    }
-
-    Component.onCompleted: if (Config.ready) availabilityDefer.start()
 
     Process {
         id: checkAvailabilityProc
@@ -92,7 +111,7 @@ Singleton {
         onExited: code => {
             root._idleIo = code === 0
             root.available = true
-            root.refresh()
+            if (root.hasVisibleConsumer) root.refresh()
         }
     }
 
