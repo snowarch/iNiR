@@ -4974,7 +4974,7 @@ case "$command_name" in
         setup_dir="$(resolve_setup_dir)"
         run_setup_command "$setup_dir" "$command_name" "$@"
         ;;
-    status|update|reinstall|rollback|my-changes|uninstall|config|info|backup|logs|webengine)
+    update|reinstall|rollback|my-changes|uninstall|config|info|backup|webengine)
         while [[ $# -gt 0 ]]; do
             case "$1" in
                 -c|--config)
@@ -4989,8 +4989,17 @@ case "$command_name" in
         setup_dir="$(resolve_setup_dir)"
         run_setup_command "$setup_dir" "$command_name" "$@"
         ;;
+    status)
+        echo "inir status requires the current iNiR CLI; update iNiR." >&2
+        exit 1
+        ;;
+    logs)
+        echo "inir logs requires the current iNiR CLI; update iNiR." >&2
+        exit 1
+        ;;
     version)
-        show_version "$@"
+        echo "inir version requires the current iNiR CLI; update iNiR." >&2
+        exit 1
         ;;
     theme)
         run_theme_command "$@"
