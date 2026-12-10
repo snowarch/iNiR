@@ -165,7 +165,6 @@ Singleton {
     // Repo path - try to get from version.json, fallback to config dir
     readonly property string configDir: FileUtils.trimFileProtocol(Quickshell.shellPath("."))
     property string repoPath: configDir  // Will be updated after reading version.json
-    property string pendingRepoPath: ""
     property bool repoPathLoaded: false
     property bool nativeUpdateContext: false
     readonly property string manifestPath: configDir + "/.inir-manifest"
@@ -268,7 +267,7 @@ Singleton {
         }
         root.isChecking = true
         root.lastError = ""
-        fetchProc.running = true
+        updateCheckProc.running = true
         hubCheck.running = true
     }
 
@@ -327,7 +326,6 @@ Singleton {
         root.commitLog = ""
         root.remoteChangelog = ""
         root.remoteVersion = ""
-        if (!root.nativeUpdateContext) root.localVersion = ""
         root.localModifications = []
         root.localModificationsError = ""
         commitLogProc.running = true
@@ -503,8 +501,8 @@ Singleton {
     }
 
     function resolveUpdateContext(): void {
-        if (!updateContextProbe.running && !updateContextProc.running)
-            updateContextProbe.running = true
+        if (!updateContextProc.running)
+            updateContextProc.running = true
     }
 
     function updateContextFailed(message: string): void {
@@ -544,18 +542,6 @@ Singleton {
     }
 
     Process {
-        id: updateContextProbe
-        command: [Directories.inir, "cli", "update-context", "--probe"]
-        stdout: StdioCollector { id: updateContextCapability }
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode === 0 && updateContextCapability.text.trim() === "update-context-v1")
-                updateContextProc.running = true
-            else
-                loadRepoPathProc.running = true
-        }
-    }
-
-    Process {
         id: updateContextProc
         command: [Directories.inir, "cli", "update-context", root.configDir]
         stdout: StdioCollector { id: updateContextOutput }
@@ -586,41 +572,41 @@ Singleton {
         interval: 1000  // 1s — get the indicator back up fast
         repeat: false
         running: true
-        onTriggered: updateResumeReader.running = true
+        onTriggered: updateStatusMtime.running = true
+    }
+
+    Process {
+        id: updateStatusMtime
+        command: ["stat", "-c", "%Y", Directories.updateStatusPath]
+        stdout: StdioCollector { id: updateStatusMtimeOut }
+        stderr: StdioCollector {}
+        onExited: code => {
+            if (code === 0) updateBootUptime.running = true
+        }
+    }
+
+    Process {
+        id: updateBootUptime
+        command: ["cat", "/proc/uptime"]
+        stdout: StdioCollector { id: updateBootUptimeOut }
+        onExited: code => {
+            const mtime = Number(updateStatusMtimeOut.text.trim())
+            const uptime = Number(updateBootUptimeOut.text.trim().split(/\s+/)[0])
+            if (code === 0 && mtime < Math.floor(Date.now() / 1000) - Math.floor(uptime)) {
+                clearStatusFileProc.running = true
+            } else {
+                updateResumeReader.running = true
+            }
+        }
     }
 
     Process {
         id: updateResumeReader
-        running: false
-        command: ["bash", "-c", `
-            status_file="$1"
-            if [ ! -f "$status_file" ]; then exit 1; fi
-
-            now=$(date +%s)
-            if read -r uptime _ < /proc/uptime; then
-                uptime_s=$(printf '%s\n' "$uptime" | cut -d. -f1)
-            else
-                uptime_s=0
-            fi
-            boot_epoch=$((now - uptime_s))
-            mtime=$(stat -c %Y "$status_file" 2>/dev/null || echo 0)
-
-            if [ "$mtime" -lt "$boot_epoch" ]; then
-                echo "stale"
-            else
-                cat "$status_file"
-            fi
-        `, "_", Directories.updateStatusPath]
+        command: ["cat", Directories.updateStatusPath]
         stdout: StdioCollector {
             onStreamFinished: {
                 const status = (text ?? "").trim()
                 if (status.length === 0) return
-
-                if (status === "stale") {
-                    print("[ShellUpdates] Clearing stale update-status from previous boot")
-                    clearStatusFileProc.running = true
-                    return
-                }
 
                 if (status === "success") {
                     // Previous update finished cleanly — clear stale marker
@@ -679,216 +665,12 @@ Singleton {
         command: ["rm", "-f", Directories.updateStatusPath]
     }
 
-    // Load repo path from version.json (stored in shellConfig dir, NOT in quickshell config dir)
-    Process {
-        id: loadRepoPathProc
-        property bool _handledFallback: false
-        running: false
-        onRunningChanged: if (running) _handledFallback = false
-        command: ["cat", Directories.shellConfig + "/version.json"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    const json = JSON.parse(text ?? "{}")
-                    // Extract version from version.json (always available even if VERSION file missing)
-                    if (json.version && json.version !== "0.0.0") {
-                        root.localVersion = json.version
-                    }
-                    const storedInstallMode = json.installMode ?? json.install_mode ?? ""
-                    const storedUpdateStrategy = json.updateStrategy ?? json.update_strategy ?? ""
-                    const storedSource = json.installSource ?? json.install_source ?? json.source ?? ""
-                    if (storedInstallMode.length > 0) {
-                        root.installMode = storedInstallMode
-                    }
-                    if (storedUpdateStrategy.length > 0) {
-                        root.updateStrategy = storedUpdateStrategy
-                    }
-                    if (storedSource.length > 0) {
-                        root.installSource = storedSource
-                    }
-                    const storedRepoPath = json.repoPath ?? json.repo_path ?? ""
-                    if (storedRepoPath.length > 0 && root.installMode === "unknown") {
-                        root.installMode = "repo-copy"
-                    }
-                    if (storedRepoPath.length > 0 && root.updateStrategy === "unknown") {
-                        root.updateStrategy = "repo-setup"
-                    }
-                    if (root.managedExternally) {
-                        root.repoPathLoaded = true
-                        root.initialAvailabilityChecked = true
-                        root.initialUpdateCheckDone = true
-                        root.available = false
-                        print("[ShellUpdates] Update strategy is managed externally: " + root.updateStrategy)
-                        root.check()
-                        return
-                    }
-                    if (storedRepoPath.length > 0) {
-                        root.pendingRepoPath = storedRepoPath
-                        preferConfigRepoProc.running = true
-                        return
-                    }
-                } catch (e) {
-                    print("[ShellUpdates] Failed to parse version.json: " + e)
-                }
-                // No repo_path in version.json, try to find it
-                print("[ShellUpdates] No repo_path in version.json, searching for repository...")
-                loadRepoPathProc._handledFallback = true
-                searchRepoProc.running = true
-            }
-        }
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode !== 0 && !_handledFallback) {
-                print("[ShellUpdates] version.json not found, searching for repository...")
-                searchRepoProc.running = true
-            }
-        }
-    }
-
-    Process {
-        id: preferConfigRepoProc
-        running: false
-        command: [
-            "bash", "-c",
-            "p='" + root.configDir + "'; [[ -e \"$p/.git\" && -f \"$p/setup\" && -f \"$p/shell.qml\" ]] && echo OK || echo ''"
-        ]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const ok = ((text ?? "").trim() === "OK")
-                if (ok) {
-                    root.repoPath = root.configDir
-                    root.installMode = "repo-link"
-                    root.updateStrategy = "repo-setup"
-                    root.repoPathLoaded = true
-                    print("[ShellUpdates] Using active config checkout as repo path: " + root.repoPath)
-                    persistRepoPathProc.running = true
-                    availabilityProc.running = true
-                } else if (root.pendingRepoPath.length > 0) {
-                    root.repoPath = root.pendingRepoPath
-                    root.pendingRepoPath = ""
-                    print("[ShellUpdates] Using repo path from version.json: " + root.repoPath)
-                    root.repoPathLoaded = true
-                    validateRepoPathProc.running = true
-                } else {
-                    searchRepoProc.running = true
-                }
-            }
-        }
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode !== 0) {
-                if (root.pendingRepoPath.length > 0) {
-                    root.repoPath = root.pendingRepoPath
-                    root.pendingRepoPath = ""
-                    root.repoPathLoaded = true
-                    validateRepoPathProc.running = true
-                } else {
-                    searchRepoProc.running = true
-                }
-            }
-        }
-    }
-
-    Process {
-        id: validateRepoPathProc
-        running: false
-        command: [
-            "bash", "-c",
-            "p='" + root.repoPath + "'; [[ -e \"$p/.git\" && -f \"$p/setup\" && -f \"$p/shell.qml\" ]] && echo OK || echo ''"
-        ]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const ok = ((text ?? "").trim() === "OK")
-                if (ok) {
-                    availabilityProc.running = true
-                } else {
-                    print("[ShellUpdates] repo_path from version.json is invalid, searching for repository...")
-                    searchRepoProc.running = true
-                }
-            }
-        }
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode !== 0) {
-                print("[ShellUpdates] Failed to validate repo_path, searching for repository...")
-                searchRepoProc.running = true
-            }
-        }
-    }
-
-    // Search for repository — check config dir (dev), then use `find` on common parent dirs
-    Process {
-        id: searchRepoProc
-        running: false
-        command: [
-            "bash", "-c",
-            // First check if config dir itself is a git repo (dev setup)
-            "if [[ -e \"" + root.configDir + "/.git\" ]]; then echo \"" + root.configDir + "\"; exit 0; fi; " +
-            // Search for a git repo containing setup + shell.qml (our repo signature)
-            // Check common locations first, then broader search
-            "for dir in ~/illogical-impulse ~/inir ~/iNiR " +
-            "~/.local/src/illogical-impulse ~/.local/src/inir " +
-            "~/Projects/illogical-impulse ~/Projects/inir " +
-            "~/Downloads/illogical-impulse ~/Downloads/inir " +
-            "~/src/illogical-impulse ~/src/inir; do " +
-            "if [[ -e \"$dir/.git\" && -f \"$dir/setup\" && -f \"$dir/shell.qml\" ]]; then echo \"$dir\"; exit 0; fi; done; " +
-            // Last resort: find in home (max depth 3, timeout 2s)
-            "timeout 2 find \"$HOME\" -maxdepth 3 -name setup \\( -path '*/inir/setup' -o -path '*/illogical-impulse/setup' -o -path '*/ii/setup' \\) 2>/dev/null | while read -r f; do [[ -f \"$(dirname \"$f\")/shell.qml\" ]] && dirname \"$f\" && break; done; "
-        ]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const foundPath = (text ?? "").trim()
-                if (foundPath.length > 0) {
-                    root.repoPath = foundPath
-                    if (root.installMode === "unknown") {
-                        root.installMode = foundPath === root.configDir ? "repo-link" : "repo-copy"
-                    }
-                    if (root.updateStrategy === "unknown") {
-                        root.updateStrategy = "repo-setup"
-                    }
-                    print("[ShellUpdates] Found repository at: " + root.repoPath)
-                    // Persist found path to version.json to avoid repeated searches
-                    persistRepoPathProc.running = true
-                } else {
-                    print("[ShellUpdates] Repository not found, using config dir: " + root.configDir)
-                    print("[ShellUpdates] Update feature will not be available")
-                }
-                root.repoPathLoaded = true
-            }
-        }
-        onExited: (exitCode, exitStatus) => {
-            // Now check git availability
-            availabilityProc.running = true
-        }
-    }
-
-    // Persist found repo path to version.json
-    Process {
-        id: persistRepoPathProc
-        running: false
-        command: [
-            "bash", "-c",
-            // A missing or unreadable version.json is written fresh: the update reads repo_path from it.
-            "vfile=\"$1/version.json\"; tmp=$(mktemp) || exit 0; " +
-            "set -- --arg p \"$2\" --arg m \"$3\" --arg u \"$4\"; " +
-            "filter='.repo_path = $p | .repoPath = $p | .install_mode = $m | .installMode = $m | .update_strategy = $u | .updateStrategy = $u'; " +
-            "if jq -e 'type == \"object\"' \"$vfile\" >/dev/null 2>&1; then jq \"$@\" \"$filter\" \"$vfile\"; else jq -n \"$@\" \"{} | $filter\"; fi > \"$tmp\" " +
-            "  && mv \"$tmp\" \"$vfile\" && echo 'Updated' || { rm -f \"$tmp\"; echo 'Skipped'; }",
-            "_", Directories.shellConfig, root.repoPath, root.installMode, root.updateStrategy
-        ]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const result = (text ?? "").trim()
-                if (result === "Updated") {
-                    print("[ShellUpdates] Persisted repo_path to version.json: " + root.repoPath)
-                }
-            }
-        }
-    }
-
     // Periodic check
     Timer {
         id: periodicCheck
         interval: root.checkIntervalMs
         repeat: true
-        running: root.enabled && (root.available || root.managedExternally) && Config.ready
+        running: root.enabled && (root.available || root.managedExternally) && Config.ready && !root.isUpdating && !root.simulated
         onTriggered: root.check()
     }
 
@@ -941,20 +723,15 @@ Singleton {
     Process {
         id: manifestInfoProc
         running: false
-        command: [
-            "bash", "-c",
-            "manifest='" + root.manifestPath + "'; " +
-            "[[ -f \"$manifest\" ]] || exit 1; " +
-            "head -3 \"$manifest\" | grep -E '^# (generated|commit):' | sed 's/^# //'"
-        ]
+        command: ["head", "-3", root.manifestPath]
         stdout: StdioCollector {
             onStreamFinished: {
                 const lines = (text ?? "").trim().split("\n")
                 for (const line of lines) {
-                    if (line.startsWith("generated: ")) {
-                        root.installedDate = line.substring(11).trim()
-                    } else if (line.startsWith("commit: ")) {
-                        root.installedCommit = line.substring(8).trim()
+                    if (line.startsWith("# generated: ")) {
+                        root.installedDate = line.substring(13).trim()
+                    } else if (line.startsWith("# commit: ")) {
+                        root.installedCommit = line.substring(10).trim()
                     }
                 }
                 print("[ShellUpdates] Manifest: commit=" + root.installedCommit + " date=" + root.installedDate)
@@ -980,235 +757,67 @@ Singleton {
             }
         }
         onExited: (exitCode, exitStatus) => {
-            // Also read local VERSION on startup
-            if (root.nativeUpdateContext) root.check()
-            else localVersionStartupProc.running = true
-        }
-    }
-
-    // Step 1d: Read local VERSION on startup
-    // Try repo path first (VERSION is there), fallback to config dir (dev setup)
-    Process {
-        id: localVersionStartupProc
-        running: false
-        command: [
-            "bash", "-c",
-            "cat \"$1/VERSION\" 2>/dev/null || cat \"$2/VERSION\" 2>/dev/null || echo ''",
-            "_", root.repoPath, root.configDir
-        ]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const ver = (text ?? "").trim()
-                // Only override if we got a better version than what version.json gave us
-                if (ver.length > 0 && ver !== root.localVersion) {
-                    root.localVersion = ver
-                }
-                print("[ShellUpdates] Local version: " + root.localVersion)
-            }
-        }
-        onExited: (exitCode, exitStatus) => {
             root.check()
         }
     }
 
-    // Step 2: Fetch from remote
     Process {
-        id: fetchProc
-        running: false
-        command: [...root._gitCmd, "fetch", "origin", "--quiet", "--no-tags"]
-        stderr: StdioCollector { id: fetchErr }
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode !== 0) {
+        id: updateCheckProc
+        command: ["nice", "-n", "19", Directories.inir, "cli", "update-check", root.repoPath]
+        stdout: StdioCollector { id: updateCheckOutput }
+        stderr: StdioCollector { id: updateCheckError }
+        onExited: code => {
+            let result
+            try {
+                result = JSON.parse(updateCheckOutput.text)
+            } catch (error) {
+                root.lastError = updateCheckError.text.trim() || "Invalid native update check"
                 root.isChecking = false
-                root.consecutiveFetchErrors++
-                print("[ShellUpdates] Fetch failed (attempt " + root.consecutiveFetchErrors + ")")
-                // A server down (5xx, 429) is named, so a GitHub outage is not read as iNiR broken (11-09)
-                const err = fetchErr.text ?? ""
-                const code = (err.match(/returned error: (5\d\d|429)\b/) ?? [])[1] ?? ""
-                const host = (err.match(/'[a-z+]+:\/\/(?:[^@\/']*@)?([^\/:']+)/) ?? [])[1] ?? ""
-                const who = /(^|\.)(github\.com|githubusercontent\.com|github\.io)$/.test(host) ? "GitHub" : host
-                const down = code.length > 0 && who.length > 0
-                    ? Translation.tr("%1 is having trouble right now (error %2). That's %1, not iNiR or your connection: iNiR checks again by itself.").arg(who).arg(code)
-                    : ""
-                root.lastError = down
-
-                // Notify after 3 consecutive failures (persistent problem)
-                if (root.consecutiveFetchErrors >= 3 && !root.fetchErrorNotificationShown) {
-                    root.fetchErrorNotificationShown = true
-                    const title = Translation.tr("Can't check for iNiR updates")
-                    const body = down.length > 0 ? down
-                        : Translation.tr("iNiR's server didn't answer three times in a row. Check your connection, or run `inir doctor`.")
-                    Notifications.send(title, body, "low", 8000)
-                    print("[ShellUpdates] Notification sent: Persistent fetch errors")
-                }
                 return
             }
-            // Success - reset error counters
+            if (code !== 0) {
+                if (result.fetchError) {
+                    root.consecutiveFetchErrors++
+                    print("[ShellUpdates] Fetch failed (attempt " + root.consecutiveFetchErrors + ")")
+                    // A server down (5xx, 429) is named, so a GitHub outage is not read as iNiR broken (11-09)
+                    const err = result.fetchError
+                    const code = (err.match(/returned error: (5\d\d|429)\b/) ?? [])[1] ?? ""
+                    const host = (err.match(/'[a-z+]+:\/\/(?:[^@\/']*@)?([^\/:']+)/) ?? [])[1] ?? ""
+                    const who = /(^|\.)(github\.com|githubusercontent\.com|github\.io)$/.test(host) ? "GitHub" : host
+                    const down = code.length > 0 && who.length > 0
+                        ? Translation.tr("%1 is having trouble right now (error %2). That's %1, not iNiR or your connection: iNiR checks again by itself.").arg(who).arg(code)
+                        : ""
+                    root.lastError = down
+
+                    // Notify after 3 consecutive failures (persistent problem)
+                    if (root.consecutiveFetchErrors >= 3 && !root.fetchErrorNotificationShown) {
+                        root.fetchErrorNotificationShown = true
+                        const title = Translation.tr("Can't check for iNiR updates")
+                        const body = down.length > 0 ? down
+                            : Translation.tr("iNiR's server didn't answer three times in a row. Check your connection, or run `inir doctor`.")
+                        Notifications.send(title, body, "low", 8000)
+                        print("[ShellUpdates] Notification sent: Persistent fetch errors")
+                    }
+                } else {
+                    root.consecutiveFetchErrors = 0
+                    root.fetchErrorNotificationShown = false
+                    root.lastError = updateCheckError.text.trim() || "Native update check failed"
+                }
+                root.isChecking = false
+                return
+            }
             root.consecutiveFetchErrors = 0
             root.fetchErrorNotificationShown = false
-            currentBranchProc.running = true
-        }
-    }
-
-    // Step 3: Get current branch
-    Process {
-        id: currentBranchProc
-        running: false
-        command: [...root._gitCmd, "rev-parse", "--abbrev-ref", "HEAD"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.currentBranch = (text ?? "").trim()
-                print("[ShellUpdates] Current branch: " + root.currentBranch)
-            }
-        }
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode !== 0) {
-                root.isChecking = false
-                return
-            }
-            localCommitProc.running = true
-        }
-    }
-
-    // Step 4: Get local commit
-    Process {
-        id: localCommitProc
-        running: false
-        command: [...root._gitCmd, "rev-parse", "--short", "HEAD"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.localCommit = (text ?? "").trim()
-            }
-        }
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode !== 0) {
-                root.isChecking = false
-                return
-            }
-            remoteCommitProc.running = true
-        }
-    }
-
-    // Step 5: Get remote commit
-    Process {
-        id: remoteCommitProc
-        running: false
-        command: [...root._gitCmd, "rev-parse", "--short", "origin/" + root.currentBranch]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.remoteCommit = (text ?? "").trim()
-            }
-        }
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode !== 0) {
-                // Try origin/main as fallback (in case branch doesn't exist remotely)
-                remoteCommitFallbackProc.running = true
-                return
-            }
-            root._remoteBranch = root.currentBranch
-            countCommitsProc.running = true
-        }
-    }
-
-    // Step 5b: Fallback to origin/main
-    Process {
-        id: remoteCommitFallbackProc
-        running: false
-        command: [...root._gitCmd, "rev-parse", "--short", "origin/main"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.remoteCommit = (text ?? "").trim()
-            }
-        }
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode !== 0) {
-                // Try origin/master as last resort
-                remoteCommitFallback2Proc.running = true
-                return
-            }
-            root._remoteBranch = "main"
-            countCommitsProc.running = true
-        }
-    }
-
-    // Step 5c: Fallback to origin/master
-    Process {
-        id: remoteCommitFallback2Proc
-        running: false
-        command: [...root._gitCmd, "rev-parse", "--short", "origin/master"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.remoteCommit = (text ?? "").trim()
-            }
-        }
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode !== 0) {
-                root.isChecking = false
-                return
-            }
-            root._remoteBranch = "master"
-            countCommitsProc.running = true
-        }
-    }
-
-    // Step 6: Classify the graph in both directions. Counting only HEAD..remote
-    // made a force-pushed branch look like an ordinary update even when the
-    // checkout also had commits that disappeared from the rewritten remote.
-    Process {
-        id: countCommitsProc
-        running: false
-        command: [...root._gitCmd, "rev-list", "--left-right", "--count", "HEAD...origin/" + root._remoteBranch]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const parts = (text ?? "0 0").trim().split(/\s+/)
-                const localOnly = parseInt(parts[0] ?? "0")
-                const remoteOnly = parseInt(parts[1] ?? "0")
-                root.commitsAhead = isNaN(localOnly) ? 0 : localOnly
-                root.commitsBehind = isNaN(remoteOnly) ? 0 : remoteOnly
-                root.repoRelation = root.commitsAhead > 0 && root.commitsBehind > 0 ? "diverged"
-                    : root.commitsAhead > 0 ? "ahead"
-                    : root.commitsBehind > 0 ? "behind"
-                    : "current"
-            }
-        }
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode !== 0) {
-                // Fallback: compare commits directly
-                root.hasUpdate = root.localCommit !== root.remoteCommit && root.remoteCommit.length > 0
-                root.commitsBehind = root.hasUpdate ? 1 : 0
-                root.commitsAhead = 0
-                root.repoRelation = "unknown"
-                root.isChecking = false
-                root.initialUpdateCheckDone = true
-                root.maybeNotifyUpdate()
-                return
-            }
+            root.currentBranch = result.currentBranch
+            root._remoteBranch = result.remoteBranch
+            root.localCommit = result.localCommit
+            root.remoteCommit = result.remoteCommit
+            root.commitsAhead = result.commitsAhead
+            root.commitsBehind = result.commitsBehind
+            root.repoRelation = result.repoRelation
+            root.commitLog = result.commitLog
+            root.latestMessage = result.latestMessage
             root.hasUpdate = root.commitsBehind > 0
-            print("[ShellUpdates] Repo relation: " + root.repoRelation
-                + " (ahead=" + root.commitsAhead + ", behind=" + root.commitsBehind + "), hasUpdate: " + root.hasUpdate)
-            if (root.hasUpdate) {
-                latestMessageProc.running = true
-            } else {
-                root.isChecking = false
-                root.initialUpdateCheckDone = true
-                print("[ShellUpdates] Up to date (" + root.localCommit + ")")
-            }
-        }
-    }
-
-    // Step 7: Get the pending commits; the newest is the latest message
-    Process {
-        id: latestMessageProc
-        running: false
-        command: [...root._gitCmd, "log", "--pretty=format:%h|%s|%cr|%an", "HEAD..origin/" + root._remoteBranch]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.commitLog = (text ?? "").trim()
-                const newest = root.commitLog.split("\n")[0].split("|")
-                root.latestMessage = newest.length > 1 ? newest[0] + " " + newest[1] : ""
-            }
-        }
-        onExited: (exitCode, exitStatus) => {
             root.isChecking = false
             root.initialUpdateCheckDone = true
             root.maybeNotifyUpdate()
@@ -1252,25 +861,6 @@ Singleton {
             }
         }
         onExited: (exitCode, exitStatus) => {
-            if (root.nativeUpdateContext) remoteChangelogProc.running = true
-            else localVersionProc.running = true
-        }
-    }
-
-    // Detail Step 3: Get local VERSION (try repo, then config dir, then version.json)
-    Process {
-        id: localVersionProc
-        running: false
-        command: [
-            "bash", "-c",
-            "cat '" + root.repoPath + "/VERSION' 2>/dev/null || cat '" + root.configDir + "/VERSION' 2>/dev/null || echo ''"
-        ]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.localVersion = (text ?? "").trim()
-            }
-        }
-        onExited: (exitCode, exitStatus) => {
             remoteChangelogProc.running = true
         }
     }
@@ -1279,33 +869,18 @@ Singleton {
     Process {
         id: remoteChangelogProc
         running: false
-        command: [
-            "bash", "-c",
-            "git -C \"$1\" show \"$2\" 2>/dev/null | head -200",
-            "_", root.repoPath, "origin/" + root._remoteBranch + ":CHANGELOG.md"
-        ]
+        command: [...root._gitCmd, "show", "origin/" + root._remoteBranch + ":CHANGELOG.md"]
         stdout: StdioCollector {
             onStreamFinished: {
-                root.remoteChangelog = (text ?? "").trim()
+                root.remoteChangelog = (text ?? "").split("\n").slice(0, 200).join("\n").trim()
             }
         }
         onExited: (exitCode, exitStatus) => {
-            localModsProbe.running = true
+            localModsNative.running = true
         }
     }
 
     // Detail Step 5: Detect local modifications via manifest checksums
-    Process {
-        id: localModsProbe
-        command: [Directories.inir, "cli", "runtime-maintenance", "modifications", "--probe"]
-        stdout: StdioCollector { id: localModsCapability }
-        onExited: code => {
-            if (code === 0 && localModsCapability.text.trim() === "manifest-modifications-v1")
-                localModsNative.running = true
-            else localModsProc.running = true
-        }
-    }
-
     Process {
         id: localModsNative
         command: [Directories.inir, "cli", "runtime-maintenance", "modifications", root.configDir, root.repoPath]
@@ -1324,46 +899,6 @@ Singleton {
                 root.localModificationsError = String(error)
             }
             root.isFetchingDetails = false
-        }
-    }
-
-    // Previously published CLIs only.
-    Process {
-        id: localModsProc
-        running: false
-        command: [
-            "bash", "-c",
-            "manifest=$1; target=$2; repo=$3; " +
-            "[[ -f \"$manifest\" ]] || exit 0; " +
-            "while IFS=: read -r path checksum; do " +
-            "  [[ \"$path\" =~ ^# ]] && continue; " +
-            "  [[ -z \"$path\" ]] && continue; " +
-            "  [[ -f \"$target/$path\" ]] || continue; " +
-            "  if [[ -n \"$checksum\" ]]; then " +
-            "    current=$(sha256sum \"$target/$path\" 2>/dev/null | cut -d' ' -f1); " +
-            "    [[ \"$current\" != \"$checksum\" ]] && echo \"$path\"; " +
-            "  elif [[ -e \"$repo/.git\" ]]; then " +
-            "    repo_hash=$(git -C \"$repo\" show HEAD:\"$path\" 2>/dev/null | sha256sum | cut -d' ' -f1); " +
-            "    local_hash=$(sha256sum \"$target/$path\" 2>/dev/null | cut -d' ' -f1); " +
-            "    [[ -n \"$repo_hash\" && \"$repo_hash\" != \"$local_hash\" ]] && echo \"$path\"; " +
-            "  fi; " +
-            "done < \"$manifest\"",
-            "_", root.manifestPath, root.configDir, root.repoPath
-        ]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const raw = (text ?? "").trim()
-                if (raw.length > 0) {
-                    root.localModifications = raw.split("\n").filter(l => l.length > 0)
-                } else {
-                    root.localModifications = []
-                }
-                print("[ShellUpdates] Local modifications: " + root.localModifications.length + " file(s)")
-            }
-        }
-        onExited: (exitCode, exitStatus) => {
-            root.isFetchingDetails = false
-            print("[ShellUpdates] Detail fetch complete")
         }
     }
 

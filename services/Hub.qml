@@ -585,7 +585,7 @@ Singleton {
         root._next()
     }
     function _next(): void {
-        if (actionProcess.running || root._queue.length === 0)
+        if (actionProcess.running || leaveProcess.running || root._current !== null || root._queue.length === 0)
             return
         root._current = root._queue[0]
         root._queue = root._queue.slice(1)
@@ -593,10 +593,19 @@ Singleton {
         if (root._current.approval) command.push("--accept-reach", root._current.approval)
         // A plugin with its own choices undoes what they did before it goes (`run leave`: the person's files back).
         const script = root._current.verb === "remove" ? Plugins.path(root._current.id, String(Plugins.manifests[root._current.id]?.choices?.run ?? "")) : ""
-        actionProcess.command = script.length > 0
-            ? ["bash", "-c", 'bash "$1" leave >/dev/null 2>&1; shift; exec "$@"', "inir-hub-leave", script].concat(command)
-            : command
-        actionProcess.running = true
+        actionProcess.command = command
+        if (script.length > 0) {
+            leaveProcess.command = ["nice", "-n", "0", script, "leave"]
+            leaveProcess.running = true
+        } else {
+            actionProcess.running = true
+        }
+    }
+    Process {
+        id: leaveProcess
+        stdout: StdioCollector {}
+        stderr: StdioCollector {}
+        onExited: code => actionProcess.running = true
     }
     function _finish(job: var, reply: var): void {
         const busy = Object.assign({}, root.busy)
@@ -638,7 +647,7 @@ Singleton {
         const script = Plugins.path(id, String(Plugins.manifests[id]?.choices?.run ?? ""))
         if (script.length === 0 || choicesProcess.running) return
         choicesProcess.plugin = id
-        choicesProcess.command = ["bash", script].concat(args)
+        choicesProcess.command = ["nice", "-n", "0", script].concat(args)
         choicesProcess.running = true
     }
     Process {
@@ -719,6 +728,7 @@ Singleton {
 
     Process {
         id: actionProcess
+        onExited: code => Qt.callLater(root._next)
         // It reads the catalogue again itself; no `hub changed` call back into this shell.
         environment: ({ INIR_HUB_FROM_SHELL: Quickshell.env("INIR_STANDALONE_WINDOW") === "1" ? "" : "1", INIR_RUNTIME_DIR: root._runtimeDir })
         stdout: StdioCollector {

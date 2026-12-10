@@ -15,7 +15,10 @@ Singleton {
     property bool available: false
     property int count: 0
     property string _backend: ""
-    property string _availabilityOutput: ""
+    property int _probeIndex: 0
+    property bool _idleIo: false
+    readonly property var _backends: ["pacman", "xbps", "moss"]
+    readonly property var _probes: [["checkupdates", "--help"], ["xbps-install", "-V"], ["moss", "--version"]]
     
     readonly property bool updateAdvised: available && count > (Config.options?.updates?.adviseUpdateThreshold ?? 75)
     readonly property bool updateStronglyAdvised: available && count > (Config.options?.updates?.stronglyAdviseUpdateThreshold ?? 200)
@@ -28,17 +31,16 @@ Singleton {
         root._checkOutput = null
         root._checkExit = -1
         // checkupdates syncs a copy of the package databases: background work, at nice 19 and idle IO.
-        checkUpdatesProc.command = ["bash", "-c",
-            'p=(nice -n 19); command -v ionice >/dev/null && p+=(ionice -c 3); exec "${p[@]}" "$@"', "_"]
-            .concat(root._backend === "xbps" ? ["xbps-install", "-nu"]
-                : root._backend === "moss" ? ["moss", "pkg", "list", "--sync"] : ["checkupdates"])
+        const prefix = ["nice", "-n", "19"].concat(root._idleIo ? ["ionice", "-c", "3"] : [])
+        checkUpdatesProc.command = prefix.concat(root._backend === "xbps" ? ["xbps-install", "-nu"]
+            : root._backend === "moss" ? ["moss", "pkg", "list", "--sync"] : ["checkupdates"])
         checkUpdatesProc.running = true;
     }
 
     Timer {
         interval: (Config.options?.updates?.checkInterval ?? 120) * 60 * 1000
         repeat: true
-        running: Config.ready
+        running: Config.ready && root.available
         onTriggered: {
             print("[Updates] Periodic update check due")
             root.refresh();
@@ -51,7 +53,7 @@ Singleton {
         interval: 20000
         repeat: false
         onTriggered: {
-            root._availabilityOutput = ""
+            root._probeIndex = 0
             checkAvailabilityProc.running = true
         }
     }
@@ -68,20 +70,29 @@ Singleton {
     Process {
         id: checkAvailabilityProc
         running: false
-        command: ["bash", "-c",
-            "if command -v checkupdates &>/dev/null; then printf 'pacman\\n'; " +
-            "elif command -v xbps-install &>/dev/null; then printf 'xbps\\n'; " +
-            "elif command -v moss &>/dev/null; then printf 'moss\\n'; " +
-            "else exit 1; fi"
-        ]
-        stdout: SplitParser {
-            splitMarker: ""
-            onRead: data => { root._availabilityOutput += data }
+        command: ["env"].concat(root._probes[root._probeIndex])
+        stdout: StdioCollector {}
+        stderr: StdioCollector {}
+        onExited: code => {
+            if (code !== 126 && code !== 127) {
+                root._backend = root._backends[root._probeIndex]
+                ioniceProbe.running = true
+            } else if (root._probeIndex + 1 < root._probes.length) {
+                root._probeIndex++
+                Qt.callLater(() => { checkAvailabilityProc.running = true })
+            }
         }
-        onExited: (exitCode, exitStatus) => {
-            root._backend = exitCode === 0 ? root._availabilityOutput.trim() : ""
-            root.available = root._backend.length > 0
-            root.refresh();
+    }
+
+    Process {
+        id: ioniceProbe
+        command: ["env", "ionice", "--version"]
+        stdout: StdioCollector {}
+        stderr: StdioCollector {}
+        onExited: code => {
+            root._idleIo = code === 0
+            root.available = true
+            root.refresh()
         }
     }
 
