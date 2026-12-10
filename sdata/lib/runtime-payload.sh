@@ -10,12 +10,36 @@
 
 INIR_PAYLOAD_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 
+# Nix owns these links, not the repo installer. Also recognize dangling store
+# links so a temporarily unavailable store cannot turn them into copied files.
+_runtime_payload_nix_links() {
+  local target="${1%/}" link dest
+  [[ -d "$target" ]] || return 0
+  while IFS= read -r -d '' link; do
+    dest=$(readlink -- "$link") || return 1
+    [[ "$dest" == /nix/store/* ]] || dest=$(readlink -f -- "$link" 2>/dev/null) || continue
+    [[ "$dest" != /nix/store/* ]] || printf '%s\0' "${link#"$target"/}"
+  done < <(find "$target" -type l -print0)
+}
+
 runtime_payload() {
-  local candidate
+  local candidate probe target="" arg previous="" managed
   if [[ -z "${INIR_PAYLOAD_LEGACY:-}" && -z "${INIR_NO_CLI:-}" ]]; then
     for candidate in "${INIR_CLI:-}" "${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli/inir" /usr/local/lib/inir/inir /usr/lib/inir/inir; do
       [[ -n "$candidate" && -f "$candidate" && -x "$candidate" ]] || continue
-      if "$candidate" cli runtime-payload --probe </dev/null >/dev/null 2>&1; then
+      if probe=$("$candidate" cli runtime-payload --probe </dev/null 2>/dev/null); then
+        # Older installed CLIs do not protect Nix links on a whole-tree copy.
+        # Use the existing compatibility owner only for that mixed destination.
+        if [[ "${1:-}" == copy && "$probe" != runtime-payload-v2 ]]; then
+          for arg in "${@:2}"; do
+            if [[ "$previous" == --target ]]; then target=$arg; fi
+            [[ "$arg" != --target=* ]] || target=${arg#*=}
+            previous=$arg
+          done
+          if [[ -n "$target" ]] && IFS= read -r -d '' managed < <(_runtime_payload_nix_links "$target"); then
+            break
+          fi
+        fi
         "$candidate" cli runtime-payload "${1:-}" --root "$INIR_PAYLOAD_ROOT" "${@:2}"
         return $?
       fi
@@ -252,6 +276,9 @@ _runtime_payload_legacy() (
       separate "$target" || fail "destination must be a separate installed directory"
       retire_checkout "$target"
       local -a args=(rsync -a --chmod=u+w) link  # a read-only payload (Nix store) still gives a copy the person owns
+      while IFS= read -r -d '' link; do
+        args+=("--exclude=/$(sed 's/[*?[\\]/\\&/g' <<< "$link")")
+      done < <(_runtime_payload_nix_links "$target")
       # `inir hub` plugins are links under modules/ the payload never put there: --delete leaves them.
       while IFS= read -r link; do
         [[ -e "$root/modules/$link" ]] || args+=("--filter=P /modules/$(sed 's/[*?[\\]/\\&/g' <<< "$link")")

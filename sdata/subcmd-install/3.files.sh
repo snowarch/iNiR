@@ -164,55 +164,7 @@ case "${SKIP_QUICKSHELL}" in
       log_info "Linked checkout: the shell runs from this repo, nothing to copy"
     else
 
-      v mkdir -p "$II_TARGET"
-      runtime_payload retire-checkout --root "$II_SOURCE" --target "$II_TARGET" || return 1
-
-      # Create backup before update (if this is an update)
-      if [[ "${IS_UPDATE}" == "true" ]]; then
-        log_info "Creating backup before update..."
-        create_update_backup "$II_TARGET" >/dev/null
-      fi
-
-      # Generate manifest BEFORE syncing (to know what should exist)
-      log_info "Generating file manifest..."
-      generate_manifest "$II_SOURCE" "${II_TARGET}/.inir-manifest.new" || return 1
-
-      # Copy all .qml files from root (auto-detect, no manual list needed)
-      for qml_file in "${II_SOURCE}"/*.qml; do
-        if [[ -f "$qml_file" ]]; then
-          install_file "$qml_file" "${II_TARGET}/$(basename "$qml_file")"
-        fi
-      done
-
-      runtime_root_manifest="${II_SOURCE}/sdata/runtime-root-files.txt"
-      if [[ -f "$runtime_root_manifest" ]]; then
-        while IFS= read -r runtime_file; do
-          [[ -n "$runtime_file" ]] || continue
-          if [[ -f "${II_SOURCE}/${runtime_file}" ]]; then
-            install_file "${II_SOURCE}/${runtime_file}" "${II_TARGET}/${runtime_file}"
-          fi
-        done < "$runtime_root_manifest"
-      fi
-
-      # Copy runtime payload directories
-      runtime_dirs_manifest="${II_SOURCE}/sdata/runtime-payload-dirs.txt"
-      if [[ -f "$runtime_dirs_manifest" ]]; then
-        while IFS= read -r dir; do
-          [[ -n "$dir" ]] || continue
-          if [[ -d "${II_SOURCE}/${dir}" ]]; then
-            install_dir__sync "${II_SOURCE}/${dir}" "${II_TARGET}/${dir}" || return 1
-          fi
-        done < "$runtime_dirs_manifest"
-      fi
-
-      # Finalize manifest
-      mv "${II_TARGET}/.inir-manifest.new" "${II_TARGET}/.inir-manifest"
-
-      # Cleanup orphan files (files that no longer exist in repo)
-      if [[ "${IS_UPDATE}" == "true" ]]; then
-        log_info "Cleaning up orphan files..."
-        cleanup_orphans "$II_TARGET" "${II_TARGET}/.inir-manifest" || return 1
-      fi
+      install_runtime_payload "$II_SOURCE" "$II_TARGET" "${IS_UPDATE:-false}" || return 1
     fi
 
     # Fix script permissions

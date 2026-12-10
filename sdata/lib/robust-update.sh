@@ -16,6 +16,30 @@ II_MANIFEST_FILE="${II_TARGET}/.inir-manifest"
 # Manifest Management
 #####################################################################################
 
+# Install and reinstall use the same validated payload as the updater. Do not
+# advertise a new manifest or ledger entries after a failed transfer.
+install_runtime_payload() (
+    set -o pipefail
+    local source="$1" target="$2" reinstall="${3:-false}" dest transfers
+    [[ ! -L "$target" ]] || { log_error "Runtime destination is a separate symbolic link; refusing to replace it"; return 1; }
+    mkdir -p -- "$target" || return 1
+    dest=$(realpath -e -- "$target") || return 1
+    if [[ "$reinstall" == true ]]; then
+        log_info "Creating backup before reinstall..."
+        create_update_backup "$target" >/dev/null || return 1
+    fi
+    transfers=$(mktemp) || return 1
+    trap 'rm -f -- "$transfers"' EXIT
+    runtime_payload copy --root "$source" --target "$target" --delete --out-format='%i %n' > "$transfers" || return 1
+    if [[ "$reinstall" == true ]]; then
+        reconcile_runtime_manifest "$source" "$target" || return 1
+    else
+        generate_manifest "$source" "$target/.inir-manifest" || return 1
+    fi
+    mkdir -p -- "$(dirname -- "$INSTALLED_LISTFILE")" || return 1
+    awk -v d="$dest" '$1 ~ /^>/{ sub(/^[^ ]+ /, ""); print d "/" $0 }' "$transfers" >> "$INSTALLED_LISTFILE"
+)
+
 reconcile_runtime_manifest() {
     local source="$1" target="$2" native_status
     if declare -F inir_native_cli >/dev/null && [[ -z "${INIR_PAYLOAD_LEGACY:-}" ]]; then
@@ -117,22 +141,21 @@ get_orphan_files() {
 #####################################################################################
 #####################################################################################
 
-create_update_backup() {
-    local target_dir="$1"
-    local timestamp
-    timestamp=$(date +%Y%m%d-%H%M%S)
-    local backup_path="${II_BACKUP_DIR}/pre-update-${timestamp}"
-
-    mkdir -p "$backup_path"
-
-    # Only backup QML code, not user configs
-    rsync -a --exclude='.inir-manifest' "$target_dir/" "$backup_path/" 2>/dev/null
-
-    echo "$backup_path" > "${II_BACKUP_DIR}/.last-backup"
+create_update_backup() (
+    local target_dir="$1" staging pointer backup_path
+    mkdir -p -- "$II_BACKUP_DIR" || return 1
+    staging=$(mktemp -d "$II_BACKUP_DIR/.pre-update.XXXXXXXX") || return 1
+    pointer=$(mktemp "$II_BACKUP_DIR/.last-backup.XXXXXXXX") || { rmdir -- "$staging"; return 1; }
+    trap 'rm -rf -- "$staging"; rm -f -- "$pointer"' EXIT
+    backup_path="$II_BACKUP_DIR/pre-update-$(date +%Y%m%d-%H%M%S)-${staging##*.}"
+    # A failed copy must neither become a rollback point nor prune good backups.
+    rsync -a --exclude='/.git' --exclude='.inir-manifest' "$target_dir/" "$staging/" || return 1
+    printf '%s\n' "$backup_path" > "$pointer" || return 1
+    mv -T -- "$staging" "$backup_path" || return 1
+    mv -fT -- "$pointer" "$II_BACKUP_DIR/.last-backup" || return 1
     cleanup_old_backups "$II_BACKUP_DIR" 5
-
-    echo "$backup_path"
-}
+    printf '%s\n' "$backup_path"
+)
 
 cleanup_old_backups() {
     local backup_dir="$1"
