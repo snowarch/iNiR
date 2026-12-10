@@ -264,7 +264,7 @@ function _widgetSizes(obj, fromV2) {
 // Moves the keys of a parsed config.json to their owners in place; true when anything moved.
 // iRiS's factory look moved (one form, a lit card, glass on, then flat again). A file carries the old factory values as written defaults,
 // so those alone change, once (glass turned off later must stay off), and a value someone chose stays.
-const factoryLook = 4;
+const factoryLook = 5;
 // [since, path, old factory value, new one, only from]: each step runs once, so a value picked after it stays; a step
 // with "only from" moves only files that already took that step, whose value came from our own factory.
 const factoryValues = [
@@ -281,13 +281,19 @@ const factoryValues = [
     [4, "iris.appearance.glass.mode", "wallpaper", "off", 1],
     // The microphone's screen glow is the person's to turn on: on every call it lit the whole screen (his 11-07).
     [4, "iris.bar.activities.micGlow", true, false],
+    [5, "iris.desktopMenu.items", ["widgets", "customize", "screenshot", "terminal", "settings", "restart"],
+        ["widgets", "customize", "screenshot", "terminal", "settings", "restart", "poweroff", "reboot", "logout"]],
 ];
 function _factoryLook(obj) {
     if (!_isObject(_get(obj, "iris.appearance"))) return false;
     const at = Number(_get(obj, "iris.appearance.factoryLook") ?? 0);
     if (at >= factoryLook) return false;
-    for (const [since, path, before, after, from] of factoryValues)
-        if (since > at && at >= (from ?? 0) && _get(obj, path) === before) _set(obj, path, after);
+    for (const [since, path, before, after, from] of factoryValues) {
+        const value = _get(obj, path);
+        if (since > at && at >= (from ?? 0)
+                && (Array.isArray(before) ? Array.isArray(value) && JSON.stringify(value) === JSON.stringify(before) : value === before))
+            _set(obj, path, after);
+    }
     if (at < 1) {
         // The glass edge's own width became every body's rim; 1.5 was its factory value.
         const width = _get(obj, "iris.appearance.glass.edgeWidth");
