@@ -66,9 +66,10 @@ Singleton {
     readonly property string _comment: toml ? "#" : lua ? "--" : "//"
 
     readonly property string startupDir: {
-        if (root.rin) return `${Directories.configPath}/autostart`
-        const home = Directories.homePath ?? ""
-        return home.length === 0 ? "" : `${home}/.config/${root.toml ? "umbriel" : root.lua ? "hypr" : "niri"}/config.d`
+        const config = Directories.configPath ?? ""
+        if (!config) return ""
+        if (root.rin) return `${config}/autostart`
+        return `${config}/${root.toml ? "umbriel" : root.lua ? "hypr" : "niri"}/config.d`
     }
     readonly property string startupFilePath: root.rin ? root.startupDir : startupDir.length === 0 ? ""
         : `${startupDir}/50-startup.${root.toml ? "toml" : root.lua ? "lua" : "kdl"}`
@@ -358,8 +359,8 @@ Singleton {
             return
         }
         const text = _serialize()
-        // Ensure the directory exists (defensive — the file ships with iNiR).
-        Quickshell.execDetached(["mkdir", "-p", root.startupDir])
+        // FileView creates missing parent directories as part of its native
+        // atomic write. A detached mkdir would race that same operation.
         startupFileView.path = Qt.resolvedUrl(startupFilePath)
         startupFileView.setText(text)
         _log("[Autostart] Wrote", root.entries.length, "entries to", startupFilePath)
@@ -614,6 +615,7 @@ Singleton {
 
     FileView {
         id: startupFileView
+        atomicWrites: true
         watchChanges: true
         printErrors: false
         onFileChanged: {
