@@ -2480,28 +2480,6 @@ restart_shell() {
     fi
 }
 
-open_settings() {
-    local dir="$1"
-
-    if ! ensure_running_instance "$dir"; then
-        echo "Timed out waiting for iNiR to start" >&2
-        exit 1
-    fi
-
-    exec "$qs_bin" -p "$dir" ipc call settings open
-}
-
-toggle_settings() {
-    local dir="$1"
-
-    if ! ensure_running_instance "$dir"; then
-        echo "Timed out waiting for iNiR to start" >&2
-        exit 1
-    fi
-
-    exec "$qs_bin" -p "$dir" ipc call settings toggle
-}
-
 open_detached_qml_window() {
     local dir="$1"
     local entry="$2"
@@ -4514,39 +4492,6 @@ EOF
     [[ "$failures" -eq 0 ]]
 }
 
-launch_configured_browser() {
-    local config_file
-    config_file="$(inir_config_file)"
-    local browser=""
-
-    if [[ -f "$config_file" ]]; then
-        if command -v jq >/dev/null 2>&1; then
-            browser="$(jq -r '.apps.browser // empty' "$config_file" 2>/dev/null || true)"
-        else
-            browser="$(sed -n 's/.*"browser"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$config_file" | head -1)"
-        fi
-    fi
-
-    browser="${browser:-xdg-open}"
-
-    if command -v "$browser" >/dev/null 2>&1; then
-        if [[ $# -gt 0 ]]; then
-            exec "$browser" "$@"
-        fi
-        exec "$browser"
-    fi
-
-    if command -v xdg-open >/dev/null 2>&1; then
-        if [[ $# -gt 0 ]]; then
-            exec xdg-open "$@"
-        fi
-        exec xdg-open "https://"
-    fi
-
-    echo "No browser launcher found" >&2
-    exit 1
-}
-
 parse_config_flag() {
     if [[ $# -lt 2 ]]; then
         echo "Missing path after $1" >&2
@@ -4769,26 +4714,8 @@ case "$command_name" in
         run_runtime_script "$config_dir" "scripts/launch-terminal.sh" "$@"
         ;;
     browser)
-        while [[ $# -gt 0 ]]; do
-            case "$1" in
-                -c|--config)
-                    parse_config_flag "$@"
-                    shift 2
-                    ;;
-                --)
-                    shift
-                    break
-                    ;;
-                -h|--help)
-                    echo "Usage: inir browser [-c PATH] [url]" >&2
-                    exit 0
-                    ;;
-                *)
-                    break
-                    ;;
-            esac
-        done
-        launch_configured_browser "$@"
+        echo "inir browser requires the current iNiR CLI; update iNiR." >&2
+        exit 1
         ;;
     close-window)
         while [[ $# -gt 0 ]]; do
@@ -4811,25 +4738,8 @@ case "$command_name" in
         run_runtime_script "$config_dir" "scripts/close-window.sh"
         ;;
     colorpicker)
-        require_qs
-        while [[ $# -gt 0 ]]; do
-            case "$1" in
-                -h|--help)
-                    echo "Usage: inir colorpicker" >&2
-                    exit 0
-                    ;;
-                *)
-                    echo "Unknown option: $1" >&2
-                    exit 1
-                    ;;
-            esac
-        done
-        resolve_config_dir
-        if ! ensure_running_instance "$config_dir"; then
-            echo "Timed out waiting for iNiR to start" >&2
-            exit 1
-        fi
-        exec "$qs_bin" -p "$config_dir" ipc call colorPicker pick
+        echo "inir colorpicker requires the current iNiR CLI; update iNiR." >&2
+        exit 1
         ;;
     ipc)
         require_qs
@@ -4876,46 +4786,12 @@ case "$command_name" in
         fi
         ;;
     settings)
-        require_qs
-        while [[ $# -gt 0 ]]; do
-            case "$1" in
-                -c|--config)
-                    parse_config_flag "$@"
-                    shift 2
-                    ;;
-                -h|--help)
-                    usage
-                    exit 0
-                    ;;
-                *)
-                    echo "Unknown option: $1" >&2
-                    exit 1
-                    ;;
-            esac
-        done
-        resolve_config_dir
-        toggle_settings "$config_dir"
+        echo "inir settings requires the current iNiR CLI; update iNiR." >&2
+        exit 1
         ;;
     open)
-        require_qs
-        while [[ $# -gt 0 ]]; do
-            case "$1" in
-                -c|--config)
-                    parse_config_flag "$@"
-                    shift 2
-                    ;;
-                -h|--help)
-                    usage
-                    exit 0
-                    ;;
-                *)
-                    echo "Unknown option: $1" >&2
-                    exit 1
-                    ;;
-            esac
-        done
-        resolve_config_dir
-        open_settings "$config_dir"
+        echo "inir open requires the current iNiR CLI; update iNiR." >&2
+        exit 1
         ;;
     __compositor-install)
         [[ $# == 4 && ( "$1" == umbriel || "$1" == hyprland ) ]] || exit 2
@@ -5023,24 +4899,8 @@ case "$command_name" in
         run_repair "$config_dir"
         ;;
     path)
-        while [[ $# -gt 0 ]]; do
-            case "$1" in
-                -c|--config)
-                    parse_config_flag "$@"
-                    shift 2
-                    ;;
-                -h|--help)
-                    usage
-                    exit 0
-                    ;;
-                *)
-                    echo "Unknown option: $1" >&2
-                    exit 1
-                    ;;
-            esac
-        done
-        resolve_config_dir
-        printf '%s\n' "$config_dir"
+        echo "inir path requires the current iNiR CLI; update iNiR." >&2
+        exit 1
         ;;
     setup)
         while [[ $# -gt 0 ]]; do
