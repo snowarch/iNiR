@@ -720,24 +720,62 @@ Singleton {
     property var videoPlaybackCopies: ({})
     property var _videoPlaybackQueue: []
     property var _videoCheckQueue: []
+    // One requested recipe per live player, shared by all equivalent players.
+    // Only pending work has a consumer lifetime; complete on-disk copies keep
+    // their normal cache lifetime.
+    readonly property var _videoPlaybackDemand: new Map()
+
+    function videoPlaybackRequest(path: string, height: int, fps = 0, glyph = false): var {
+        const clean = FileUtils.trimFileProtocol(String(path ?? ""))
+        if (!clean || !root.isVideoFile(clean) || height <= 0) return null
+        const tier = root._videoPlaybackHeights.find(h => h >= height) ?? 0
+        if (!tier) return null
+        const rate = fps > 0 ? fps : tier <= 540 ? 30 : 0
+        return root._videoPlaybackJob(clean, tier, rate, glyph)
+    }
 
     function videoPlaybackPath(path: string, height: int, fps = 0, glyph = false): string {
         const clean = FileUtils.trimFileProtocol(String(path ?? ""))
-        if (!clean || !root.isVideoFile(clean) || height <= 0) return clean
-        const tier = root._videoPlaybackHeights.find(h => h >= height) ?? 0
-        if (!tier) return clean
-        const rate = fps > 0 ? fps : tier <= 540 ? 30 : 0
-        const key = clean + "@" + tier + "@" + rate + (glyph ? "@glyph" : "")
-        const state = root.videoPlaybackCopies[key]
-        if (state === undefined) {
-            // Recording the request writes videoPlaybackCopies, which the calling binding just read.
-            Qt.callLater(root._requestVideoPlaybackCopy, clean, tier, rate, glyph)
-            return ""
-        }
-        if (state === "") return ""
+        const job = root.videoPlaybackRequest(clean, height, fps, glyph)
+        if (!job) return clean
+        const state = root.videoPlaybackCopies[job.key]
+        if (state === undefined || state === "") return ""
         if (state === "building") return glyph ? "" : clean
         if (state === "original") return clean
         return state
+    }
+
+    function _sameVideoJob(a: var, b: var): bool {
+        return !!a && !!b && a.key === b.key && a.revision === b.revision
+    }
+
+    function _videoJobNeeded(job: var): bool {
+        for (const wanted of root._videoPlaybackDemand.values())
+            if (root._sameVideoJob(wanted, job)) return true
+        return false
+    }
+
+    function _discardVideoJob(job: var): void {
+        if (!root._videoJobCurrent(job) || root._videoJobNeeded(job)
+            || root._sameVideoJob(_videoCheckProc.job, job) || root._sameVideoJob(_videoPlaybackProc.job, job)) return
+        const state = root.videoPlaybackCopies[job.key]
+        if (state !== "" && state !== "building") return
+        const copies = Object.assign({}, root.videoPlaybackCopies)
+        delete copies[job.key]
+        root.videoPlaybackCopies = copies
+    }
+
+    function setVideoPlaybackDemand(owner: var, job: var): void {
+        const previous = root._videoPlaybackDemand.get(owner)
+        if (root._sameVideoJob(previous, job)) return
+        if (job) root._videoPlaybackDemand.set(owner, job)
+        else root._videoPlaybackDemand.delete(owner)
+        if (previous && !root._videoJobNeeded(previous)) {
+            root._videoCheckQueue = root._videoCheckQueue.filter(queued => !root._sameVideoJob(queued, previous))
+            root._videoPlaybackQueue = root._videoPlaybackQueue.filter(queued => !root._sameVideoJob(queued, previous))
+            root._discardVideoJob(previous)
+        }
+        if (job) root._requestVideoPlaybackCopy(job)
     }
 
     function _setVideoPlaybackState(key: string, state: string): void {
@@ -751,8 +789,8 @@ Singleton {
             revision: root.fileRevisions[path] ?? 0, output: root._videoPlaybackDir + "/" + Qt.md5(path) + "-" + tier + (fps > 0 ? "-" + fps : "") + (glyph ? "-glyph" : "") + ".mp4" }
     }
 
-    function _requestVideoPlaybackCopy(path: string, tier: int, fps: int, glyph: bool): void {
-        const job = root._videoPlaybackJob(path, tier, fps, glyph)
+    function _requestVideoPlaybackCopy(job: var): void {
+        if (!root._videoJobCurrent(job) || !root._videoJobNeeded(job)) return
         if (root.videoPlaybackCopies[job.key] !== undefined) return
         root._setVideoPlaybackState(job.key, "")
         root._videoCheckQueue.push(job)
@@ -766,6 +804,7 @@ Singleton {
         const tier = root._videoPlaybackHeights.find(h => h >= height) ?? 0
         if (!clean || !tier) return
         const job = root._videoPlaybackJob(clean, tier, fps > 0 ? fps : tier <= 540 ? 30 : 0, glyph)
+        if (!root._videoJobNeeded(job)) return
         const state = root.videoPlaybackCopies[job.key]
         if (state === "building" || state === "original") return
         if (root._videoPlaybackFailures[job.key]) {
@@ -783,23 +822,37 @@ Singleton {
     }
 
     function _runVideoChecks(): void {
-        if (_videoCheckProc.running || root._videoCheckQueue.length === 0) return
-        const job = root._videoCheckQueue.shift()
-        if (!root._videoJobCurrent(job)) { Qt.callLater(root._runVideoChecks); return }
-        _videoCheckProc.job = job
-        _videoCheckProc.command = [root._videoPlaybackScript, "--check", job.path, job.output, String(job.tier), String(job.fps)].concat(job.glyph ? ["glyph"] : [])
-        _videoCheckProc.running = true
+        // Claim synchronously. Process.running changes only after the deferred
+        // spawn, so it cannot serve as a reservation for the next request.
+        if (_videoCheckProc.job !== null) return
+        while (root._videoCheckQueue.length > 0) {
+            const job = root._videoCheckQueue.shift()
+            if (!root._videoJobCurrent(job) || !root._videoJobNeeded(job)) {
+                root._discardVideoJob(job)
+                continue
+            }
+            _videoCheckProc.job = job
+            _videoCheckProc.command = [root._videoPlaybackScript, "--check", job.path, job.output, String(job.tier), String(job.fps)].concat(job.glyph ? ["glyph"] : [])
+            _videoCheckProc.running = true
+            return
+        }
     }
 
     function _runVideoPlaybackQueue(): void {
-        if (_videoPlaybackProc.running || root._videoPlaybackQueue.length === 0) return
+        if (_videoPlaybackProc.job !== null) return
         // The latest one asked for is the one on screen.
-        const job = root._videoPlaybackQueue.pop()
-        if (!root._videoJobCurrent(job)) { Qt.callLater(root._runVideoPlaybackQueue); return }
-        _videoPlaybackProc.job = job
-        _videoPlaybackProc.command = [root._videoPlaybackScript].concat(job.again ? ["--again"] : [])
-            .concat([job.path, job.output, String(job.tier), String(job.fps)].concat(job.glyph ? ["glyph"] : []))
-        _videoPlaybackProc.running = true
+        while (root._videoPlaybackQueue.length > 0) {
+            const job = root._videoPlaybackQueue.pop()
+            if (!root._videoJobCurrent(job) || !root._videoJobNeeded(job)) {
+                root._discardVideoJob(job)
+                continue
+            }
+            _videoPlaybackProc.job = job
+            _videoPlaybackProc.command = [root._videoPlaybackScript].concat(job.again ? ["--again"] : [])
+                .concat([job.path, job.output, String(job.tier), String(job.fps)].concat(job.glyph ? ["glyph"] : []))
+            _videoPlaybackProc.running = true
+            return
+        }
     }
 
     readonly property string _videoPlaybackScript: `${FileUtils.trimFileProtocol(Directories.scriptPath)}/videos/video-playback-copy.sh`
@@ -810,11 +863,14 @@ Singleton {
         property var job: null
         onExited: exitCode => {
             const job = _videoCheckProc.job
+            _videoCheckProc.job = null
             if (!root._videoJobCurrent(job)) { root._runVideoChecks(); return }
             if (exitCode === 1) {
-                root._setVideoPlaybackState(job.key, "building")
-                root._videoPlaybackQueue.push(job)
-                root._runVideoPlaybackQueue()
+                if (root._videoJobNeeded(job)) {
+                    root._setVideoPlaybackState(job.key, "building")
+                    root._videoPlaybackQueue.push(job)
+                    root._runVideoPlaybackQueue()
+                } else root._discardVideoJob(job)
             } else {
                 root._setVideoPlaybackState(job.key, exitCode === 0 ? job.output : "original")
             }
@@ -827,6 +883,7 @@ Singleton {
         property var job: null
         onExited: exitCode => {
             const job = _videoPlaybackProc.job
+            _videoPlaybackProc.job = null
             if (root._videoJobCurrent(job))
                 root._setVideoPlaybackState(job.key, exitCode === 0 ? job.output : "original")
             root._runVideoPlaybackQueue()

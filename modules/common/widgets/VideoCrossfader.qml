@@ -78,7 +78,10 @@ Item {
     }
     onCanPublishChanged: publishTimer.restart()
     onPublishOutputChanged: publishTimer.restart()
-    Component.onDestruction: if (_publishedOutput) Wallpapers.clearVideoSource(_publishedOutput, root)
+    Component.onDestruction: {
+        if (_publishedOutput) Wallpapers.clearVideoSource(_publishedOutput, root)
+        Wallpapers.setVideoPlaybackDemand(root, null)
+    }
     Timer { id: publishTimer; interval: 0; onTriggered: root.syncPublisher() }
 
     readonly property Item mirrorProvider: {
@@ -125,9 +128,22 @@ Item {
     readonly property bool replaceWithPoster: root.waitingForGlyphCopy && !root.currentFrame && poster.status === Image.Ready
     onReplaceWithPosterChanged: if (root.replaceWithPoster) applySource.restart()
     // An auto-sized player waits for its size instead of opening the full file first.
-    readonly property string optimizedSource: root.mirrored || root.mirrorPending || !root.media || (root.fastPreview && root._previewMedia === root.media) || (root.decodeHeight < 0 && root.height <= 0)
-        || (root.glyphPlayback && (root.decodeHeight <= 0 || root.decodeFps <= 0)) ? ""
-        : Wallpapers.videoPlaybackPath(root.media, root._decodeHeight, root.decodeFps, root.glyphPlayback)
+    readonly property bool _requestCopy: !root.mirrored && !root.mirrorPending && !!root.media
+        && !(root.fastPreview && root._previewMedia === root.media) && !(root.decodeHeight < 0 && root.height <= 0)
+        && !(root.glyphPlayback && (root._decodeHeight <= 0 || root.decodeFps <= 0))
+    readonly property var _copyJob: root._requestCopy
+        ? Wallpapers.videoPlaybackRequest(root.media, root._decodeHeight, root.decodeFps, root.glyphPlayback) : null
+    readonly property string optimizedSource: root._requestCopy
+        ? Wallpapers.videoPlaybackPath(root.media, root._decodeHeight, root.decodeFps, root.glyphPlayback) : ""
+    // Settle dimensions, source and relay availability before claiming work.
+    // The lookup is pure; a destroyed or superseded player cannot leave a
+    // deferred request for another conversion behind.
+    on_CopyJobChanged: copyRequest.restart()
+    Timer {
+        id: copyRequest
+        interval: 0
+        onTriggered: Wallpapers.setVideoPlaybackDemand(root, root._copyJob)
+    }
     readonly property string playbackSource: root._previewMedia === root.media && root.media.length > 0
         ? (root.optimizedSource || root.media) : root.optimizedSource
     property int fillMode: VideoOutput.PreserveAspectCrop
@@ -194,7 +210,7 @@ Item {
         }
         applySource.restart()
     }
-    Component.onCompleted: { applySource.restart(); publishTimer.restart() }
+    Component.onCompleted: { applySource.restart(); publishTimer.restart(); copyRequest.restart() }
     onShouldPlayChanged: root._syncPlayback()
 
     Timer {
