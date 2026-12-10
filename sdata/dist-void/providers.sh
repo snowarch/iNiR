@@ -187,3 +187,7 @@ provider_gpu-screen-recorder() {
     libva-devel libdrm-devel libcap-devel wayland-devel libglvnd-devel pipewire-devel dbus-devel || return 1
   build_gsr_source
 }
+
+# XBPS bundles every Nerd Font family in one multi-GiB package. Reuse the
+# verified upstream JetBrains Mono provider instead of installing unrelated fonts.
+provider_fonts-download() { install_user_fonts && install_user_jetbrains_nerd; }

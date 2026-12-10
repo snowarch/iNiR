@@ -939,15 +939,8 @@ _try_install_font_package() {
                 "https://raw.githubusercontent.com/google/material-design-icons/master/variablefont/MaterialSymbols${glyph_set}%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf" 2>/dev/null
             ;;
         "JetBrainsMono Nerd Font")
-            local tmp_nf="${TMPDIR:-/tmp}/nerdfonts-$$"
-            mkdir -p "$tmp_nf"
-            if curl -fsSL -o "$tmp_nf/JetBrainsMono.zip" \
-                "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip" 2>/dev/null; then
-                unzip -o "$tmp_nf/JetBrainsMono.zip" -d "$font_dir" >/dev/null 2>&1
-                rm -rf "$tmp_nf"
-                return 0
-            fi
-            rm -rf "$tmp_nf"
+            install_user_jetbrains_nerd
+            return $?
             ;;
         "Roboto Flex")
             local tmp="${TMPDIR:-/tmp}/roboto-flex-$$"

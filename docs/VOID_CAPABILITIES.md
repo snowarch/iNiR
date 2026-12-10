@@ -20,7 +20,7 @@ What works on Void Linux and how far it was checked. A capability counts as supp
 | Mission Center | Flathub `io.missioncenter.MissionCenter` | VM |
 | OCR | XBPS Tesseract language packages, pinned vertical models | VM |
 | Themes, icons and cursors | Pinned adw-gtk3, WhiteSur and Capitaine | VM |
-| UI fonts | XBPS `nerd-fonts-ttf`, `noto-fonts-emoji`, `fontconfig`, plus pinned Material Symbols, Roboto Flex, Gabarito, Oxanium and Rubik | VM |
+| UI fonts | XBPS `noto-fonts-emoji`, `fontconfig`, plus pinned JetBrains Mono Nerd Font, Material Symbols, Roboto Flex, Gabarito, Oxanium and Rubik | Prior XBPS profile validated in VM; selective provider tested separately |
 | Darkly style and settings | Pinned Darkly source, built with KDecoration | VM. Style and settings module both installed and linked |
 | Foot terminal theming | XBPS `foot` | VM |
 | Shell desktop parity | XBPS `plasma-integration`, `kf6-syntax-highlighting` | VM. Rendered icons were not confirmed by eye |

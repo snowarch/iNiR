@@ -174,6 +174,7 @@ VOID_SCREENCAPTURE_PACKAGES=(
 VOID_FONTS_PACKAGES=(
   curl
   unzip
+  xz
   fontconfig
   cmake
   extra-cmake-modules
@@ -192,7 +193,6 @@ VOID_FONTS_PACKAGES=(
   kf6-kdecoration-devel
   dejavu-fonts-ttf
   twemoji
-  nerd-fonts-ttf
   kvantum
   breeze
   plasma-integration
@@ -259,7 +259,6 @@ if [[ -n "${ONLY_MISSING_DEPS:-}" ]]; then
     [ocr-jpn]="tesseract-ocr-jpn"
     [ocr-chi-sim]="tesseract-ocr-chi_sim"
     [ocr-chi-tra]="tesseract-ocr-chi_tra"
-    [font-jetbrains-mono-nerd]="nerd-fonts-ttf"
     [plasma-integration]="plasma-integration"
     [font-noto-color-emoji]="noto-fonts-emoji"
   )
@@ -274,6 +273,7 @@ if [[ -n "${ONLY_MISSING_DEPS:-}" ]]; then
   _need_tesseract_adapter=false
   _need_visual_providers=false
   _need_font_providers=false
+  _need_jetbrains_nerd=false
   _need_darkly=false
   _need_umbriel=false
   _need_gsr=false
@@ -304,7 +304,14 @@ if [[ -n "${ONLY_MISSING_DEPS:-}" ]]; then
     fi
     if [[ "$cmd" == font-providers ]]; then
       _need_font_providers=true
-      for _miss_pkg in curl unzip python3 fontconfig; do
+      for _miss_pkg in curl unzip xz python3 fontconfig; do
+        [[ " ${_miss_pkgs[*]} " == *" ${_miss_pkg} "* ]] || _miss_pkgs+=("$_miss_pkg")
+      done
+      continue
+    fi
+    if [[ "$cmd" == font-jetbrains-mono-nerd ]]; then
+      _need_jetbrains_nerd=true
+      for _miss_pkg in curl xz fontconfig; do
         [[ " ${_miss_pkgs[*]} " == *" ${_miss_pkg} "* ]] || _miss_pkgs+=("$_miss_pkg")
       done
       continue
@@ -387,7 +394,9 @@ if [[ -n "${ONLY_MISSING_DEPS:-}" ]]; then
     install_user_visual_themes || return 1
   fi
   if $_need_font_providers; then
-    install_user_fonts || return 1
+    provider_fonts-download || return 1
+  elif $_need_jetbrains_nerd; then
+    install_user_jetbrains_nerd || return 1
   fi
   if $_need_darkly; then
     install_darkly_source /usr || return 1
@@ -475,7 +484,7 @@ fi
 if ${INSTALL_FONTS:-true}; then
   tui_info "Installing fonts and theming packages..."
   v pkg_sudo xbps-install "${installflags[@]}" "${VOID_FONTS_PACKAGES[@]}"
-  install_user_fonts || return 1
+  provider_fonts-download || return 1
   install_user_visual_themes || return 1
   install_darkly_source /usr || return 1
 fi

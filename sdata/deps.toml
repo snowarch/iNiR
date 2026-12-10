@@ -506,7 +506,7 @@ arch = ["fontconfig", "noto-fonts-emoji", "ttf-dejavu", "ttf-liberation", "ttf-r
 fedora = ["fontconfig", "dejavu-fonts-all", "liberation-fonts", "google-noto-color-emoji-fonts",
           "jetbrains-mono-fonts-all", "glib2"]
 debian = ["fontconfig", "fonts-dejavu", "fonts-liberation", "fonts-noto-color-emoji", "fonts-jetbrains-mono"]
-void = ["curl", "unzip", "fontconfig", "dejavu-fonts-ttf", "twemoji", "nerd-fonts-ttf", "noto-fonts-emoji"]
+void = ["curl", "unzip", "xz", "fontconfig", "dejavu-fonts-ttf", "twemoji", "noto-fonts-emoji"]
 aerynos = ["fontconfig", "dejavu-fonts-ttf", "liberation-fonts-ttf", "font-jetbrains-mono-ttf", "font-symbols-nerd",
            "glib2", "adw-gtk3"]
 
@@ -549,6 +549,7 @@ aerynos = "kf6-kimageformats"
 name = "fonts-download"
 group = "core"
 fedora = { build = "fonts-download" }
+void = { build = "fonts-download", group = "fonts" }
 aerynos = { build = "fonts-download" }
 
 [[dep]]

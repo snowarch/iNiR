@@ -327,34 +327,38 @@ install_user_fonts() {
 
 # JetBrains Mono with Nerd Font glyphs, the shell's monospace face, for a distro that packages only the plain font.
 install_user_jetbrains_nerd() {
-  local data_home font_dir marker_dir marker temp_dir archive
+  local data_home font_dir marker_dir marker temp_dir
   data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
   font_dir="$data_home/fonts/JetBrainsMonoNerd"
   marker_dir="$data_home/inir/providers"
   marker="$marker_dir/jetbrains-mono-nerd"
 
-  if compgen -G "$font_dir/JetBrainsMonoNerdFont-*.ttf" >/dev/null \
-      && [[ "$(cat "$marker" 2>/dev/null || true)" == "${JETBRAINS_NERD_VERSION}:${JETBRAINS_NERD_SHA256}" ]]; then
+  # Keep an existing usable system/user installation, including the old XBPS
+  # aggregate package. No download, duplicate faces or package removal.
+  if [[ -n "$(fc-list ':family=JetBrainsMono Nerd Font:style=Regular' file 2>/dev/null)" \
+      && -n "$(fc-list ':family=JetBrainsMono Nerd Font:style=Bold' file 2>/dev/null)" \
+      && -n "$(fc-list ':family=JetBrainsMono Nerd Font:style=Italic' file 2>/dev/null)" \
+      && -n "$(fc-list ':family=JetBrainsMono Nerd Font:style=Bold Italic' file 2>/dev/null)" ]]; then
     return 0
   fi
 
   temp_dir="$(mktemp -d "${TMPDIR:-/tmp}/inir-jbm.XXXXXX")" || return 1
-  archive="$temp_dir/JetBrainsMono.tar.xz"
   if ! prepare_user_archive "$JETBRAINS_NERD_URL" "$JETBRAINS_NERD_SHA256" "$temp_dir/extract" 0 \
       || ! compgen -G "$temp_dir/extract/JetBrainsMonoNerdFont-*.ttf" >/dev/null; then
     rm -rf "$temp_dir"
     log_warning "Could not provision verified JetBrains Mono Nerd Font ${JETBRAINS_NERD_VERSION}"
     return 1
   fi
-  rm -rf "$font_dir"
-  mkdir -p "$font_dir" "$marker_dir"
-  if ! install -m 0644 "$temp_dir"/extract/JetBrainsMonoNerdFont-*.ttf "$font_dir/"; then
+  # Retain the complete JetBrains family (including Mono/Propo/NL) and its
+  # license, without deleting any unrelated user files in the directory.
+  if [[ -L "$font_dir" ]] || ! mkdir -p "$font_dir" "$marker_dir" \
+      || ! install -m 0644 "$temp_dir"/extract/JetBrainsMono*NerdFont*-*.ttf "$temp_dir/extract/OFL.txt" "$font_dir/"; then
     rm -rf "$temp_dir"
     return 1
   fi
   printf '%s\n' "${JETBRAINS_NERD_VERSION}:${JETBRAINS_NERD_SHA256}" > "$marker"
   rm -rf "$temp_dir"
-  fc-cache -f "$data_home/fonts" >/dev/null 2>&1 || true
+  fc-cache -f "$data_home/fonts" >/dev/null 2>&1
 }
 
 # install_user_binary NAME VERSION URL SHA256 [MEMBER]: a pinned upstream program into XDG_BIN_HOME. MEMBER is its path

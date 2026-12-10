@@ -9,7 +9,7 @@ Run `./setup install` from an iNiR checkout. Keep the first install interactive,
 - **NetworkManager**: if Void still uses its base `dhcpcd` and `wpa_supplicant`, setup can move the machine to NetworkManager and roll back if that fails.
 - **SDDM**: setup can enable it as the login screen once the install is done.
 
-Setup checks free disk space before it starts. It counts only the packages still missing, plus 2 GiB for downloads and builds. The default set is large, because `nerd-fonts-ttf` alone takes several GiB.
+Setup checks free disk space before it starts. It counts only the packages still missing, plus 2 GiB for downloads and builds. The font profile provisions the pinned JetBrains Mono Nerd Font family per user rather than downloading every Nerd Font family. Existing usable installations are retained.
 
 Setup does not install GPU drivers, firmware or Mesa. Check that your base Void install boots and runs Wayland before you start. On a VM, use an accelerated display such as virtio-gpu with VirGL. Setup stops early on a display without usable acceleration: plain `virtio-vga` without `VIRTIO_GPU_F_VIRGL` is rejected before the big dependency install starts.
 
