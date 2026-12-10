@@ -219,7 +219,12 @@ Singleton {
         }
         if (!root._held())
             autoStopTimer.restart();
-        pollTimer.restart();
+        // Another consumer extends demand, not the sampling deadline.
+        // Reopening panels repeatedly must not postpone every poll.
+        if (!pollTimer.running)
+            pollTimer.start();
+        if (!diskPollTimer.running)
+            diskPollTimer.start();
         // Prime values now instead of waiting one updateInterval — but only once.
         // Multiple consumers calling ensureRunning() in their Component.onCompleted
         // would race their reload() ops and drop in-flight reads (FileView warnings).
@@ -261,6 +266,9 @@ Singleton {
         root.previousCpuCoreStats = ({});
         root.cpuFrequencyMhz = -1;
         root._gpuPollingAllowed = false;
+        nvidiaGpuProc.running = false;
+        intelGpuProc.running = false;
+        diskProc.running = false;
         pollTimer.stop();
         diskPollTimer.stop();
         autoStopTimer.stop();
@@ -277,8 +285,11 @@ Singleton {
     }
 
     function _pollSensors(): void {
+        if (!root._runningRequested) return;
         fileMeminfo.reload();
+        fileMeminfo.text();
         fileStat.reload();
+        fileStat.text();
         fileCpuInfo.reload();
         fileCpuInfo.text();
         if (root._cpuTempPath !== "") { fileCpuTemp.reload(); fileCpuTemp.text(); }
@@ -384,7 +395,7 @@ Singleton {
     }
 
     function _pollDisk(): void {
-        if (!diskProc.running)
+        if (root._runningRequested && !diskProc.running)
             diskProc.running = true;
     }
 
@@ -409,19 +420,23 @@ Singleton {
 
     FileView {
         id: fileMeminfo
-        path: "/proc/meminfo"
-        onLoaded: root._readMemory(text())
+        // Empty paths retire in-flight reads and prevent eager startup I/O.
+        path: root._runningRequested ? "/proc/meminfo" : ""
+        preload: false
+        onLoaded: if (root._runningRequested) root._readMemory(text())
     }
     FileView {
         id: fileStat
-        path: "/proc/stat"
-        onLoaded: root._readCpu(text())
+        path: root._runningRequested ? "/proc/stat" : ""
+        preload: false
+        onLoaded: if (root._runningRequested) root._readCpu(text())
     }
     FileView {
         id: fileCpuInfo
-        path: "/proc/cpuinfo"
+        path: root._runningRequested ? "/proc/cpuinfo" : ""
         preload: false
         onLoaded: {
+            if (!root._runningRequested) return;
             const frequency = Number(text().match(/^cpu MHz\s*:\s*([\d.]+)/m)?.[1] ?? -1);
             root.cpuFrequencyMhz = frequency > 0 ? frequency : -1;
         }
@@ -431,21 +446,21 @@ Singleton {
     // These paths are auto-detected at startup
     FileView {
         id: fileCpuTemp
-        path: root._cpuTempPath
+        path: root._runningRequested ? root._cpuTempPath : ""
         preload: false
-        onLoaded: root.cpuTemp = root.validTemperature(Number(text()) / 1000)
-        onLoadFailed: root.cpuTemp = 0
+        onLoaded: if (root._runningRequested) root.cpuTemp = root.validTemperature(Number(text()) / 1000)
+        onLoadFailed: if (root._runningRequested) root.cpuTemp = 0
     }
     FileView {
         id: fileGpuTemp
-        path: root._gpuTempPath
+        path: root._gpuPollingAllowed ? root._gpuTempPath : ""
         preload: false
         onLoaded: { if (root._gpuPollingAllowed) root.gpuTemp = root.validTemperature(Number(text()) / 1000); }
-        onLoadFailed: root.gpuTemp = 0
+        onLoadFailed: if (root._gpuPollingAllowed) root.gpuTemp = 0
     }
     FileView {
         id: fileGpuUsage
-        path: root._gpuUsagePath
+        path: root._gpuPollingAllowed ? root._gpuUsagePath : ""
         preload: false
         onLoaded: {
             if (!root._gpuPollingAllowed) return;
@@ -453,41 +468,42 @@ Singleton {
             root.gpuUsageAvailable = !isNaN(value);
             root.gpuUsage = isNaN(value) ? 0 : root.clampPercentToUnit(value / 100);
         }
-        onLoadFailed: { root.gpuUsage = 0; root.gpuUsageAvailable = false; }
+        onLoadFailed: if (root._gpuPollingAllowed) { root.gpuUsage = 0; root.gpuUsageAvailable = false; }
     }
     FileView {
         id: fileGpuVramUsed
-        path: root._gpuDevice.length > 0 ? `${root._gpuDevice}/mem_info_vram_used` : ""
+        path: root._gpuPollingAllowed && root._gpuDevice.length > 0 ? `${root._gpuDevice}/mem_info_vram_used` : ""
         preload: false
         onLoaded: {
             if (!root._gpuPollingAllowed) return;
             const bytes = text().trim().length > 0 ? Number(text()) : NaN;
             root.gpuMemoryUsedGb = isFinite(bytes) && bytes >= 0 ? bytes / (1024 * 1024 * 1024) : -1;
         }
-        onLoadFailed: root.gpuMemoryUsedGb = -1
+        onLoadFailed: if (root._gpuPollingAllowed) root.gpuMemoryUsedGb = -1
     }
     FileView {
         id: fileGpuVramTotal
-        path: root._gpuDevice.length > 0 ? `${root._gpuDevice}/mem_info_vram_total` : ""
+        path: root._gpuPollingAllowed && root._gpuDevice.length > 0 ? `${root._gpuDevice}/mem_info_vram_total` : ""
         preload: false
         onLoaded: {
             if (!root._gpuPollingAllowed) return;
             const bytes = text().trim().length > 0 ? Number(text()) : NaN;
             root.gpuMemoryTotalGb = isFinite(bytes) && bytes > 0 ? bytes / (1024 * 1024 * 1024) : -1;
         }
-        onLoadFailed: root.gpuMemoryTotalGb = -1
+        onLoadFailed: if (root._gpuPollingAllowed) root.gpuMemoryTotalGb = -1
     }
     // Runtime PM status of the selected GPU; reading it does not wake the device.
     FileView {
         id: fileDGpuRuntimeStatus
-        path: root._dGpuRuntimeStatusPath
+        path: root._runningRequested && (Config.options?.resources?.monitorGpu ?? true) ? root._dGpuRuntimeStatusPath : ""
         preload: false
         onLoaded: {
+            if (!root._runningRequested) return;
             const state = text().trim();
             if (state === "active" || state === "unsupported") root._pollGpu();
             else root._clearGpu();
         }
-        onLoadFailed: root._clearGpu()
+        onLoadFailed: if (root._runningRequested) root._clearGpu()
     }
 
     // Auto-detect temperature sensor paths
@@ -563,6 +579,7 @@ Singleton {
         stdout: StdioCollector {
             id: diskCollector
             onStreamFinished: {
+                if (!root._runningRequested) return;
                 const lines = diskCollector.text.trim().split("\n");
                 if (lines.length >= 2) {
                     const parts = lines[1].split(/\s+/);
