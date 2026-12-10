@@ -34,6 +34,7 @@ Singleton {
     property var _rangeQueue: []
     property int _activeRangeDays: 0
     property int _rangeGeneration: 0
+    property bool _legacyHistory: false
     readonly property int _idleTimeoutSeconds: {
         const override = parseInt(Quickshell.env("INIR_SCREENTIME_IDLE_TIMEOUT_SECONDS") || "")
         return override > 0 ? override : 300
@@ -63,6 +64,10 @@ Singleton {
             }
             root._sessionAppId = ""
             root._currentSessionSeconds = 0
+            root._currentAppId = ""
+            root._currentAppName = ""
+            root._lastTickTime = 0
+            root._idleStartedAt = 0
             root._sessionRevision++
             root.ready = true
             return
@@ -84,8 +89,8 @@ Singleton {
         if (root._loadingToday || startupReadProc.running)
             return
         root._loadingToday = true
-        const path = root._todayFilePath()
-        startupReadProc.command = ["bash", "-c", `test -f "${path}" && cat "${path}" || echo "__NOFILE__"`]
+        startupReadProc.requestDate = root._currentDate
+        startupReadProc.command = ["cat", "--", root._todayFilePath()]
         startupReadProc.running = true
     }
 
@@ -95,6 +100,7 @@ Singleton {
         timeout: root._idleTimeoutSeconds
         respectInhibitors: false
         onIsIdleChanged: {
+            if (!root.enabled) return
             const now = Date.now()
             root._lastTickTime = now
             root._sessionAppId = ""
@@ -157,19 +163,11 @@ Singleton {
         let appId = ""
         let appName = ""
 
-        if (CompositorService.isNiri) {
-            // The initial WindowsChanged snapshot already marks the focused
-            // window, but NiriService.activeWindow is event-driven and can stay
-            // null until the next focus change. Use the reactive list as the
-            // startup fallback without spawning a compositor query per tick.
-            const win = NiriService.activeWindow
-                ?? (NiriService.windows ?? []).find(w => w.is_focused)
-            if (win) {
-                appId = win.app_id || ""
-                appName = appId ? _humanizeAppId(appId) : ""
-            }
-
-        }
+        const focused = CompositorService.isNiri
+            ? (NiriService.modelReady ? (NiriService.liveWindows ?? []).find(w => w.is_focused) : null)
+            : ToplevelManager.activeToplevel
+        appId = String(focused?.app_id ?? focused?.appId ?? "")
+        appName = appId ? root._humanizeAppId(appId) : ""
 
         const elapsed = root._lastTickTime > 0
             ? Math.round((now - root._lastTickTime) / 1000)
@@ -293,18 +291,19 @@ Singleton {
         const count = queue.shift()
         root._rangeQueue = queue
 
-        let script = ""
+        const paths = []
         const now = new Date()
         for (let i = 1; i < count; i++) {
             const d = new Date(now)
             d.setDate(d.getDate() - i)
-            const path = `${Directories.screenTimePath}/${root._dateString(d)}.json`
-            script += `cat "${path}" 2>/dev/null || echo "{}"; echo "---DELIM---";\n`
+            paths.push(`${Directories.screenTimePath}/${root._dateString(d)}.json`)
         }
         root._activeRangeDays = count
         rangeReadProc._requestedDays = count
         rangeReadProc._generation = root._rangeGeneration
-        rangeReadProc.command = ["bash", "-c", script]
+        rangeReadProc.command = root._legacyHistory
+            ? ["sh", "-c", 'for path do cat -- "$path" 2>/dev/null || echo "{}"; printf "\n%s\n" "---DELIM---"; done', "sh"].concat(paths)
+            : [Quickshell.shellPath("scripts/lib/accel-run"), "screen-time-history"].concat(paths)
         rangeReadProc.running = true
     }
 
@@ -490,44 +489,43 @@ Singleton {
 
     Process {
         id: startupReadProc
-        command: ["bash", "-c", ""]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root._dirty = false
-                if (text.trim() === "__NOFILE__" || text.trim().length === 0) {
-                    root._todayData = root._emptyDay(root._currentDate)
-                } else {
-                    try {
-                        root._todayData = JSON.parse(text.trim())
-                        if (root._todayData.apps) {
-                            const keys = Object.keys(root._todayData.apps)
-                            for (let i = 0; i < keys.length; i++) {
-                                const app = root._todayData.apps[keys[i]]
-                                if (!app.originalId) {
-                                    const entry = AppSearch.lookupDesktopEntry(app.name || keys[i])
-                                    if (entry?.id) {
-                                        app.originalId = entry.id.replace(/\.desktop$/, "")
-                                        root._dirty = true
-                                    }
-                                }
-                            }
-                        }
-                    } catch (e) {
-                        root._todayData = root._emptyDay(root._currentDate)
+        property string requestDate: ""
+        stdout: StdioCollector { id: startupOutput }
+        onExited: {
+            root._loadingToday = false
+            if (requestDate !== root._currentDate) {
+                if (root.enabled) Qt.callLater(root._loadTodayFromFile)
+                return
+            }
+            root._dirty = false
+            const text = startupOutput.text.trim()
+            try {
+                const data = JSON.parse(text)
+                root._todayData = data && data.apps && Array.isArray(data.hourly)
+                    ? data : root._emptyDay(requestDate)
+            } catch (e) {
+                root._todayData = root._emptyDay(requestDate)
+            }
+            for (const key of Object.keys(root._todayData.apps)) {
+                const app = root._todayData.apps[key]
+                if (!app.originalId) {
+                    const entry = AppSearch.lookupDesktopEntry(app.name || key)
+                    if (entry?.id) {
+                        app.originalId = entry.id.replace(/\.desktop$/, "")
+                        root._dirty = true
                     }
                 }
-                root._lastTickTime = Date.now()
-                root._lastPersistMs = Date.now()
-                root._initialized = true
-                root._loadingToday = false
-                root.ready = true
-                root._pruneHistory()
-                if (root._dirty) {
-                    root._persistToday()
-                    root._dirty = false
-                }
-                root.dataChanged()
             }
+            root._lastTickTime = root.enabled ? Date.now() : 0
+            root._lastPersistMs = Date.now()
+            root._initialized = true
+            root.ready = true
+            if (root.enabled) root._pruneHistory()
+            if (root._dirty) {
+                root._persistToday()
+                root._dirty = false
+            }
+            root.dataChanged()
         }
     }
 
@@ -535,27 +533,36 @@ Singleton {
         id: rangeReadProc
         property int _requestedDays: 1
         property int _generation: 0
-        property bool _completed: false
-        command: ["bash", "-c", ""]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                rangeReadProc._completed = true
-                const days = rangeReadProc._requestedDays
-                if (rangeReadProc._generation === root._rangeGeneration) {
-                    const history = root._mergeDays(root._emptyDay("history"), text)
-                    const cache = {}
-                    cache[days] = history
-                    root._rangeHistoryData = Object.assign({}, root._rangeHistoryData, cache)
-                    root.rangeLoaded(days,
-                        root._mergeHistoricalData(root.getToday(), history))
+        stdout: StdioCollector { id: historyOutput }
+        onExited: (code, status) => {
+            const days = rangeReadProc._requestedDays
+            const generation = rangeReadProc._generation
+            root._activeRangeDays = 0
+            if (generation === root._rangeGeneration && status === 0) {
+                const text = historyOutput.text
+                if (!root._legacyHistory && (code === 127 || (code === 0 && text.trim().startsWith("inir-accel ")))) {
+                    root._legacyHistory = true
+                    root._rangeQueue = [days].concat(root._rangeQueue)
+                } else if (code === 0) {
+                    let history = null
+                    if (root._legacyHistory) {
+                        history = root._mergeDays(root._emptyDay("history"), text)
+                    } else {
+                        try { history = JSON.parse(text) } catch (e) {}
+                    }
+                    if (history && typeof history.totalSeconds === "number" && Array.isArray(history.hourly) && history.apps) {
+                        for (const key of Object.keys(history.apps)) {
+                            const app = history.apps[key]
+                            if (!app.originalId)
+                                app.originalId = (AppSearch.lookupDesktopEntry(app.name || key)?.id ?? "").replace(/\.desktop$/, "") || key
+                        }
+                        const cache = {}
+                        cache[days] = history
+                        root._rangeHistoryData = Object.assign({}, root._rangeHistoryData, cache)
+                        root.rangeLoaded(days, root._mergeHistoricalData(root.getToday(), history))
+                    }
                 }
-                root._activeRangeDays = 0
             }
-        }
-        onExited: {
-            if (!rangeReadProc._completed)
-                root._activeRangeDays = 0
-            rangeReadProc._completed = false
             Qt.callLater(root._startNextRangeRead)
         }
     }
