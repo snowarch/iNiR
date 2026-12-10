@@ -4398,5 +4398,11 @@
   "New York": "New York",
   "London": "London",
   "Madrid": "Madrid",
-  "Tokyo": "Tokyo"
+  "Tokyo": "Tokyo",
+  "Jay did not report the requested display setting. Restoring the previous value.": "Jay did not report the requested display setting. Restoring the previous value.",
+  "Jay did not restore the previous display setting.": "Jay did not restore the previous display setting.",
+  "Keyboard focus": "Keyboard focus",
+  "OpenGL": "OpenGL",
+  "Sorted": "Sorted",
+  "Vulkan": "Vulkan"
 }
