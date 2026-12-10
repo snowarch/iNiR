@@ -2076,7 +2076,7 @@
             "hoverDelay": 300,
             "pageWidth": 440,
             "expandedLayout": "pages",
-            "dashboardWidth": 1000,
+            "dashboardWidth": 760,
             "dashboardCards": [
                 "weather",
                 "profile",
