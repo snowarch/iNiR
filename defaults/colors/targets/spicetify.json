@@ -1,0 +1,9 @@
+{
+  "id": "spicetify",
+  "label": "Spicetify",
+  "native": "spicetify",
+  "category": "music",
+  "inputs": ["app-palette.json", "palette.json"],
+  "description": "Apply the current generated palette to Spicetify themes.",
+  "configKey": "appearance.wallpaperTheming.enableSpicetify"
+}

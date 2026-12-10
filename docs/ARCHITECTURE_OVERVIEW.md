@@ -107,14 +107,14 @@ return type. A `///` comment above the handler and above each function says what
 
 ```
 Wallpaper
-  -> switchwall.sh -> inir-accel material-colors
+  -> inir-accel switchwall-native -> material-colors
   -> colors.json
   -> MaterialThemeLoader
   -> each family's tokens (Appearance, Looks, IrisStyle)
-  -> every surface, then external apps (scripts/colors/applycolor.sh)
+  -> every surface, then external apps (inir-accel applycolor-native)
 ```
 
-Built-in presets skip the wallpaper step and set colours directly. Apps are themed from `scripts/colors/targets/` and
+Built-in presets skip the wallpaper step and set colours directly. Apps are themed from `defaults/colors/targets/` and
 each installed plugin's `colors/targets/`. See [Theming Architecture](THEMING_ARCHITECTURE.md).
 
 ## Install and update

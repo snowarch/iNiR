@@ -207,8 +207,8 @@ compositor_rin_session_start() {
     done
     # Rin's title bars, outlines, switcher and overview take the current theme now, not at the next theme change.
     local root_dir="${1%/defaults/rin}"
-    local colors="$root_dir/scripts/colors/modules/16-rin.sh"
-    [[ -f "$colors" ]] && bash "$colors" >/dev/null 2>&1 || true
+    local colors="$root_dir/scripts/lib/apply-targets.sh"
+    [[ -f "$colors" ]] && bash "$colors" rin >/dev/null 2>&1 || true
     # Keep clipboard history populated on Rin just as Niri and Umbriel startup configs do.
     if command -v wl-paste >/dev/null 2>&1 && command -v cliphist >/dev/null 2>&1; then
         if ! pgrep -u "$USER" -f 'wl-paste.*clipboard-store' >/dev/null 2>&1; then
@@ -236,8 +236,8 @@ compositor_umbriel_session_start() {
             # Umbriel started on its built-in config: it loads and watches iNiR's from now on.
             umbriel config-replace "$dest/config.toml" >/dev/null 2>&1 || true
             # The colours file comes with the next theme change; write it now from the current colours.
-            local colors="${src%/defaults/umbriel}/scripts/colors/modules/15-umbriel.sh"
-            [[ -f "$colors" ]] && bash "$colors" >/dev/null 2>&1 || true
+            local colors="${src%/defaults/umbriel}/scripts/lib/apply-targets.sh"
+            [[ -f "$colors" ]] && bash "$colors" umbriel >/dev/null 2>&1 || true
             ;;
         inir) compositor_sync_umbriel_from_niri "$dest" || true ;;
     esac
@@ -334,8 +334,8 @@ compositor_hyprland_session_start() {
     [[ "$(compositor_name)" == hyprland ]] || return 0
     compositor_hyprland_wanted || return 0
     compositor_install_hyprland_config "$src" "$dest" || return 1
-    local colors="${src%/defaults/hyprland}/scripts/colors/modules/17-hyprland.sh" synced=""
-    [[ -f "$colors" ]] && bash "$colors" >/dev/null 2>&1 || true
+    local colors="${src%/defaults/hyprland}/scripts/lib/apply-targets.sh" synced=""
+    [[ -f "$colors" ]] && bash "$colors" hyprland >/dev/null 2>&1 || true
     [[ -f "$dest/config.d/60-from-niri.lua" ]] || synced=new
     compositor_sync_hyprland_from_niri "$dest" >/dev/null 2>&1 || synced=""
     [[ "$COMPOSITOR_CONFIG_RESULT" == current && -z "$synced" ]] || hyprctl reload >/dev/null 2>&1 || true

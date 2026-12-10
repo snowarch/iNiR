@@ -1,11 +1,11 @@
 # Theming Architecture
 
-Theming runs in two stages. `switchwall.sh` writes palette files to `~/.local/state/quickshell/user/generated/`, then `applycolor.sh` hands them to each app.
+Theming runs in two stages. `inir-accel switchwall-native` writes palette files to `~/.local/state/quickshell/user/generated/`, then `inir-accel applycolor-native` hands them to each app.
 
 ## Palette generation
 
-- Inputs: a wallpaper (`switchwall.sh --image`), a seed colour (`--color`), light or dark (`--mode`), a scheme (`--scheme`), and iRiS's surface (`iris-surface.json`) when iRiS is the family and its apps follow Material. Presets in `modules/common/ThemePresets.qml` write `colors.json` and `palette.json` directly.
-- `inir-accel material-colors`, called by `switchwall.sh`, is the only palette generator. It renders the templates in `~/.config/matugen` (installed from `defaults/matugen/`) with `{{colors.<token>.<mode>.<prop>}}` placeholders. matugen is gone, but the paths keep its name.
+- Inputs: a wallpaper (`switchwall-native <shell-root> --image`), a seed colour (`--color`), light or dark (`--mode`), a scheme (`--scheme`), and iRiS's surface (`iris-surface.json`) when iRiS is the family and its apps follow Material. Presets in `modules/common/ThemePresets.qml` use the native preset publisher.
+- `inir-accel material-colors`, called by `inir-accel switchwall-native`, is the only palette generator. It renders the templates in `~/.config/matugen` (installed from `defaults/matugen/`) with `{{colors.<token>.<mode>.<prop>}}` placeholders. matugen is gone, but the paths keep its name.
 
 | File | Use |
 |---|---|
@@ -20,12 +20,12 @@ Theming runs in two stages. `switchwall.sh` writes palette files to `~/.local/st
 
 ## Target application
 
-- `applycolor.sh` runs every enabled target module. `MaterialThemeLoader.qml`, the installer and the Settings button for open terminals call it.
-- `apply-targets.sh` runs the targets you name (`inir theme apply`).
-- Manifests are in `scripts/colors/targets/`, modules in `scripts/colors/modules/`. See [Theming Targets](THEMING_TARGETS.md) and [Theming Modules](THEMING_MODULES.md).
+- `inir-accel applycolor-native` runs every enabled native target and declared plugin module. `MaterialThemeLoader.qml`, the installer and the Settings button for open terminals call it.
+- `inir-accel apply-targets-native` runs the targets you name (`inir theme apply`).
+- Built-in manifests and templates live in `defaults/colors/`; their writers are in Accel. Plugin manifests retain their own `colors/targets/` and `colors/modules/`. See [Theming Targets](THEMING_TARGETS.md) and [Theming Modules](THEMING_MODULES.md).
 
 ## Runtime
 
-- `services/ThemeService.qml` picks the theme. Auto themes run `switchwall.sh`. A manual change also runs `system24_palette.sh` for Vesktop when `enableVesktop` is on.
-- `services/MaterialThemeLoader.qml` reads `colors.json` and `app-palette.json`, and debounces the `applycolor.sh` run.
+- `services/ThemeService.qml` picks the theme. Auto themes run `inir-accel switchwall-native`. A manual change also runs `inir-accel system24-themegen` for Vesktop when `enableVesktop` is on.
+- `services/MaterialThemeLoader.qml` reads `colors.json` and `app-palette.json`, and debounces the `inir-accel applycolor-native` run.
 - `services/Lume.qml` keeps text readable over the wallpaper. It reads `WallpaperLuma`, not these files.

@@ -31,7 +31,7 @@ Singleton {
 
     function handleFirstRun(): void {
         if (root.defaultWallpaperPath.length > 0)
-            Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, root.defaultWallpaperPath])
+            Quickshell.execDetached([...Directories.wallpaperSwitchCommand, root.defaultWallpaperPath])
         ShellExec.inir(["welcome"])
     }
 

@@ -107,7 +107,7 @@ Singleton {
         id: fontSyncProc
         running: false
         command: [
-            Quickshell.shellPath("scripts/colors/sync-system-fonts.sh"),
+            Directories.accelPath, "sync-system-fonts-native", Directories.colorsPath,
             root.mainFont,
             root.monoFont,
             String(root.fontSize)

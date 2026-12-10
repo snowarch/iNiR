@@ -40,7 +40,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Config & Paths
 # ------------------------------------------------------------------------------
 CONFIG_PATH="$(inir_config_file)"
-THEME_SCRIPT="$SCRIPT_DIR/../colors/apply-spicetify-theme.sh"
+THEME_SCRIPT="$SCRIPT_DIR/../lib/accel-run"
 
 # ------------------------------------------------------------------------------
 # Helpers
@@ -598,7 +598,7 @@ _apply_theme() {
             theme_name="Inir"
         fi
         echo "  · Applying iNiR theme ($theme_name)…"
-        if "$THEME_SCRIPT" --theme "$theme_name"; then
+        if "$THEME_SCRIPT" app-target-native "$(cd "$SCRIPT_DIR/../.." && pwd)/defaults/colors" spicetify --theme "$theme_name"; then
             echo "  · iNiR theme applied."
         else
             echo "  · warning: theme script returned non-zero; rerun it manually if Spotify looks unstyled." >&2

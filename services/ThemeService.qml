@@ -253,8 +253,7 @@ Singleton {
         root._log("[ThemeService] Triggering Vesktop theme generation wrapper")
         Qt.callLater(() => {
             Quickshell.execDetached([
-                "bash",
-                Directories.scriptsPath + "/colors/system24_palette.sh"
+                Directories.accelPath, "system24-themegen"
             ]);
         });
     }
@@ -329,7 +328,7 @@ Singleton {
             // Force full regeneration from wallpaper (includes terminals, GTK, etc)
             const themingPath = Wallpapers.currentThemingWallpaperPath()
             const paletteType = Config.options?.appearance?.palette?.type ?? "auto"
-            const command = [Directories.wallpaperSwitchScriptPath, "--noswitch", "--auto-only"]
+            const command = [...Directories.wallpaperSwitchCommand, "--noswitch", "--auto-only"]
             if (paletteType !== "auto")
                 command.push("--type", paletteType)
             if (themingPath && themingPath.length > 0)

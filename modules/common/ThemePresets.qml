@@ -3948,7 +3948,7 @@ Singleton {
             || (Config.options?.appearance?.palette?.type ?? "auto") !== "auto")
             return;
         root._publishingPreset = request;
-        presetPublisher.exec([Directories.scriptsPath + "/lib/accel-run", "preset-publish",
+        presetPublisher.exec([Directories.accelPath, "preset-publish",
             Directories.shellConfigPath, Directories.stateUserPath + "/generated", request.payload]);
     }
     Process {
@@ -3969,7 +3969,7 @@ Singleton {
                     root.applyExternalThemes(null);
                     if ((Config.options?.appearance?.wallpaperTheming?.enableAppsAndShell ?? true)
                         && (Config.options?.appearance?.wallpaperTheming?.enableVesktop ?? true))
-                        Quickshell.execDetached([Directories.scriptsPath + "/colors/system24_palette.sh"]);
+                        Quickshell.execDetached([Directories.accelPath, "system24-themegen"]);
                 }
             }
         }
