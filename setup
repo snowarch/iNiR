@@ -2358,8 +2358,8 @@ _update_engines() {
     done <<<"$behind"
     now="$(readlink "$(_prebuilt_home)/runtime/current" 2>/dev/null)"
     if [[ "$now" == "$before" ]]; then rm -f -- "$links"; return 0; fi
-    if [[ -z "${NIRI_SOCKET:-}${WAYLAND_DISPLAY:-}" ]] || inir_user_service_is_masked \
-        || ! has_usable_systemd_user_manager || ! systemctl --user cat inir.service >/dev/null 2>&1; then
+    if [[ -z "${NIRI_SOCKET:-}${WAYLAND_DISPLAY:-}" ]] || inir_restart_disabled \
+        || ! inir_supervised_restart_available; then
         tui_info "qs-rs $now runs from the shell's next start"
         rm -f -- "$links"
         return 0
@@ -2430,8 +2430,8 @@ _update_hub_plugins() {
     fi
     [[ "$only" != data ]] || HUB_INSTALLED_REGISTRY="$registry"
     tui_success "Updated from the hub: ${names[*]}"
-    if ((${#code[@]})) && [[ -n "${NIRI_SOCKET:-}${WAYLAND_DISPLAY:-}" ]] && ! inir_user_service_is_masked; then
-        if has_usable_systemd_user_manager && systemctl --user cat inir.service >/dev/null 2>&1; then
+    if ((${#code[@]})) && [[ -n "${NIRI_SOCKET:-}${WAYLAND_DISPLAY:-}" ]] && ! inir_restart_disabled; then
+        if inir_supervised_restart_available; then
             restart_shell_and_verify 30; verified=$?
             ((verified == 2)) && tui_warn "Shell restart not confirmed; 'inir logs' shows how it went"
             if ((verified == 1)); then
@@ -2540,7 +2540,11 @@ run_webengine() {
         return "$rc"
     }
     tui_success "Qt WebEngine is in; restarting the shell"
-    if has_usable_systemd_user_manager && systemctl --user cat inir.service >/dev/null 2>&1 && ! inir_user_service_is_masked; then
+    if inir_restart_disabled; then
+        tui_info "Shell restart skipped: service is disabled"
+        return 0
+    fi
+    if inir_supervised_restart_available; then
         restart_shell_and_verify 30 || rc=$?
         # as after an update: qs-rs that won't load goes back to Quickshell rather than leave no shell
         if ((rc == 1)) && command -v qs >/dev/null 2>&1; then
@@ -3253,9 +3257,9 @@ run_update() {
         :
     elif [[ -n "$NIRI_SOCKET" ]] || [[ -n "$WAYLAND_DISPLAY" ]]; then
         _step_phase_start 7 "Restarting shell"
-        if inir_user_service_is_masked; then
-            _step_phase_done "Shell restart skipped: inir.service is masked"
-        elif has_usable_systemd_user_manager && systemctl --user cat inir.service >/dev/null 2>&1; then
+        if inir_restart_disabled; then
+            _step_phase_done "Shell restart skipped: service is disabled"
+        elif inir_supervised_restart_available; then
             restart_shell_and_verify 30
             local verified=$?
             # qs-rs that won't load on this machine: the same version on Quickshell before going back

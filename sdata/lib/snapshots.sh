@@ -159,7 +159,7 @@ show_snapshots() {
 # auto=true is the update undoing itself: the checkout stays where it is (never reset someone's clone)
 # and the caller restarts the shell and checks it loaded.
 restore_snapshot() {
-    local snapshot_id="$1" auto="${2:-false}"
+    local snapshot_id="$1" auto="${2:-false}" verify="${3:-false}"
     [[ "$snapshot_id" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]] || { log_error "Invalid snapshot id"; return 1; }
     local snapshot_dir="${SNAPSHOTS_DIR}/${snapshot_id}"
     local installed_strategy
@@ -196,9 +196,18 @@ restore_snapshot() {
         if [[ "${INIR_FETCH_CLI:-1}" == 1 && -z "${INIR_CLI:-}" ]]; then
             native_cli_dest="${INIR_CLI_DEST:-${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli}/inir"
         fi
+        if [[ "$verify" == true ]]; then
+            if inir_native_cli snapshot-restore-verified "$SNAPSHOTS_DIR" "$snapshot_id" "$XDG_CONFIG_HOME" "$INIR_CONFIG_DIR" \
+                "${XDG_STATE_HOME:-$HOME/.local/state}" "${XDG_DATA_HOME:-$HOME/.local/share}" "$(_prebuilt_pins)" \
+                "${XDG_BIN_HOME:-$HOME/.local/bin}" "$REPO_ROOT" "$native_expect" "$auto" "$native_cli_dest"; then
+                return 0
+            else native_status=$?; fi
+            [[ "$native_status" == 127 ]] || return "$native_status"
+        fi
         if inir_native_cli snapshot-restore "$SNAPSHOTS_DIR" "$snapshot_id" "$XDG_CONFIG_HOME" "$INIR_CONFIG_DIR" \
             "${XDG_STATE_HOME:-$HOME/.local/state}" "${XDG_DATA_HOME:-$HOME/.local/share}" "$(_prebuilt_pins)" \
             "${XDG_BIN_HOME:-$HOME/.local/bin}" "$REPO_ROOT" "$native_expect" "$auto" "$native_cli_dest"; then
+            if [[ "$verify" == true ]]; then restart_shell_and_verify 30 >/dev/null; return; fi
             return 0
         else native_status=$?; fi
         [[ "$native_status" == 127 ]] || return "$native_status"
@@ -365,7 +374,10 @@ restore_snapshot() {
             rm -f "$cli_tmp"; return 1
         fi
     fi
-    [[ "$auto" == true ]] && return 0
+    if [[ "$auto" == true ]]; then
+        if [[ "$verify" == true ]]; then restart_shell_and_verify 30 >/dev/null; return; fi
+        return 0
+    fi
 
     # Restart shell (only if we have access to the session)
     if [[ -n "$NIRI_SOCKET" ]] || [[ -n "$WAYLAND_DISPLAY" ]]; then
@@ -391,8 +403,7 @@ restore_snapshot() {
 # and the shell restarted on it: 0 only when the old version loaded again.
 restore_update_snapshot() {
     if [[ -n "${1:-}" ]]; then
-        restore_snapshot "$1" true || return 1
-        restart_shell_and_verify 30 >/dev/null
+        restore_snapshot "$1" true true
         return
     fi
     local head snap after
@@ -401,8 +412,7 @@ restore_update_snapshot() {
         [[ "$(jq -r '.reason' "${SNAPSHOTS_DIR}/${snap}/snapshot.json" 2>/dev/null)" == update ]] || continue
         after=$(jq -r '.commit_after' "${SNAPSHOTS_DIR}/${snap}/snapshot.json" 2>/dev/null)
         [[ "$(git -C "$REPO_ROOT" rev-parse -q --verify "${after}^{commit}" 2>/dev/null)" == "$head" ]] || return 1
-        restore_snapshot "$snap" true || return 1
-        restart_shell_and_verify 30 >/dev/null
+        restore_snapshot "$snap" true true
         return
     done
     return 1

@@ -171,6 +171,31 @@ cleanup_old_backups() {
 # Verification
 #####################################################################################
 
+# Only enter the verified path if its supervisor and compatible CLI are
+# available. Older runit CLIs advertised restart-verify but did not implement it.
+inir_supervised_restart_available() {
+    if has_usable_systemd_user_manager; then
+        systemctl --user cat inir.service >/dev/null 2>&1
+    elif [[ ! -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/systemd/private" ]] &&
+         [[ -x "${XDG_CONFIG_HOME:-$HOME/.config}/service/inir/run" ]] &&
+         command -v sv >/dev/null 2>&1 &&
+         sv status "${XDG_CONFIG_HOME:-$HOME/.config}/service/inir" 2>/dev/null | grep -q '^run:'; then
+        declare -F inir_native_cli >/dev/null &&
+            inir_native_cli restart-verify-runit --probe >/dev/null 2>&1 || return 1
+    else
+        return 1
+    fi
+}
+
+# Keep an explicitly disabled runit service disabled, including in the legacy
+# launcher branch. Do not infer runit ownership from a broken systemd manager.
+inir_restart_disabled() {
+    inir_user_service_is_masked && return 0
+    [[ ! -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/systemd/private" ]] &&
+        { [[ -e "${XDG_CONFIG_HOME:-$HOME/.config}/service/inir/down" ]] ||
+          [[ -L "${XDG_CONFIG_HOME:-$HOME/.config}/service/inir/down" ]]; }
+}
+
 # Restart inir.service and confirm from its own log that the new files loaded: 0 loaded, 1 failed (errors printed), 2 not confirmed.
 # Quickshell 0.3 and qs-rs log "Configuration Loaded", or "Failed to load configuration" followed by why; then the
 # base logs "[Plugins] family <id> loading", then "loaded" once the family's panels are up or "failed to load" when a
