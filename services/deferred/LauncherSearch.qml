@@ -65,6 +65,9 @@ Singleton {
             const mathPrefix = Config.options?.search?.prefix?.math ?? "="
             if (expr.startsWith(mathPrefix)) {
                 expr = expr.slice(mathPrefix.length)
+            } else if (!/\d/.test(expr)) {
+                root.mathResult = ""
+                return
             }
             mathProc.calculateExpression(expr)
         }
@@ -248,7 +251,7 @@ Singleton {
         const showDefaults = Config.options?.search?.prefix?.showDefaultActionsWithoutPrefix ?? true
         if (showDefaults) {
             if (!startsWithShell) result.push(cmdObj)
-            if (!startsWithNumber && !startsWithMath) result.push(mathObj)
+            if (!startsWithNumber && !startsWithMath && /\d/.test(q) && root.mathResult.length > 0) result.push(mathObj)
             if (!startsWithWeb) result.push(webObj)
         }
 
