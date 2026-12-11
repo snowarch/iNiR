@@ -36,7 +36,6 @@ Singleton {
         && root.equalizerSupported
         && root.equalizerBandCount === 10
         && root.equalizerBands.length === 10
-    readonly property string equalizerScript: Quickshell.shellPath("scripts/audio/easyeffects-eq.sh")
 
     readonly property var equalizerPresets: ({
         "Flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -95,14 +94,14 @@ Singleton {
     function refreshEqualizer(): void {
         if (equalizerReadProc.running) return
         root.equalizerLoading = true
-        equalizerReadProc.command = [root.equalizerScript, "get"]
+        equalizerReadProc.command = [Directories.inir, "__easyeffects-eq", "get"]
         equalizerReadProc.running = true
     }
 
     function ensureEqualizer(): void {
         if (equalizerReadProc.running) return
         root.equalizerLoading = true
-        equalizerReadProc.command = [root.equalizerScript, "bootstrap"]
+        equalizerReadProc.command = [Directories.inir, "__easyeffects-eq", "bootstrap"]
         equalizerReadProc.running = true
     }
 
@@ -112,7 +111,7 @@ Singleton {
             root._equalizerCommandQueue = [...root._equalizerCommandQueue, args]
             return
         }
-        equalizerWriteProc.command = [root.equalizerScript, ...args]
+        equalizerWriteProc.command = [Directories.inir, "__easyeffects-eq", ...args]
         root.equalizerLoading = true
         equalizerWriteProc.running = true
     }
@@ -234,7 +233,7 @@ Singleton {
     Process {
         id: whichProc
         running: false
-        command: ["sh", "-c", "command -v easyeffects >/dev/null 2>&1"]
+        command: ["which", "easyeffects"]
         onExited: (exitCode, exitStatus) => {
             if (exitCode === 0) {
                 root.nativeInstalled = true
@@ -249,7 +248,7 @@ Singleton {
     Process {
         id: flatpakInfoProc
         running: false
-        command: ["/bin/sh", "-c", "flatpak info com.github.wwmm.easyeffects"]
+        command: ["flatpak", "info", "com.github.wwmm.easyeffects"]
         onExited: (exitCode, exitStatus) => {
             root.nativeInstalled = false
             root.available = (exitCode === 0)
@@ -268,7 +267,7 @@ Singleton {
     Process {
         id: flatpakPsProc
         running: false
-        command: ["/bin/sh", "-c", "flatpak ps --columns=application"]
+        command: ["flatpak", "ps", "--columns=application"]
         stdout: StdioCollector {
             id: flatpakPsCollector
             onStreamFinished: {
@@ -291,14 +290,14 @@ Singleton {
     Process {
         id: flatpakKillProc
         running: false
-        command: ["/bin/sh", "-c", "flatpak kill com.github.wwmm.easyeffects"]
+        command: ["flatpak", "kill", "com.github.wwmm.easyeffects"]
         onExited: (_exitCode, _exitStatus) => refreshStateTimer.restart()
     }
 
     Process {
         id: equalizerReadProc
         running: false
-        command: [root.equalizerScript, "get"]
+        command: [Directories.inir, "__easyeffects-eq", "get"]
         stdout: StdioCollector {
             id: equalizerReadCollector
             onStreamFinished: root._applyEqualizerState(equalizerReadCollector.text)
@@ -312,7 +311,7 @@ Singleton {
     Process {
         id: equalizerWriteProc
         running: false
-        command: [root.equalizerScript, "get"]
+        command: [Directories.inir, "__easyeffects-eq", "get"]
         stdout: StdioCollector {
             id: equalizerWriteCollector
             onStreamFinished: {
