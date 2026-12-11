@@ -197,6 +197,9 @@ case "${SKIP_QUICKSHELL}" in
       log_error "Could not install the families from the hub, so the shell has nothing to show. Run ./setup install again once online"
       return 1
     fi
+    # Install the shipped typefaces before the first login, not on the first
+    # theme change. The helper uses the CLI's native integration when available.
+    bash "${II_TARGET}/scripts/lib/link-bundled-fonts.sh" || log_warning "Could not register bundled fonts; run inir doctor"
 
     # Determine supervisor path once; the shared reconciler owns the service file.
     if [[ "$(inir_supervisor)" == systemd ]] && ! is_packaged_setup; then
@@ -1031,10 +1034,13 @@ if [[ "${INSTALL_FIRSTRUN}" == true && -n "${DEFAULT_WALLPAPER}" && -f "${DEFAUL
         > "$_init_scss_file" 2>/dev/null && [[ -s "$_init_json_file" ]]; then
       log_success "Theme colors generated"
 
-      # Run applycolor.sh which handles GTK, KDE, Darkly, and terminal theming
+      # Apply GTK, KDE, Darkly, and terminal theming.
       if [[ -s "$_init_scss_file" ]]; then
-        "$_init_accel" applycolor-native "${II_TARGET}/defaults/colors" 2>/dev/null || true
-        log_success "GTK/KDE/terminal theme colors applied"
+        if "$_init_accel" applycolor-native "${II_TARGET}/defaults/colors"; then
+          log_success "GTK/KDE/terminal theme colors applied"
+        else
+          log_warning "Could not apply GTK/KDE/terminal colors; run inir doctor"
+        fi
       elif [[ -f "${II_TARGET}/scripts/lib/apply-gtk-theme.sh" ]]; then
         bash "${II_TARGET}/scripts/lib/apply-gtk-theme.sh" 2>/dev/null || true
         log_success "Qt Darkly theme colors generated (fallback)"

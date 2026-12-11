@@ -3088,6 +3088,9 @@ run_update() {
         _update_rollback_failure "$snapshot_id" "Hub installation failed"
         return 25
     fi
+    # The new runtime and family assets are now in place. Refresh the native
+    # font integration before restarting into them.
+    bash "$II_TARGET/scripts/lib/link-bundled-fonts.sh" || tui_warn "Could not register bundled fonts; run inir doctor"
 
     # Fix runtime command permissions without turning test modules into executables.
     find "$II_TARGET/scripts" \( -name "*.sh" -o -name "*.fish" -o \( -name "*.py" ! -name "test-*.py" \) \) -exec chmod +x {} \; 2>/dev/null || true
