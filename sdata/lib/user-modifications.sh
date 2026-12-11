@@ -45,6 +45,9 @@ find_runtime_manifest_file() {
 detect_user_modifications() {
     local target_dir="$1"
     local manifest_file="$2"
+    local native_rc=0
+    inir_native_cli user-modifications modified "$target_dir" "$manifest_file" || native_rc=$?
+    [[ $native_rc == 127 ]] || return "$native_rc"
 
     [[ -f "$manifest_file" ]] || return 0
     manifest_has_checksums "$manifest_file" || return 0
@@ -77,6 +80,9 @@ detect_user_additions() {
     local target_dir="$1"
     local manifest_file="$2"
     local repo_root="${3:-${REPO_ROOT:-}}"
+    local native_rc=0
+    inir_native_cli user-modifications added "$target_dir" "$manifest_file" "$repo_root" || native_rc=$?
+    [[ $native_rc == 127 ]] || return "$native_rc"
 
     [[ -f "$manifest_file" ]] || return 0
 
@@ -193,6 +199,11 @@ preserve_user_modifications() {
     shift
     local add_files_str="$1"
 
+    local from_commit native_rc=0
+    from_commit=$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || echo "unknown")
+    inir_native_cli user-modifications preserve "$target_dir" "$USER_MODS_DIR" "$from_commit" "$mod_files_str" "$add_files_str" || native_rc=$?
+    [[ $native_rc == 127 ]] || return "$native_rc"
+
     local timestamp
     timestamp=$(date +%Y%m%d-%H%M%S)
     local preserve_dir="${USER_MODS_DIR}/${timestamp}"
@@ -229,9 +240,6 @@ preserve_user_modifications() {
     fi
 
     # Create metadata
-    local from_commit
-    from_commit=$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || echo "unknown")
-
     cat > "${preserve_dir}/metadata.json" << EOF
 {
   "preserved_at": "$(date -Iseconds)",
@@ -384,7 +392,7 @@ handle_user_modifications() {
 
     # Non-interactive mode: auto-preserve
     if ! $ask; then
-        PRESERVED_MODS_DIR=$(preserve_user_modifications "$source_dir" "$mod_files_str" "$add_files_str")
+        PRESERVED_MODS_DIR=$(preserve_user_modifications "$source_dir" "$mod_files_str" "$add_files_str") || return 1
         tui_success "Auto-preserved $total file(s) to: $PRESERVED_MODS_DIR"
         return 0
     fi
@@ -399,7 +407,7 @@ handle_user_modifications() {
 
         case "$choice" in
             "Preserve & Continue")
-                PRESERVED_MODS_DIR=$(preserve_user_modifications "$source_dir" "$mod_files_str" "$add_files_str")
+                PRESERVED_MODS_DIR=$(preserve_user_modifications "$source_dir" "$mod_files_str" "$add_files_str") || return 1
                 echo ""
                 tui_success "Modifications saved to:"
                 tui_dim "    $PRESERVED_MODS_DIR"

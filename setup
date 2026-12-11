@@ -1306,6 +1306,10 @@ show_info() {
 # Config — View and edit shell settings (Ink Select-inspired interactive)
 ###############################################################################
 run_config() {
+    local native_rc=0
+    inir_native_cli config "$@" || native_rc=$?
+    [[ $native_rc == 127 ]] || return "$native_rc"
+
     echo ""
     tui_title "iNiR Configuration"
     echo ""
@@ -1618,6 +1622,11 @@ run_extras() {
 # Backup — Create a manual snapshot
 ###############################################################################
 run_backup() {
+    local native_rc=0
+    [[ "${assume_yes:-false}" == true ]] && set -- "$@" -y
+    inir_native_cli backup "$@" || native_rc=$?
+    [[ $native_rc == 127 ]] || return "$native_rc"
+
     echo ""
     tui_title "Manual Backup"
     echo ""
@@ -3008,8 +3017,8 @@ run_update() {
 
             local modified_files_str
             local added_files_str
-            modified_files_str=$(detect_user_modifications "$runtime_compare_dir" "$runtime_manifest")
-            added_files_str=$(detect_user_additions "$runtime_compare_dir" "$runtime_manifest")
+            modified_files_str=$(detect_user_modifications "$runtime_compare_dir" "$runtime_manifest") || return 1
+            added_files_str=$(detect_user_additions "$runtime_compare_dir" "$runtime_manifest") || return 1
 
             local mod_count=0
             local add_count=0
@@ -3527,14 +3536,14 @@ case "$COMMAND" in
             esac
         done
         run_doctor ;;
-    rollback) hand_to_inir_cli rollback "${SUBCMD_ARGS[@]}"; run_rollback ;;
+    rollback) run_rollback "${SUBCMD_ARGS[@]}" ;;
     my-changes) run_my_changes ;;
     uninstall) run_uninstall ;;
     status) show_status ;;
-    config) run_config ;;
+    config) run_config "${SUBCMD_ARGS[@]}" ;;
     theme) run_theme ;;
     info) show_info ;;
-    backup) hand_to_inir_cli backup "${SUBCMD_ARGS[@]}"; run_backup ;;
+    backup) run_backup "${SUBCMD_ARGS[@]}" ;;
     logs) run_logs ;;
     extras) run_extras ;;
     "") while tui_menu; do :; done ;;
