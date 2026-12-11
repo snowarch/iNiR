@@ -106,7 +106,8 @@ Singleton {
         if (!root.dockTheme)
             return
         dockIndexProc.theme = root.dockTheme
-        dockIndexProc.command = ["sh", "-c", 'for d in "$@"; do [ -d "$d" ] && find -L "$d" -maxdepth 1 -type f \\( -name "*.svg" -o -name "*.png" \\) -printf "%h/%f\\n"; done', "sh", ...root._dockDirs(root.dockTheme)]
+        dockIndexProc.command = ["find", "-L", ...root._dockDirs(root.dockTheme), "-maxdepth", "1",
+            "-type", "f", "(", "-name", "*.svg", "-o", "-name", "*.png", ")", "-printf", "%h/%f\n"]
         dockIndexProc.running = true
     }
 
@@ -217,7 +218,7 @@ Singleton {
         property string themeName: ""
         property bool skipRestart: false
         property string resolved: ""
-        command: [Quickshell.shellPath("scripts/lib/accel-run"), "icon-theme",
+        command: [Directories.accelPath, "icon-theme",
             variantProc.themeName, Appearance.m3colors.darkmode ? "dark" : "light"]
         onStarted: variantProc.resolved = ""
         stdout: SplitParser {
@@ -252,7 +253,7 @@ Singleton {
         id: kdeGlobalsUpdateProc
         property string themeName: ""
         property bool skipRestart: false
-        command: [Quickshell.shellPath("scripts/lib/accel-run"), "ini-set", Directories.homePath + "/.config/kdeglobals", "Icons", "Theme",
+        command: [Directories.accelPath, "ini-set", Directories.homePath + "/.config/kdeglobals", "Icons", "Theme",
             kdeGlobalsUpdateProc.themeName]
         onExited: (exitCode, exitStatus) => {
             // Also update plasma icon theme via kwriteconfig if available
@@ -298,7 +299,7 @@ Singleton {
     Process {
         id: qt5ctProc
         property string themeName: ""
-        command: [Quickshell.shellPath("scripts/lib/accel-run"), "ini-set", Directories.homePath + "/.config/qt5ct/qt5ct.conf", "Appearance",
+        command: [Directories.accelPath, "ini-set", Directories.homePath + "/.config/qt5ct/qt5ct.conf", "Appearance",
             "icon_theme", qt5ctProc.themeName]
         onExited: (exitCode, exitStatus) => {
             _log("[IconThemeService] qt5ct updated:", exitCode === 0 ? "success" : "failed")
@@ -309,7 +310,7 @@ Singleton {
     Process {
         id: qt6ctProc
         property string themeName: ""
-        command: [Quickshell.shellPath("scripts/lib/accel-run"), "ini-set", Directories.homePath + "/.config/qt6ct/qt6ct.conf", "Appearance",
+        command: [Directories.accelPath, "ini-set", Directories.homePath + "/.config/qt6ct/qt6ct.conf", "Appearance",
             "icon_theme", qt6ctProc.themeName]
         onExited: (exitCode, exitStatus) => {
             _log("[IconThemeService] qt6ct updated:", exitCode === 0 ? "success" : "failed")
@@ -317,6 +318,9 @@ Singleton {
             gtkSettingsProc.themeName = qt6ctProc.themeName
             gtkSettingsProc.running = false
             gtkSettingsProc.running = true
+            gtk4SettingsProc.themeName = qt6ctProc.themeName
+            gtk4SettingsProc.running = false
+            gtk4SettingsProc.running = true
         }
     }
 
@@ -324,11 +328,20 @@ Singleton {
     Process {
         id: gtkSettingsProc
         property string themeName: ""
-        command: ["bash", "-c",
-            "for d in gtk-3.0 gtk-4.0; do \"$1\" ini-set \"$2/.config/$d/settings.ini\" Settings gtk-icon-theme-name \"$3\" --replace-invalid || s=1; done; exit ${s:-0}",
-            "_", Quickshell.shellPath("scripts/lib/accel-run"), Directories.homePath, gtkSettingsProc.themeName]
+        command: [Directories.accelPath, "ini-set", Directories.homePath + "/.config/gtk-3.0/settings.ini",
+            "Settings", "gtk-icon-theme-name", gtkSettingsProc.themeName, "--replace-invalid"]
         onExited: (exitCode, exitStatus) => {
-            _log("[IconThemeService] GTK settings.ini updated:", exitCode === 0 ? "success" : "failed")
+            _log("[IconThemeService] GTK 3 settings.ini updated:", exitCode === 0 ? "success" : "failed")
+        }
+    }
+
+    Process {
+        id: gtk4SettingsProc
+        property string themeName: ""
+        command: [Directories.accelPath, "ini-set", Directories.homePath + "/.config/gtk-4.0/settings.ini",
+            "Settings", "gtk-icon-theme-name", gtk4SettingsProc.themeName, "--replace-invalid"]
+        onExited: (exitCode, exitStatus) => {
+            _log("[IconThemeService] GTK 4 settings.ini updated:", exitCode === 0 ? "success" : "failed")
         }
     }
 

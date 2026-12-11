@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 
 import qs.modules.common
+import qs.modules.common.functions
 
 Singleton {
     id: root
@@ -36,11 +37,7 @@ Singleton {
 
     Process {
         id: runnerProbeProc
-        // Not a login shell: whatever a profile prints (a fetch banner) became the runner path.
-        command: [
-            "bash", "-c",
-            "command -v qml6 || command -v qml || { for q in /usr/lib/qt6/bin/qml /usr/lib64/qt6/bin/qml; do [ -x \"$q\" ] && printf '%s\\n' \"$q\" && exit 0; done; exit 1; }"
-        ]
+        command: [Directories.inir, "__web-wallpaper-runner"]
         stdout: StdioCollector { id: probeOut }
         stderr: StdioCollector { id: probeErr }
         onExited: exitCode => {
@@ -80,7 +77,6 @@ Singleton {
 
             readonly property string screenName: modelData?.name ?? ""
             readonly property string hostPath: Quickshell.shellPath("modules/shared/background/WebWallpaperHost.qml")
-            readonly property string pidFile: "/tmp/quickshell/web-wallpaper-" + screenName.replace(/[^A-Za-z0-9_.-]/g, "_") + ".pid"
             property bool wantStart: false
             property bool restarting: false
 
@@ -106,25 +102,7 @@ Singleton {
 
             Process {
                 id: stopProc
-                command: [
-                    "bash", "-c",
-                    `pidfile="$1"; host="$2";
-                    if [ -r "$pidfile" ]; then
-                        pid=$(cat "$pidfile" 2>/dev/null || true)
-                        if [ -n "$pid" ] && [ -r "/proc/$pid/cmdline" ] \
-                                && tr '\\0' ' ' < "/proc/$pid/cmdline" | grep -Fq -- "$host"; then
-                            kill "$pid" 2>/dev/null || true
-                            i=0
-                            while kill -0 "$pid" 2>/dev/null && [ "$i" -lt 20 ]; do
-                                sleep 0.05
-                                i=$((i + 1))
-                            done
-                            kill -KILL "$pid" 2>/dev/null || true
-                        fi
-                    fi
-                    rm -f "$pidfile"`,
-                    "_", screenScope.pidFile, screenScope.hostPath
-                ]
+                command: [Directories.inir, "__web-wallpaper-stop", screenScope.hostPath, screenScope.screenName]
                 onExited: {
                     if (screenScope.wantStart)
                         restartTimer.restart()
@@ -148,36 +126,14 @@ Singleton {
 
             Process {
                 id: hostProc
-                command: [
-                    "bash", "-c",
-                    `pidfile="$1"; shift;
-                    child=""
-                    cleanup() {
-                        if [ -n "$child" ]; then
-                            kill "$child" 2>/dev/null || true
-                            wait "$child" 2>/dev/null || true
-                        fi
-                        rm -f "$pidfile"
-                    }
-                    trap 'cleanup; exit 143' TERM INT HUP
-                    "$@" &
-                    child=$!
-                    mkdir -p "$(dirname "$pidfile")"
-                    printf '%s\\n' "$child" > "$pidfile"
-                    wait "$child"
-                    status=$?
-                    child=""
-                    rm -f "$pidfile"
-                    trap - TERM INT HUP
-                    exit "$status"`,
-                    "_", screenScope.pidFile,
+                command: ShellExec.parentBoundArgs([
                     root.runner,
                     screenScope.hostPath,
                     "--",
                     ...(root.interactive ? ["--interactive"] : []),
                     "--screen", screenScope.screenName,
                     root.source
-                ]
+                ])
                 stderr: StdioCollector { id: hostErr }
                 onExited: exitCode => {
                     if (screenScope.restarting || !root.active || !screenScope.wantStart || exitCode === 0)

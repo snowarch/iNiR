@@ -310,46 +310,6 @@ Singleton {
     // behind it for ever. It starts without its cache: restoring the last picture raced the one being painted.
     // Answers `pid N`, `ok OUTPUTS file` (the one a link leads to, as awww names it) or `fail OUTPUTS reason`, and what the
     // daemon shows.
-    readonly property string _workerScript: `
-        export LC_ALL=C
-        alive() { timeout -k 1 2 awww query >/dev/null 2>&1; }
-        daemons() {
-            local pid
-            for pid in $(pgrep -u "$(id -u)" '^\\.?awww-daemon'); do
-                grep -qzE '^(-n|--namespace)' "/proc/$pid/cmdline" 2>/dev/null && continue
-                grep -qzFx "WAYLAND_DISPLAY=$WAYLAND_DISPLAY" "/proc/$pid/environ" 2>/dev/null &&
-                    grep -qzFx "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" "/proc/$pid/environ" 2>/dev/null && echo "$pid"
-            done
-        }
-        slay() { local pids; pids=$(daemons); [ -z "$pids" ] || kill -9 $pids 2>/dev/null; }
-        start() {
-            if [ -S "\${XDG_RUNTIME_DIR:-}/systemd/private" ] && command -v systemd-run >/dev/null 2>&1 &&
-               timeout 3 systemd-run --user --quiet --collect --property=Description="iNiR wallpaper daemon" \\
-                   --setenv="WAYLAND_DISPLAY=$WAYLAND_DISPLAY" --setenv="XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" \\
-                   -- "$(command -v awww-daemon)" --no-cache >/dev/null 2>&1; then :
-            else
-                nohup awww-daemon --no-cache >/dev/null 2>&1 </dev/null &
-            fi
-            for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do alive && return; sleep 0.2; done
-        }
-        mode=$1; shift
-        if [ "$mode" = stop ]; then timeout -k 1 2 awww kill >/dev/null 2>&1; sleep 0.2; slay; exit 0; fi
-        limit=$1; shift
-        if ! alive; then slay; start; fi
-        jobs=()
-        while [ $# -gt 0 ] && [ "$1" != -- ]; do jobs+=("$1" "$2"); shift 2; done
-        shift
-        for ((i = 0; i < \${#jobs[@]}; i += 2)); do
-            if said=$(timeout -k 1 "$limit" awww img --outputs "\${jobs[i]}" "$@" -- "\${jobs[i+1]}" 2>&1 >/dev/null </dev/null); then
-                printf 'ok %s %s\\n' "\${jobs[i]}" "$(readlink -f -- "\${jobs[i+1]}")"
-            else
-                printf 'fail %s %s\\n' "\${jobs[i]}" "$(printf %s "$said" | tr '\\n' ' ')"
-            fi
-        done
-        daemons | head -n 1 | sed 's/^/pid /'
-        timeout -k 1 2 awww query 2>/dev/null
-        exit 0`
-
     function _sync(): void {
         if (worker.running || !root.started)
             return
@@ -386,7 +346,7 @@ Singleton {
         const limit = 20 + Math.ceil(root.transitionDurationMs / 1000)
         worker.jobs = {}
         jobs.forEach(name => worker.jobs[name] = root.wanted[name])
-        worker.command = ["bash", "-c", root._workerScript, "awww", "paint", String(limit)]
+        worker.command = [Directories.inir, "__awww", "paint", String(limit)]
             .concat(...Object.keys(files).map(file => [files[file].join(","), file]))
             .concat(["--"], root._imgArguments(jobs.every(name =>
                 (root._shown[name] ?? root.wanted[name].key) === root.wanted[name].key)))
@@ -477,7 +437,7 @@ Singleton {
             root._shown = ({})
             root.painted = ({})
             worker.jobs = ({})
-            worker.command = ["bash", "-c", root._workerScript, "awww", "stop"]
+            worker.command = [Directories.inir, "__awww", "stop"]
             worker.running = true
         }
     }
@@ -497,7 +457,7 @@ Singleton {
 
     Process {
         id: probeProc
-        command: ["bash", "-c", "for name in awww awww-daemon; do command -v \"$name\" || ls /usr/bin/\"$name\" /usr/local/bin/\"$name\"; done 2>/dev/null; exit 0"]
+        command: [Directories.inir, "__awww", "probe"]
         stdout: StdioCollector { id: probeOut }
         onExited: {
             const found = String(probeOut.text ?? "").split("\n").map(line => line.split("/").pop())
