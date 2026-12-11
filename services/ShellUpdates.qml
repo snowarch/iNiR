@@ -368,10 +368,9 @@ Singleton {
             simulatedUpdate.restart()
             if (Config.options?.shellUpdates?.openTerminalOnUpdate ?? true) {
                 const slot = (AppLauncher && typeof AppLauncher.commandFor === "function") ? AppLauncher.commandFor("terminal") : ""
-                ShellExec.execDetachedArgs([(slot.length > 0 ? slot : "kitty").trim().split(/\s+/)[0], "-e", "bash", "-c",
-                    "echo 'Simulated iNiR update: nothing is downloaded or changed.'; echo; "
-                    + "for s in Fetching Applying 'Restarting the shell'; do echo \"==> $s\"; sleep 1; done; "
-                    + "echo; echo 'All good. You can close this window whenever you want.'; read -r _"], "Update iNiR", root.repoPath)
+                const termBin = (slot.length > 0 ? slot : "kitty").trim().split(/\s+/)[0]
+                ShellExec.execDetachedArgs([termBin, "-e", "/usr/bin/env", "INIR_SETUP_DIR=" + root.repoPath,
+                    Directories.inir, "update", "--simulate", "-y", "-q"], "Update iNiR")
             }
             return
         }
@@ -388,35 +387,7 @@ Singleton {
         const statusPath = Directories.updateStatusPath
         const repoDir = root.repoPath
         const useTerminal = Config.options?.shellUpdates?.openTerminalOnUpdate ?? true
-
-        // Bash one-liner: writes the initial 'updating' marker, runs setup, captures
-        // its exit code. Terminal mode mirrors output through tee with process
-        // substitution instead of a pipeline, so `$?` always belongs to setup and
-        // does not depend on PIPESTATUS surviving the terminal/scope launch path.
-        // Detached mode redirects to the log file only.
-        // Terminal always stays open with a summary so people can read what happened.
-        const teeCmd = useTerminal
-            ? "./setup -y update > >(tee '" + logPath + "') 2>&1; rc=$?"
-            : "./setup -y -q update > '" + logPath + "' 2>&1; rc=$?"
-        const preserveFailureStatus =
-            "status=$(cat '" + statusPath + "' 2>/dev/null || true); " +
-            "if (( rc != 0 )) && [[ $status != failed:* ]]; then echo \"failed:$rc\" > '" + statusPath + "'; fi; "
-        const termTail =
-            "echo; " +
-            preserveFailureStatus +
-            "if (( rc == 0 )); then " +
-                "echo 'All good — iNiR updated successfully. The shell will restart on its own.'; " +
-                "echo 'You can close this window whenever you want.'; " +
-            "else " +
-                "echo \"Something went wrong (exit $rc). Check the output above for details.\"; " +
-                "echo 'You can close this window whenever you want.'; " +
-            "fi; " +
-            "read -r _"
-        const detachedTail =
-            preserveFailureStatus
-        const tail = useTerminal ? termTail : detachedTail
-        const bashCmd = "echo 'updating' > '" + statusPath + "'; " +
-            "cd '" + repoDir + "' && " + teeCmd + "; " + tail
+        const updateCommand = ["/usr/bin/env", "INIR_SETUP_DIR=" + repoDir, Directories.inir, "update", "-y", "-q"]
 
         if (useTerminal) {
             // First token of the configured terminal command (e.g. "kitty -1" -> "kitty").
@@ -425,13 +396,12 @@ Singleton {
             const termSlot = (AppLauncher && typeof AppLauncher.commandFor === "function")
                 ? AppLauncher.commandFor("terminal") : ""
             const termBin = (termSlot.length > 0 ? termSlot : "kitty").trim().split(/\s+/)[0]
-            ShellExec.execDetachedArgs(
-                [termBin, "-e", "bash", "-c", bashCmd],
-                "Update iNiR", repoDir)
+            ShellExec.execDetachedArgs([termBin, "-e", ...updateCommand], "Update iNiR")
             print("[ShellUpdates] Update launched in terminal (" + termBin + ") from: " + repoDir)
         } else {
-            // Detached background — same path as before the terminal toggle existed.
-            Quickshell.execDetached(["bash", "-c", bashCmd])
+            // Start from the shell's session environment (not the compositor's spawn environment): the CLI
+            // needs the same XDG state paths as the shell when it writes update.log and update-status.
+            Quickshell.execDetached(updateCommand)
             print("[ShellUpdates] Update launched (detached) from: " + repoDir)
         }
         print("[ShellUpdates] Log: " + logPath + " | Status: " + statusPath)

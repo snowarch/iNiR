@@ -33,10 +33,16 @@ Singleton {
         }
         case "waffle":
             return panels.includes("wBar")
-        case "iris":
+        case "iris": {
+            const bar = options?.iris?.bar
+            const upright = ["left", "right"].includes(String(bar?.position ?? "top"))
+            const zoned = bar?.layout === "full" || (!upright && ["pods", "menubar"].includes(String(bar?.layout)))
+            const zonedUpdates = zoned && [bar?.fullStart, bar?.fullCenter, bar?.fullEnd]
+                .some(list => Array.from(list ?? []).includes("updates"))
             return panels.includes("irisBar")
-                && (Array.from(options?.iris?.bar?.pieces ?? []).includes("updates")
+                && (zonedUpdates || Array.from(bar?.pieces ?? []).includes("updates")
                     || options?.iris?.bubbles?.extras?.updates?.enable === true)
+        }
         default:
             return false
         }

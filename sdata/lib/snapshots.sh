@@ -434,6 +434,11 @@ run_rollback() {
         return 1
     fi
 
+    if [[ "${INIR_CLI_DELEGATED:-}" == 1 && -n "${INIR_LEGACY_ROLLBACK_SNAPSHOT:-}" ]]; then
+        restore_snapshot "$INIR_LEGACY_ROLLBACK_SNAPSHOT"
+        return $?
+    fi
+
     local snapshots=($(list_snapshots))
     
     if [[ ${#snapshots[@]} -eq 0 ]]; then
