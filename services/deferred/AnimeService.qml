@@ -104,7 +104,7 @@ Singleton {
     function _nextCover(): void {
         if (coverWorker.running || root._coverActive || !root._coverQueue.length) return
         root._coverActive = root._coverQueue.shift()
-        coverWorker.command = ["bash", Directories.scriptPath + "/thumbnails/anime-cover.sh",
+        coverWorker.command = [Directories.inir, "__anime-cover",
             root._coverActive, Directories.cachePath + "/anime-covers-v1"]
         coverWorker.running = true
     }
