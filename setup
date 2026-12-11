@@ -3017,8 +3017,8 @@ run_update() {
 
             local modified_files_str
             local added_files_str
-            modified_files_str=$(detect_user_modifications "$runtime_compare_dir" "$runtime_manifest")
-            added_files_str=$(detect_user_additions "$runtime_compare_dir" "$runtime_manifest")
+            modified_files_str=$(detect_user_modifications "$runtime_compare_dir" "$runtime_manifest") || return 1
+            added_files_str=$(detect_user_additions "$runtime_compare_dir" "$runtime_manifest") || return 1
 
             local mod_count=0
             local add_count=0
