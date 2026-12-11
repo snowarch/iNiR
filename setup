@@ -2759,7 +2759,7 @@ run_update() {
             _step_phase_start 1 "Pulling changes"
             local pull_log
             pull_log="$(mktemp)"
-            if ! LC_ALL=C git -C "$REPO_ROOT" pull --ff-only origin "$tracked_branch" 2>"$pull_log"; then
+            if ! pull_repo_update "$tracked_branch" 2>"$pull_log"; then
                 cause="$(_net_cause "$(git -C "$REPO_ROOT" remote get-url origin 2>/dev/null)")"
                 if [[ -n "$cause" ]]; then
                     _step_phase_fail "Git pull failed"

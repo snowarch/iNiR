@@ -541,12 +541,22 @@ cleanup_old_snapshots() {
 # Check remote for updates
 ###############################################################################
 get_update_tracking_branch() {
+    local native_status
+    if declare -F inir_native_cli >/dev/null; then
+        if inir_native_cli repository-update branch "$REPO_ROOT"; then return 0; else native_status=$?; fi
+        [[ "$native_status" == 127 ]] || return "$native_status"
+    fi
     local branch=$(git -C "$REPO_ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null)
     [[ -z "$branch" || "$branch" == "HEAD" ]] && branch="main"
     printf '%s' "$branch"
 }
 
 repo_worktree_is_clean() {
+    local native_status
+    if declare -F inir_native_cli >/dev/null; then
+        if inir_native_cli repository-update clean "$REPO_ROOT"; then return 0; else native_status=$?; fi
+        [[ "$native_status" == 127 ]] || return "$native_status"
+    fi
     [[ -e "${REPO_ROOT}/.git" ]] || return 1
     [[ -z "$(git -C "$REPO_ROOT" status --porcelain --untracked-files=normal 2>/dev/null)" ]]
 }
@@ -579,6 +589,11 @@ is_upstream_rewrite_divergence() {
     # but it still uses repo_checkout_matches_rewritten_remote_history() and can
     # never erase branch-visible local commits or a detached checkout.
     local branch="${1:-$(get_update_tracking_branch)}"
+    local native_status
+    if declare -F inir_native_cli >/dev/null; then
+        if inir_native_cli repository-update rewrite "$REPO_ROOT" "$branch"; then return 0; else native_status=$?; fi
+        [[ "$native_status" == 127 ]] || return "$native_status"
+    fi
     local reflog_subject
 
     reflog_subject="$(git -C "$REPO_ROOT" reflog show -1 --format='%gs' "refs/remotes/origin/${branch}" 2>/dev/null || true)"
@@ -600,6 +615,14 @@ realign_repo_to_remote() {
     local branch="${1:-$(get_update_tracking_branch)}"
     local remote="origin/${branch}"
     local recovery_ref
+    local native_status
+    if declare -F inir_native_cli >/dev/null; then
+        if recovery_ref="$(inir_native_cli repository-update realign "$REPO_ROOT" "$branch")"; then
+            INIR_REPO_RECOVERY_REF="$recovery_ref"
+            return 0
+        else native_status=$?; fi
+        [[ "$native_status" == 127 ]] || return "$native_status"
+    fi
 
     git -C "$REPO_ROOT" rev-parse --verify "$remote" >/dev/null 2>&1 || return 2
     repo_worktree_is_clean || return 3
@@ -626,6 +649,11 @@ check_remote_updates() {
     #   4 = diverged
     if [[ ! -e "${REPO_ROOT}/.git" ]]; then
         return 2
+    fi
+    local native_status
+    if declare -F inir_native_cli >/dev/null; then
+        if inir_native_cli repository-update check "$REPO_ROOT"; then return 0; else native_status=$?; fi
+        [[ "$native_status" == 127 ]] || return "$native_status"
     fi
 
     if ! git -C "$REPO_ROOT" fetch origin --quiet 2>/dev/null; then
@@ -655,6 +683,28 @@ check_remote_updates() {
     return 4
 }
 
+_repository_update_log() {
+    local direction="$1" branch="$2" native_status
+    if declare -F inir_native_cli >/dev/null; then
+        if inir_native_cli repository-update "$direction" "$REPO_ROOT" "$branch"; then return 0; else native_status=$?; fi
+        [[ "$native_status" == 127 ]] || return "$native_status"
+    fi
+    if [[ "$direction" == incoming ]]; then
+        git -C "$REPO_ROOT" log --oneline -10 "HEAD..origin/$branch" 2>/dev/null
+    else
+        git -C "$REPO_ROOT" log --oneline -10 "origin/$branch..HEAD" 2>/dev/null
+    fi
+}
+
+pull_repo_update() {
+    local branch="$1" native_status
+    if declare -F inir_native_cli >/dev/null; then
+        if inir_native_cli repository-update pull "$REPO_ROOT" "$branch"; then return 0; else native_status=$?; fi
+        [[ "$native_status" == 127 ]] || return "$native_status"
+    fi
+    LC_ALL=C git -C "$REPO_ROOT" pull --ff-only origin "$branch"
+}
+
 show_pending_commits() {
     local branch
     branch="$(get_update_tracking_branch)"
@@ -662,7 +712,7 @@ show_pending_commits() {
     
     echo -e "${STY_CYAN}New commits available:${STY_RST}"
     echo ""
-    git -C "$REPO_ROOT" log --oneline HEAD..${remote} 2>/dev/null | head -10 | while read -r line; do
+    _repository_update_log incoming "$branch" | while read -r line; do
         echo -e "  ${STY_GREEN}+${STY_RST} $line"
     done
     echo ""
@@ -675,7 +725,7 @@ show_local_ahead_commits() {
 
     echo -e "${STY_CYAN}Local commits not on ${remote}:${STY_RST}"
     echo ""
-    git -C "$REPO_ROOT" log --oneline "${remote}..HEAD" 2>/dev/null | head -10 | while read -r line; do
+    _repository_update_log outgoing "$branch" | while read -r line; do
         echo -e "  ${STY_YELLOW}-${STY_RST} $line"
     done
     echo ""
@@ -688,19 +738,24 @@ show_diverged_commits() {
 
     echo -e "${STY_CYAN}${remote} has commits this checkout does not:${STY_RST}"
     echo ""
-    git -C "$REPO_ROOT" log --oneline "HEAD..${remote}" 2>/dev/null | head -10 | while read -r line; do
+    _repository_update_log incoming "$branch" | while read -r line; do
         echo -e "  ${STY_GREEN}+${STY_RST} $line"
     done
     echo ""
     echo -e "${STY_CYAN}This checkout has commits not on ${remote}:${STY_RST}"
     echo ""
-    git -C "$REPO_ROOT" log --oneline "${remote}..HEAD" 2>/dev/null | head -10 | while read -r line; do
+    _repository_update_log outgoing "$branch" | while read -r line; do
         echo -e "  ${STY_YELLOW}-${STY_RST} $line"
     done
     echo ""
 }
 
 get_remote_commit() {
+    local native_status
+    if declare -F inir_native_cli >/dev/null; then
+        if inir_native_cli repository-update remote-commit "$REPO_ROOT"; then return 0; else native_status=$?; fi
+        [[ "$native_status" == 127 ]] || return "$native_status"
+    fi
     local branch
     branch="$(get_update_tracking_branch)"
     git -C "$REPO_ROOT" rev-parse --short "origin/${branch}" 2>/dev/null || echo "unknown"
