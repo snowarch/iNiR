@@ -48,7 +48,7 @@ StyledOverlayWidget {
 
     Process {
         running: true
-        command: ["bash", "-c", "command -v mangohud >/dev/null"]
+        command: [Directories.inir, "__has-command", "mangohud"]
         onExited: code => root.installed = code === 0
     }
 

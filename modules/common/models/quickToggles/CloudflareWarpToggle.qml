@@ -98,7 +98,7 @@ QuickToggleModel {
     Process {
         id: fetchActiveState
         running: false
-        command: ["/bin/sh", "-c", root.warpCliPath + " status"]
+        command: [root.warpCliPath, "status"]
 
         stdout: StdioCollector {
             id: warpStatusCollector
