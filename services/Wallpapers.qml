@@ -224,7 +224,7 @@ Singleton {
                 return
             }
             backdropShadowSyncProcess.command = [
-                Quickshell.shellPath("scripts/lib/accel-run"),
+                Directories.accelPath,
                 "niri-config",
                 "sync-backdrop-overview-shadow",
                 root.backdropOnlyShadowOverrideWanted ? "on" : "off"
@@ -323,15 +323,21 @@ Singleton {
                 restart()
                 return
             }
-            _pictureCheckProc.exec(["sh", "-c", 'for p; do [ -s "$p" ] || printf "%s\\n" "$p"; done', "sh"].concat(root.shownPictures))
+            _pictureCheckProc.paths = Array.from(root.shownPictures)
+            _pictureCheckProc.exec([Directories.accelPath, "wallpaper-paths", "missing"].concat(_pictureCheckProc.paths))
         }
     }
 
     Process {
         id: _pictureCheckProc
+        property var paths: []
         stdout: StdioCollector { id: _pictureCheckOut }
-        onExited: {
-            const gone = String(_pictureCheckOut.text ?? "").split("\n").filter(path => path.length > 0)
+        onExited: code => {
+            if (code !== 0) return
+            let gone
+            try { gone = JSON.parse(_pictureCheckOut.text) } catch (e) { return }
+            if (!Array.isArray(gone)) return
+            gone = gone.filter(path => root.shownPictures.includes(path))
             const changed = Object.keys(root._changedPictures).filter(path => !gone.includes(path))
             root._changedPictures = ({})
             changed.forEach(path => root.refreshFile(path))
@@ -372,10 +378,8 @@ Singleton {
         }
         if (is(root._mainWallpaperPathSetting) && !_replacementProc.running) {
             _replacementProc.path = path
-            _replacementProc.exec(["sh", "-c",
-                'for d; do find "$d" -maxdepth 1 -type f \\( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.webp" \\) '
-                + '2>/dev/null | sort | head -n 1 | grep . && exit 0; done; exit 1',
-                "sh", FileUtils.trimFileProtocol(Directories.wallpapersPath),
+            _replacementProc.exec([Directories.accelPath, "wallpaper-paths", "first",
+                FileUtils.trimFileProtocol(Directories.wallpapersPath),
                 FileUtils.trimFileProtocol(Directories.assetsPath) + "/wallpapers"])
         }
     }
@@ -387,8 +391,11 @@ Singleton {
         id: _replacementProc
         property string path: ""
         stdout: StdioCollector { id: _replacementOut }
-        onExited: {
-            const replacement = String(_replacementOut.text ?? "").trim()
+        onExited: code => {
+            if (code !== 0) return
+            let replacement
+            try { replacement = JSON.parse(_replacementOut.text) } catch (e) { return }
+            if (typeof replacement !== "string") return
             if (replacement.length > 0 && FileUtils.trimFileProtocol(root._mainWallpaperPathSetting) === _replacementProc.path)
                 root.apply(replacement)
         }
@@ -1678,7 +1685,7 @@ Singleton {
         const request = root._pendingDirectoryRequest
         root._pendingDirectoryRequest = null
         validateDirProc.request = request
-        validateDirProc.command = ["sh", "-c", 'if [ -d "$1" ]; then exit 0; elif [ -f "$1" ]; then exit 1; else exit 2; fi', "_", request.path]
+        validateDirProc.command = [Directories.accelPath, "wallpaper-paths", "type", request.path]
         validateDirProc.running = true
     }
 
@@ -1772,7 +1779,7 @@ Singleton {
         root._placePending = false
         placeCheck.generation = root._placeGeneration
         placeCheck.paths = root._placeCandidates.map(place => place.path)
-        placeCheck.command = ["sh", "-c", 'i=0; for p; do [ -d "$p" ] && printf "%s\\n" "$i"; i=$((i+1)); done', "_"].concat(placeCheck.paths)
+        placeCheck.command = [Directories.accelPath, "wallpaper-paths", "directories"].concat(placeCheck.paths)
         placeCheck.running = true
     }
     on_PlaceCandidatesChanged: if (root._placesAsked) root.checkPlaces()
@@ -1783,8 +1790,10 @@ Singleton {
         stdout: StdioCollector { id: placeOutput }
         onExited: code => {
             if (code === 0 && generation === root._placeGeneration) {
-                root._existingPlaces = placeOutput.text.split("\n").filter(line => /^\d+$/.test(line))
-                    .map(line => placeCheck.paths[Number(line)]).filter(path => path !== undefined)
+                try {
+                    const paths = JSON.parse(placeOutput.text)
+                    if (Array.isArray(paths)) root._existingPlaces = paths
+                } catch (e) {}
             }
             if (root._placePending) Qt.callLater(root._runPlaceCheck)
         }
@@ -1808,49 +1817,14 @@ Singleton {
     function _runFolderScan(): void {
         if (!root._folderScanPending || folderScan.running) return
         root._folderScanPending = false
-        root._startFolderScan(false, root._folderScanGeneration)
+        root._startFolderScan(root._folderScanGeneration)
     }
 
-    function _startFolderScan(legacy: bool, generation: int): void {
+    function _startFolderScan(generation: int): void {
         if (generation !== root._folderScanGeneration || folderScan.running) return
         folderScan.generation = generation
-        folderScan.legacy = legacy
         const path = root.effectiveDirectory.replace(/\/+$/, "") || "/"
-        // Older published accelerators do not implement this command. Keep the
-        // same JSON contract with a single existing Python interpreter, not a
-        // shell pipeline and several child processes per directory.
-        folderScan.command = (legacy ? ["python3", "-c", `
-import json, os, sys
-root, *extensions = sys.argv[1:]
-extensions = {ext.lower() for ext in extensions}
-def entries(path):
-    try:
-        with os.scandir(path) as listing:
-            for item in listing:
-                if not item.name.startswith(".") and not any(0xD800 <= ord(c) <= 0xDFFF for c in item.name):
-                    yield item
-    except OSError:
-        return
-folders = {}
-for folder in entries(root):
-    try:
-        if not folder.is_dir(follow_symlinks=False):
-            continue
-    except OSError:
-        continue
-    count, cover = 0, ""
-    for file in entries(folder.path):
-        try:
-            if not file.is_file(follow_symlinks=False) or os.path.splitext(file.name)[1][1:].lower() not in extensions:
-                continue
-        except OSError:
-            continue
-        count += 1
-        if not cover or file.path < cover:
-            cover = file.path
-    folders[folder.path] = {"count": count, "cover": cover}
-print(json.dumps({"folders": folders}, ensure_ascii=True))
-`, path] : [Quickshell.shellPath("scripts/lib/accel-run"), "scan-wallpaper-folders", path]).concat(Array.from(root.extensions))
+        folderScan.command = [Directories.accelPath, "scan-wallpaper-folders", path].concat(Array.from(root.extensions))
         folderScan.running = true
     }
 
@@ -1867,7 +1841,6 @@ print(json.dumps({"folders": folders}, ensure_ascii=True))
     Process {
         id: folderScan
         property int generation: -1
-        property bool legacy: false
         stdout: StdioCollector { id: folderScanOutput }
         onExited: code => {
             const generation = folderScan.generation
@@ -1878,8 +1851,6 @@ print(json.dumps({"folders": folders}, ensure_ascii=True))
                 }
                 if (result?.folders && typeof result.folders === "object" && !Array.isArray(result.folders))
                     root.folderInfo = result.folders
-                else if (!folderScan.legacy)
-                    Qt.callLater(() => root._startFolderScan(true, generation))
             }
             if (root._folderScanPending) Qt.callLater(root._runFolderScan)
         }
