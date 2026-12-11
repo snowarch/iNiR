@@ -183,7 +183,7 @@ provider_gpu-screen-recorder() {
     pkg_sudo xbps-install -Sy gpu-screen-recorder && gsr_compatible && return 0
   fi
   pkg_sudo xbps-install -Sy base-devel git meson ninja pkg-config Vulkan-Headers ffmpeg-devel \
-    libX11-devel libXcomposite-devel libXrandr-devel libXfixes-devel libXdamage-devel libpulseaudio-devel \
+    libX11-devel libXcomposite-devel libXrandr-devel libXfixes-devel libXdamage-devel pulseaudio-devel \
     libva-devel libdrm-devel libcap-devel wayland-devel libglvnd-devel pipewire-devel dbus-devel || return 1
   build_gsr_source
 }
