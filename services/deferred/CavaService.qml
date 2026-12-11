@@ -37,7 +37,10 @@ Singleton {
     readonly property int _subscribers: _legacySubscribers + _sampleRequests.length
     readonly property bool active: _subscribers > 0
 
-    property list<real> points: []
+    // Publish a fresh numeric JS array per frame. The consumers read this
+    // snapshot through CavaProcess; a QML sequence needlessly converts it
+    // to a typed list and back for each visualizer's JavaScript reads.
+    property var points: []
     property real framePeak: 0
     property real frameAverage: 0
     property real normalizationCeiling: 100
@@ -183,20 +186,27 @@ Singleton {
     onEffectiveBarsChanged: if (active && !root._suppressConfigRestart) configRestart.restart()
     onPlayerDesktopEntryChanged: if (active) sourceRefresh.restart()
 
-    function _publishFrame(parsed): void {
-        // Wave renderers stretch short input across their full width. The raw
-        // stream contract is one value per configured bar, so reject anything
-        // that is not a complete frame for the running process configuration.
-        if (root._sourceUnavailable || parsed.length !== root._processBars)
+    function _publishFrame(data: string): void {
+        if (root._sourceUnavailable)
             return
 
+        // Parse and accumulate the statistics in the same traversal.
+        const fields = data.split(";")
+        const parsed = []
         let peak = 0
         let sum = 0
-        for (let i = 0; i < parsed.length; ++i) {
-            const value = Number(parsed[i]) || 0
+        for (let i = 0; i < fields.length; ++i) {
+            const value = parseFloat(fields[i])
+            if (isNaN(value)) continue
+            parsed.push(value)
             peak = Math.max(peak, value)
             sum += value
         }
+        // Wave renderers stretch short input across their full width. The raw
+        // stream contract is one value per configured bar, so reject anything
+        // that is not a complete frame for the running process configuration.
+        if (parsed.length !== root._processBars)
+            return
 
         const target = Math.max(root.normalizationFloor, peak * 1.15)
         const nextCeiling = target >= root.normalizationCeiling
@@ -373,16 +383,7 @@ Singleton {
             }
         }
         stdout: SplitParser {
-            onRead: data => {
-                const fields = data.split(";")
-                const parsed = []
-                for (let i = 0; i < fields.length; ++i) {
-                    const value = parseFloat(fields[i])
-                    if (!isNaN(value))
-                        parsed.push(value)
-                }
-                root._publishFrame(parsed)
-            }
+            onRead: data => root._publishFrame(data)
         }
     }
 }
