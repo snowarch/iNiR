@@ -1255,13 +1255,11 @@ Singleton {
         root.googleError = ""
         root.googleChecking = false
         root.ytMusicPlaylists = []
-        root._resolvedBrowserArg = ""
         root.userName = ""
         root.userAvatar = ""
         root.userChannelUrl = ""
         Config.setNestedValues({
-            'ytmusic.connected': false,
-            'ytmusic.resolvedBrowserArg': ""
+            'ytmusic.connected': false
         })
         root._store("profile", {})
         InnerTube.disconnect()
@@ -1336,7 +1334,6 @@ Singleton {
     function retryConnection(): void {
         root.googleError = ""
         root.googleChecking = true
-        root._resolvedBrowserArg = ""
         _checkGoogleConnection()
     }
     
@@ -1517,15 +1514,6 @@ Singleton {
     property bool _relatedQueuePending: false
 
     readonly property string _cookiesFilePath: Directories.shellConfig + "/yt-cookies.txt"
-    readonly property var _firefoxForks: ["zen", "librewolf", "floorp", "waterfox"]
-
-    // Resolved browser arg for --cookies-from-browser (e.g. "firefox:/path/to/profile" for forks)
-    // Persisted so it survives restarts without re-resolving
-    property string _resolvedBrowserArg: ""
-
-    // True when _resolvedBrowserArg is ready to use (non-empty or non-firefox-fork)
-    readonly property bool _browserArgReady: root._resolvedBrowserArg !== "" || !root._firefoxForks.includes(root.googleBrowser)
-
     // Unified cookie source: the InnerTube account flow now owns connecting and maintains the
     // shared yt-cookies.txt (rotation-safe direct read). Playback reads that static file rather
     // than yt-dlp's --cookies-from-browser, whose completed YouTube request rotates and invalidates
@@ -1580,12 +1568,6 @@ Singleton {
         const savedBrowser = Config.options?.ytmusic?.browser
         if (savedBrowser) {
             root.googleBrowser = savedBrowser
-        }
-        
-        // Restore persisted resolved browser arg (avoids re-resolving on restart)
-        const savedResolvedArg = Config.options?.ytmusic?.resolvedBrowserArg ?? ""
-        if (savedResolvedArg) {
-            root._resolvedBrowserArg = savedResolvedArg
         }
         
     }
@@ -1666,45 +1648,6 @@ Singleton {
         root._store("lastLikedSync", root.lastLikedSync)
     }
 
-    function _resolveBrowserArg(): void {
-        if (root._firefoxForks.includes(root.googleBrowser)) {
-            _resolveBrowserArgProc.running = true
-        } else {
-            root._resolvedBrowserArg = root.googleBrowser
-        }
-    }
-
-    // Resolves firefox:/path/to/profile for Firefox forks
-    Process {
-        id: _resolveBrowserArgProc
-        property bool _pendingCheck: false
-        command: ["bash", "-c", `
-case "$1" in
-    zen) base=~/.zen ;;
-    librewolf) base=~/.librewolf ;;
-    floorp) base=~/.floorp ;;
-    waterfox) base=~/.waterfox ;;
-    *) base=~/.mozilla/firefox ;;
-esac
-for profile in "$base"/*.default-release "$base"/*.default "$base"/*; do
-    [ -d "$profile" ] && [ -e "$profile/cookies.sqlite" ] && { echo "firefox:$profile"; exit 0; }
-done
-echo ""
-`, "_", root.googleBrowser]
-        stdout: SplitParser {
-            onRead: line => {
-                const resolved = line.trim()
-                if (resolved) {
-                    root._resolvedBrowserArg = resolved
-                    Config.setNestedValue('ytmusic.resolvedBrowserArg', resolved)
-                    root._log("[YtMusic] Resolved browser arg:", resolved)
-                }
-            }
-        }
-        onExited: {
-            _resolveBrowserArgProc._pendingCheck = false
-        }
-    }
 
     function _checkGoogleConnection(): void {
         root.googleChecking = true
@@ -1773,22 +1716,6 @@ echo ""
                     root.loading = false
                     root.error = Translation.tr("YT Music runtime unavailable. Run inir doctor.")
                 }
-            }
-        }
-    }
-
-    Process {
-        id: _exportCookiesProc
-        command: ["python3", Directories.scriptPath + "/ytmusic_auth.py", root.googleBrowser]
-        stdout: SplitParser {
-            onRead: line => {
-                try {
-                    const res = JSON.parse(line)
-                    if (res.status === "success" && res.cookies_path) {
-                        root.customCookiesPath = res.cookies_path
-                        Config.setNestedValue('ytmusic.cookiesPath', res.cookies_path)
-                    }
-                } catch (e) {}
             }
         }
     }

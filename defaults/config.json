@@ -3033,7 +3033,6 @@
         "cookiesPath": "",
         "useManualCookies": false,
         "connected": false,
-        "resolvedBrowserArg": "",
         "audioQuality": "best",
         "normalizeVolume": true,
         "verbose": false,

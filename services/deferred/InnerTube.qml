@@ -7,7 +7,7 @@ import Quickshell.Io
 import qs.modules.common
 import qs.services
 
-// InnerTube browsing engine: `inir-accel innertube` through scripts/innertube-runtime.sh.
+// InnerTube browsing engine: `inir-accel innertube` directly.
 // Public browsing needs NO cookies; replaces the flaky yt-dlp + browser-cookie path.
 // Playback stays in YtMusic.qml (mpv/MPRIS); this service only fetches metadata.
 //
@@ -54,7 +54,7 @@ Singleton {
         if (Quickshell.env("QS_DEBUG") === "1") console.log("[InnerTube]", ...args);
     }
 
-    readonly property string _runner: Directories.scriptPath + "/innertube-runtime.sh"
+    readonly property var _runner: [Directories.accelPath, "innertube"]
 
     function ensureInitialized(): void {
         if (root._initialized || !root.enabled) return;
@@ -80,7 +80,7 @@ Singleton {
     // ---- ping (availability probe) ----
     Process {
         id: _pingProc
-        command: [root._runner, "ping"]
+        command: [...root._runner, "ping"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
@@ -106,7 +106,7 @@ Singleton {
         root.loggingIn = true;
         root.loginUserCode = "";
         root.loginVerificationUrl = "";
-        _loginReqProc.exec([root._runner, "oauth-request"]);
+        _loginReqProc.exec([...root._runner, "oauth-request"]);
     }
     function cancelLogin(): void {
         root.loggingIn = false;
@@ -114,7 +114,7 @@ Singleton {
         root.loginUserCode = "";
     }
     function logout(): void {
-        _logoutProc.exec([root._runner, "logout"]);
+        _logoutProc.exec([...root._runner, "logout"]);
     }
 
     // ---- cookie connect (reuse the logged-in browser's YouTube session) ----
@@ -125,21 +125,21 @@ Singleton {
         if (root.connecting) return;
         root.connecting = true;
         root.connectError = "";
-        _connectProc.exec([root._runner, "connect", browser || "auto"]);
+        _connectProc.exec([...root._runner, "connect", browser || "auto"]);
     }
     // Manual fallback: import a cookies.txt exported via the reliable incognito method.
     function connectManual(path): void {
         if (root.connecting || !path) return;
         root.connecting = true;
         root.connectError = "";
-        _connectProc.exec([root._runner, "connect-manual", path]);
+        _connectProc.exec([...root._runner, "connect-manual", path]);
     }
     function disconnect(): void {
-        _disconnectProc.exec([root._runner, "disconnect"]);
+        _disconnectProc.exec([...root._runner, "disconnect"]);
     }
     // Enumerate installed browsers + system default for the account picker.
     function detectBrowsers(): void {
-        _detectProc.exec([root._runner, "detect-browsers"]);
+        _detectProc.exec([...root._runner, "detect-browsers"]);
     }
     Process {
         id: _detectProc
@@ -214,7 +214,7 @@ Singleton {
     Timer {
         id: _loginPollTimer
         repeat: true
-        onTriggered: if (root.loggingIn && root._loginDeviceCode) _loginPollProc.exec([root._runner, "oauth-poll", root._loginDeviceCode])
+        onTriggered: if (root.loggingIn && root._loginDeviceCode) _loginPollProc.exec([...root._runner, "oauth-poll", root._loginDeviceCode])
     }
     Process {
         id: _loginPollProc
@@ -244,7 +244,7 @@ Singleton {
     // ---- auth status (reuses iNiR OAuth; re-probe when login state changes) ----
     function refreshAuth(): void {
         if (!root.available) return;
-        _authProc.exec([root._runner, "auth-status"]);
+        _authProc.exec([...root._runner, "auth-status"]);
     }
     Process {
         id: _authProc
@@ -307,7 +307,7 @@ Singleton {
         }
         root.error = "";
         root.searching = true;
-        _searchProc.exec([root._runner, "search", query, filter || "songs"]);
+        _searchProc.exec([...root._runner, "search", query, filter || "songs"]);
     }
     Process {
         id: _searchProc
@@ -333,7 +333,7 @@ Singleton {
         root.error = "";
         root.radioLoading = true;
         root.radioLyricsId = "";
-        _radioProc.exec([root._runner, "radio", videoId]);
+        _radioProc.exec([...root._runner, "radio", videoId]);
     }
     Process {
         id: _radioProc
@@ -347,7 +347,7 @@ Singleton {
         if (!playlistId || !root.available) return;
         root.error = "";
         root.browseLoading = true;
-        _playlistProc.exec([root._runner, "playlist", playlistId]);
+        _playlistProc.exec([...root._runner, "playlist", playlistId]);
     }
     Process {
         id: _playlistProc
@@ -361,7 +361,7 @@ Singleton {
         root.error = "";
         root.libraryLoading = true;
         root._libraryRequestKind = kind;
-        _libraryProc.exec([root._runner, "library", kind]);
+        _libraryProc.exec([...root._runner, "library", kind]);
     }
     Process {
         id: _libraryProc
@@ -386,7 +386,7 @@ Singleton {
     // ---- rating ----
     function rateSong(videoId, liked): void {
         if (!videoId || !root.available || !root.authenticated) return;
-        _rateProc.exec([root._runner, "rate", videoId, liked ? "LIKE" : "INDIFFERENT"]);
+        _rateProc.exec([...root._runner, "rate", videoId, liked ? "LIKE" : "INDIFFERENT"]);
     }
     Process {
         id: _rateProc
@@ -405,7 +405,7 @@ Singleton {
         if (!root.available) return;
         root.error = "";
         root.homeLoading = true;
-        _homeProc.exec([root._runner, "home"]);
+        _homeProc.exec([...root._runner, "home"]);
     }
     Process {
         id: _homeProc
@@ -426,7 +426,7 @@ Singleton {
         if (!browseId || !root.available) return;
         root.error = "";
         root.browseLoading = true;
-        _artistProc.exec([root._runner, "artist", browseId]);
+        _artistProc.exec([...root._runner, "artist", browseId]);
     }
     Process {
         id: _artistProc
@@ -447,7 +447,7 @@ Singleton {
         if (!browseId || !root.available) return;
         root.error = "";
         root.browseLoading = true;
-        _albumProc.exec([root._runner, "album", browseId]);
+        _albumProc.exec([...root._runner, "album", browseId]);
     }
     Process {
         id: _albumProc
@@ -467,7 +467,7 @@ Singleton {
     function loadLyrics(videoId, title, artist, duration): void {
         if (!videoId || !root.available) return;
         root.lyrics = ({});   // drop the previous song's lyrics immediately, even if the new fetch fails
-        _lyricsProc.exec([root._runner, "lyrics", videoId,
+        _lyricsProc.exec([...root._runner, "lyrics", videoId,
                           title || "", artist || "", String(Math.round(duration || 0))]);
     }
     Process {

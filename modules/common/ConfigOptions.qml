@@ -2527,7 +2527,6 @@ JsonAdapter {
         property string cookiesPath: ""
         property bool useManualCookies: false
         property bool connected: false
-        property string resolvedBrowserArg: ""
         property string audioQuality: "best"
         property bool normalizeVolume: true   // EBU R128 loudness normalization (YouTube-style, ~-14 LUFS)
         property bool verbose: false
