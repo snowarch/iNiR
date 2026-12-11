@@ -13,8 +13,7 @@ import qs.services
  */
 Singleton {
     id: root
-    property string emojiScriptPath: `${Directories.scriptsPath}/emoji/emoji-data.sh`
-	property string lineBeforeData: "### DATA ###"
+    readonly property string emojiDataPath: Quickshell.shellPath("defaults/emoji-data.txt")
     property list<var> list
 
     // Properties for fuzzy search (matching Cliphist.qml pattern)
@@ -50,19 +49,12 @@ Singleton {
     }
 
     function updateEmojis(fileContent) {
-        const lines = fileContent.split("\n")
-        const dataIndex = lines.indexOf(root.lineBeforeData)
-        if (dataIndex === -1) {
-            console.warn("No data section found in emoji script file.")
-            return
-        }
-        const emojis = lines.slice(dataIndex + 1).filter(line => line.trim() !== "")
-        root.list = emojis.map(line => line.trim())
+        root.list = fileContent.split("\n").map(line => line.trim()).filter(line => line !== "")
     }
 
     FileView { 
         id: emojiFileView
-        path: Qt.resolvedUrl(root.emojiScriptPath)
+        path: Qt.resolvedUrl(root.emojiDataPath)
         onLoadedChanged: {
             const fileContent = emojiFileView.text()
             root.updateEmojis(fileContent)

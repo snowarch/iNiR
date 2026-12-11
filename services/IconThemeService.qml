@@ -192,7 +192,7 @@ Singleton {
         onTriggered: {
             root._restartQueued = false
             _log("[IconThemeService] Restarting shell now...")
-            Quickshell.execDetached(["bash", Quickshell.shellPath("scripts/restart-shell.sh")])
+            Quickshell.execDetached([Directories.inir, "restart", "-c", Directories.shellRootPath])
         }
     }
 

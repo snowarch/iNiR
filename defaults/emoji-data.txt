@@ -1,7 +1,3 @@
-#!/usr/bin/env bash
-# Emoji list read by services/deferred/Emojis.qml: every line after the DATA marker.
-exit 0
-### DATA ###
 😀 grinning face face smile happy joy :D grin
 😃 grinning face with big eyes face happy joy haha :D :) smile funny
 😄 grinning face with smiling eyes face happy joy funny haha laugh like :D :) smile

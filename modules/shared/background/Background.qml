@@ -2321,7 +2321,7 @@ Scope {
                         action: () => { ShellEditSession.toggle() } },
                     { type: "separator" },
                     { text: Translation.tr("Reload shell"), iconName: "refresh", monochromeIcon: true,
-                        action: () => { Quickshell.execDetached(["bash", Quickshell.shellPath("scripts/restart-shell.sh")]) } }
+                        action: () => { Quickshell.execDetached([Directories.inir, "restart", "-c", Directories.shellRootPath]) } }
                 ]
             }
 
