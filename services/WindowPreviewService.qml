@@ -36,11 +36,9 @@ Singleton {
     // The capture command for these window numbers: Niri's screenshot-window, or grim on foreign-toplevel ids.
     function _captureCommand(ids: var, all: bool): var {
         if (CompositorService.toplevelIds)
-            return ["bash", Quickshell.shellPath("scripts/capture-windows-umbriel.sh")]
+            return [Directories.inir, "__window-capture", "foreign", root.previewDir]
                 .concat(ids.map(id => id + "=" + (NiriService.umbrielWindowKey(id) ?? "")))
-        const cmd = ShellExec.supportsFish()
-            ? ["fish", Quickshell.shellPath("scripts/capture-windows.fish")]
-            : ["bash", Quickshell.shellPath("scripts/capture-windows.sh")]
+        const cmd = [Directories.inir, "__window-capture", "niri", root.previewDir]
         return all ? cmd.concat(["--all"]) : cmd.concat(ids.map(id => id.toString()))
     }
     
