@@ -6,6 +6,13 @@
 
 INIR_CONFIG_DIR="${DOTS_CORE_CONFDIR:-${XDG_CONFIG_HOME}/inir}"
 
+uninstall_native_files() {
+    declare -F inir_native_cli >/dev/null || return 127
+    inir_native_cli uninstall-files "$1" "$HOME" "$XDG_CONFIG_HOME" "$INIR_CONFIG_DIR" \
+        "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "${XDG_DATA_HOME:-$HOME/.local/share}" \
+        "${XDG_BIN_HOME:-$HOME/.local/bin}" "${BACKUP_DIR:-$HOME/inir-backup}"
+}
+
 ###############################################################################
 # Configuration - What iNiR installs/manages
 ###############################################################################
@@ -356,32 +363,35 @@ uninstall_backup_restorable_configs() {
             [[ -e "$candidate" || -L "$candidate" ]] || continue
             rel="${candidate#${XDG_CONFIG_HOME}/}"
             destination="$backup_dir/shared-configs/$rel"
-            mkdir -p "$(dirname "$destination")"
-            cp -a -- "$candidate" "$destination"
+            mkdir -p "$(dirname "$destination")" || return 1
+            cp -a -- "$candidate" "$destination" || return 1
         done
     done
 }
 
 uninstall_backup_shell_integration() {
     local backup_dir="$1" profile destination
-    mkdir -p "$backup_dir/shell-integration"
+    mkdir -p "$backup_dir/shell-integration" || return 1
 
     for profile in "$HOME/.profile" "$HOME/.bash_profile" "$HOME/.bashrc" \
                    "$HOME/.zprofile" "$HOME/.zshrc"; do
         [[ -f "$profile" ]] || continue
         destination="$backup_dir/shell-integration/$(basename "$profile")"
-        cp -a -- "$profile" "$destination"
+        cp -a -- "$profile" "$destination" || return 1
     done
 
     for profile in "${XDG_CONFIG_HOME}/fish/conf.d/inir-path.fish" \
                    "${XDG_CONFIG_HOME}/fish/conf.d/inir-env.fish"; do
         [[ -e "$profile" || -L "$profile" ]] || continue
         destination="$backup_dir/shell-integration/$(basename "$profile")"
-        cp -a -- "$profile" "$destination"
+        cp -a -- "$profile" "$destination" || return 1
     done
 }
 
 uninstall_remove_shell_integration() {
+    local native_status=0
+    uninstall_native_files shell-integration || native_status=$?
+    [[ "$native_status" == 127 ]] || return "$native_status"
     local profile tmp changed=0
 
     for profile in "$HOME/.profile" "$HOME/.bash_profile" "$HOME/.bash_login" "$HOME/.bashrc" \
@@ -429,6 +439,9 @@ uninstall_restore_backup_path() {
 }
 
 uninstall_restore_preinstall_configs() {
+    local native_status=0
+    uninstall_native_files restore || native_status=$?
+    [[ "$native_status" == 127 ]] || return "$native_status"
     local target old relative desc restored=0
 
     echo ""
@@ -479,32 +492,35 @@ uninstall_restore_preinstall_configs() {
 }
 
 uninstall_create_backup() {
+    local native_status=0
+    uninstall_native_files backup || native_status=$?
+    [[ "$native_status" == 127 ]] || return "$native_status"
     local backup_dir="${HOME}/.local/share/inir-uninstall-backup-$(date +%Y%m%d-%H%M%S)"
 
     tui_info "Creating backup before uninstall..." >&2
-    mkdir -p "$backup_dir"
+    mkdir -p "$backup_dir" || return 1
 
     # Backup iNiR-specific files
     if [[ -d "${XDG_CONFIG_HOME}/quickshell/inir" ]]; then
-        cp -r "${XDG_CONFIG_HOME}/quickshell/inir" "$backup_dir/quickshell-inir"
+        cp -r "${XDG_CONFIG_HOME}/quickshell/inir" "$backup_dir/quickshell-inir" || return 1
     fi
 
     if [[ -d "${INIR_CONFIG_DIR}" ]]; then
-        cp -r "${INIR_CONFIG_DIR}" "$backup_dir/$(basename "$INIR_CONFIG_DIR")"
+        cp -r "${INIR_CONFIG_DIR}" "$backup_dir/$(basename "$INIR_CONFIG_DIR")" || return 1
     fi
 
     # Backup niri config
     if [[ -f "${XDG_CONFIG_HOME}/niri/config.kdl" ]]; then
-        cp "${XDG_CONFIG_HOME}/niri/config.kdl" "$backup_dir/"
+        cp "${XDG_CONFIG_HOME}/niri/config.kdl" "$backup_dir/" || return 1
     fi
 
     # Backup user state
     if [[ -d "${XDG_STATE_HOME}/quickshell/user" ]]; then
-        cp -r "${XDG_STATE_HOME}/quickshell/user" "$backup_dir/quickshell-state"
+        cp -r "${XDG_STATE_HOME}/quickshell/user" "$backup_dir/quickshell-state" || return 1
     fi
 
-    uninstall_backup_restorable_configs "$backup_dir"
-    uninstall_backup_shell_integration "$backup_dir"
+    uninstall_backup_restorable_configs "$backup_dir" || return 1
+    uninstall_backup_shell_integration "$backup_dir" || return 1
 
     tui_success "Backup created: $backup_dir" >&2
     echo "$backup_dir"
@@ -1160,17 +1176,21 @@ run_uninstall() {
 
     # Create backup first
     local backup_dir
-    backup_dir=$(uninstall_create_backup)
+    if ! backup_dir=$(uninstall_create_backup) || [[ -z "$backup_dir" || ! -d "$backup_dir" ]]; then
+        tui_warn "Backup failed; nothing was removed."
+        return 1
+    fi
 
     # Stop services
     uninstall_stop_services
 
-    # Remove iNiR-exclusive files (always safe)
-    uninstall_remove_inir_only
-    uninstall_reload_user_systemd
+    # Restore while the native CLI still exists. Keep the backup on any failure.
+    uninstall_restore_preinstall_configs || return 1
+    uninstall_remove_shell_integration || return 1
 
-    uninstall_restore_preinstall_configs
-    uninstall_remove_shell_integration || tui_warn "Could not fully remove shell profile integration"
+    # Remove iNiR-exclusive files (always safe)
+    uninstall_remove_inir_only || return 1
+    uninstall_reload_user_systemd
 
     # Handle shared configs (ask user)
     uninstall_handle_shared_configs
@@ -1245,17 +1265,20 @@ run_uninstall_quick() {
 
     # Backup
     local backup_dir
-    backup_dir=$(uninstall_create_backup)
+    if ! backup_dir=$(uninstall_create_backup) || [[ -z "$backup_dir" || ! -d "$backup_dir" ]]; then
+        tui_warn "Backup failed; nothing was removed."
+        return 1
+    fi
 
     # Stop services
     uninstall_stop_services
 
     # Remove only iNiR-exclusive files
     ask=false  # Disable prompts for shared configs
-    uninstall_remove_inir_only
+    uninstall_restore_preinstall_configs || return 1
+    uninstall_remove_shell_integration || return 1
+    uninstall_remove_inir_only || return 1
     uninstall_reload_user_systemd
-    uninstall_restore_preinstall_configs
-    uninstall_remove_shell_integration || tui_warn "Could not fully remove shell profile integration"
 
     echo ""
     tui_success "iNiR removed. All shared configs and packages preserved."
