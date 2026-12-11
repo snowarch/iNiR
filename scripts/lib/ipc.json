@@ -189,14 +189,15 @@
       "event",
       "pack"
      ],
-     "description": "Hear an event in a sound pack (`aurora`, `tactile`, `lounge`, `orbit`, `crystal`, `arcade` or one of yours), whatever is switched on",
+     "description": "Hear an event in a sound pack (`aurora`, `tactile`, `lounge`, `orbit`, `crystal`, `arcade`, `material` or one of yours), whatever is switched on",
      "values": [
       "aurora",
       "tactile",
       "lounge",
       "orbit",
       "crystal",
-      "arcade"
+      "arcade",
+      "material"
      ]
     },
     {

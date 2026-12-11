@@ -603,6 +603,98 @@
       "url": "https://raw.githubusercontent.com/KDE/ocean-sound-theme/66ee3d17a8ff1ba0fd5c76303a7b860a19542c79/ocean/stereo/service-logout.oga",
       "sha256": "9a26cc3e24499ce30f0f046f1c3acd88e777dbff73c7e3216c5b1bfdd4078133",
       "copyright": "SPDX-FileCopyrightText: 2023 Guilherme Mar\u00e7al Silva <guimarcalsilva@gmail.com>\n\nSPDX-License-Identifier: CC-BY-SA-4.0"
+    },
+    "material:alarm_gentle": {
+      "url": "https://3.onj.me/phonetones/unzipped/Google/!%20Material%20Design%20sounds/ogg/02%20Alerts%20and%20Notifications/alarm_gentle.ogg",
+      "sha256": "57a3bffbcdb802a1bd69911e7310d5b95af4febc62cbbb17f5c30b6a2e4b3bde"
+    },
+    "material:alert_error-01": {
+      "url": "https://3.onj.me/phonetones/unzipped/Google/!%20Material%20Design%20sounds/ogg/04%20Secondary%20System%20Sounds/alert_error-01.ogg",
+      "sha256": "663fe373f556164b5cf72a787338a8f2b36c567e3db03e290233580f5b2e01b8"
+    },
+    "material:alert_high-intensity": {
+      "url": "https://3.onj.me/phonetones/unzipped/Google/!%20Material%20Design%20sounds/ogg/02%20Alerts%20and%20Notifications/alert_high-intensity.ogg",
+      "sha256": "da8e9eb1ced33c97ff3bd032de182f3877070e69201d726c74a26313965e773b"
+    },
+    "material:navigation-cancel": {
+      "url": "https://3.onj.me/phonetones/unzipped/Google/!%20Material%20Design%20sounds/ogg/04%20Secondary%20System%20Sounds/navigation-cancel.ogg",
+      "sha256": "92012997d35d209051bad2fad722f4a92d7293b1fa5980ed59e621990b11924b"
+    },
+    "material:navigation_backward-selection": {
+      "url": "https://3.onj.me/phonetones/unzipped/Google/!%20Material%20Design%20sounds/ogg/03%20Primary%20System%20Sounds/navigation_backward-selection.ogg",
+      "sha256": "5af17d72d9a2eb9838019ebdc7f617da0ed3d3710023c0ce2e1c49770637ac52"
+    },
+    "material:navigation_backward-selection-minimal": {
+      "url": "https://3.onj.me/phonetones/unzipped/Google/!%20Material%20Design%20sounds/ogg/03%20Primary%20System%20Sounds/navigation_backward-selection-minimal.ogg",
+      "sha256": "5c6fba098a6364849ef2dbbf1fe96234ecd90fb62961f618f2e5e885a94efd83"
+    },
+    "material:navigation_forward-selection": {
+      "url": "https://3.onj.me/phonetones/unzipped/Google/!%20Material%20Design%20sounds/ogg/03%20Primary%20System%20Sounds/navigation_forward-selection.ogg",
+      "sha256": "cb9251d69f120961c9d3b6511fb6b8ebe24de4c605d78aa952e08d35d0aea7d4"
+    },
+    "material:navigation_forward-selection-minimal": {
+      "url": "https://3.onj.me/phonetones/unzipped/Google/!%20Material%20Design%20sounds/ogg/03%20Primary%20System%20Sounds/navigation_forward-selection-minimal.ogg",
+      "sha256": "4d1cb90b60bade593a08b41d0430b07b10004db0f85f035811ffbbc0ba5bf06c"
+    },
+    "material:navigation_hover-tap": {
+      "url": "https://3.onj.me/phonetones/unzipped/Google/!%20Material%20Design%20sounds/ogg/03%20Primary%20System%20Sounds/navigation_hover-tap.ogg",
+      "sha256": "713baf32fd61d5bf69584e711b76cf9df5d3bf462d3a7078481aa2be9bd3b9c2"
+    },
+    "material:navigation_selection-complete-celebration": {
+      "url": "https://3.onj.me/phonetones/unzipped/Google/!%20Material%20Design%20sounds/ogg/03%20Primary%20System%20Sounds/navigation_selection-complete-celebration.ogg",
+      "sha256": "3309d4991d6a721d6b1e69246f7ca208d0f23322a6c6f2656182998bd6db243e"
+    },
+    "material:notification_ambient": {
+      "url": "https://3.onj.me/phonetones/unzipped/Google/!%20Material%20Design%20sounds/ogg/02%20Alerts%20and%20Notifications/notification_ambient.ogg",
+      "sha256": "60061ccbb8eddd1dd9bbde0f604ef34e279d7a443bfcb38d260392907e647d90"
+    },
+    "material:notification_high-intensity": {
+      "url": "https://3.onj.me/phonetones/unzipped/Google/!%20Material%20Design%20sounds/ogg/02%20Alerts%20and%20Notifications/notification_high-intensity.ogg",
+      "sha256": "e0be02f68df3f4ad175675678d7fa3ab521a2fbef0b073b1b676b50810bd42c4"
+    },
+    "material:state-change_confirm-down": {
+      "url": "https://3.onj.me/phonetones/unzipped/Google/!%20Material%20Design%20sounds/ogg/03%20Primary%20System%20Sounds/state-change_confirm-down.ogg",
+      "sha256": "2fea81523c5f4e8caf97d6d7b7292b8a5cc88f7a17e84c800085cab25473c805"
+    },
+    "material:state-change_confirm-up": {
+      "url": "https://3.onj.me/phonetones/unzipped/Google/!%20Material%20Design%20sounds/ogg/03%20Primary%20System%20Sounds/state-change_confirm-up.ogg",
+      "sha256": "ff71af008b0c23eb24d834b82fac77dd2035f3f254781715469c338619d12e9a"
+    },
+    "material:ui_tap-variant-02": {
+      "url": "https://3.onj.me/phonetones/unzipped/Google/!%20Material%20Design%20sounds/ogg/03%20Primary%20System%20Sounds/ui_tap-variant-02.ogg",
+      "sha256": "43f9117b5afc8f3f7049ca70493a92f65ef21b217dfab69036c3370590b45615"
+    },
+    "chromeos:accessibility/camera_snap": {
+      "url": "https://raw.githubusercontent.com/chromium/chromium/main/chromeos/ash/resources/public/sounds/accessibility/camera_snap.wav",
+      "sha256": "9b8fc77cb9ec3c7c51fd4263e6bbe2e7d391875629fb2082d9a03501f0279f7c"
+    },
+    "chromeos:accessibility/lock": {
+      "url": "https://raw.githubusercontent.com/chromium/chromium/main/chromeos/ash/resources/public/sounds/accessibility/lock.wav",
+      "sha256": "e4c77102506c429b7507588e11741f21e16c28c95d9e1df229bb893d63308d7e"
+    },
+    "chromeos:accessibility/unlock": {
+      "url": "https://raw.githubusercontent.com/chromium/chromium/main/chromeos/ash/resources/public/sounds/accessibility/unlock.wav",
+      "sha256": "0352d1c81cef6e1596a1694bdd447deecfd0321542f16eb635fa4c8bbe67b606"
+    },
+    "chromeos:focus_mode_ending_moment": {
+      "url": "https://raw.githubusercontent.com/chromium/chromium/main/chromeos/ash/resources/public/sounds/focus_mode_ending_moment.flac",
+      "sha256": "51f5be3b9c78e407f4c3b6bb09ffa8566b73a5e1fc64caff9f8b93acee98db21"
+    },
+    "chromeos:power/charging_started_high": {
+      "url": "https://raw.githubusercontent.com/chromium/chromium/main/chromeos/ash/resources/public/sounds/power/charging_started_high.flac",
+      "sha256": "747d57d03296747314e4af9c1f6826e089a9311fe87dbeb17ca6f113ab50d451"
+    },
+    "chromeos:power/charging_started_medium": {
+      "url": "https://raw.githubusercontent.com/chromium/chromium/main/chromeos/ash/resources/public/sounds/power/charging_started_medium.flac",
+      "sha256": "921390973b0be2310c19bc1c29ecacd664d86cc668b16ed6cf3e22edab19e05e"
+    },
+    "chromeos:power/low_battery": {
+      "url": "https://raw.githubusercontent.com/chromium/chromium/main/chromeos/ash/resources/public/sounds/power/low_battery.flac",
+      "sha256": "72410ab6448fa472cf4e83a492306276ee028f9e63ca402fd4ffd6d2c2d75423"
+    },
+    "chromeos:startup": {
+      "url": "https://raw.githubusercontent.com/chromium/chromium/main/chromeos/ash/resources/public/sounds/startup.wav",
+      "sha256": "2f15e0276d54301d91ab8146bc26d7524495a80ac52a6258e1cd41d8d5282f9b"
     }
   },
   "packs": {
@@ -755,6 +847,31 @@
       "boot": "kenney:open_004",
       "login": "kenney:maximize_005",
       "lock": "kenney:back_004"
+    },
+    "material": {
+      "navigate": "material:navigation_hover-tap",
+      "volume": "material:ui_tap-variant-02",
+      "toggleOn": "material:navigation_forward-selection",
+      "toggleOff": "material:navigation_backward-selection",
+      "select": "material:navigation_selection-complete-celebration",
+      "open": "material:navigation_forward-selection-minimal",
+      "close": "material:navigation_backward-selection-minimal",
+      "screenshot": "chromeos:accessibility/camera_snap",
+      "error": "material:alert_error-01",
+      "deviceAdded": "material:state-change_confirm-up",
+      "deviceRemoved": "material:state-change_confirm-down",
+      "notification": "material:notification_ambient",
+      "notificationCritical": "material:notification_high-intensity",
+      "batteryLow": "chromeos:power/low_battery",
+      "batteryCritical": "material:alert_high-intensity",
+      "batteryFull": "chromeos:power/charging_started_high",
+      "powerPlug": "chromeos:power/charging_started_medium",
+      "powerUnplug": "material:navigation-cancel",
+      "timerDone": "material:alarm_gentle",
+      "pomodoroDone": "chromeos:focus_mode_ending_moment",
+      "boot": "chromeos:startup",
+      "login": "chromeos:accessibility/unlock",
+      "lock": "chromeos:accessibility/lock"
     }
   }
 }

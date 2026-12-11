@@ -438,7 +438,7 @@ Singleton {
     readonly property var sessionEvents: ["boot", "login", "lock"]
     readonly property var uiEvents: ["open", "close", "navigate", "select", "toggleOn", "toggleOff", "volume", "screenshot", "error", "deviceAdded", "deviceRemoved"]
 
-    readonly property var builtinPacks: ["aurora", "tactile", "lounge", "orbit", "crystal", "arcade"]
+    readonly property var builtinPacks: ["aurora", "tactile", "lounge", "orbit", "crystal", "arcade", "material"]
     property var userPacks: []
     readonly property string familyPack: ({ ii: "aurora", iris: "crystal", waffle: "lounge", nihil: "tactile" })[Config.options?.panelFamily ?? "ii"] ?? "aurora"
     readonly property string selectedPack: Config.options?.sounds?.pack ?? "auto"
@@ -450,7 +450,7 @@ Singleton {
         return root.builtinPacks.includes(pack) ? pack.charAt(0).toUpperCase() + pack.slice(1) : pack
     }
     function packSource(pack: string): string {
-        return ({ aurora: "Android / Material", tactile: "Kenney / Oculus", lounge: "KDE Ocean", orbit: "Oculus / Android", crystal: "Oculus / Kenney", arcade: "Kenney" })[pack] ?? ""
+        return ({ aurora: "Android / Material", tactile: "Kenney / Oculus", lounge: "KDE Ocean", orbit: "Oculus / Android", crystal: "Oculus / Kenney", arcade: "Kenney", material: "Material Design / ChromeOS" })[pack] ?? ""
     }
     readonly property string packInUseLabel: Translation.tr("Sound pack (%1)").arg(root.packLabel(root.soundPack))
     function choosePack(pack: string): void {
@@ -607,7 +607,7 @@ Singleton {
             root.playEvent(event);
         }
 
-        /// Hear an event in a sound pack (`aurora`, `tactile`, `lounge`, `orbit`, `crystal`, `arcade` or one of yours),
+        /// Hear an event in a sound pack (`aurora`, `tactile`, `lounge`, `orbit`, `crystal`, `arcade`, `material` or one of yours),
         /// whatever is switched on
         function previewEvent(event: string, pack: string): void {
             root.previewEvent(event, pack);
