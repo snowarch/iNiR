@@ -2403,6 +2403,21 @@ _update_engines() {
 # code alone: a full update brought the families with the base and restarts once itself.
 _update_hub_plugins() {
     local only="${1:-all}"
+    if declare -F inir_native_cli >/dev/null; then
+        local expected="" native_reply native_status
+        [[ "$only" != data ]] || expected="${HUB_INSTALLED_REGISTRY:-}"
+        if native_reply="$(INIR_HUB_FROM_SHELL=1 inir_native_cli hub-update "$only" "$expected")"; then
+            if [[ "$only" == data && -n "$native_reply" ]]; then
+                [[ "$native_reply" =~ ^(absent|[a-f0-9]{64})$ ]] || return 1
+                HUB_INSTALLED_REGISTRY="$native_reply"
+            fi
+            return 0
+        else native_status=$?; fi
+        if [[ "$native_status" != 127 ]]; then
+            [[ "$native_status" != 24 ]] || _report_update_failure 24 "${native_reply:-Hub rollback could not be verified}"
+            return "$native_status"
+        fi
+    fi
     local cli="${INIR_CLI:-${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli/inir}" plugins="${XDG_DATA_HOME:-$HOME/.local/share}/inir/plugins"
     local state="${XDG_STATE_HOME:-$HOME/.local/state}/inir/hub" pending id kind name names=() code=() keep verified
     [[ -x "$cli" ]] || return 0
