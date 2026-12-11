@@ -672,7 +672,7 @@ Singleton {
         const item = root._ffQueue.shift()
         _ffGenProc._videoPath = item.videoPath
         _ffGenProc._outputPath = item.outputPath
-        _ffGenProc.command = [Quickshell.shellPath("scripts/videos/video-still.sh")]
+        _ffGenProc.command = [Directories.accelPath, "video-still-native"]
             .concat(item.replace ? ["--again"] : [])
             .concat([item.videoPath, item.outputPath])
         _ffGenProc.running = true
@@ -856,7 +856,7 @@ Singleton {
             }
             _videoCheckProc.job = job
             _videoCheckProc.cancelSent = false
-            _videoCheckProc.command = [root._videoPlaybackScript, "--check", job.path, job.output, String(job.tier), String(job.fps)].concat(job.glyph ? ["glyph"] : [])
+            _videoCheckProc.command = [Directories.accelPath, "video-playback-native", "--check", job.path, job.output, String(job.tier), String(job.fps)].concat(job.glyph ? ["glyph"] : [])
             _videoCheckProc.running = true
             return
         }
@@ -873,14 +873,13 @@ Singleton {
             }
             _videoPlaybackProc.job = job
             _videoPlaybackProc.cancelSent = false
-            _videoPlaybackProc.command = [root._videoPlaybackScript].concat(job.again ? ["--again"] : [])
+            _videoPlaybackProc.command = [Directories.accelPath, "video-playback-native"].concat(job.again ? ["--again"] : [])
                 .concat([job.path, job.output, String(job.tier), String(job.fps)].concat(job.glyph ? ["glyph"] : []))
             _videoPlaybackProc.running = true
             return
         }
     }
 
-    readonly property string _videoPlaybackScript: `${FileUtils.trimFileProtocol(Directories.scriptPath)}/videos/video-playback-copy.sh`
 
     // Looking for a copy never waits behind a copy being made: until it answers there is nothing to play.
     Process {
