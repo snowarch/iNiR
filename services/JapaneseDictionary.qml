@@ -10,8 +10,7 @@ import qs.modules.common.functions
 Singleton {
     id: root
 
-    readonly property string backend: Quickshell.shellPath("scripts/japanese-dictionary.py")
-    readonly property string installer: Quickshell.shellPath("scripts/install-japanese-dictionary.sh")
+    readonly property var backend: [Directories.accelPath, "japanese-dictionary"]
     property int dictionaryCount: 0
     property var dictionaries: []
     readonly property bool jitendexInstalled: dictionaries.some(d => String(d.title ?? "").toLowerCase().includes("jitendex"))
@@ -32,7 +31,7 @@ Singleton {
 
     function refresh(): void {
         if (listProc.running) return
-        listProc.command = ["python3", root.backend, "list"]
+        listProc.command = [...root.backend, "list"]
         listProc.running = true
     }
 
@@ -41,7 +40,7 @@ Singleton {
         root.status = root.jitendexInstalled
             ? Translation.tr("Updating Jitendex…")
             : Translation.tr("Downloading Jitendex…")
-        installProc.command = [root.installer]
+        installProc.command = [...root.backend, "install-recommended"]
         installProc.running = true
     }
 
@@ -49,7 +48,7 @@ Singleton {
         const clean = String(path ?? "").trim()
         if (!clean || importProc.running) return
         root.status = Translation.tr("Importing Japanese dictionary…")
-        importProc.command = ["python3", root.backend, "import", clean]
+        importProc.command = [...root.backend, "import", "--", clean]
         importProc.running = true
     }
 
@@ -61,7 +60,7 @@ Singleton {
         root.translationText = ""
         root.translationError = ""
         GlobalStates.japaneseLookupExpanded = false
-        lookupProc.command = ["python3", root.backend, "scan-smart", clean]
+        lookupProc.command = [...root.backend, "scan-smart", "--", clean]
         lookupProc.running = true
     }
 
@@ -73,7 +72,7 @@ Singleton {
             root.ankiConnectionStatus = Translation.tr("Anki integration disabled")
             return
         }
-        ankiCheckProc.command = ["python3", root.backend, "anki-status",
+        ankiCheckProc.command = [...root.backend, "anki-status",
             "--endpoint", cfg.endpoint ?? "http://127.0.0.1:8765"]
         ankiCheckProc.running = true
     }
@@ -99,14 +98,14 @@ Singleton {
 
     function launchAnki(): void {
         if (ankiLaunchProc.running) return
-        ankiLaunchProc.command = ["python3", root.backend, "anki-launch"]
+        ankiLaunchProc.command = [...root.backend, "anki-launch"]
         ankiLaunchProc.running = true
     }
 
     function downloadStudyDeck(deckId: string): void {
         if (deckProc.running) return
         root.studyDeckStatus = Translation.tr("Downloading study deck…")
-        deckProc.command = [Quickshell.shellPath("scripts/lib/accel-run"), "study-decks", "download", deckId]
+        deckProc.command = [Directories.accelPath, "study-decks", "download", deckId]
         deckProc.running = true
     }
 
@@ -120,11 +119,11 @@ Singleton {
         }
         const cfg = Config.options?.regionSelector?.japaneseLookup?.anki ?? {}
         const defs = (term.displayDefinitions ?? []).join("; ")
-        ankiProc.command = ["python3", root.backend, "anki-add",
+        ankiProc.command = [...root.backend, "anki-add",
             "--endpoint", cfg.endpoint ?? "http://127.0.0.1:8765",
             "--deck", cfg.deck ?? "Default", "--model", cfg.model ?? "Basic",
             "--front-field", cfg.frontField ?? "Front", "--back-field", cfg.backField ?? "Back",
-            result.matched ?? term.expression ?? "", result.reading ?? term.reading ?? "", defs]
+            "--", result.matched ?? term.expression ?? "", result.reading ?? term.reading ?? "", defs]
         ankiProc.running = true
     }
 
