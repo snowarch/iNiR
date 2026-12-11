@@ -137,7 +137,6 @@ Singleton {
     property string userAiPrompts: FileUtils.trimFileProtocol(`${Directories.shellConfig}/ai/prompts`)
     property string userActions: FileUtils.trimFileProtocol(`${Directories.shellConfig}/actions`)
     property string aiChats: `${Directories.stateUserPath}/ai/chats`
-    property string aiTranslationScriptPath: `${Directories.scriptsPath}/ai/gemini-translate.sh`
     readonly property var recordCommand: [Directories.inir, "__record-gsr"]
     readonly property var recorderPidsCommand: [Directories.inir, "__recorder-gsr-pids"]
 
