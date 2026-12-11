@@ -184,8 +184,7 @@ Singleton {
         if (!path || path.length === 0) return
 
         Quickshell.execDetached([
-            "bash",
-            Directories.scriptsPath + "/cava/apply_cover_theme.sh",
+            Directories.accelPath, "app-target-native", Directories.colorsPath, "cava",
             path,
         ])
     }
