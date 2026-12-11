@@ -4689,52 +4689,9 @@ case "$command_name" in
         fi
         show_logs "$@"
         ;;
-    terminal)
-        while [[ $# -gt 0 ]]; do
-            case "$1" in
-                -c|--config)
-                    parse_config_flag "$@"
-                    shift 2
-                    ;;
-                --)
-                    shift
-                    break
-                    ;;
-                -h|--help)
-                    echo "Usage: inir terminal [-c PATH] [args...]" >&2
-                    exit 0
-                    ;;
-                *)
-                    break
-                    ;;
-            esac
-        done
-        resolve_config_dir
-        run_runtime_script "$config_dir" "scripts/launch-terminal.sh" "$@"
-        ;;
-    browser)
-        echo "inir browser requires the current iNiR CLI; update iNiR." >&2
+    terminal|browser|close-window)
+        echo "inir $command_name requires the current iNiR CLI; update iNiR." >&2
         exit 1
-        ;;
-    close-window)
-        while [[ $# -gt 0 ]]; do
-            case "$1" in
-                -c|--config)
-                    parse_config_flag "$@"
-                    shift 2
-                    ;;
-                -h|--help)
-                    echo "Usage: inir close-window [-c PATH]" >&2
-                    exit 0
-                    ;;
-                *)
-                    echo "Unknown option: $1" >&2
-                    exit 1
-                    ;;
-            esac
-        done
-        resolve_config_dir
-        run_runtime_script "$config_dir" "scripts/close-window.sh"
         ;;
     colorpicker)
         echo "inir colorpicker requires the current iNiR CLI; update iNiR." >&2
