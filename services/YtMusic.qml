@@ -1213,7 +1213,7 @@ Singleton {
 
     Process {
         id: _oauthDeleteProc
-        command: ["/bin/sh", "-c", "rm -f \"${XDG_CONFIG_HOME:-$HOME/.config}/illogical-impulse/ytmusic_oauth.json\""]
+        command: ["rm", "-f", "--", (Quickshell.env("XDG_CONFIG_HOME") || Directories.homePath + "/.config") + "/illogical-impulse/ytmusic_oauth.json"]
     }
 
     function playPlaylist(playlistIndex, shuffle): void {
@@ -1598,11 +1598,7 @@ Singleton {
 
     Process {
         id: _detectBrowsersProc
-        command: ["/bin/sh", "-c", `
-            for path in ~/.mozilla/firefox ~/.config/google-chrome ~/.config/chromium ~/.config/BraveSoftware ~/.config/vivaldi ~/.config/opera ~/.config/microsoft-edge ~/.zen ~/.librewolf ~/.floorp ~/.waterfox; do
-                [ -d "$path" ] && echo "$path"
-            done
-        `]
+        command: [Directories.inir, "__media-probe", "browsers"]
         stdout: SplitParser {
             onRead: line => {
                 const path = line.trim()
@@ -1687,24 +1683,26 @@ Singleton {
         id: _checkMpvMpris
         // Distribution packages normally autoload this plugin from /etc/mpv/scripts.
         // Passing --script as well registers the same MPRIS objects twice.
-        command: ["/bin/sh", "-c", "test -f /usr/lib/mpv-mpris/mpris.so && test ! -e /etc/mpv/scripts/mpris.so && test ! -e \"$HOME/.config/mpv/scripts/mpris.so\""]
+        command: [Directories.inir, "__media-probe", "mpv-mpris"]
         onExited: (code) => { root._mpvMprisNeedsExplicitLoad = (code === 0) }
     }
+
+    property string _ytDlpRunner: "yt-dlp"
 
     Process {
         id: _checkAvailability
         // Playback owns yt-dlp + mpv + a supported JS runtime. The native
         // JSON socket works without MPRIS. Setup/Doctor own installation/repair.
-        command: ["/bin/sh", "-c", "missing=''; \"$1\" --help 2>/dev/null | grep -q -- '--js-runtimes' || missing=\"$missing yt-dlp>=2025.11.12\"; command -v mpv >/dev/null || missing=\"$missing mpv\"; command -v deno >/dev/null || missing=\"$missing deno\"; [ -z \"$missing\" ] && exit 0 || { echo \"$missing\"; exit 1; }", "_", root._ytDlpRunner]
-        stdout: SplitParser {
-            onRead: line => {
-                if (line.trim()) {
-                    root.googleError = Translation.tr("YT Music runtime unavailable. Run inir doctor.")
-                    root._log("[YtMusic] Missing dependencies:" + line.trim())
-                }
-            }
-        }
+        command: [Directories.inir, "__media-probe", "ytmusic"]
+        stdout: StdioCollector { id: _ytDlpPath }
+        stderr: StdioCollector { id: _ytDlpProbeError }
         onExited: (code) => {
+            if (code === 0 && _ytDlpPath.text.trim().length > 0)
+                root._ytDlpRunner = _ytDlpPath.text.trim()
+            if (code !== 0) {
+                root.googleError = Translation.tr("YT Music runtime unavailable. Run inir doctor.")
+                root._log("[YtMusic] Missing dependencies:" + _ytDlpProbeError.text.trim())
+            }
             root.available = (code === 0)
             root._log("[YtMusic] Dependencies check:", root.available ? "OK" : "FAILED")
             if (root._pendingAvailabilityItem) {
@@ -1999,12 +1997,9 @@ Singleton {
         command: {
             const args = _playProc._mpvArgs()
             if (!root._playWithCookies || !root._hasCookieSession || !root._mpvCookiesFile) return ShellExec.parentBoundArgs(args)
-            // Copy and exec in one process lifecycle: mpv cannot start against a half-written jar,
-            // and Quickshell still supervises the final mpv process directly after shell `exec`.
+            // The native helper copies the jar and execs mpv in the same supervised process.
             return ShellExec.parentBoundArgs([
-                "/bin/sh", "-c",
-                "install -Dm600 -- \"$1\" \"$2\" && shift 2 && exec \"$@\"",
-                "_", root._mpvCookiesFile, root._playbackCookiesFile,
+                Directories.inir, "__media-with-cookies", root._mpvCookiesFile, root._playbackCookiesFile,
                 ...args
             ])
         }

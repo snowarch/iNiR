@@ -182,23 +182,12 @@ Singleton {
         id: entriesLater
         interval: 2000
         onTriggered: {
-            entries.command = ["sh", "-c", root._entriesScript, "sh", Directories.homePath]
+            entries.command = [Directories.inir, "__plugin-entries"]
                 .concat(...root._launchable)
             entries.running = true
         }
     }
     Process { id: entries }
-    // Values arrive as arguments, never inside the script: a plugin's name is someone else's text.
-    readonly property string _entriesScript: 'dir="${XDG_DATA_HOME:-$1/.local/share}/applications"; shift; mkdir -p "$dir"; keep=" "
-while [ $# -ge 4 ]; do
-  f="$dir/inir-plugin-$1.desktop"; icon=applications-other
-  for i in "$4/icon.svg" "$4/icon.png"; do [ -f "$i" ] && { icon=$i; break; }; done
-  printf "[Desktop Entry]\\nType=Application\\nName=%s\\nComment=%s\\nIcon=%s\\nExec=inir %s toggle\\nCategories=Utility;\\nTerminal=false\\n" "$2" "$3" "$icon" "$1" > "$f.new"
-  if cmp -s "$f.new" "$f"; then rm -f "$f.new"; else mv -f "$f.new" "$f"; fi
-  keep="$keep$f "; shift 4
-done
-for f in "$dir"/inir-plugin-*.desktop; do [ -e "$f" ] || continue; case "$keep" in *" $f "*) ;; *) rm -f "$f" ;; esac; done'
-
     Instantiator {
         model: folders
         delegate: FileView {
