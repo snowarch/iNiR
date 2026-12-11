@@ -132,6 +132,7 @@ WindowDialog 1.0 WindowDialog.qml
 WindowDialogTitle 1.0 WindowDialogTitle.qml
 WindowRuleSketch 1.0 WindowRuleSketch.qml
 GlyphArt 1.0 GlyphArt.qml
+ImageDust 1.0 ImageDust.qml
 GlyphAtlas 1.0 GlyphAtlas.qml
 GlyphLookGrid 1.0 GlyphLookGrid.qml
 GlyphWord 1.0 GlyphWord.qml
