@@ -40,7 +40,7 @@ Item {
     visible: root.active
     enabled: root.active
     z: 10000
-    activeFocusOnTab: root.active
+    activeFocusOnTab: activeFocus || root.active
 
     Accessible.role: Accessible.Button
     Accessible.name: root.label
