@@ -30,12 +30,21 @@ Singleton {
         const bin = root.binaryOf(node)
         return bin === "qs" || bin === "quickshell"
     }
+    // PipeWire's echo-cancel, filter-chain and loopback capture streams are
+    // virtual, grouped graph nodes. Their downstream virtual source can feed
+    // a real application, which must still be reported under that app's name.
+    function graphCapture(node): bool {
+        const props = node?.properties ?? {}
+        return String(props["node.virtual"] ?? "") === "true"
+            && String(props["node.link-group"] ?? "").length > 0
+            && String(props["object.register"] ?? "") === "false"
+    }
 
     readonly property var micLinks: root.links.filter(link => {
         const source = link?.source
         const target = link?.target
         return source && target && !source.isStream && !source.isSink && (source.type & PwNodeType.Audio) !== 0
-            && target.isStream && !root.ours(target)
+            && target.isStream && !root.ours(target) && !root.graphCapture(target)
     })
     readonly property var cameraLinks: root.links.filter(link => {
         const source = link?.source
