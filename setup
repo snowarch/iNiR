@@ -3527,14 +3527,14 @@ case "$COMMAND" in
             esac
         done
         run_doctor ;;
-    rollback) run_rollback ;;
+    rollback) hand_to_inir_cli rollback "${SUBCMD_ARGS[@]}"; run_rollback ;;
     my-changes) run_my_changes ;;
     uninstall) run_uninstall ;;
     status) show_status ;;
     config) run_config ;;
     theme) run_theme ;;
     info) show_info ;;
-    backup) run_backup ;;
+    backup) hand_to_inir_cli backup "${SUBCMD_ARGS[@]}"; run_backup ;;
     logs) run_logs ;;
     extras) run_extras ;;
     "") while tui_menu; do :; done ;;
