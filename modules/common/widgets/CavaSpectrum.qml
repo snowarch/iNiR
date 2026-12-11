@@ -434,6 +434,15 @@ Canvas {
                     value * available * Math.max(0.1, Math.min(1, root.fillRatio))))
                 root._roundedRect(ctx, x, center - height, width, height, root.barRadius)
                 ctx.fill()
+            } else if (root.barsOrigin === "capsule") {
+                const available = Math.max(0,
+                    Math.min(center - peaks[0], peaks[1] - center))
+                if (!(available > 0))
+                    continue
+                const halfHeight = Math.min(available, Math.max(root.barMinHeight * edgeFactor / 2,
+                    value * available * Math.max(0.1, Math.min(1, root.fillRatio))))
+                root._roundedRect(ctx, x, center - halfHeight, width, halfHeight * 2, root.barRadius)
+                ctx.fill()
             } else if (root.barsOrigin === "mirror") {
                 const available = Math.max(0,
                     Math.min(center - peaks[0], peaks[1] - center))
@@ -494,7 +503,7 @@ Canvas {
             const value = (levels[i] || 0) * edgeFactor
             const fill = Math.max(0.1, Math.min(1, root.fillRatio))
 
-            if (root.waveMode === "ribbon" || root.barsOrigin === "mirror") {
+            if (root.waveMode === "ribbon" || root.barsOrigin === "mirror" || root.barsOrigin === "capsule") {
                 const maximum = Math.max(0,
                     Math.min(center - peaks[0], peaks[1] - center))
                 const half = value * maximum * fill
