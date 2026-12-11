@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.modules.common
 
 // Talks to one mpv instance over its JSON IPC socket. `observe_property` only
 // lives while the connection stays open, so this keeps one Socket for the whole
@@ -202,7 +203,7 @@ Item {
     // connections, so the first QML connect succeeds instead of logging errors.
     Process {
         id: waitProcess
-        command: [Quickshell.shellPath("scripts/lib/accel-run"), "mpv-wait", root.path, root.rejectPath]
+        command: [Directories.accelPath, "mpv-wait", root.path, root.rejectPath]
 
         stdout: StdioCollector {
             id: probeCollector

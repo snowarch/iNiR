@@ -22,7 +22,6 @@ Singleton {
     property bool _scanBusy: false
     property bool _queued: true
     property bool _forceQueued: false
-    property int _generation: 0
     readonly property string _session: String(Date.now())
 
     Component.onCompleted: capability.running = true
@@ -63,11 +62,7 @@ Singleton {
         const force = root._forceQueued
         root._forceQueued = false
         root._scanBusy = true
-        root._generation++
-        _scanProcess.command = root._native
-            ? [Directories.inir, "cli", "widgets", "scan", String(Quickshell.processId), root._session, force ? "reload" : "refresh"]
-            : [Directories.scriptsPath + "/lib/accel-run", "scan-widgets", root.widgetsDir,
-                "p" + Quickshell.processId + "-" + root._session + "-" + root._generation]
+        _scanProcess.command = [Directories.inir, "cli", "widgets", "scan", String(Quickshell.processId), root._session, force ? "reload" : "refresh"]
         _scanProcess.running = true
     }
 
@@ -100,10 +95,10 @@ Singleton {
             }
             try {
                 const reply = JSON.parse(_scanCollector.text)
-                const entries = root._native ? reply.entries : reply
+                const entries = reply.entries
                 if (!Array.isArray(entries)) throw new Error("Invalid widget catalogue")
                 const next = root._parseResults(entries)
-                root.scanError = root._native ? (reply.issues ?? []).join("\n") : ""
+                root.scanError = (reply.issues ?? []).join("\n")
                 root._publish(next)
             } catch (e) {
                 root.scanError = String(e)
@@ -451,9 +446,7 @@ AbstractBackgroundWidget {
         root._mutations = root._mutations.slice(1)
         root.operationError = ""
         const job = root._current
-        mutation.command = root._native
-            ? [Directories.inir, "cli", "widgets", job.verb, ...job.args]
-            : root._legacyCommand(job)
+        mutation.command = [Directories.inir, "cli", "widgets", job.verb, ...job.args]
         mutation.running = true
     }
 
@@ -493,63 +486,4 @@ AbstractBackgroundWidget {
         }
     }
 
-    function _legacyCommand(job: var): var {
-        return ["bash", "-c", root._legacyMutation, "inir-widgets", root.widgetsDir, Directories.inir,
-            (Quickshell.env("XDG_STATE_HOME") || Directories.homePath + "/.local/state"), job.verb, ...job.args]
-    }
-
-    // Only for CLI releases without widgets-v1. Values are positional arguments.
-    readonly property string _legacyMutation: `
-set -eu
-root="$1"; cli="$2"; state="$3"; verb="$4"; shift 4
-mkdir -p "$root"
-case "$verb" in
-create|example)
-    if [ "$verb" = create ]; then id="$1"; manifest="$2"; source="$3"; shift 3; else id=example-widget; fi
-    [ ! -e "$root/$id" ] && [ ! -L "$root/$id" ] || { echo "$id already exists" >&2; exit 3; }
-    stage=$(mktemp -d -p "$root" .local-create-XXXXXXXX)
-    trap 'rm -rf -- "$stage"' EXIT
-    if [ "$verb" = create ]; then
-        main=$(printf '%s' "$manifest" | jq -er .main)
-        for face in "$@"; do cp -- "$face" "$stage/"; done
-        printf '%s\n' "$manifest" >"$stage/widget.json"
-        printf '%s' "$source" >"$stage/$main"
-    else
-        cp -a -- "$1/." "$stage/"
-    fi
-    chmod 755 "$stage"
-    mv -T -n -- "$stage" "$root/$id"
-    [ ! -e "$stage" ] || { echo "$id already exists" >&2; exit 3; }
-    ;;
-remove)
-    id="$1"
-    registry="$state/inir/hub/installed.json"
-    if [ -f "$registry" ]; then
-        kind=$(jq -er --arg id "$id" '.items[$id].kind // ""' "$registry")
-        if [ "$kind" = widget ]; then
-            "$cli" hub remove "$id" --json >/dev/null
-            printf '%s\n' '{"managed":true}'
-            exit 0
-        fi
-    fi
-    [ -f "$root/$id/widget.json" ] || exit 7
-    held=$(mktemp -d -p "$root" .local-undo-XXXXXXXX)
-    printf '%s' "$id" > "$held/id"
-    if ! mv -T -- "$root/$id" "$held/widget"; then rm -rf -- "$held"; exit 1; fi
-    printf '{"undo":"%s"}\n' "\${held##*/}"
-    ;;
-restore|discard)
-    id="$1"; token="$2"
-    case "$token" in .local-undo-*) ;; *) exit 2;; esac
-    case "$token" in */*) exit 2;; esac
-    held="$root/$token"
-    [ -d "$held" ] && [ ! -L "$held" ] && [ "$(cat "$held/id")" = "$id" ] || exit 6
-    if [ "$verb" = restore ]; then
-        mv -T -n -- "$held/widget" "$root/$id"
-        [ ! -e "$held/widget" ] && [ ! -L "$held/widget" ] || { echo "$id already exists; undo copy retained" >&2; exit 3; }
-    fi
-    rm -rf -- "$held"
-    ;;
-esac
-`
 }

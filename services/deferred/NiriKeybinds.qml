@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.modules.common
 import qs
 import qs.services
 import "../HyprlandModel.js" as HyprlandModel
@@ -48,7 +49,7 @@ Singleton {
     signal bindError(string message)
 
     // ── Script paths ──────────────────────────────────────────────────────
-    readonly property string accelRun: Quickshell.shellPath("scripts/lib/accel-run")
+    readonly property string accelRun: Directories.accelPath
 
     // Internal: pending key combos tracked for signal emission
     property string _pendingSetCombo: ""
@@ -368,7 +369,7 @@ Singleton {
     // ── Legacy keybind parser (cheatsheet) ───────────────────────────────
     Process {
         id: keybindParser
-        command: [Quickshell.shellPath("scripts/lib/accel-run"), "niri-keybinds"]
+        command: [Directories.accelPath, "niri-keybinds"]
 
         stdout: StdioCollector {
             id: keybindCollector
