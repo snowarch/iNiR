@@ -180,7 +180,7 @@ Singleton {
         }
         const dark = typeof json.darkmode === "boolean" ? json.darkmode
             : typeof json.darkmode === "string" ? json.darkmode === "true"
-            : Appearance.m3colors.m3background.hslLightness < 0.5
+            : Qt.color(json.background).hslLightness < 0.5
         if (Appearance.m3colors.darkmode !== dark)
             anyChanged = true
         // A surface may hold the new colours while it snapshots the old ones (PaletteFade). The first load never does.
