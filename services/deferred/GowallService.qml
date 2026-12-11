@@ -49,7 +49,7 @@ Singleton {
     readonly property string _generatedThemePath: Directories.generatedMaterialThemePath
 
     // Shim dir with no-op kitty/xdg-open to prevent gowall from opening image viewers
-    readonly property string _shimDir: "/tmp/inir-gowall-shim"
+    readonly property string _shimDir: root._runtimeDir + "/shims"
     readonly property var _gowallEnv: ({
         PATH: `${_shimDir}:${Quickshell.env("PATH") ?? "/usr/bin:/usr/local/bin"}`
     })
@@ -66,10 +66,6 @@ Singleton {
 
     function _previewPathFor(format: string): string {
         return `${previewFile}.${_ext(format)}`
-    }
-
-    function _shellEscape(value: string): string {
-        return "'" + String(value ?? "").replace(/'/g, "'\"'\"'") + "'"
     }
 
     function _extFromPath(path: string): string {
@@ -354,23 +350,23 @@ Singleton {
         id: availabilityProc
         command: ["which", "gowall"]
         stdout: SplitParser {
-            onRead: data => { root.available = data.trim().length > 0 }
+            onRead: data => {}
         }
         onStarted: { root.available = false; root.error = "" }
         onExited: (exitCode) => {
-            root.available = exitCode === 0
-            if (root.available) {
-                root.refreshThemes()
-                shimSetupProc.running = true
-            }
+            if (exitCode === 0) shimSetupProc.running = true
         }
     }
 
     // Create no-op shims so gowall can't spawn kitty/xdg-open after processing
     Process {
         id: shimSetupProc
-        command: ["bash", "-c",
-            `d=${root._shimDir} && mkdir -p "$d" && printf '#!/bin/sh\\nexit 0\\n' > "$d/kitty" && printf '#!/bin/sh\\nexit 0\\n' > "$d/xdg-open" && chmod +x "$d/kitty" "$d/xdg-open"`]
+        command: [Directories.inir, "__private-file", "prepare-gowall", root._shimDir]
+        onExited: code => {
+            root.available = code === 0
+            if (root.available) root.refreshThemes()
+            else root.error = "Failed to prepare gowall"
+        }
     }
 
     Process {
@@ -404,8 +400,8 @@ Singleton {
                 return
             }
             if (root._pendingNeedsThemeFile) {
-                const cmd = `printf '%s' ${root._shellEscape(root._pendingThemeJson)} > ${root._shellEscape(root._customThemePath)}`
-                writeThemeProc.command = ["bash", "-c", cmd]
+                writeThemeProc.command = [Directories.inir, "__private-file", "write", root._customThemePath]
+                writeThemeProc.stdinEnabled = true
                 writeThemeProc.running = true
                 return
             }
@@ -416,6 +412,10 @@ Singleton {
 
     Process {
         id: writeThemeProc
+        onStarted: {
+            writeThemeProc.write(root._pendingThemeJson)
+            writeThemeProc.stdinEnabled = false
+        }
         onExited: (exitCode) => {
             if (exitCode !== 0) { root.error = "Failed to write custom theme file"; return }
             operationProc.command = root._pendingCommand

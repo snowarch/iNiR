@@ -81,9 +81,12 @@ Singleton {
         id: _resumeSaveTimer
         interval: 5000
         repeat: true
-        running: root.currentVideoId !== ""
+        running: root.isPlaying && root.currentVideoId !== ""
         onTriggered: root._persistResume()
     }
+
+    onIsPlayingChanged: if (!root.isPlaying) root._persistResume()
+    onCurrentPositionChanged: if (!root.isPlaying && !root._userInitiatedPlay) root._persistResume()
 
     Component.onDestruction: {
         if (root.currentVideoId) root._persistResume()
@@ -1090,13 +1093,13 @@ Singleton {
     Process {
         id: _rateLikeProc
         property string _videoId: ""
-        command: [Directories.scriptPath + "/lib/accel-run", "ytmusic-rate", "like", _videoId]
+        command: [Directories.accelPath, "ytmusic-rate", "like", _videoId]
     }
 
     Process {
         id: _rateUnlikeProc
         property string _videoId: ""
-        command: [Directories.scriptPath + "/lib/accel-run", "ytmusic-rate", "unlike", _videoId]
+        command: [Directories.accelPath, "ytmusic-rate", "unlike", _videoId]
     }
 
     // ── OAuth Setup ────────────────────────────────────────────────────
@@ -1120,7 +1123,6 @@ Singleton {
         root.oauthVerificationUrl = ""
         root.oauthDeviceCode = ""
         root.oauthSetupError = ""
-        _oauthPollTimer.running = false
     }
 
     function disconnectOAuth(): void {
@@ -1132,7 +1134,7 @@ Singleton {
 
     Process {
         id: _oauthCheckProc
-        command: [Directories.scriptPath + "/lib/accel-run", "ytmusic-rate", "check"]
+        command: [Directories.accelPath, "ytmusic-rate", "check"]
         stdout: SplitParser {
             onRead: data => {
                 try {
@@ -1148,7 +1150,7 @@ Singleton {
         id: _oauthRequestProc
         property string _clientId: ""
         property string _clientSecret: ""
-        command: [Directories.scriptPath + "/lib/accel-run", "ytmusic-rate", "setup-request", _clientId, _clientSecret]
+        command: [Directories.accelPath, "ytmusic-rate", "setup-request", _clientId, _clientSecret]
         stdout: SplitParser {
             onRead: data => {
                 try {
@@ -1157,11 +1159,11 @@ Singleton {
                         root.oauthSetupError = r.error
                         return
                     }
+                    if (!root.oauthSetupActive) return
                     root.oauthUserCode = r.user_code
                     root.oauthVerificationUrl = r.verification_url
                     root.oauthDeviceCode = r.device_code
                     _oauthPollTimer.interval = (r.interval || 5) * 1000
-                    _oauthPollTimer.running = true
                 } catch(e) {
                     root.oauthSetupError = "Failed to parse response"
                 }
@@ -1173,7 +1175,9 @@ Singleton {
         id: _oauthPollTimer
         interval: 5000
         repeat: true
+        running: root.oauthSetupActive && root.oauthDeviceCode.length > 0
         onTriggered: {
+            if (_oauthPollProc.running) return
             _oauthPollProc._clientId = root._oauthClientId
             _oauthPollProc._clientSecret = root._oauthClientSecret
             _oauthPollProc._deviceCode = root.oauthDeviceCode
@@ -1186,13 +1190,13 @@ Singleton {
         property string _clientId: ""
         property string _clientSecret: ""
         property string _deviceCode: ""
-        command: [Directories.scriptPath + "/lib/accel-run", "ytmusic-rate", "setup-poll", _clientId, _clientSecret, _deviceCode]
+        command: [Directories.accelPath, "ytmusic-rate", "setup-poll", _clientId, _clientSecret, _deviceCode]
         stdout: SplitParser {
             onRead: data => {
                 try {
                     const r = JSON.parse(data)
+                    if (!root.oauthSetupActive) return
                     if (r.status === "authorized") {
-                        _oauthPollTimer.running = false
                         root.oauthSetupActive = false
                         root.oauthUserCode = ""
                         root.oauthDeviceCode = ""
@@ -1202,7 +1206,6 @@ Singleton {
                         // keep polling
                         if (r.status === "slow_down") _oauthPollTimer.interval += 2000
                     } else {
-                        _oauthPollTimer.running = false
                         root.oauthSetupError = r.error || "Authorization failed"
                         root.oauthSetupActive = false
                     }
@@ -1450,7 +1453,7 @@ Singleton {
     Process {
         id: _fetchLikedOAuthProc
         property var _items: []
-        command: [Directories.scriptPath + "/lib/accel-run", "ytmusic-rate", "fetch-liked"]
+        command: [Directories.accelPath, "ytmusic-rate", "fetch-liked"]
         stdout: SplitParser {
             onRead: data => {
                 try {

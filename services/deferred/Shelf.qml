@@ -88,9 +88,9 @@ Singleton {
     function copy(item): void {
         if (!item) return
         if (item.entry.length > 0) Cliphist.copy(item.entry)
-        else if (item.kind === "text") Quickshell.execDetached(["sh", "-c", 'wl-copy < "$1"', "sh", item.path])
-        else if (item.kind === "image") Quickshell.execDetached(["sh", "-c", 'wl-copy --type image/png < "$1"', "sh", item.path])
-        else Quickshell.execDetached(["sh", "-c", 'printf "%s\\r\\n" "$1" | wl-copy --type text/uri-list', "sh", root.uriOf(item.path)])
+        else if (item.kind === "text" || item.kind === "image")
+            Quickshell.execDetached([Directories.inir, "__private-file", "selection", item.kind, item.path])
+        else Quickshell.execDetached([Directories.inir, "__clipboard-copy", "--type", "text/uri-list", "--", root.uriOf(item.path) + "\r\n"])
         root.copied(item.kind)
     }
     function uriOf(path: string): string {
@@ -129,7 +129,7 @@ Singleton {
             // A copy: the screenshot itself can be deleted or moved.
             const path = `${root.keptDir}/${Date.now()}-${item.name}`
             root.queuePin({ key: key, kind: "image", origin: "shot", path: path, source: item.path, name: item.name,
-                at: item.at, pinned: true }, ["sh", "-c", 'umask 077; mkdir -p "$(dirname "$2")" && cp --reflink=auto -- "$1" "$2"', "sh", item.path, path])
+                at: item.at, pinned: true }, [Directories.inir, "__private-file", "copy", item.path, path])
             return
         }
         // A clip is decoded into the shelf's folder: cliphist recycles ids and rotates entries out.
@@ -137,25 +137,33 @@ Singleton {
         const path = `${root.keptDir}/clip-${item.clip}${item.kind === "image" ? ".png" : ".txt"}`
         root.queuePin({ key: key, kind: item.kind, origin: "copied", path: path, clip: String(item.clip),
             preview: item.preview.slice(0, 240), at: item.at, pinned: true },
-            ["sh", "-c", 'umask 077; mkdir -p "$(dirname "$2")" && cliphist decode "$1" > "$2"', "sh", String(item.clip), path])
+            [Directories.inir, "__cliphist", "save", Cliphist.cliphistBinary, Directories.accelPath, String(item.clip), path])
     }
     // One pin at a time: a second one started while the first ran was dropped and kept the first's file.
     property var pinQueue: []
-    function queuePin(record, command): void {
-        root.pinQueue = root.pinQueue.concat([{ record: record, command: command }])
+    function queuePin(record, command, input = null): void {
+        root.pinQueue = root.pinQueue.concat([{ record: record, command: command, input: input }])
         if (!pinProc.running) root.pinNext()
     }
     function pinNext(): void {
         if (root.pinQueue.length === 0) return
         pinProc.command = root.pinQueue[0].command
+        pinProc.stdinEnabled = root.pinQueue[0].input !== null
         pinProc.running = true
     }
     Process {
         id: pinProc
+        onStarted: {
+            const input = root.pinQueue[0]?.input
+            if (input !== null && input !== undefined) {
+                pinProc.write(input)
+                pinProc.stdinEnabled = false
+            }
+        }
         onExited: (code) => {
             const done = root.pinQueue[0]
             root.pinQueue = root.pinQueue.slice(1)
-            if (code === 0 && done) { root.kept = [done.record].concat(root.kept); root.save() }
+            if (code === 0 && done) { root.kept = [done.record].concat(root.kept); root.trimDropped(); root.save() }
             root.pinNext()
         }
     }
@@ -175,7 +183,6 @@ Singleton {
     readonly property var imageExtensions: ["png", "jpg", "jpeg", "webp", "gif", "bmp", "avif"]
     function keepUrls(urls): int {
         let n = 0
-        const fresh = []
         const stamp = Date.now()
         for (const url of urls) {
             const text = String(url)
@@ -186,15 +193,11 @@ Singleton {
             if (name.length === 0) continue
             const target = `${root.keptDir}/${stamp}-${n}-${name}`
             const ext = name.includes(".") ? name.split(".").pop().toLowerCase() : ""
-            Quickshell.execDetached(["sh", "-c", 'umask 077; mkdir -p "$(dirname "$2")" && cp -r --reflink=auto -- "$1" "$2"', "sh", source, target])
-            fresh.push({ key: `kept:${stamp}-${n}`, kind: root.imageExtensions.includes(ext) ? "image" : "file",
-                origin: "dropped", path: target, name: name, at: stamp + n, pinned: false })
+            root.queuePin({ key: `kept:${stamp}-${n}`, kind: root.imageExtensions.includes(ext) ? "image" : "file",
+                origin: "dropped", path: target, name: name, at: stamp + n, pinned: false },
+                [Directories.inir, "__private-file", "copy", source, target])
             n++
         }
-        if (n === 0) return 0
-        root.kept = fresh.reverse().concat(root.kept)
-        root.trimDropped()
-        root.save()
         return n
     }
     function keepText(text: string): bool {
@@ -202,11 +205,9 @@ Singleton {
         if (body.trim().length === 0) return false
         const stamp = Date.now()
         const path = `${root.keptDir}/${stamp}.txt`
-        Quickshell.execDetached(["sh", "-c", 'umask 077; mkdir -p "$(dirname "$2")" && printf "%s" "$1" > "$2"', "sh", body, path])
-        root.kept = [{ key: "kept:" + stamp, kind: "text", origin: "dropped", path: path, name: "",
-            preview: body.slice(0, 240), at: stamp, pinned: false }].concat(root.kept)
-        root.trimDropped()
-        root.save()
+        root.queuePin({ key: "kept:" + stamp, kind: "text", origin: "dropped", path: path, name: "",
+            preview: body.slice(0, 240), at: stamp, pinned: false },
+            [Directories.inir, "__private-file", "write", path], body)
         return true
     }
     function trimDropped(): void {
@@ -222,8 +223,8 @@ Singleton {
         root.textKey = item.key
         root.text = item.preview
         textProc.running = false
-        textProc.command = item.entry.length > 0
-            ? ["sh", "-c", 'cliphist decode "$1"', "sh", String(item.clip)]
+        textProc.command = (item.entry ?? "").length > 0
+            ? Cliphist.decodeArgs(item.entry)
             : ["cat", "--", item.path]
         textProc.running = true
     }
@@ -246,8 +247,7 @@ Singleton {
         if (root.decodeQueue.length === 0) return
         const id = root.decodeQueue[0]
         decodeProc.clipId = id
-        decodeProc.command = ["sh", "-c", 'mkdir -p "$(dirname "$2")"; [ -s "$2" ] && exit 0; cliphist decode "$1" > "$2.$$" && [ -s "$2.$$" ] && mv -f "$2.$$" "$2" || { rm -f "$2.$$"; exit 1; }',
-            "sh", id, `${Directories.cliphistDecode}/${id}`]
+        decodeProc.command = Cliphist.cacheArgs(id, `${Directories.cliphistDecode}/${id}`)
         decodeProc.running = true
     }
     function thumbOf(item): string {
@@ -311,8 +311,8 @@ Singleton {
     Process {
         id: prepare
         running: true
-        command: ["sh", "-c", 'mkdir -p "$2"; umask 077; mkdir -p "$1" && chmod 700 "$1"; [ -e "$1/state.json" ] || printf "{}" > "$1/state.json"', "sh", root.dir, root.shotsDir]
-        onExited: { stateFile.path = `${root.dir}/state.json`; root.shotsReady = true }
+        command: [Directories.inir, "__private-file", "prepare-shelf", root.dir, root.shotsDir]
+        onExited: code => { if (code === 0) { stateFile.path = `${root.dir}/state.json`; root.shotsReady = true } }
     }
     FileView {
         id: stateFile
