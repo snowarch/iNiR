@@ -16,6 +16,16 @@ inir_native_cli() {
     return 127
 }
 
+inir_void_preflight() {
+    local capability="$1" legacy="$2" rc=0
+    inir_native_cli "$capability" || rc=$?
+    if [[ "$rc" == 127 ]]; then
+        bash "$legacy"
+    else
+        return "$rc"
+    fi
+}
+
 inir_native_launch_environment() {
     local delta status record name index count
     local -a records=()
