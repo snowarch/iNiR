@@ -16,13 +16,13 @@ StyledOverlayWidget {
     id: root
     resizable: false
 
-    readonly property string confPath: Directories.configPath + "/MangoHud/MangoHud.conf"
-    // -1 until the file is read; 0 means no cap.
-    property int limit: -1
-    property int draft: -1
-    readonly property int shown: root.draft >= 0 ? root.draft : Math.max(0, root.limit)
-    property string saveState: ""
+    readonly property var configs: GamePerformanceService
+    readonly property int shown: configs.mangoHudDraft >= 0 ? configs.mangoHudDraft : configs.mangoHudLimit
+    readonly property string saveState: configs.mangoHudSaveState
     property bool installed: true
+    onVisibleChanged: configs.holdMangoHudLimiter(root, visible)
+    Component.onCompleted: configs.holdMangoHudLimiter(root, visible)
+    Component.onDestruction: configs.holdMangoHudLimiter(root, false)
 
     readonly property int refreshHz: {
         const out = NiriService.outputs?.[NiriService.currentOutput]
@@ -37,80 +37,13 @@ StyledOverlayWidget {
     }
 
 
-    // The last uncommented fps_limit line: its values and where it sits.
-    function parse(text: string): var {
-        const lines = text.split("\n")
-        for (let i = lines.length - 1; i >= 0; i--) {
-            const m = /^\s*fps_limit\s*=\s*([0-9,\s]*)$/.exec(lines[i])
-            if (!m) continue
-            const values = m[1].split(",").map(v => parseInt(v.trim())).filter(v => !isNaN(v))
-            return { index: i, values: values.length > 0 ? values : [0] }
-        }
-        return null
-    }
-    // A cap list (MangoHud's toggle cycles it) keeps its other values; the chosen one goes first.
-    function compose(text: string, value: int): string {
-        const found = root.parse(text)
-        if (!found) {
-            const base = text.length === 0 || text.endsWith("\n") ? text : text + "\n"
-            return base + "fps_limit=" + value + "\n"
-        }
-        const old = found.values
-        const list = old.includes(value) ? [value].concat(old.filter(v => v !== value)) : [value].concat(old.slice(1))
-        const lines = text.split("\n")
-        lines[found.index] = "fps_limit=" + list.join(",")
-        return lines.join("\n")
-    }
-
     function set(value: int): void {
-        root.draft = Math.max(0, Math.min(1000, value))
-        root.saveState = "saving"
-        writeTimer.restart()
+        configs.setMangoHudLimit(value)
     }
     function step(up: bool): void {
         const v = root.shown
         if (up) root.set(v === 0 ? 30 : Math.floor(v / 5) * 5 + 5)
         else root.set(v <= 5 ? 0 : Math.ceil(v / 5) * 5 - 5)
-    }
-
-    Timer {
-        id: writeTimer
-        interval: 280
-        onTriggered: conf.setText(root.compose(conf.loadedText, root.draft))
-    }
-    Timer {
-        id: savedTimer
-        interval: 1600
-        onTriggered: if (root.saveState === "saved") root.saveState = ""
-    }
-
-    FileView {
-        id: conf
-        property string loadedText: ""
-        path: root.confPath
-        watchChanges: true
-        printErrors: false
-        onFileChanged: conf.reload()
-        onLoaded: {
-            conf.loadedText = conf.text()
-            const found = root.parse(conf.loadedText)
-            root.limit = found ? found.values[0] : 0
-            if (!writeTimer.running) root.draft = -1
-        }
-        onLoadFailed: error => {
-            conf.loadedText = ""
-            root.limit = 0
-        }
-        onSaved: {
-            root.saveState = "saved"
-            savedTimer.restart()
-            conf.reload()
-        }
-        onSaveFailed: error => {
-            console.warn("[Overlay FPS] Could not write", root.confPath, error)
-            root.saveState = "failed"
-            root.draft = -1
-        }
     }
 
     Process {
