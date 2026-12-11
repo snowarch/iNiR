@@ -182,7 +182,7 @@ Scope {
     }
     function geometryMatches(data: var, change: var, reverting: bool): bool {
         const expected = reverting ? change.previous : change.value
-        for (const card of data.drm_devices ?? []) for (const connector of card.connectors ?? []) {
+        for (const group of root.connectorGroups(data)) for (const connector of group.connectors ?? []) {
             const out = connector.output
             if (connector.name !== change.output || !out || connector.enabled === false) continue
             if (change.serial && out.serial_number !== change.serial) continue
@@ -226,9 +226,15 @@ Scope {
         if (outputsReader.running) root.outputRefreshPending = true
         else outputsReader.running = true
     }
+    // Jay reports outputs that do not belong to a DRM device separately,
+    // including its native virtual outputs. Use the same enumeration for
+    // display settings and confirmation of a live geometry change.
+    function connectorGroups(data: var): var {
+        return (data.drm_devices ?? []).concat([{ connectors: data.unbound_connectors ?? [] }])
+    }
     function outputList(data: var): var {
         const result = []
-        for (const card of data.drm_devices ?? []) for (const connector of card.connectors ?? []) {
+        for (const card of root.connectorGroups(data)) for (const connector of card.connectors ?? []) {
             const out = connector.output
             if (!out) continue
             const resolutions = []
