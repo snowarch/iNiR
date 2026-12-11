@@ -39,8 +39,8 @@ Singleton {
         return configured
     }
 
-    function _runTerminalScript(script: string, args): void {
-        const command = ["bash", "-lc", script + "\nprintf \"\\nPress Enter to close...\"\nread", "bash", ...(args ?? [])]
+    function _runTerminalAction(action: string, manager: string, pkg = ""): void {
+        const command = [Directories.inir, "__package-terminal", action, manager, String(pkg)]
         const terminal = root._safeTerminal()
         if (terminal === "wezterm") {
             ShellExec.execDetachedArgs([terminal, "start", "--always-new-process", "--", ...command], "Run package action")
@@ -62,18 +62,7 @@ Singleton {
             return false
         }
 
-        const script = preferAurHelper
-            ? "if command -v yay &>/dev/null; then yay -S -- \"$1\"; " +
-                "elif command -v paru &>/dev/null; then paru -S -- \"$1\"; " +
-                "elif command -v pacman &>/dev/null; then sudo pacman -S -- \"$1\"; " +
-                "elif command -v xbps-install &>/dev/null; then sudo xbps-install -S -- \"$1\"; " +
-                "elif command -v moss &>/dev/null; then sudo moss pkg add -- \"$1\"; " +
-                "else printf 'No supported package manager found\\n' >&2; exit 127; fi"
-            : "if command -v pacman &>/dev/null; then sudo pacman -S -- \"$1\"; " +
-                "elif command -v xbps-install &>/dev/null; then sudo xbps-install -S -- \"$1\"; " +
-                "elif command -v moss &>/dev/null; then sudo moss pkg add -- \"$1\"; " +
-                "else printf 'No supported package manager found\\n' >&2; exit 127; fi"
-        root._runTerminalScript(script, [pkg])
+        root._runTerminalAction("install", preferAurHelper ? "auto-aur" : "auto", pkg)
         return true
     }
 
@@ -85,25 +74,12 @@ Singleton {
             return false
         }
 
-        root._runTerminalScript(
-            "if command -v pacman &>/dev/null; then sudo pacman -Rns -- \"$1\"; " +
-            "elif command -v xbps-remove &>/dev/null; then sudo xbps-remove -R -- \"$1\"; " +
-            "elif command -v moss &>/dev/null; then sudo moss pkg remove -- \"$1\"; " +
-            "else printf 'No supported package manager found\\n' >&2; exit 127; fi",
-            [pkg]
-        )
+        root._runTerminalAction("remove", "auto", pkg)
         return true
     }
 
     function updateSystem(): void {
-        root._runTerminalScript(
-            "if command -v pacman &>/dev/null; then " +
-                "if command -v yay &>/dev/null; then yay; elif command -v paru &>/dev/null; then paru; else sudo pacman -Syu; fi; " +
-            "elif command -v xbps-install &>/dev/null; then sudo xbps-install -Su; " +
-            "elif command -v moss &>/dev/null; then sudo moss sync -u; " +
-            "else printf 'No supported package manager found\\n' >&2; exit 127; fi",
-            []
-        )
+        root._runTerminalAction("update", "auto")
     }
 
     // apps.update is a person's own command; empty or an old default means the system's package manager.
@@ -118,35 +94,7 @@ Singleton {
     }
 
     function cleanPackageCache(): void {
-        root._runTerminalScript(
-            "if command -v pacman &>/dev/null; then " +
-                "if command -v paccache &>/dev/null; then sudo paccache -rk1; else printf 'paccache is unavailable; install pacman-contrib\\n' >&2; exit 127; fi; " +
-            "elif command -v xbps-remove &>/dev/null; then sudo xbps-remove -O; " +
-            "elif command -v moss &>/dev/null; then sudo moss cache prune; " +
-            "else printf 'No supported package cache cleaner found\\n' >&2; exit 127; fi",
-            []
-        )
-    }
-
-    function _xbpsSearchPipeline(mode: string, limit: int): string {
-        return "xbps-query " + mode + " \"$1\" 2>/dev/null | head -" + limit + " | " +
-            "while IFS= read -r line; do " +
-            "status=${line:1:1}; rest=${line#*] }; pkgver=${rest%% *}; " +
-            "name=$(xbps-uhelper getpkgname \"$pkgver\"); version=${pkgver#\"$name\"-}; " +
-            "desc=${rest#\"$pkgver\"}; desc=\"${desc#\"${desc%%[![:space:]]*}\"}\"; " +
-            "printf '__ROW__\\txbps\\t%s\\t%s\\t%s\\t%s\\n' \"$status\" \"$name\" \"$version\" \"$desc\"; " +
-            "done"
-    }
-
-    // moss prints "name  version-release - summary", coloured; installed rows are marked from the installed list.
-    function _mossSearchPipeline(list: string, limit: int): string {
-        const plain = "sed 's/\\x1b\\[[0-9;]*m//g'"
-        return "inst=\" $(moss pkg list --installed 2>/dev/null | " + plain + " | awk '{printf \"%s \", $1}') \"; " +
-            "moss pkg list " + list + " 2>/dev/null | " + plain + " | grep -iF -- \"$1\" | head -" + limit + " | " +
-            "while read -r name version rest; do " +
-            "status=' '; [[ \"$inst\" == *\" $name \"* ]] && status='*'; " +
-            "printf '__ROW__\\tmoss\\t%s\\t%s\\t%s\\t%s\\n' \"$status\" \"$name\" \"$version\" \"${rest#- }\"; " +
-            "done"
+        root._runTerminalAction("clean", "auto")
     }
 
     function search(q: string): void {
@@ -178,19 +126,7 @@ Singleton {
             root.searching = true
             root.error = ""
             _stdout = ""
-            const xbpsSearch = root._xbpsSearchPipeline("-Rs", 200)
-            _searchProc.command = ["bash", "-lc",
-                "if command -v pacman &>/dev/null; then " +
-                    "if command -v yay &>/dev/null; then yay -Ss \"$1\" 2>/dev/null | head -200; " +
-                    "elif command -v paru &>/dev/null; then paru -Ss \"$1\" 2>/dev/null | head -200; " +
-                    "else pacman -Ss \"$1\" 2>/dev/null | head -200; fi; " +
-                "elif command -v xbps-query &>/dev/null && command -v xbps-uhelper &>/dev/null; then " +
-                    xbpsSearch + "; " +
-                "elif command -v moss &>/dev/null; then " +
-                    root._mossSearchPipeline("--available", 200) + "; " +
-                "else exit 127; fi",
-                "bash", root.query
-            ]
+            _searchProc.command = [Directories.inir, "__package-catalog", "search", root.query]
             _searchProc.running = true
         }
     }
@@ -298,16 +234,7 @@ Singleton {
         root.searching = true
         root.error = ""
         _stdout = ""
-        const xbpsSearch = root._xbpsSearchPipeline("-s", 100)
-        _installedProc.command = ["bash", "-lc",
-            "if command -v pacman &>/dev/null; then pacman -Qs \"$1\" 2>/dev/null | head -100; " +
-            "elif command -v xbps-query &>/dev/null && command -v xbps-uhelper &>/dev/null; then " +
-                xbpsSearch + "; " +
-            "elif command -v moss &>/dev/null; then " +
-                root._mossSearchPipeline("--installed", 100) + "; " +
-            "else exit 127; fi",
-            "bash", root.query
-        ]
+        _installedProc.command = [Directories.inir, "__package-catalog", "search-installed", root.query]
         _installedProc.running = true
     }
 

@@ -36,9 +36,7 @@ ApiStrategy {
         return model.extraParams ? Object.assign({}, data, model.extraParams) : data;
     }
 
-    function buildAuthorizationHeader(apiKeyEnvVarName: string): string {
-        return `-H "Authorization: Bearer \$\{${apiKeyEnvVarName}\}"`;
-    }
+    authScheme: "bearer"
 
     function parseResponseLine(line, message) {
         let cleanData = line.trim();

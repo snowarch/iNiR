@@ -653,8 +653,9 @@ Singleton {
 
     Process {
         id: overviewHotCornersProcess
+        environment: ({ INIR_SHELL: Directories.shellRootPath })
         command: [
-            Quickshell.shellPath("scripts/lib/accel-run"),
+            Directories.accelPath,
             "niri-config",
             "get-hot-corners"
         ]

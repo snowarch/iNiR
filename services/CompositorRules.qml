@@ -174,7 +174,7 @@ Scope {
         const text = Toml.stringify(root.rinRules.length > 0 ? { "window-rule": root.rinRules.map(root.toRin) } : {},
             "iNiR Settings writes this file, one window rule per app.\nYour own rules go in another file here; a file later by name wins key by key.")
         // Written beside its place and renamed, so Rin never reads half of it.
-        rinWriter.command = ["sh", "-c", 'mkdir -p "$1" && printf %s "$2" > "$1/.90-settings.part" && mv -f "$1/.90-settings.part" "$1/90-settings.toml"', "sh", root.rinDir, text]
+        rinWriter.command = [Directories.inir, "__compositor-settings", "rin-rules-write", root.rinDir, text]
         rinWriter.running = true
     }
     Process {
@@ -269,26 +269,21 @@ Scope {
     function writeNiri(): void {
         const text = root.niriWant
         root.niriWant = ""
-        niriWriter.command = ["sh", "-c", root.niriScript, "sh", root.niriDir, root.niriFile, text]
+        niriWriter.command = [Directories.accelPath, "niri-config", "replace-app-rules", root.niriFile, text]
         niriWriter.running = true
     }
     // The new file goes into a copy of the person's config first; only what `niri validate` accepts lands.
-    readonly property string niriScript: [
-        'dir="$1"; rel="$2"; text="$3"',
-        'tmp="$(mktemp -d)" || exit 1',
-        'trap \'rm -rf "$tmp"\' EXIT',
-        'cp -a "$dir/." "$tmp/" || exit 1',
-        'mkdir -p "$(dirname "$tmp/$rel")" && printf "%s" "$text" > "$tmp/$rel" || exit 1',
-        'niri validate -c "$tmp/config.kdl" >"$tmp/.why" 2>&1 || { tail -n 4 "$tmp/.why" >&2; exit 2; }',
-        'printf "%s" "$text" > "$dir/$rel"'
-    ].join("\n")
 
     Process {
         id: niriWriter
+        environment: ({ INIR_SHELL: Directories.shellRootPath })
+        stdout: StdioCollector { id: niriResult }
         stderr: StdioCollector { id: niriWhy }
         onExited: code => {
             if (code !== 0) {
-                root.error = String(niriWhy.text ?? "").trim() || Translation.tr("Niri did not accept the rule.")
+                let detail = ""
+                try { const result = JSON.parse(niriResult.text); detail = String(result.detail || result.error || "") } catch (e) {}
+                root.error = detail || String(niriWhy.text ?? "").trim() || Translation.tr("Niri did not accept the rule.")
                 root.niriRules = root.niriParse(root.niriText())
             }
             if (root.niriWant.length > 0) root.writeNiri()

@@ -202,7 +202,7 @@ Singleton {
         id: localProbe
         running: false
         command: [
-            `${Directories.scriptsPath}/lib/accel-run`,
+            Directories.accelPath,
             "transcribe-audio",
             "--provider", "probe",
             "--local-model", root.localModelPath,
@@ -260,7 +260,7 @@ Singleton {
         command: {
             const provider = root.activeProvider
             const command = [
-                `${Directories.scriptsPath}/lib/accel-run`,
+                Directories.accelPath,
                 "transcribe-audio",
                 "--provider", provider,
                 "--audio", root._audioPath,

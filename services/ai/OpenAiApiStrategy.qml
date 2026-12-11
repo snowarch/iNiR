@@ -56,9 +56,7 @@ ApiStrategy {
         return model.extraParams ? Object.assign({}, baseData, model.extraParams) : baseData;
     }
 
-    function buildAuthorizationHeader(apiKeyEnvVarName: string): string {
-        return `-H "Authorization: Bearer \$\{${apiKeyEnvVarName}\}"`;
-    }
+    authScheme: "bearer"
 
     function flushPendingToolCall(message) {
         const indices = Object.keys(pendingToolCalls);

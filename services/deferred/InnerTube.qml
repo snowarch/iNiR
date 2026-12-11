@@ -106,12 +106,13 @@ Singleton {
         root.loggingIn = true;
         root.loginUserCode = "";
         root.loginVerificationUrl = "";
+        root._loginDeviceCode = "";
         _loginReqProc.exec([...root._runner, "oauth-request"]);
     }
     function cancelLogin(): void {
         root.loggingIn = false;
-        _loginPollTimer.stop();
         root.loginUserCode = "";
+        root._loginDeviceCode = "";
     }
     function logout(): void {
         _logoutProc.exec([...root._runner, "logout"]);
@@ -201,11 +202,11 @@ Singleton {
                 try {
                     const d = JSON.parse(this.text);
                     if (d.error || !d.user_code) { root.loggingIn = false; root.error = d.error || "login failed"; return; }
+                    if (!root.loggingIn) return;
                     root.loginUserCode = d.user_code;
                     root.loginVerificationUrl = d.verification_url;
                     root._loginDeviceCode = d.device_code;
                     _loginPollTimer.interval = Math.max(3, d.interval || 5) * 1000;
-                    _loginPollTimer.start();
                 } catch (e) { root.loggingIn = false; }
             }
         }
@@ -214,7 +215,8 @@ Singleton {
     Timer {
         id: _loginPollTimer
         repeat: true
-        onTriggered: if (root.loggingIn && root._loginDeviceCode) _loginPollProc.exec([...root._runner, "oauth-poll", root._loginDeviceCode])
+        running: root.loggingIn && root._loginDeviceCode.length > 0
+        onTriggered: if (!_loginPollProc.running) _loginPollProc.exec([...root._runner, "oauth-poll", root._loginDeviceCode])
     }
     Process {
         id: _loginPollProc
@@ -222,13 +224,12 @@ Singleton {
             onStreamFinished: {
                 try {
                     const d = JSON.parse(this.text);
+                    if (!root.loggingIn) return;
                     if (d.status === "authorized") {
-                        _loginPollTimer.stop();
                         root.loggingIn = false;
                         root.loginUserCode = "";
                         root.refreshAuth();
                     } else if (d.status === "error") {
-                        _loginPollTimer.stop();
                         root.loggingIn = false;
                         root.error = d.error || "login failed";
                     }

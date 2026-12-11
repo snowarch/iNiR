@@ -188,7 +188,7 @@ Scope {
             root.config.errorFile = root.main
         }
         if (writer.running) { writer.again = true; return }
-        writer.command = ["sh", "-c", 'mkdir -p "$(dirname "$1")" && printf "%s" "$2" > "$1.tmp" && mv -f "$1.tmp" "$1" && hyprctl reload >/dev/null', "sh", root.ownPath, root.text()]
+        writer.command = [Directories.inir, "__compositor-settings", "hypr-write", root.ownPath, root.text()]
         writer.running = true
     }
     function load(): void {
@@ -197,7 +197,7 @@ Scope {
     }
     function link(): void {
         if (root.linked || linker.running) return
-        linker.command = ["sh", "-c", 'f="$1"; [ -f "$f" ] || exit 3; printf "\\n%s\\n" "$2" >> "$f" && hyprctl reload >/dev/null', "sh", root.main, root.linkLine]
+        linker.command = [Directories.inir, "__compositor-settings", "hypr-link", root.main, root.linkLine]
         linker.running = true
     }
     function take(textRead: string): void {
@@ -226,7 +226,7 @@ Scope {
     Process {
         id: reader
         property bool again: false
-        command: ["sh", "-c", 'cat "$1" 2>/dev/null; printf "\\n@@\\n"; cat "$2" 2>/dev/null; printf "\\n@@\\n"; hyprctl -j descriptions; printf "\\n@@\\n"; hyprctl -j configerrors', "sh", root.ownPath, root.main]
+        command: [Directories.inir, "__compositor-settings", "hypr-read", root.ownPath, root.main]
         stdout: StdioCollector { onStreamFinished: root.take(text) }
         onExited: if (reader.again) { reader.again = false; reader.running = true }
     }

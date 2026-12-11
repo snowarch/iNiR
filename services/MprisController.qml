@@ -466,7 +466,7 @@ Singleton {
 	Process {
 		id: plasmaIntegrationCheckProc
 		running: false
-		command: ["bash", "-c", "command -v plasma-browser-integration-host >/dev/null; plasma=$?; command -v wtype >/dev/null; wtype=$?; exit $((plasma + wtype * 10))"]
+		command: [Directories.inir, "__media-probe", "browser"]
 		onExited: (exitCode) => {
 			root.hasPlasmaIntegration = (exitCode % 10) === 0;
 			root.hasWtype = Math.floor(exitCode / 10) === 0;
@@ -880,13 +880,7 @@ Singleton {
 		const viaNiri = CompositorService.niriNative;
 		if (!viaNiri)
 			NiriService.focusWindow(win.id);
-		browserNavProcess.command = ["bash", "-c", `
-			command -v wtype >/dev/null 2>&1 || exit 0
-			if [ "$3" = niri ]; then niri msg action focus-window --id "$1" >/dev/null 2>&1 || exit 0; fi
-			sleep 0.08
-			wtype -M shift -k "$2" >/dev/null 2>&1 || true
-			sleep 0.05
-		`, "_", String(win.id), direction === "previous" ? "p" : "n", viaNiri ? "niri" : "socket"];
+		browserNavProcess.command = [Directories.inir, "__media-browser-key", String(win.id), direction === "previous" ? "p" : "n", viaNiri ? "niri" : "socket"];
 		browserNavProcess.running = true;
 	}
 

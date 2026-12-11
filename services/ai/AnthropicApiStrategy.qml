@@ -68,9 +68,7 @@ ApiStrategy {
         return model.extraParams ? Object.assign({}, data, model.extraParams) : data;
     }
 
-    function buildAuthorizationHeader(apiKeyEnvVarName: string): string {
-        return `-H "x-api-key: \$\{${apiKeyEnvVarName}\}" -H "anthropic-version: 2023-06-01"`;
-    }
+    authScheme: "anthropic"
 
     function flushPendingToolCall(message) {
         if (!pendingToolCall) return {};
