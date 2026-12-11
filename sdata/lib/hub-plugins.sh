@@ -9,6 +9,12 @@ _hub() {
     INIR_HUB_FROM_SHELL=1 INIR_HUB_CANDIDATE_BASE=1 INIR_REPO_ROOT="${REPO_ROOT:-}" "$cli" hub "$@"
 }
 
+_hub_native() {
+    declare -F inir_native_cli >/dev/null || return 127
+    INIR_HUB_FROM_SHELL=1 INIR_HUB_CANDIDATE_BASE=1 INIR_REPO_ROOT="${REPO_ROOT:-}" \
+        inir_native_cli hub-plugins "$@"
+}
+
 # Why a hub call failed, in the inir command's own words, on stderr: "tries again once online" alone left a tester
 # with a working connection and nothing to go on (11-03).
 _hub_why() {
@@ -39,6 +45,9 @@ _hub_worn() {
 # person installs it.
 hub_plugins_needed() {
     local catalogue runtime="$1" tree="$2" id provides installed kind errors worn rc=0 blocked
+    if _hub_native needed "$runtime" "$tree"; then return 0; else rc=$?; fi
+    [[ "$rc" == 127 ]] || return "$rc"
+    rc=0
     if [[ ! -x "${INIR_CLI:-${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli/inir}" ]]; then
         printf '  %s\n' "the inir command is not installed, and the hub lives in it" >&2
         return 1
@@ -91,9 +100,16 @@ hub_plugins_needed() {
 # Carry the exact checked candidate set across the base sync. An older CLI that cannot
 # provide a preparation token must fail before the sync, not silently bypass the gate.
 hub_fetch_plugins() {
-    local version="$1" reply; shift
+    local version="$1" reply rc; shift
     HUB_PREPARED_TOKEN="" HUB_PREPARED_REGISTRY="" HUB_INSTALLED_REGISTRY=""
     (($#)) || return 0
+    if reply="$(_hub_native fetch "$version" "$@")"; then
+        IFS=$'\t' read -r HUB_PREPARED_TOKEN HUB_PREPARED_REGISTRY <<<"$reply"
+        [[ "$HUB_PREPARED_TOKEN" =~ ^[a-f0-9]{64}$ && "$HUB_PREPARED_REGISTRY" =~ ^(absent|[a-f0-9]{64})$ ]] || return 1
+        HUB_INSTALLED_REGISTRY="$HUB_PREPARED_REGISTRY"
+        return 0
+    else rc=$?; fi
+    [[ "$rc" == 127 ]] || return "$rc"
     reply="$(_hub fetch "$@" --for "$version" --preserve-held --json)" || return 1
     HUB_PREPARED_TOKEN="$(jq -er 'select(.ok == true) | .prepared | strings | select(test("^[a-f0-9]{64}$"))' <<<"$reply")" || {
         printf '  The installed inir command cannot prepare an exact Hub update; update the CLI first.\n' >&2
@@ -107,7 +123,13 @@ hub_fetch_plugins() {
 hub_install_plugins() {
     (($#)) || return 0
     [[ "${HUB_PREPARED_TOKEN:-}" =~ ^[a-f0-9]{64}$ ]] || return 1
-    local reply
+    local reply rc
+    if reply="$(_hub_native install "$HUB_PREPARED_TOKEN" "$HUB_PREPARED_REGISTRY" "$@")"; then
+        [[ "$reply" =~ ^(absent|[a-f0-9]{64})$ ]] || return 1
+        HUB_INSTALLED_REGISTRY="$reply"
+        return 0
+    else rc=$?; fi
+    [[ "$rc" == 127 ]] || return "$rc"
     reply="$(_hub install "$@" --prepared "$HUB_PREPARED_TOKEN" --preserve-held --expect "$HUB_PREPARED_REGISTRY" --json)" || return 1
     HUB_INSTALLED_REGISTRY="$(jq -er 'select(.ok == true) | .registry | strings | select(. == "absent" or test("^[a-f0-9]{64}$"))' <<<"$reply")" || return 1
 }
