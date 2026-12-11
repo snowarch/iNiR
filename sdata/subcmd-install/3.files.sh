@@ -412,7 +412,7 @@ if [[ "${INSTALL_COMPOSITOR:-}" == hyprland || "$(compositor_choice)" == hyprlan
   if [[ "$COMPOSITOR_CONFIG_RESULT" == foreign ]]; then
     log_warning "Your own Hyprland config is kept; use 'inir compositor add hyprland' to opt into iNiR's configuration."
   else
-    rm -f "$(compositor_hyprland_off_file)"
+    compositor_enable_hyprland || return 1
     log_success "Hyprland configuration ready ($COMPOSITOR_CONFIG_RESULT)"
     compositor_sync_hyprland_from_niri "${XDG_CONFIG_HOME}/hypr" >/dev/null 2>&1 || true
   fi

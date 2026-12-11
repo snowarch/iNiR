@@ -168,6 +168,9 @@ provider_themes-download() { install_user_visual_themes "$@"; }
 # Void packages every library Umbriel and its portal need, but neither program: both are built at their pins
 # (build_umbriel_source, sdata/lib/user-providers.sh)
 provider_umbriel() {
+  local native_status
+  if native_umbriel_provider source-umbriel; then return 0; else native_status=$?; fi
+  [[ "$native_status" == 127 ]] || return "$native_status"
   umbriel_build_current && return 0
   pkg_sudo xbps-install -Sy base-devel pkg-config meson ninja curl xorg-server-xwayland wayland-devel wayland-protocols \
     wlroots0.20-devel libxkbcommon-devel libinput-devel libei-devel pixman-devel tomlplusplus-devel json-c++ \
