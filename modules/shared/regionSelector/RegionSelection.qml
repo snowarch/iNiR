@@ -386,19 +386,19 @@ PanelWindow {
                 break;
             case RegionSelection.SnipAction.CharRecognition: {
                 const ocrLanguage = String(Config.options?.regionSelector?.ocrLanguage ?? "auto");
-                const ocrRunner = StringUtils.shellSingleQuoteEscape(Quickshell.shellPath("scripts/ocr-runner.sh"));
+                const ocrRunner = "'" + StringUtils.shellSingleQuoteEscape(Directories.inir) + "' __ocr";
                 const japaneseLookup = Config.options?.regionSelector?.japaneseLookup?.enabled ?? true;
                 if (japaneseLookup && (ocrLanguage === "jpn" || ocrLanguage === "jpn_vert" || ocrLanguage.startsWith("jpn+"))) {
                     japaneseOcrProc.lookupX = root.regionX;
                     japaneseOcrProc.lookupY = root.regionY;
                     japaneseOcrProc.lookupWidth = root.regionWidth;
                     japaneseOcrProc.lookupHeight = root.regionHeight;
-                    japaneseOcrProc.command = ["bash", "-c", `${cropInPlace} && '${ocrRunner}' '${StringUtils.shellSingleQuoteEscape(root.screenshotPath)}' '${StringUtils.shellSingleQuoteEscape(ocrLanguage)}'; _ocr_status=$?; ${cleanup}; exit $_ocr_status`];
+                    japaneseOcrProc.command = ["bash", "-c", `${cropInPlace} && ${ocrRunner} '${StringUtils.shellSingleQuoteEscape(root.screenshotPath)}' '${StringUtils.shellSingleQuoteEscape(ocrLanguage)}'; _ocr_status=$?; ${cleanup}; exit $_ocr_status`];
                     root.visible = false;
                     japaneseOcrProc.running = true;
                     return;
                 }
-                snipProc.command = ["bash", "-c", `${cropInPlace} && { '${ocrRunner}' '${StringUtils.shellSingleQuoteEscape(root.screenshotPath)}' '${StringUtils.shellSingleQuoteEscape(ocrLanguage)}' | tee >(${clipboardCopy} --primary) | ${clipboardCopy}; _ocr_status=\${PIPESTATUS[0]}; ${cleanup}; if (( _ocr_status == 0 )); then notify-send "Text recognized" "OCR text copied to clipboard" -a "OCR" -i edit-find -t 3000; else notify-send "OCR failed" "The selected OCR language is unavailable or recognition failed" -a "OCR" -i dialog-error -t 4000; exit \$_ocr_status; fi; }`];
+                snipProc.command = ["bash", "-c", `${cropInPlace} && { ${ocrRunner} '${StringUtils.shellSingleQuoteEscape(root.screenshotPath)}' '${StringUtils.shellSingleQuoteEscape(ocrLanguage)}' | tee >(${clipboardCopy} --primary) | ${clipboardCopy}; _ocr_status=\${PIPESTATUS[0]}; ${cleanup}; if (( _ocr_status == 0 )); then notify-send "Text recognized" "OCR text copied to clipboard" -a "OCR" -i edit-find -t 3000; else notify-send "OCR failed" "The selected OCR language is unavailable or recognition failed" -a "OCR" -i dialog-error -t 4000; exit \$_ocr_status; fi; }`];
                 break;
             }
             case RegionSelection.SnipAction.Record:

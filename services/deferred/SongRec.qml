@@ -85,7 +85,7 @@ Singleton {
     Process {
         id: recognizeMusicProc
         running: false
-        command: ["bash", `${Directories.scriptsPath}/musicRecognition/recognize-music.sh`, "-i", String(root.timeoutInterval), "-t", String(root.timeoutDuration), "-s", root.monitorSourceString]
+        command: [Directories.inir, "__recognize-music", "-i", String(root.timeoutInterval), "-t", String(root.timeoutDuration), "-s", root.monitorSourceString]
         stdout: StdioCollector {
             onStreamFinished: {
                 if (root.manuallyStopped) {
