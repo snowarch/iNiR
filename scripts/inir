@@ -3270,7 +3270,7 @@ run_compositor_command() {
                     local hypr_old="${COMPOSITOR_CONFIG_BACKUP%/hyprland.lua.inir-old-*}/config.d.inir-old-${COMPOSITOR_CONFIG_BACKUP##*.inir-old-}"
                     [[ -n "$COMPOSITOR_CONFIG_BACKUP" && -d "$hypr_old" ]] && echo "Your config.d is in ${hypr_old/#$HOME/\~}"
                     [[ -n "$COMPOSITOR_CONFIG_KEPT" ]] && echo "Kept your changes in: $COMPOSITOR_CONFIG_KEPT"
-                    bash "$config_dir/scripts/colors/modules/17-hyprland.sh" >/dev/null 2>&1 || true
+                    bash "$config_dir/scripts/lib/apply-targets.sh" hyprland >/dev/null 2>&1 || true
                     compositor_sync_hyprland_from_niri \
                         && echo "Your Niri keys and keyboard layout are on Hyprland too (config.d/60-from-niri.lua)"
                     [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && hyprctl reload >/dev/null 2>&1
@@ -4068,7 +4068,6 @@ run_theme_command() {
 
     local setup_dir
     setup_dir="$(resolve_setup_dir)"
-    local colors_dir="$setup_dir/scripts/colors"
 
     case "$action" in
         list-targets|inspect|doctor|scaffold)
@@ -4080,7 +4079,7 @@ run_theme_command() {
                 echo "Usage: inir theme apply <target-id ...|all>" >&2
                 exit 1
             fi
-            exec bash "$colors_dir/apply-targets.sh" "$@"
+            exec "$setup_dir/scripts/lib/apply-targets.sh" "$@"
             ;;
         -h|--help|"")
             cat <<'EOF' >&2
@@ -4974,7 +4973,7 @@ case "$command_name" in
         setup_dir="$(resolve_setup_dir)"
         run_setup_command "$setup_dir" "$command_name" "$@"
         ;;
-    status|update|reinstall|rollback|my-changes|uninstall|config|info|backup|logs|webengine)
+    update|reinstall|rollback|my-changes|uninstall|config|info|backup|webengine)
         while [[ $# -gt 0 ]]; do
             case "$1" in
                 -c|--config)
@@ -4989,8 +4988,21 @@ case "$command_name" in
         setup_dir="$(resolve_setup_dir)"
         run_setup_command "$setup_dir" "$command_name" "$@"
         ;;
+    status)
+        echo "inir status requires the current iNiR CLI; update iNiR." >&2
+        exit 1
+        ;;
+    logs)
+        echo "inir logs requires the current iNiR CLI; update iNiR." >&2
+        exit 1
+        ;;
     version)
-        show_version "$@"
+        echo "inir version requires the current iNiR CLI; update iNiR." >&2
+        exit 1
+        ;;
+    wallpaper)
+        echo "inir wallpaper requires the current native CLI; update iNiR." >&2
+        exit 1
         ;;
     theme)
         run_theme_command "$@"

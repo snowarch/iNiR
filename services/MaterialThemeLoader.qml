@@ -62,9 +62,7 @@ Singleton {
             ThemeService.regenerateAutoTheme()
             return
         }
-        darkModeProc.command = [
-            "bash",
-            Directories.wallpaperSwitchScriptPath,
+        darkModeProc.command = [...Directories.wallpaperSwitchCommand,
             "--mode", dark ? "dark" : "light",
             "--noswitch"
         ]
@@ -80,9 +78,7 @@ Singleton {
         // Clear any stale force flag from a previous run
         root._forceApply = false
         Config.setNestedValue("appearance.palette.accentColor", seedColor)
-        schemeVariantProc.command = [
-            "bash",
-            Directories.wallpaperSwitchScriptPath,
+        schemeVariantProc.command = [...Directories.wallpaperSwitchCommand,
             "--noswitch",
             "--skip-accent-write",
             "--color", seedColor,
@@ -363,9 +359,7 @@ Singleton {
     Process {
         id: colorInvertProc
         running: false
-        command: [
-            "bash",
-            Directories.wallpaperSwitchScriptPath,
+        command: [...Directories.wallpaperSwitchCommand,
             "--noswitch",
             "--skip-accent-write"
         ]
@@ -571,7 +565,7 @@ Singleton {
         interval: 1500
         onTriggered: {
             root._syncedLoginScreenKey = root._loginScreenKey
-            Quickshell.execDetached(["bash", Directories.scriptsPath + "/colors/apply-targets.sh", "sddm"])
+            Quickshell.execDetached([Directories.accelPath, "app-target-native", Directories.colorsPath, "sddm"])
         }
     }
     /// The login screen you see after starting the computer. It wears your wallpaper and colours.
@@ -670,26 +664,11 @@ Singleton {
         }
         root._surfaceHeld = false
         surfaceHoldLimit.stop()
-        const applyColorPath = Directories.scriptsPath + "/colors/applycolor.sh"
+        const command = [Directories.accelPath, "applycolor-native", Directories.colorsPath]
         const overlay = root._styleAppPaletteOverlay()
-        if (!overlay) {
-            Quickshell.execDetached(["bash", applyColorPath])
-            return
-        }
-        // Merge and run share one shell invocation: the modules must never read
-        // app-palette.json between the generator's write and the style overlay.
-        // No `set -e` — a failed merge still has to fall through to the run.
-        const script = `p=${_shq(Directories.generatedAppPalettePath)}
-if command -v jq >/dev/null 2>&1 && [ -s "$p" ]; then
-  printf '%s' ${_shq(JSON.stringify(overlay))} > "$p.style"
-  if jq -s '.[0] * .[1]' "$p" "$p.style" > "$p.merged" 2>/dev/null; then
-    mv -f "$p.merged" "$p"
-  fi
-  rm -f "$p.style" "$p.merged"
-fi
-exec bash ${_shq(applyColorPath)}
-`
-        Quickshell.execDetached(["bash", "-c", script])
+        if (overlay)
+            command.push("--overlay", JSON.stringify(overlay))
+        Quickshell.execDetached(command)
     }
 
     // Debounce file-change notifications: theme pipeline writes the JSON

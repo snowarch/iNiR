@@ -1021,7 +1021,7 @@ if [[ "${INSTALL_FIRSTRUN}" == true && -n "${DEFAULT_WALLPAPER}" && -f "${DEFAUL
     tui_info "Generating theme colors from wallpaper..."
     if "$_init_accel" material-colors \
         --path "${DEFAULT_WALLPAPER}" --mode dark \
-        --termscheme "${II_TARGET}/scripts/colors/terminal/scheme-base.json" --blend_bg_fg \
+        --termscheme "${II_TARGET}/defaults/colors/terminal/scheme-base.json" --blend_bg_fg \
         --json-output "$_init_json_file" \
         --palette-output "$_init_palette_file" \
         --terminal-output "$_init_terminal_file" \
@@ -1031,11 +1031,11 @@ if [[ "${INSTALL_FIRSTRUN}" == true && -n "${DEFAULT_WALLPAPER}" && -f "${DEFAUL
       log_success "Theme colors generated"
 
       # Run applycolor.sh which handles GTK, KDE, Darkly, and terminal theming
-      if [[ -s "$_init_scss_file" && -f "${II_TARGET}/scripts/colors/applycolor.sh" ]]; then
-        bash "${II_TARGET}/scripts/colors/applycolor.sh" 2>/dev/null || true
+      if [[ -s "$_init_scss_file" ]]; then
+        "$_init_accel" applycolor-native "${II_TARGET}/defaults/colors" 2>/dev/null || true
         log_success "GTK/KDE/terminal theme colors applied"
-      elif [[ -f "${II_TARGET}/scripts/colors/apply-gtk-theme.sh" ]]; then
-        bash "${II_TARGET}/scripts/colors/apply-gtk-theme.sh" 2>/dev/null || true
+      elif [[ -f "${II_TARGET}/scripts/lib/apply-gtk-theme.sh" ]]; then
+        bash "${II_TARGET}/scripts/lib/apply-gtk-theme.sh" 2>/dev/null || true
         log_success "Qt Darkly theme colors generated (fallback)"
       fi
     else
@@ -1058,9 +1058,9 @@ if [[ ! -f "${DARKLY_COLORS_FILE}" ]]; then
 
   # Try to regenerate from existing material colors
   MATERIAL_COLORS="${XDG_STATE_HOME}/quickshell/user/generated/material_colors.scss"
-  if [[ -f "${MATERIAL_COLORS}" && -f "${II_TARGET}/scripts/colors/apply-gtk-theme.sh" ]]; then
+  if [[ -f "${MATERIAL_COLORS}" && -f "${II_TARGET}/scripts/lib/apply-gtk-theme.sh" ]]; then
     # Run the apply script which will generate Darkly.colors
-    bash "${II_TARGET}/scripts/colors/apply-gtk-theme.sh" 2>/dev/null || true
+    bash "${II_TARGET}/scripts/lib/apply-gtk-theme.sh" 2>/dev/null || true
     if [[ -f "${DARKLY_COLORS_FILE}" ]]; then
       log_success "Darkly color scheme generated for Qt apps"
     fi

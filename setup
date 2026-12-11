@@ -1425,7 +1425,7 @@ run_theme() {
     local wallpaper_state_path="${state_dir}/wallpaper/path.txt"
 
     resolve_switchwall_script() {
-        local candidate="${REPO_ROOT}/scripts/colors/switchwall.sh"
+        local candidate="${REPO_ROOT}/scripts/lib/switchwall"
         if [[ -x "$candidate" ]]; then
             printf '%s' "$candidate"
             return 0
@@ -1434,7 +1434,7 @@ run_theme() {
         if command -v inir &>/dev/null; then
             local runtime_dir
             runtime_dir="$(inir path 2>/dev/null || true)"
-            candidate="${runtime_dir}/scripts/colors/switchwall.sh"
+            candidate="${runtime_dir}/scripts/lib/switchwall"
             if [[ -x "$candidate" ]]; then
                 printf '%s' "$candidate"
                 return 0
@@ -3465,7 +3465,7 @@ case "$COMMAND" in
             fonts) doctor_install_fonts "${_args[@]}" ;;
             bundled-fonts)
                 _runtime="$(doctor_runtime_dir)"
-                [[ -n "$_runtime" && -f "$_runtime/scripts/colors/link-bundled-fonts.sh" ]] && bash "$_runtime/scripts/colors/link-bundled-fonts.sh"
+                [[ -n "$_runtime" && -f "$_runtime/scripts/lib/link-bundled-fonts.sh" ]] && bash "$_runtime/scripts/lib/link-bundled-fonts.sh"
                 ;;
             cli-binary) install_inir_cli_binary ;;
             launcher) sync_launcher_from_repo ;;

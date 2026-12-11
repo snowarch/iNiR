@@ -1,0 +1,11 @@
+{
+  "id": "gtk-kde",
+  "label": "GTK and KDE",
+  "native": "gtk-kde",
+  "category": "desktop",
+  "inputs": [
+    "app-palette.json",
+    "palette.json"
+  ],
+  "description": "Apply shell-adjacent desktop theming outputs such as GTK, KDE, Qt colors, and related app integrations."
+}

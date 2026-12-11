@@ -303,7 +303,7 @@ Singleton {
             category: "appearance",
             keywords: ["accent", "color", "tint", "hue"],
             execute: args => {
-                Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, "--noswitch", "--color", ...(args !== '' ? [`${args}`] : [])])
+                Quickshell.execDetached([...Directories.wallpaperSwitchCommand, "--noswitch", "--color", ...(args !== '' ? [`${args}`] : [])])
             }
         },
         {
@@ -338,7 +338,7 @@ Singleton {
             category: "appearance",
             keywords: ["wallpaper", "random", "konachan"],
             execute: () => {
-                Quickshell.execDetached([Quickshell.shellPath("scripts/colors/random/random_konachan_wall.sh")])
+                Quickshell.execDetached([Directories.inir, "wallpaper", "random", "konachan"])
             }
         },
         {

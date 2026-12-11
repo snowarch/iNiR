@@ -1,0 +1,9 @@
+{
+  "id": "steam",
+  "label": "Steam (Millennium)",
+  "native": "steam",
+  "category": "app",
+  "inputs": ["app-palette.json", "palette.json", "colors.json"],
+  "description": "Apply Material You colors to Steam via Millennium Material-Theme.",
+  "configKey": "appearance.wallpaperTheming.enableSteam"
+}

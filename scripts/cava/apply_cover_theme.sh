@@ -12,4 +12,4 @@ if [[ -n "$COVER_PATH" ]]; then
 fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-exec bash "$SCRIPT_DIR/../colors/modules/90-cava.sh"
+exec "$SCRIPT_DIR/../lib/apply-targets.sh" cava

@@ -784,8 +784,8 @@ check_fonts() {
     # it, and every update said "Configured fonts unavailable: Geist" for a family it had just installed (11-04)
     local runtime_fonts
     runtime_fonts="$(doctor_runtime_dir)"
-    if [[ -n "$runtime_fonts" && -f "$runtime_fonts/scripts/colors/link-bundled-fonts.sh" ]]; then
-        bash "$runtime_fonts/scripts/colors/link-bundled-fonts.sh" >/dev/null 2>&1 || true
+    if [[ -n "$runtime_fonts" && -f "$runtime_fonts/scripts/lib/link-bundled-fonts.sh" ]]; then
+        bash "$runtime_fonts/scripts/lib/link-bundled-fonts.sh" >/dev/null 2>&1 || true
     fi
 
     local fc_cache
@@ -1628,13 +1628,13 @@ check_matugen_colors() {
         local runtime_dir
         runtime_dir="$(doctor_runtime_dir)"
         darkly_script=""
-        if [[ -n "$runtime_dir" && -f "${runtime_dir}/scripts/colors/apply-gtk-theme.sh" ]]; then
-            darkly_script="${runtime_dir}/scripts/colors/apply-gtk-theme.sh"
+        if [[ -n "$runtime_dir" && -f "${runtime_dir}/scripts/lib/apply-gtk-theme.sh" ]]; then
+            darkly_script="${runtime_dir}/scripts/lib/apply-gtk-theme.sh"
         else
             local repo_root
             repo_root="$(doctor_repo_root || true)"
-            if [[ -n "$repo_root" && -f "${repo_root}/scripts/colors/apply-gtk-theme.sh" ]]; then
-                darkly_script="${repo_root}/scripts/colors/apply-gtk-theme.sh"
+            if [[ -n "$repo_root" && -f "${repo_root}/scripts/lib/apply-gtk-theme.sh" ]]; then
+                darkly_script="${repo_root}/scripts/lib/apply-gtk-theme.sh"
             else
                 doctor_runtime_dir_or_fail "Darkly Qt colors"
                 return 0
