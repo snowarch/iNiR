@@ -439,6 +439,11 @@ run_rollback() {
         return $?
     fi
 
+    local native_rc=0
+    [[ "${assume_yes:-false}" == true ]] && set -- "$@" -y
+    inir_native_cli rollback "$@" || native_rc=$?
+    [[ $native_rc == 127 ]] || return "$native_rc"
+
     local snapshots=($(list_snapshots))
     
     if [[ ${#snapshots[@]} -eq 0 ]]; then
