@@ -136,14 +136,15 @@ function auto_backup_configs(){
       ;;
   esac
   if $backup; then
-    backup_clashing_targets dots/.config $XDG_CONFIG_HOME "${BACKUP_DIR}/.config"
-    backup_clashing_targets defaults $XDG_CONFIG_HOME "${BACKUP_DIR}/.config"
-    backup_clashing_targets defaults/kde $XDG_CONFIG_HOME "${BACKUP_DIR}/.config"
+    backup_clashing_targets dots/.config "$XDG_CONFIG_HOME" "${BACKUP_DIR}/.config" || return 1
+    backup_clashing_targets defaults "$XDG_CONFIG_HOME" "${BACKUP_DIR}/.config" || return 1
+    backup_clashing_targets defaults/kde "$XDG_CONFIG_HOME" "${BACKUP_DIR}/.config" || return 1
     [[ -d "${BACKUP_DIR}" ]] && log_success "Backup saved to ${BACKUP_DIR}"
   fi
+  return 0
 }
 
-if [[ ! "${SKIP_BACKUP}" == true ]]; then auto_backup_configs; fi
+if [[ ! "${SKIP_BACKUP}" == true ]]; then auto_backup_configs || return 1; fi
 
 #####################################################################################
 # Install Quickshell config (ii)

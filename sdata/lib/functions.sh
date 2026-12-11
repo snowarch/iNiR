@@ -260,6 +260,12 @@ cp_file(){
   # $1 = source, $2 = target
   local src="$1"
   local dst="$2"
+  local native_rc=127
+  if declare -F inir_native_cli >/dev/null; then
+    native_rc=0
+    inir_native_cli install-files copy "$src" "$dst" "$INSTALLED_LISTFILE" || native_rc=$?
+    [[ $native_rc == 127 ]] || return "$native_rc"
+  fi
 
   if nix_managed "$dst"; then
     echo -e "${STY_BLUE}[$0]: '$dst' is managed by Nix (Home Manager), leaving it as it is.${STY_RST}"
@@ -892,6 +898,12 @@ function backup_clashing_targets(){
   local target_dir="$2"
   local backup_dir="$3"
   local -a ignored_list=("${@:4}")
+  local native_rc=127
+  if declare -F inir_native_cli >/dev/null; then
+    native_rc=0
+    inir_native_cli install-files backup-clashes "$source_dir" "$target_dir" "$backup_dir" || native_rc=$?
+    [[ $native_rc == 127 ]] || return "$native_rc"
+  fi
 
   local clash_list=()
   local source_list=($(ls -A "$source_dir" 2>/dev/null))
@@ -924,6 +936,12 @@ function backup_clashing_targets(){
 }
 
 function dedup_and_sort_listfile(){
+  local native_rc=127
+  if declare -F inir_native_cli >/dev/null; then
+    native_rc=0
+    inir_native_cli install-files sort-list "$1" "$2" || native_rc=$?
+    [[ $native_rc == 127 ]] || return "$native_rc"
+  fi
   if ! test -f "$1"; then
     echo "File not found: $1" >&2; return 2
   else
