@@ -142,6 +142,151 @@ Singleton {
     readonly property string mangoHudLogDirectory:
         `${Directories.stateUserPath}/mangohud`
 
+    // Both gaming tools use the same config candidates, in read priority.
+    // Goverlay's bgmod can set MANGOHUD_CONFIGFILE only for its game, so its
+    // global file is also a candidate even when that variable is not in qs.
+    readonly property string _defaultMangoHudConfig: Directories.configPath + "/MangoHud/MangoHud.conf"
+    readonly property var _mangoHudPaths: [...new Set([
+        root._mangoHudPath(Quickshell.env("MANGOHUD_CONFIGFILE")),
+        root._defaultMangoHudConfig,
+        FileUtils.trimFileProtocol(Directories.genericData) + "/goverlay/gameconfig/global/MangoHud.conf"
+    ].filter(path => path.length > 0))]
+    property var _limiterHolders: []
+    property var _mangoHudViews: []
+    readonly property var _existingMangoHudViews: root._mangoHudPaths
+        .map(path => root._mangoHudViews.find(view => view.modelData === path))
+        .filter(view => view && view.readStatus === 0)
+    readonly property bool _mangoHudReady: root._mangoHudViews.length === root._mangoHudPaths.length
+        && root._mangoHudViews.every(view => view.readStatus >= 0)
+    readonly property int mangoHudLimit: root._existingMangoHudViews.length > 0
+        ? (root._parseMangoHudLimit(root._existingMangoHudViews[0].contents)?.values[0] ?? 0) : 0
+    property int mangoHudDraft: -1
+    property string mangoHudSaveState: ""
+    property int _mangoHudPending: 0
+    property int _mangoHudSavingValue: -1
+    property bool _mangoHudFailed: false
+    readonly property var mangoHudLogDirectories: [...new Set([root.mangoHudLogDirectory, Directories.homePath]
+        .concat(root._existingMangoHudViews.map(view => root._mangoHudOutputFolder(view.contents)))
+        .filter(path => path.startsWith("/")).map(path => path.replace(/\/+$/, "") || "/"))]
+    readonly property string _mangoHudLogKey: root.mangoHudLogDirectories.join("\n")
+    on_MangoHudLogKeyChanged: {
+        if (root._consumers > 0 && root.gamePid > 0) root._restartTelemetryMonitor()
+    }
+    on_MangoHudReadyChanged: {
+        if (root._mangoHudReady && root.mangoHudDraft >= 0) mangoHudWriteTimer.restart()
+    }
+
+    function _mangoHudPath(path: string): string {
+        const value = path.startsWith("~/") ? Directories.homePath + path.slice(1) : path
+        return value.startsWith("/") ? value.replace(/\/{2,}/g, "/") : ""
+    }
+    function _mangoHudOutputFolder(text: string): string {
+        const lines = text.split("\n")
+        for (let i = lines.length - 1; i >= 0; i--) {
+            const match = /^\s*output_folder\s*=\s*([^#]*)/.exec(lines[i])
+            if (match) return root._mangoHudPath(match[1].trim())
+        }
+        return ""
+    }
+
+    // Preserve the last uncommented cap list and every other config key.
+    function _parseMangoHudLimit(text: string): var {
+        const lines = text.split("\n")
+        for (let i = lines.length - 1; i >= 0; i--) {
+            const match = /^(\s*fps_limit\s*=\s*)([0-9, \t]*)(\s*(?:#.*)?\r?)$/.exec(lines[i])
+            if (!match) continue
+            const values = match[2].split(",").map(v => parseInt(v.trim())).filter(v => !isNaN(v))
+            return { index: i, values: values.length > 0 ? values : [0], prefix: match[1], suffix: match[3] }
+        }
+        return null
+    }
+    function _composeMangoHudLimit(text: string, value: int): string {
+        const found = root._parseMangoHudLimit(text)
+        if (!found) return text + (text.length === 0 || text.endsWith("\n") ? "" : "\n") + "fps_limit=" + value + "\n"
+        const old = found.values
+        const list = old.includes(value) ? [value].concat(old.filter(v => v !== value)) : [value].concat(old.slice(1))
+        const lines = text.split("\n")
+        lines[found.index] = found.prefix + list.join(",") + found.suffix
+        return lines.join("\n")
+    }
+
+    function holdMangoHudLimiter(holder: var, active: bool): void {
+        if (active && !root._limiterHolders.includes(holder)) root._limiterHolders = root._limiterHolders.concat([holder])
+        else if (!active) root._limiterHolders = root._limiterHolders.filter(other => other !== holder)
+    }
+    function setMangoHudLimit(value: int): void {
+        root.mangoHudDraft = Math.max(0, Math.min(1000, value))
+        root.mangoHudSaveState = "saving"
+        mangoHudWriteTimer.restart()
+    }
+    function _writeMangoHudLimit(): void {
+        if (!root._mangoHudReady || root._mangoHudPending > 0 || root.mangoHudDraft < 0) return
+        const targets = root._existingMangoHudViews.length > 0 ? root._existingMangoHudViews
+            : root._mangoHudViews.filter(view => view.modelData === root._defaultMangoHudConfig && view.readStatus === FileViewError.FileNotFound)
+        root._mangoHudFailed = root._mangoHudViews.some(view => view.readStatus !== 0 && view.readStatus !== FileViewError.FileNotFound)
+        root._mangoHudSavingValue = root.mangoHudDraft
+        root._mangoHudPending = targets.length
+        if (targets.length === 0) {
+            root.mangoHudSaveState = "failed"
+            root.mangoHudDraft = -1
+            return
+        }
+        for (const view of targets) {
+            view.pendingText = root._composeMangoHudLimit(view.contents, root._mangoHudSavingValue)
+            view.writing = true
+            view.setText(view.pendingText)
+        }
+    }
+    function _mangoHudSaved(ok: bool): void {
+        if (!ok) root._mangoHudFailed = true
+        if (--root._mangoHudPending > 0) return
+        if (root.mangoHudDraft !== root._mangoHudSavingValue) {
+            mangoHudWriteTimer.restart()
+            return
+        }
+        root.mangoHudDraft = -1
+        root.mangoHudSaveState = root._mangoHudFailed ? "failed" : "saved"
+        mangoHudSavedTimer.restart()
+    }
+
+    Timer { id: mangoHudWriteTimer; interval: 280; onTriggered: root._writeMangoHudLimit() }
+    Timer {
+        id: mangoHudSavedTimer
+        interval: 1600
+        onTriggered: if (root.mangoHudSaveState === "saved") root.mangoHudSaveState = ""
+    }
+    Instantiator {
+        model: root._consumers > 0 || root._limiterHolders.length > 0 || root.mangoHudDraft >= 0 || root._mangoHudPending > 0
+            ? root._mangoHudPaths : []
+        onObjectAdded: (index, object) => root._mangoHudViews = root._mangoHudViews.concat([object])
+        onObjectRemoved: (index, object) => root._mangoHudViews = root._mangoHudViews.filter(view => view !== object)
+        delegate: FileView {
+            id: mangoHudFile
+            required property string modelData
+            property string contents: ""
+            property int readStatus: -1
+            property bool writing: false
+            property string pendingText: ""
+            path: modelData
+            printErrors: false
+            watchChanges: readStatus === 0
+            onFileChanged: if (!writing) reload()
+            onLoaded: { contents = text(); readStatus = 0 }
+            onLoadFailed: error => { contents = ""; readStatus = error }
+            onSaved: {
+                contents = pendingText
+                readStatus = 0
+                writing = false
+                root._mangoHudSaved(true)
+            }
+            onSaveFailed: error => {
+                writing = false
+                console.warn("[Overlay FPS] Could not write", modelData, error)
+                root._mangoHudSaved(false)
+            }
+        }
+    }
+
     readonly property real averageFps: {
         if (root.fpsHistory.length === 0) return -1
         let total = 0
@@ -697,10 +842,9 @@ Singleton {
                 "--target-app-id", root.gameAppId,
                 "--target-name", root.gameName,
                 "--watch",
-                "--interval-ms", "500",
-                "--log-dir", root.mangoHudLogDirectory,
-                "--log-dir", Directories.homePath
+                "--interval-ms", "500"
             ]
+            for (const directory of root.mangoHudLogDirectories) result.push("--log-dir", directory)
             result.push("--allow-directory-fallback")
             if (root._allowDirectoryTitleMatch)
                 result.push("--allow-title-match")
