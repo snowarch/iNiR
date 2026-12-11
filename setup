@@ -1930,6 +1930,10 @@ run_install() {
 # My Changes - View and restore preserved user modifications
 ###############################################################################
 run_my_changes() {
+    local native_rc=0
+    inir_native_cli my-changes "$@" || native_rc=$?
+    [[ $native_rc == 127 ]] || return "$native_rc"
+
     echo ""
     tui_title "Your Preserved Modifications"
     echo ""
@@ -3537,7 +3541,7 @@ case "$COMMAND" in
         done
         run_doctor ;;
     rollback) run_rollback "${SUBCMD_ARGS[@]}" ;;
-    my-changes) run_my_changes ;;
+    my-changes) run_my_changes "${SUBCMD_ARGS[@]}" ;;
     uninstall) run_uninstall ;;
     status) show_status ;;
     config) run_config "${SUBCMD_ARGS[@]}" ;;
