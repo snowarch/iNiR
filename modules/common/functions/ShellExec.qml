@@ -289,19 +289,4 @@ Singleton {
         return true
     }
 
-    function writeFileViaShell(path: string, content: string): void {
-        const p = String(path ?? "").trim()
-        if (p.length === 0) return
-
-        const escapedContent = StringUtils.shellSingleQuoteEscape(content ?? "")
-        const escapedPath = StringUtils.shellSingleQuoteEscape(p)
-        const bash = "printf '%s' '" + escapedContent + "' > '" + escapedPath + "'"
-
-        if (supportsFish()) {
-            Quickshell.execDetached([root.fishPath, "-c", bash])
-            return
-        }
-
-        Quickshell.execDetached([root.bashPath, "-lc", bash])
-    }
 }
