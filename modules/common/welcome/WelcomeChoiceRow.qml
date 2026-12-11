@@ -35,14 +35,6 @@ RippleButton {
     contentItem: Item {
         anchors.fill: parent
 
-        Rectangle {
-            anchors.fill: parent
-            radius: choiceRow.buttonRadius
-            color: "transparent"
-            border.width: choiceRow.selected ? 1 : 0
-            border.color: ColorUtils.applyAlpha(root.welcomeAccent, 0.58)
-        }
-
         RowLayout {
             anchors.fill: parent
             anchors.leftMargin: 14

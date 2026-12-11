@@ -7,6 +7,7 @@
 
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Effects
 import QtQuick.Layouts
 import QtQuick.Shapes
 import Quickshell
@@ -18,12 +19,19 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
 import qs.modules.common.welcome
+import qs.modules.shared.background.edit as Edit
 
 Scope {
     id: root
     property string firstRunFilePath: FileUtils.trimFileProtocol(`${Directories.state}/user/first_run.txt`)
     property string firstRunFileContent: "This file is just here to confirm you've been greeted :>"
     property int currentStep: 0
+
+    component PageMask: MultiEffect {
+        maskEnabled: true
+        maskThresholdMin: 0.5
+        maskSpreadAtMin: 1
+    }
 
     // ─── Responsive scale ───
     readonly property real screenWidth: focusedScreen?.width ?? 1920
@@ -564,33 +572,33 @@ Scope {
                                         onClicked: root.currentStep = index
 
                                         contentItem: Item {
-                                            WelcomeText {
-                                                id: stepLabel
+                                            Row {
+                                                id: stepRow
                                                 anchors.centerIn: parent
-                                                visible: wizardCard.width >= 860
-                                                text: stepTab.modelData.title
-                                                font.family: root.welcomeFontTitle
-                                                font.pixelSize: root.welcomeFontCaption
-                                                font.weight: stepTab.index === root.currentStep ? Font.Bold : Font.Medium
-                                                color: stepTab.index === root.currentStep
-                                                    ? root.welcomeOnSurface : root.welcomeSecondaryText
-                                                horizontalAlignment: Text.AlignHCenter
-                                                verticalAlignment: Text.AlignVCenter
-                                                elide: Text.ElideRight
-                                            }
+                                                spacing: 6
 
-                                            MaterialSymbol {
-                                                anchors.verticalCenter: parent.verticalCenter
-                                                x: stepLabel.visible
-                                                    ? Math.max(7, stepLabel.x - width - 6)
-                                                    : Math.round((parent.width - width) / 2)
-                                                text: stepTab.index < root.currentStep ? "check" : stepTab.modelData.icon
-                                                iconSize: 15
-                                                color: stepTab.index === root.currentStep
-                                                    ? root.welcomeAccent
-                                                    : stepTab.index < root.currentStep
-                                                        ? root.welcomeAccent
-                                                        : root.welcomeSecondaryText
+                                                MaterialSymbol {
+                                                    id: stepIcon
+                                                    anchors.verticalCenter: parent.verticalCenter
+                                                    text: stepTab.index < root.currentStep ? "check" : stepTab.modelData.icon
+                                                    iconSize: 15
+                                                    color: stepTab.index <= root.currentStep
+                                                        ? root.welcomeAccent : root.welcomeSecondaryText
+                                                }
+
+                                                WelcomeText {
+                                                    id: stepLabel
+                                                    anchors.verticalCenter: parent.verticalCenter
+                                                    visible: wizardCard.width >= 860
+                                                    width: Math.min(implicitWidth, stepRow.parent.width - 14 - stepIcon.width - stepRow.spacing)
+                                                    text: stepTab.modelData.title
+                                                    font.family: root.welcomeFontTitle
+                                                    font.pixelSize: root.welcomeFontCaption
+                                                    font.weight: stepTab.index === root.currentStep ? Font.Bold : Font.Medium
+                                                    color: stepTab.index === root.currentStep
+                                                        ? root.welcomeOnSurface : root.welcomeSecondaryText
+                                                    elide: Text.ElideRight
+                                                }
                                             }
 
                                             Rectangle {
@@ -725,21 +733,21 @@ Scope {
                                     }
                                 }
 
-                                Item { WelcomeIntroPage { id: welcomePage; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.top; anchors.bottom: parent.bottom } ScrollEdgeFade { target: welcomePage; visible: welcomePage.contentHeight > welcomePage.height } }
+                                Item { WelcomeIntroPage { id: welcomePage; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.top; anchors.bottom: parent.bottom; layer.enabled: welcomeEdge.active; layer.effect: PageMask { maskSource: welcomeEdge.mask } } Edit.ScrollEdgeFade { id: welcomeEdge; flick: welcomePage; anchors.fill: welcomePage; blurs: false } }
                                 Item {
-                                    WelcomeFeaturesPage { id: featuresPage; visible: !root.customSteps; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.top; anchors.bottom: parent.bottom }
+                                    WelcomeFeaturesPage { id: featuresPage; visible: !root.customSteps; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.top; anchors.bottom: parent.bottom; layer.enabled: featuresEdge.active; layer.effect: PageMask { maskSource: featuresEdge.mask } }
                                     Loader { id: familyPage0; active: root.customSteps; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.top; anchors.bottom: parent.bottom; sourceComponent: root.familyWelcome?.pages?.[0] ?? null }
-                                    ScrollEdgeFade { target: featuresPage; visible: !root.customSteps && target.contentHeight > target.height }
+                                    Edit.ScrollEdgeFade { id: featuresEdge; flick: featuresPage; anchors.fill: featuresPage; blurs: false }
                                 }
                                 Item {
-                                    WelcomeThemePage { id: themePage; visible: !root.customSteps; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.top; anchors.bottom: parent.bottom }
+                                    WelcomeThemePage { id: themePage; visible: !root.customSteps; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.top; anchors.bottom: parent.bottom; layer.enabled: themeEdge.active; layer.effect: PageMask { maskSource: themeEdge.mask } }
                                     Loader { id: familyPage1; active: root.customSteps; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.top; anchors.bottom: parent.bottom; sourceComponent: root.familyWelcome?.pages?.[1] ?? null }
-                                    ScrollEdgeFade { target: themePage; visible: !root.customSteps && target.contentHeight > target.height }
+                                    Edit.ScrollEdgeFade { id: themeEdge; flick: themePage; anchors.fill: themePage; blurs: false }
                                 }
                                 Item {
-                                    WelcomeLayoutPage { id: layoutPage; visible: !root.customSteps; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.top; anchors.bottom: parent.bottom }
+                                    WelcomeLayoutPage { id: layoutPage; visible: !root.customSteps; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.top; anchors.bottom: parent.bottom; layer.enabled: layoutEdge.active; layer.effect: PageMask { maskSource: layoutEdge.mask } }
                                     Loader { id: familyPage2; active: root.customSteps; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.top; anchors.bottom: parent.bottom; sourceComponent: root.familyWelcome?.pages?.[2] ?? null }
-                                    ScrollEdgeFade { target: layoutPage; visible: !root.customSteps && target.contentHeight > target.height }
+                                    Edit.ScrollEdgeFade { id: layoutEdge; flick: layoutPage; anchors.fill: layoutPage; blurs: false }
                                 }
                                 Item { WelcomeReadyPage { id: readyPage; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.top; anchors.bottom: parent.bottom } }
                             }
