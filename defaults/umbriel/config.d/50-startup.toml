@@ -12,7 +12,7 @@ autostart = [
   # Clipboard history: text goes through inir-accel, which strips browser markup; images through iNiR's store.
   # Mod+V opens it.
   "wl-paste --no-newline --type text --watch ~/.config/quickshell/inir/scripts/lib/accel-run clipboard-store",
-  "wl-paste --type image --watch ~/.config/quickshell/inir/scripts/clipboard-image-store.sh",
+  "wl-paste --type image --watch inir __clipboard-image-store",
   # >>> inir-managed-autostart >>>
   # Managed by iNiR Settings — add or remove entries via Settings › Autostart.
   # <<< inir-managed-autostart <<<

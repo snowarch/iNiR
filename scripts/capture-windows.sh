@@ -163,7 +163,7 @@ if [[ -n "$first_entry" ]]; then
 fi
 
 # Mark the batch before Niri changes the clipboard. The image watcher routes
-# through clipboard-image-store.sh, which consumes these internal frames instead
+# through inir __clipboard-image-store, which consumes these internal frames instead
 # of forwarding them to cliphist. The marker contains our PID so a stale file
 # after an unclean shutdown cannot disable image history permanently.
 printf '%s\n' "${BASHPID:-$$}" >"$preview_marker"

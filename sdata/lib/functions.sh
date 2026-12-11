@@ -726,6 +726,16 @@ repair_v2_leftovers() {
     ((INIR_V2_LEFTOVERS_REPAIRED++)) || true
   fi
 
+  # Retired image watcher: keep existing owned startup files working across updates.
+  for file in "$niri/config.d/50-startup.kdl" \
+      "${XDG_CONFIG_HOME:-$HOME/.config}/umbriel/config.d/50-startup.toml" \
+      "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/config.d/50-startup.lua"; do
+    if [[ -f "$file" ]] && grep -Fq '~/.config/quickshell/inir/scripts/clipboard-image-store.sh' "$file"; then
+      sed -i 's|~/.config/quickshell/inir/scripts/clipboard-image-store.sh|inir __clipboard-image-store|g' "$file" || return 1
+      ((INIR_V2_LEFTOVERS_REPAIRED++)) || true
+    fi
+  done
+
   rules="$niri/config.d/30-window-rules.kdl"
   if [[ -f "$rules" ]] && ! grep -Eqs '^[[:space:]]*draw-border-with-background[[:space:]]' "$niri/config.kdl" "$niri"/config.d/*.kdl; then
     # the first window-rule with no match or exclude: the one every window takes

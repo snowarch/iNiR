@@ -215,9 +215,9 @@ compositor_rin_session_start() {
             systemd-run --user --quiet --unit="inir-cliphist-text" --collect --service-type=simple \
                 wl-paste --no-newline --type text --watch "$root_dir/scripts/lib/accel-run" clipboard-store >/dev/null 2>&1 || true
         fi
-        if ! pgrep -u "$USER" -f 'wl-paste.*clipboard-image-store' >/dev/null 2>&1; then
+        if ! pgrep -u "$USER" -f 'wl-paste.*(__clipboard-image-store|clipboard-image-store.sh)' >/dev/null 2>&1; then
             systemd-run --user --quiet --unit="inir-cliphist-image" --collect --service-type=simple \
-                wl-paste --type image --watch "$root_dir/scripts/clipboard-image-store.sh" >/dev/null 2>&1 || true
+                wl-paste --type image --watch inir __clipboard-image-store >/dev/null 2>&1 || true
         fi
     fi
 }

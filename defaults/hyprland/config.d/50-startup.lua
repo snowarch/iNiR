@@ -15,7 +15,7 @@ hl.on("hyprland.start", function()
     -- Clipboard history for iNiR's clipboard (Mod+V). Text goes through
     -- inir-accel, which strips browser markup.
     hl.exec_cmd("wl-paste --no-newline --type text --watch ~/.config/quickshell/inir/scripts/lib/accel-run clipboard-store")
-    hl.exec_cmd("wl-paste --type image --watch ~/.config/quickshell/inir/scripts/clipboard-image-store.sh")
+    hl.exec_cmd("wl-paste --type image --watch inir __clipboard-image-store")
     -- >>> inir-managed-autostart >>>
     -- Managed by iNiR Settings — add or remove entries via Settings › Autostart.
     -- <<< inir-managed-autostart <<<
