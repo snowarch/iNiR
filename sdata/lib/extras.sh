@@ -61,15 +61,23 @@ extras_install_sddm_theme() {
     return 0
   fi
 
-  local sddm_script="${REPO_ROOT}/sdata/lib/install-pixel-sddm.sh"
-  if [[ ! -f "$sddm_script" ]]; then
-    log_warning "ii-pixel-sddm install script not found, skipping"
+  tui_info "Setting up ii-pixel-sddm login theme..."
+  [[ -n "$greeter_mode" ]] || greeter_mode="$(extras_sddm_greeter_mode "$auto_apply_mode")"
+  local native_rc=0
+  inir_native_cli sddm-theme "$REPO_ROOT" "$auto_apply_mode" "$enable_service" "$greeter_mode" || native_rc=$?
+  if [[ "$native_rc" == 0 ]]; then
     return 0
+  elif [[ "$native_rc" != 127 ]]; then
+    log_warning "ii-pixel-sddm setup failed — SDDM config may need manual update"
+    log_warning "Try: inir cli sddm-theme \"${REPO_ROOT}\" $auto_apply_mode $enable_service $greeter_mode"
+    return "$native_rc"
   fi
 
-  tui_info "Setting up ii-pixel-sddm login theme..."
-  chmod +x "$sddm_script"
-  [[ -n "$greeter_mode" ]] || greeter_mode="$(extras_sddm_greeter_mode "$auto_apply_mode")"
+  local sddm_script="${REPO_ROOT}/sdata/lib/install-pixel-sddm.sh"
+  if [[ ! -f "$sddm_script" ]]; then
+    log_warning "ii-pixel-sddm compatibility installer not found"
+    return 1
+  fi
   if ! INIR_SDDM_AUTO_APPLY="$auto_apply_mode" INIR_SDDM_ENABLE_SERVICE="$enable_service" INIR_SDDM_GREETER="$greeter_mode" bash "$sddm_script"; then
     log_warning "ii-pixel-sddm setup failed — SDDM config may need manual update"
     log_warning "Try: sudo bash ${sddm_script}"

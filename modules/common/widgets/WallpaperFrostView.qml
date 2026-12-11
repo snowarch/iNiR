@@ -20,9 +20,14 @@ Item {
         active: root.active
         wallpaperUrl: root.wallpaperUrl
     }
-    ShaderEffect {
+    // Do not instantiate the sampler until the pool's provider exists.
+    // Hiding a ShaderEffect alone still lets Qt prepare its null sampler
+    // when the material switches and its provider is being replaced.
+    Loader {
         anchors.fill: parent
-        visible: root.ready
-        property variant source: frost.texture
+        active: root.ready && frost.texture !== null
+        sourceComponent: ShaderEffect {
+            property variant source: frost.texture
+        }
     }
 }
