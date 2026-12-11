@@ -61,7 +61,7 @@ extras_install_sddm_theme() {
     return 0
   fi
 
-  local sddm_script="${REPO_ROOT}/scripts/sddm/install-pixel-sddm.sh"
+  local sddm_script="${REPO_ROOT}/sdata/lib/install-pixel-sddm.sh"
   if [[ ! -f "$sddm_script" ]]; then
     log_warning "ii-pixel-sddm install script not found, skipping"
     return 0

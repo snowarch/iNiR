@@ -2339,7 +2339,7 @@ refresh_sddm_theme_on_update() {
 
     if ! extras_install_sddm_theme "$auto_apply_mode" no keep; then
         tui_warn "SDDM theme refresh failed — you may need to run manually:"
-        tui_dim "  sudo bash ${REPO_ROOT}/scripts/sddm/install-pixel-sddm.sh"
+        tui_dim "  sudo bash ${REPO_ROOT}/sdata/lib/install-pixel-sddm.sh"
     fi
 }
 

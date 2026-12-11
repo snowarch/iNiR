@@ -139,9 +139,15 @@ Scope {
     }
 
     Process {
-        id: fingerprintCheckProc
         running: true
-        command: ["bash", "-c", "command -v fprintd-list >/dev/null && fprintd-list $(whoami) 2>/dev/null || exit 1"]
+        command: [Directories.inir, "__has-command", "fprintd-list"]
+        onExited: code => { if (code === 0) fingerprintCheckProc.running = true }
+    }
+
+    Process {
+        id: fingerprintCheckProc
+        running: false
+        command: ["fprintd-list", SystemInfo.username]
         stdout: StdioCollector {
             id: fingerprintOutputCollector
             onStreamFinished: {

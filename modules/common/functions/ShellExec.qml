@@ -118,20 +118,6 @@ Singleton {
         root.execDetachedArgs([root.bashPath, "-lc", c], "", workingDirectory)
     }
 
-    function execFishOrBashOneLiner(fishCmd: string, bashCmd: string): void {
-        const f = String(fishCmd ?? "").trim()
-        const b = String(bashCmd ?? "").trim()
-
-        if (supportsFish()) {
-            if (f.length === 0) return
-            root.execDetachedArgs([root.fishPath, "-c", f])
-            return
-        }
-
-        if (b.length === 0) return
-        root.execDetachedArgs([root.bashPath, "-lc", b])
-    }
-
     function launchDesktopEntry(desktopId: string, description = ""): bool {
         const id = String(desktopId ?? "").trim().replace(/\.desktop$/, "")
         if (id.length === 0) return false

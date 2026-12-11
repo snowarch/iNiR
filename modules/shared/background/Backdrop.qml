@@ -424,6 +424,7 @@ Variants {
         // The glyph wallpaper is the wallpaper here too: the overview's backdrop is the same picture, drawn the same way.
         WallpaperGlyphs {
             id: glyphs
+            cacheWhileIdle: false
             publishPhase: Wallpapers.desktopShowsBackdrop && !Wallpapers.activeOwnBackground
             pictureTransitioning: backdropVideo.visualTransition
             framed: backdropVideo.visible && backdropVideo.shouldPlay

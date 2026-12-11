@@ -355,9 +355,9 @@ check_graphics_stack() {
         return 0
     fi
 
-    local probe="${DOTS_CORE_CONFDIR:-.}/scripts/check-void-graphics.sh"
-    if [[ ! -f "$probe" && -f ./scripts/check-void-graphics.sh ]]; then
-        probe="./scripts/check-void-graphics.sh"
+    local probe="${DOTS_CORE_CONFDIR:-.}/sdata/lib/check-void-graphics.sh"
+    if [[ ! -f "$probe" && -f ./sdata/lib/check-void-graphics.sh ]]; then
+        probe="./sdata/lib/check-void-graphics.sh"
     fi
     if [[ ! -f "$probe" ]]; then
         doctor_fail "Void graphics preflight helper is missing"
@@ -365,7 +365,7 @@ check_graphics_stack() {
     fi
 
     local output rc=0
-    output="$(bash "$probe" 2>&1)" || rc=$?
+    output="$(inir_void_preflight void-graphics "$probe" 2>&1)" || rc=$?
     if [[ $rc -eq 0 ]]; then
         doctor_pass "${output%%$'\n'*}"
         return 0

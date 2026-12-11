@@ -48,6 +48,9 @@ Loader {
     property real renderScale: 1
     property int frameLimit: 0
     property bool cacheMipmaps: false
+    // A mapped but resting overview already retains its last compositor buffer.
+    // Keep the final GPU cache only when that surface is being used.
+    property bool cacheWhileIdle: true
     readonly property rect sceneRect: Qt.rect(root.x, root.y, root.width, root.height)
     property string publishedOutput: ""
     function clearPhase(): void {
@@ -105,7 +108,7 @@ Loader {
         // A video or GIF is read at this consumer's own bounded rate, not
         // at the desktop's phase or refresh rate.
         animated: !root.ownSubject && root.seen && (Wallpapers.isVideoFile(root.path) || /\.(gif|apng)$/i.test(root.path))
-        cached: true
+        cached: root.cacheWhileIdle || root.live
         framed: root.framed
         pictureTransitioning: root.pictureTransitioning
 
