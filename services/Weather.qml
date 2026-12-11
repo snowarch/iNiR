@@ -257,15 +257,15 @@ Singleton {
         result.city = root.location.name || "Unknown";
 
         if (root.useUSCS) {
-            result.temp = (current.temp_F ?? 0) + "°F";
-            result.tempFeelsLike = (current.FeelsLikeF ?? 0) + "°F";
+            result.temp = root._degrees(current.temp_F) + "°F";
+            result.tempFeelsLike = root._degrees(current.FeelsLikeF) + "°F";
             result.wind = (current.windspeedMiles ?? 0) + " mph";
             result.precip = (current.precipInches ?? 0) + " in";
             result.visib = (current.visibilityMiles ?? 0) + " mi";
             result.press = (current.pressureInches ?? 0) + " inHg";
         } else {
-            result.temp = (current.temp_C ?? 0) + "°C";
-            result.tempFeelsLike = (current.FeelsLikeC ?? 0) + "°C";
+            result.temp = root._degrees(current.temp_C) + "°C";
+            result.tempFeelsLike = root._degrees(current.FeelsLikeC) + "°C";
             result.wind = (current.windspeedKmph ?? 0) + " km/h";
             result.precip = (current.precipMM ?? 0) + " mm";
             result.visib = (current.visibility ?? 0) + " km";
@@ -285,7 +285,7 @@ Singleton {
             forecast.push({
                 dayName: i === 0 ? Translation.tr("Today") : root._dayName(d.date),
                 code: String(code),
-                hi: (hi ?? "--") + tUnit, lo: (lo ?? "--") + tUnit,
+                hi: root._degrees(hi, "--") + tUnit, lo: root._degrees(lo, "--") + tUnit,
                 hiVal: parseFloat(hi), loVal: parseFloat(lo)
             })
         }
@@ -303,7 +303,7 @@ Singleton {
                 if (di === 0 && hour < nowH - 1) continue
                 hourly.push({
                     label: (hour < 10 ? "0" + hour : "" + hour) + ":00",
-                    temp: (uscs ? h.tempF : h.tempC) + "°",
+                    temp: root._degrees(uscs ? h.tempF : h.tempC, "--") + "°",
                     code: String(h.weatherCode ?? "113"),
                     isNight: hour < 6 || hour >= 19
                 })
@@ -316,6 +316,11 @@ Singleton {
         root._stamp()
         console.info("[Weather] Updated:", result.temp, root.redactedLogCity(result.city));
         root.fetchAirQuality();
+    }
+
+    function _degrees(value, missing = "0"): string {
+        const n = Number(value)
+        return value === undefined || value === null || value === "" || !Number.isFinite(n) ? missing : String(n)
     }
 
     function _degToCompass(deg): string {
