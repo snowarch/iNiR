@@ -1,6 +1,6 @@
 # Sound packs
 
-Each of the six packs contains all 23 shell events. The source and SHA-256 for every asset, including the original author notices for KDE sounds, are listed in `sources.json`. Assets are adapted (silence trimmed, length capped, short fades applied, gain matched and converted to stereo 48 kHz Ogg Vorbis).
+Each of the seven packs contains all 23 shell events. The source and SHA-256 for every asset, including the original author notices for KDE sounds, are listed in `sources.json`. Assets are adapted (silence trimmed, length capped, short fades applied, gain matched and converted to stereo 48 kHz Ogg Vorbis).
 
 | Pack | Sources | Automatic family |
 |---|---|---|
@@ -10,8 +10,9 @@ Each of the six packs contains all 23 shell events. The source and SHA-256 for e
 | Tactile | Kenney (CC0), Oculus Audio Pack 01 (CC BY 4.0) | NiHiL |
 | Orbit | Oculus, Kenney, Android | |
 | Arcade | Kenney Interface Sounds (CC0) | |
+| Material | Google Material Design Sounds (CC BY 4.0), Chromium OS (BSD-3-Clause) | |
 
 "Oculus Audio Pack 01" by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under CC BY 4.0. Files renamed to the UCS naming convention; OGG previews transcoded from the original WAVs. Further edits by iNiR as described above.
-KDE Ocean adaptations remain CC BY-SA 4.0. Copyright notices are recorded per source in sources.json. Android assets retain Apache-2.0 and the Android NOTICE. Kenney Interface Sounds are CC0. See `licenses/`.
+KDE Ocean adaptations remain CC BY-SA 4.0. Copyright notices are recorded per source in sources.json. Android assets retain Apache-2.0 and the Android NOTICE. Kenney Interface Sounds are CC0. Material Design Sounds are licensed under CC BY 4.0 and Chromium OS system sounds retain BSD-3-Clause. See `licenses/`.
 
 To rebuild, download the source files specified in sources.json into a scratch directory (aosp/, meta/, kenney/Audio/, ocean/ocean/stereo/; preserve the original filenames), then run `python3 assets/sounds/generate.py /path/to/scratch`. NumPy and FFmpeg with libvorbis are needed only for rebuilding. The script verifies source checksums and renders the whole set before replacing shipped assets.

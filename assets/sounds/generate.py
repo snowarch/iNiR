@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
 """Import the licensed sound sources listed in sources.json from a local source directory."""
 import pathlib, subprocess, json, sys, numpy as np, concurrent.futures, shutil, hashlib
-d=pathlib.Path(sys.argv[1])
+args=[a for a in sys.argv[1:] if not a.startswith('--pack=')]
+only_packs=set(a.split('=',1)[1] for a in sys.argv[1:] if a.startswith('--pack='))
+d=pathlib.Path(args[0])
 events='navigate volume toggleOn toggleOff select open close screenshot error deviceAdded deviceRemoved notification notificationCritical batteryLow batteryCritical batteryFull powerPlug powerUnplug timerDone pomodoroDone boot login lock'.split()
 limits=[.08,.13,.15,.15,.19,.23,.20,.25,.55,.55,.55,.95,1.3,.85,1.3,.85,.55,.55,1.8,1.4,2.6,1.6,.65]
+pack_limits={'material':{'navigate':.16,'toggleOn':.95,'toggleOff':.95,'select':.75,'error':.90,'notification':2.50,'batteryFull':2.85,'powerPlug':2.80,'pomodoroDone':1.65}}
 levels=[-31,-27,-27,-28,-26,-27,-28,-24,-23,-24,-25,-20,-18,-20,-18,-21,-22,-23,-19,-19,-17,-19,-21]
 root=pathlib.Path(__file__).resolve().parent
 manifest=json.loads((root/'sources.json').read_text())
-packs={p:[refs[e] for e in events] for p,refs in manifest['packs'].items()}
-sources={'aosp':d/'aosp','meta':d/'meta','kenney':d/'kenney'/'Audio','ocean':d/'ocean'/'ocean'/'stereo'}
+packs={p:[refs[e] for e in events] for p,refs in manifest['packs'].items() if not only_packs or p in only_packs}
+sources={'aosp':d/'aosp','meta':d/'meta','kenney':d/'kenney'/'Audio','ocean':d/'ocean'/'ocean'/'stereo','material':d/'material','chromeos':d/'chromeos'}
 stage=d/'rendered'; stage.mkdir(exist_ok=True)
 def render(job):
  pack,event,ref,cap,db=job
- kind,name=ref.split(':'); src=sources[kind]/(name+('.oga' if kind=='ocean' else '.ogg'))
+ kind,name=ref.split(':')
+ ext=pathlib.Path(manifest['sources'][ref]['url']).suffix or ('.oga' if kind=='ocean' else '.ogg')
+ src=sources[kind]/(name+ext)
  if not src.is_file(): raise FileNotFoundError(src)
  if hashlib.sha256(src.read_bytes()).hexdigest()!=manifest['sources'][ref]['sha256']: raise ValueError(f'Source checksum mismatch: {src}')
  raw=subprocess.check_output(['ffmpeg','-v','error','-i',str(src),'-f','f32le','-ac','2','-ar','48000','-'])
@@ -33,9 +38,10 @@ def render(job):
  out=stage/pack/(event+'.oga'); out.parent.mkdir(exist_ok=True)
  subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ac','2','-ar','48000','-i','-','-c:a','libvorbis','-q:a','5','-map_metadata','-1',str(out)],input=x.astype('<f4').tobytes(),check=True)
  return (pack,event,ref,round(len(x)/48000,3))
-jobs=[(p,e,ref,cap,db) for p,refs in packs.items() for e,ref,cap,db in zip(events,refs,limits,levels)]
+jobs=[(p,e,ref,pack_limits.get(p,{}).get(e,cap),db) for p,refs in packs.items() for e,ref,cap,db in zip(events,refs,limits,levels)]
 with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool: result=list(pool.map(render,jobs))
 print('Rendered',len(result),'assets')
 for pack,event,ref,duration in result:
+ (root/pack).mkdir(exist_ok=True)
  shutil.copyfile(stage/pack/(event+'.oga'),root/pack/(event+'.oga'))
 (d/'results.json').write_text(json.dumps(result,indent=2))
