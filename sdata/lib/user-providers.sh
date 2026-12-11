@@ -644,14 +644,24 @@ build_umbriel_source() {
 GSR_VERSION=6.2.1
 GSR_COMMIT=663efa8d52ec9c4914d521be82f67769a456fdc7
 gsr_compatible() {
-  local have
+  local have native_status
+  if declare -F inir_native_cli >/dev/null; then
+    if inir_native_cli gsr-source check; then return 0; else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
+  fi
   have="$(gpu-screen-recorder --version 2>/dev/null)" || return 1
   [[ "$have" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]] || return 1
   [[ "$(printf '%s\n' 5.13.8 "$have" | sort -V | head -1)" == 5.13.8 ]]
 }
 
 build_gsr_source() (
-  local tmp
+  local tmp native_status
+  if declare -F inir_native_cli >/dev/null; then
+    if SKIP_ALLDEPS="${SKIP_ALLDEPS:-false}" USE_ELEVATE="${USE_ELEVATE:-false}" inir_native_cli gsr-source build "$GSR_VERSION" "$GSR_COMMIT"; then
+      return 0
+    else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
+  fi
   tmp="$(mktemp -d "${TMPDIR:-/tmp}/inir-gsr-build.XXXXXX")" || return 1
   trap 'rm -rf -- "$tmp"' EXIT
   log_info "Building GPU Screen Recorder $GSR_VERSION from its pinned upstream revision"

@@ -182,7 +182,9 @@ provider_gpu-screen-recorder() {
   if xbps-query -R gpu-screen-recorder >/dev/null 2>&1; then
     pkg_sudo xbps-install -Sy gpu-screen-recorder && gsr_compatible && return 0
   fi
-  pkg_sudo xbps-install -Sy base-devel git meson ninja pkg-config Vulkan-Headers ffmpeg-devel \
+  # ffmpeg-devel is the 4.4 development ABI on Void; GSR's VAAPI and Vulkan
+  # encoders need the formats and frame synchronization API in FFmpeg 6.1.
+  pkg_sudo xbps-install -Sy base-devel git meson ninja pkg-config Vulkan-Headers ffmpeg6-devel \
     libX11-devel libXcomposite-devel libXrandr-devel libXfixes-devel libXdamage-devel pulseaudio-devel \
     libva-devel libdrm-devel libcap-devel wayland-devel libglvnd-devel pipewire-devel dbus-devel || return 1
   build_gsr_source
