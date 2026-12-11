@@ -23,6 +23,7 @@ Rectangle {
     property real blurMax: 32
     property real saturation: 1
     property bool animateChanges: Appearance.animationsEnabled
+    property bool breaks: false
     property int enterDuration: Appearance.animationsEnabled
         ? Appearance.animation.elementMoveEnter.duration : 240
     property int exitDuration: Appearance.animationsEnabled
@@ -409,6 +410,15 @@ Rectangle {
             easing.bezierCurve: Appearance.animationCurves.standardAccel
         }
         onFinished: root._finishTransition()
+    }
+
+    Loader {
+        anchors.fill: parent
+        active: root.breaks && root._hasRenderableArt
+        sourceComponent: ImageDust {
+            source: root._frontLayer
+            radius: root.artRadius
+        }
     }
 
     Timer {
