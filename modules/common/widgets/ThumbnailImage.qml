@@ -131,8 +131,7 @@ StyledImage {
             root.reloadThumbnail()
         }
         function onThumbnailRefreshRequested(): void {
-            if (root.visible && root.sourcePath.length > 0 && root._pendingCheck.length === 0
-                && (!root._ownsStill || Wallpapers._thumbnailMediaCacheSupported))
+            if (root.visible && root.sourcePath.length > 0 && root._pendingCheck.length === 0)
                 root.reloadThumbnail()
         }
         function onThumbnailsChecked(found) {
@@ -144,13 +143,6 @@ StyledImage {
                 return
             }
             if (found[checked]) {
-                // With an older accelerator the JPEG existence result does
-                // not prove source identity; let the shared still helper check it.
-                if (root._ownsStill && !Wallpapers._thumbnailMediaCacheSupported
-                    && !Wallpapers.getVideoFirstFramePath(FileUtils.trimFileProtocol(root.sourcePath))) {
-                    root._ensureThumbnail()
-                    return
-                }
                 root.thumbnailAvailable = true
                 root._cacheRevision = typeof found[checked] === "string" ? found[checked]
                     : "legacy-" + (root._ownsStill ? Wallpapers.stillRevision(root.sourcePath) : root.sourceRevision)
