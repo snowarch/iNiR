@@ -192,6 +192,9 @@ provider_songrec() {
 # built for. Run again by the update when the pin moves or a library under it did.
 # Umbriel and its portal, built at their pins (build_umbriel_source, sdata/lib/user-providers.sh)
 provider_umbriel() {
+  local native_status
+  if native_umbriel_provider source-umbriel; then return 0; else native_status=$?; fi
+  [[ "$native_status" == 127 ]] || return "$native_status"
   umbriel_build_current && return 0
   moss_add clang meson ninja pkgconf xwayland 'binary(wayland-scanner)' 'binary(glib-compile-resources)' \
     'pkgconfig(wayland-server)' 'pkgconfig(wayland-client)' 'pkgconfig(wayland-protocols)' 'pkgconfig(wlroots-0.20)' \

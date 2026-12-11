@@ -101,12 +101,18 @@ compositor_choice_file() {
 }
 
 compositor_choice() {
+    local native_status
+    if _compositor_native compositor-policy choice "$(dirname "$(compositor_choice_file)")"; then return 0; else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
     local v; v="$(head -n1 "$(compositor_choice_file)" 2>/dev/null | tr -d '[:space:]')"
     case "$v" in niri|umbriel|both|jay|hyprland) echo "$v" ;; esac
 }
 
 compositor_set_choice() {
     case "$1" in niri|umbriel|both|jay|hyprland) ;; *) return 2 ;; esac
+    local native_status
+    if _compositor_native compositor-policy choose "$(dirname "$(compositor_choice_file)")" "$1"; then return 0; else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
     local f; f="$(compositor_choice_file)"
     mkdir -p "$(dirname "$f")" && printf '%s\n' "$1" > "$f"
 }
@@ -122,7 +128,27 @@ compositor_hyprland_supported() {
     (( major > 0 || minor >= 55 ))
 }
 
+_compositor_native() (
+    local payload
+    payload="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)" || return 1
+    if ! declare -F inir_native_cli >/dev/null; then
+        [[ -f "$payload/sdata/lib/native-cli.sh" ]] || return 127
+        source "$payload/sdata/lib/native-cli.sh" || return 1
+    fi
+    SKIP_ALLDEPS="${SKIP_ALLDEPS:-false}" USE_ELEVATE="${USE_ELEVATE:-false}" \
+        inir_native_cli "$@"
+)
+
+_compositor_native_package() (
+    local payload
+    payload="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)" || return 1
+    _compositor_native compositor-package install "$payload" "$1"
+)
+
 compositor_install_hyprland_package() {
+    local native_status
+    if _compositor_native_package hyprland; then return 0; else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
     compositor_hyprland_supported && return 0
     if command -v pacman >/dev/null 2>&1 && pacman -Si hyprland >/dev/null 2>&1; then
         sudo pacman -S --needed --noconfirm hyprland && compositor_hyprland_supported && return 0
@@ -132,6 +158,9 @@ compositor_install_hyprland_package() {
 }
 
 compositor_install_jay_package() {
+    local native_status
+    if _compositor_native_package jay; then return 0; else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
     command -v jay >/dev/null 2>&1 && jay version >/dev/null 2>&1 && return 0
     if command -v pacman >/dev/null 2>&1; then
         if pacman -Si jay >/dev/null 2>&1; then
@@ -149,6 +178,9 @@ compositor_install_jay_package() {
 }
 
 compositor_jay_config_path() {
+    local native_status
+    if _compositor_native compositor-policy jay-path; then return 0; else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
     if command -v jay >/dev/null 2>&1; then jay config path; else printf '%s/config.toml\n' "${JAY_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/jay}"; fi
 }
 
@@ -156,6 +188,11 @@ compositor_install_jay_config() {
     local src="$1" dest="${2:-$(compositor_jay_config_path)}" tmp
     [[ -f "$src/config.toml" && "$dest" == /* ]] || return 1
     COMPOSITOR_CONFIG_RESULT=""
+    local native_status
+    if COMPOSITOR_CONFIG_RESULT="$(_compositor_native compositor-policy install-jay "$(realpath "$src")" "$dest")"; then
+        [[ -n "$COMPOSITOR_CONFIG_RESULT" ]]; return $?
+    else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
     if [[ -e "$dest" || -L "$dest" ]]; then
         if cmp -s "$src/config.toml" "$dest"; then COMPOSITOR_CONFIG_RESULT=current
         else COMPOSITOR_CONFIG_RESULT=foreign; fi
@@ -172,7 +209,19 @@ compositor_install_jay_config() {
 }
 
 compositor_hyprland_off_file() { printf '%s/hyprland-off\n' "$(dirname "$(compositor_choice_file)")"; }
-compositor_hyprland_wanted() { [[ ! -f "$(compositor_hyprland_off_file)" && "$(compositor_hyprland_config_state)" != foreign ]]; }
+compositor_hyprland_wanted() {
+    local native_status
+    if _compositor_native compositor-policy hyprland-wanted "$(dirname "$(compositor_choice_file)")" "${XDG_CONFIG_HOME:-$HOME/.config}"; then return 0; else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
+    [[ ! -f "$(compositor_hyprland_off_file)" && "$(compositor_hyprland_config_state)" != foreign ]]
+}
+
+compositor_enable_hyprland() {
+    local native_status
+    if _compositor_native compositor-policy hyprland-enable "$(dirname "$(compositor_choice_file)")"; then return 0; else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
+    rm -f "$(compositor_hyprland_off_file)"
+}
 
 # The units inir.service is wired under, one per line: every compositor as soon as one is installed (one added later
 # starts the shell too), Umbriel's only when the person did not pick Niri alone. Nothing when none is installed.
@@ -254,6 +303,9 @@ compositor_umbriel_session_start() {
 # kept) and COMPOSITOR_CONFIG_BACKUP (where a replaced config went).
 compositor_umbriel_config_state() {
     local conf="${1:-${XDG_CONFIG_HOME:-$HOME/.config}/umbriel}/config.toml"
+    local native_status
+    if _compositor_native compositor-policy state umbriel "$(dirname "$conf")"; then return 0; else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
     if [[ ! -f "$conf" ]]; then echo none
     elif grep -q '^# iNiR — Umbriel configuration' "$conf"; then echo inir
     elif grep -q '^# iNiR defaults for Umbriel' "$conf"; then echo old
@@ -289,6 +341,9 @@ compositor_install_umbriel_config() {
 
 compositor_hyprland_config_state() {
     local conf="${1:-${XDG_CONFIG_HOME:-$HOME/.config}/hypr}/hyprland.lua"
+    local native_status
+    if _compositor_native compositor-policy state hyprland "$(dirname "$conf")"; then return 0; else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
     if [[ ! -f "$conf" ]]; then echo none
     elif grep -q '^-- iNiR — Hyprland configuration' "$conf"; then echo inir
     elif grep -q 'autogenerated = true' "$conf"; then echo old
@@ -381,6 +436,9 @@ _compositor_install_config() {
 # it), then the AUR; Terra on Fedora; Noctalia's APT repository on Debian and Ubuntu; AerynOS and Void, which don't
 # package it, build both (provider_umbriel). Elsewhere it prints where Umbriel's own guide is and fails.
 compositor_install_umbriel_package() {
+    local native_status
+    if _compositor_native_package umbriel; then return 0; else native_status=$?; fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
     command -v umbriel >/dev/null 2>&1 && umbriel --version >/dev/null 2>&1 && return 0
     local guide="https://docs.noctalia.dev/umbriel/installation/"
     if command -v pacman >/dev/null 2>&1; then

@@ -591,8 +591,19 @@ UMBRIEL_PREFIX=/usr/local
 
 umbriel_build_record() { printf '%s\n' "${XDG_DATA_HOME:-$HOME/.local/share}/inir/providers/umbriel"; }
 
+native_umbriel_provider() {
+  declare -F inir_native_cli >/dev/null || return 127
+  local payload
+  payload="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)" || return 1
+  SKIP_ALLDEPS="${SKIP_ALLDEPS:-false}" USE_ELEVATE="${USE_ELEVATE:-false}" \
+    inir_native_cli compositor-package "$1" "$payload"
+}
+
 # umbriel_build_current: both pins are what is built here, and both programs still start on today's libraries
 umbriel_build_current() {
+  local native_status
+  if native_umbriel_provider umbriel-current; then return 0; else native_status=$?; fi
+  [[ "$native_status" == 127 ]] || return "$native_status"
   [[ "$(cat "$(umbriel_build_record)" 2>/dev/null)" == "$UMBRIEL_COMMIT:$UMBRIEL_PORTAL_COMMIT" ]] \
     && home_build_runs "$UMBRIEL_PREFIX/bin/umbriel" \
     && home_build_runs "$UMBRIEL_PREFIX/libexec/xdg-desktop-portal-umbriel"
