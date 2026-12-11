@@ -2695,35 +2695,6 @@ show_logs() {
     "$qs_bin" -p "$config_dir" log | tail -n "$lines"
 }
 
-run_repair() {
-    local dir="$1"
-
-    printf '\n== running doctor ==\n'
-    run_setup_inline "$dir" doctor
-
-    if [[ -z "${WAYLAND_DISPLAY:-}" && -z "${DISPLAY:-}" && -z "${NIRI_SOCKET:-}" ]]; then
-        printf '\n== no graphical session ==\n'
-        printf 'doctor finished, but restart was skipped because there is no live display.\n'
-        return
-    fi
-
-    prepare_runtime_environment "$dir" repair || return $?
-    printf '\n== restarting shell ==\n'
-    kill_shell "$dir"
-    sleep 1
-    start_background "$dir"
-    if ! wait_for_start "$dir"; then
-        echo "Timed out waiting for iNiR to start during repair" >&2
-        exit 1
-    fi
-
-    printf 'repair restart finished\n'
-    printf '\n== recent logs ==\n'
-    show_logs
-    printf '\n== filtered errors ==\n'
-    "$qs_bin" -p "$dir" log | grep -iE 'error|ReferenceError|TypeError|binding loop' | tail -80 || true
-}
-
 run_runtime_script() {
     local dir="$1"
     local relative_path="$2"
@@ -4834,25 +4805,8 @@ case "$command_name" in
         open_detached_qml_window "$config_dir" "killDialog.qml"
         ;;
     repair)
-        require_qs
-        while [[ $# -gt 0 ]]; do
-            case "$1" in
-                -c|--config)
-                    parse_config_flag "$@"
-                    shift 2
-                    ;;
-                -h|--help)
-                    repair_usage
-                    exit 0
-                    ;;
-                *)
-                    echo "Unknown option: $1" >&2
-                    exit 1
-                    ;;
-            esac
-        done
-        resolve_config_dir
-        run_repair "$config_dir"
+        echo "inir repair requires the current native CLI; update iNiR." >&2
+        exit 1
         ;;
     path)
         echo "inir path requires the current iNiR CLI; update iNiR." >&2
