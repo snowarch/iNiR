@@ -18,7 +18,7 @@ import qs.services
 Singleton {
     id: root
 
-    readonly property string accelRun: Quickshell.shellPath("scripts/lib/accel-run")
+    readonly property string accelRun: Directories.accelPath
     readonly property string animationsFile: FileUtils.trimFileProtocol(`${Directories.config}/niri/config.d/60-animations.kdl`)
     readonly property string userPresetsFile: FileUtils.trimFileProtocol(`${Directories.shellConfig}/niri-animation-presets.json`)
 
@@ -153,6 +153,7 @@ Singleton {
 
     Process {
         id: listProcess
+        environment: ({ INIR_SHELL: Directories.shellRootPath })
         command: [root.accelRun, "niri-config", "get-animation-presets"]
         stdout: StdioCollector {
             id: listOutput
@@ -173,6 +174,7 @@ Singleton {
 
     Process {
         id: applyProcess
+        environment: ({ INIR_SHELL: Directories.shellRootPath })
         stdout: StdioCollector {
             id: applyOutput
             onStreamFinished: {

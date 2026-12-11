@@ -19,7 +19,7 @@ import "UmbrielToml.js" as Toml
 Singleton {
     id: root
 
-    readonly property string accelRun: Quickshell.shellPath("scripts/lib/accel-run")
+    readonly property string accelRun: Directories.accelPath
     readonly property bool niri: CompositorService.niriNative
     readonly property bool umbriel: CompositorService.isUmbriel
     readonly property bool rin: CompositorService.isRin
@@ -273,19 +273,12 @@ Singleton {
             .concat([{ path: root.rinBindsOwn, text: text }]).sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0)
         root.revision++
         if (rinBindsWriter.running) { rinBindsWriter.again = true; return }
-        rinBindsWriter.command = ["sh", "-c", root.rinBindsScript, "sh", root.rinBindsDir, text,
+        rinBindsWriter.command = [Directories.inir, "__compositor-settings", "rin-binds-write", root.rinBindsDir, text,
             Quickshell.shellPath("defaults/rin/binds.d/70-inir.toml")]
         rinBindsWriter.running = true
     }
     // Once binds.d holds a file, Rin takes the folder as the whole keymap: iNiR's keys go in first, as a login under Rin
     // puts them. Each file is written beside its place and renamed, so Rin never reads half of one.
-    readonly property string rinBindsScript: [
-        'd="$1"; mkdir -p "$d" || exit 1',
-        'if [ -z "$(find "$d" -maxdepth 1 -name "*.toml" ! -name 95-settings.toml -print -quit)" ] && [ -f "$3" ]; then',
-        '  install -m 644 "$3" "$d/.70-inir.part" && mv -f "$d/.70-inir.part" "$d/70-inir.toml" || exit 1',
-        'fi',
-        'printf %s "$2" > "$d/.95-settings.part" && mv -f "$d/.95-settings.part" "$d/95-settings.toml"'
-    ].join("\n")
     // Every line of a read answers one domain, in the order asked; a domain that failed leaves what was known.
     function takeRin(text: string, into: var): var {
         const next = Object.assign({}, into)
@@ -846,7 +839,7 @@ Singleton {
     Process {
         id: effectFinder
         // Next to the binary first (a Nix store, /usr/local), then the data dirs; the first that has them wins.
-        command: ["sh", "-c", 'b=$(command -v umbriel) || exit 0; for d in "$(dirname "$(readlink -f "$b")")/../share" $(printf %s "${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" | tr : " "); do e="$d/umbriel/effects"; [ -d "$e" ] || continue; for f in "$e"/*/*/effect.toml; do [ -f "$f" ] && readlink -f "$f"; done; exit 0; done']
+        command: [Directories.inir, "__compositor-settings", "umbriel-effects"]
         stdout: StdioCollector {
             onStreamFinished: {
                 root.bundledEffects = text.split("\n").filter(line => line.endsWith("/effect.toml")).map(file => {
@@ -880,7 +873,7 @@ Singleton {
         fileReader.running = true
     }
     function catCommand(list: var): var {
-        return ["sh", "-c", 'for f in "$@"; do printf "\\n#@@inir-file %s\\n" "$f"; cat -- "$f" 2>/dev/null; done', "sh"].concat(list)
+        return [Directories.inir, "__compositor-settings", "files"].concat(list)
     }
     function takeFiles(text: string): void {
         if (ownSettle.running) { root.rereadFiles = true; return }
@@ -973,21 +966,11 @@ Singleton {
         root.revision++
         ownSettle.restart()
     }
-    readonly property string linkScript: [
-        'f="$1"; mkdir -p "$(dirname "$f")/config.d"; [ -f "$f" ] || : > "$f"',
-        // Only a listed file counts: the header's comments name both files too.
-        `grep -qE '^[^#]*"([^"]*/)?config.d/95-settings.toml"' "$f" && exit 0`,
-        `if grep -qE '^[^#]*"config.d/90-user-extra.toml"' "$f"; then`,
-        "  sed -i 's|^\\( *\\)\"config.d/90-user-extra.toml\",\\{0,1\\}|\\1\"config.d/90-user-extra.toml\",\\n\\1\"config.d/95-settings.toml\",|' \"$f\"",
-        'elif ! grep -q "^\\[include" "$f"; then',
-        '  printf "\\n# What iNiR Settings changes\\n[include.optional]\\nfiles = [\\"config.d/95-settings.toml\\"]\\n" >> "$f"',
-        'else exit 3; fi'
-    ].join("\n")
     // Adds Settings' file to the person's config.toml, the one line it needs. Asked for by a click, never done alone.
     function link(): void {
         if (root.hyprland) { root.hypr.link(); return }
         if (root.linked || !root.umbriel) return
-        linker.command = ["sh", "-c", root.linkScript, "sh", root.umbrielMain]
+        linker.command = [Directories.inir, "__compositor-settings", "umbriel-link", root.umbrielMain]
         linker.running = true
     }
     FileView { id: ownFile; path: root.umbrielOwn; printErrors: false; watchChanges: false }
@@ -1177,7 +1160,7 @@ Singleton {
     }
     Process {
         id: umbrielState
-        command: ["sh", "-c", 'umbriel outputs --json; printf "\\n@@\\n"; umbriel color --json; printf "\\n@@\\n"; umbriel tearing --json; printf "\\n@@\\n"; umbriel effects --json']
+        command: [Directories.inir, "__compositor-settings", "umbriel-state"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
@@ -1749,7 +1732,7 @@ Singleton {
         required property string section
         property bool shipped: false
         command: [root.accelRun, "niri-config", "get-" + reader.section]
-        environment: reader.shipped ? ({ XDG_CONFIG_HOME: Quickshell.shellPath("defaults") }) : ({})
+        environment: reader.shipped ? ({ XDG_CONFIG_HOME: Quickshell.shellPath("defaults"), INIR_SHELL: Directories.shellRootPath }) : ({ INIR_SHELL: Directories.shellRootPath })
         stdout: StdioCollector {
             onStreamFinished: {
                 if (reader.shipped) {
@@ -1778,6 +1761,7 @@ Singleton {
     Reader { id: shippedRules; section: "window-rules"; shipped: true }
     Process {
         id: layoutWriter
+        environment: ({ INIR_SHELL: Directories.shellRootPath })
         stdout: StdioCollector {
             onStreamFinished: {
                 try { root.error = JSON.parse(text)?.error ? String(JSON.parse(text).error) : "" } catch (e) {}
@@ -1789,6 +1773,7 @@ Singleton {
     Timer { id: layoutSettle; interval: 600; onTriggered: root.reload(["outputs"]) }
     Process {
         id: outputsReader
+        environment: ({ INIR_SHELL: Directories.shellRootPath })
         command: [root.accelRun, "niri-config", "outputs"]
         stdout: StdioCollector {
             onStreamFinished: if (!root.parse(text, value => root.takeOutputs(Array.isArray(value) ? value : []))) root.stale.outputs = true
@@ -1796,6 +1781,7 @@ Singleton {
     }
     Process {
         id: cursorReader
+        environment: ({ INIR_SHELL: Directories.shellRootPath })
         command: [root.accelRun, "niri-config", "list-cursor-themes"]
         stdout: StdioCollector {
             onStreamFinished: root.parse(text, value => { root.cursorThemes = Array.isArray(value) ? value : [] })
@@ -1803,7 +1789,7 @@ Singleton {
     }
     Process {
         id: devices
-        command: ["sh", "-c", "grep -i '^N: Name=' /proc/bus/input/devices; [ -d /sys/module/nvidia ] && echo nvidia-driver-loaded"]
+        command: [Directories.inir, "__compositor-settings", "input-devices"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const names = text.toLowerCase()
@@ -1817,6 +1803,7 @@ Singleton {
     }
     Process {
         id: writer
+        environment: ({ INIR_SHELL: Directories.shellRootPath })
         property string section: ""
         stdout: StdioCollector {
             onStreamFinished: {
@@ -1834,6 +1821,7 @@ Singleton {
     }
     Process {
         id: applier
+        environment: ({ INIR_SHELL: Directories.shellRootPath })
         onExited: root.reload(["outputs"])
     }
     Process {
@@ -1916,7 +1904,7 @@ Singleton {
     Process {
         id: rinBindsReader
         property bool again: false
-        command: ["sh", "-c", 'for f in "$1"/*.toml; do [ -f "$f" ] && printf "\\n#@@inir-file %s\\n" "$f" && cat -- "$f"; done; :', "sh", root.rinBindsDir]
+        command: [Directories.inir, "__compositor-settings", "rin-binds-read", root.rinBindsDir]
         stdout: StdioCollector { id: rinBindsText }
         onExited: {
             if (!rinBindsReader.again) { root.takeRinBinds(rinBindsText.text); return }
@@ -1937,6 +1925,7 @@ Singleton {
     }
     Process {
         id: persister
+        environment: ({ INIR_SHELL: Directories.shellRootPath })
         onExited: root.reload(["outputs"])
     }
 }
