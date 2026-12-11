@@ -1147,6 +1147,9 @@ show_status() {
 # Info — Rich system & shell details dashboard (Ink StatusMessage-inspired)
 ###############################################################################
 show_info() {
+    local native_rc=0
+    inir_native_cli info || native_rc=$?
+    [[ $native_rc == 127 ]] || return "$native_rc"
     echo ""
     tui_hero_card "iNiR System Information" \
         "The useful stuff: platform, runtime, launcher, and the shell state that usually matters when something gets weird." \
