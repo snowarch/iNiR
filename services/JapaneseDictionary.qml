@@ -93,7 +93,7 @@ Singleton {
         if (!text.length) return
         root.translationText = ""
         root.translationError = ""
-        translateProc.command = [Quickshell.shellPath("scripts/translate-ocr.sh"), root.resolvedTranslationTarget(), "ja", text]
+        translateProc.command = ["trans", "-brief", "-no-ansi", "-no-bidi", "-source", "ja", "-target", root.resolvedTranslationTarget(), text.replace(/\r/g, "")]
         translateProc.running = true
     }
 

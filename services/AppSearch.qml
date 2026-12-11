@@ -366,7 +366,7 @@ Singleton {
                 ? [command[0], "--qt5", ...command.slice(1)]
                 : command
             const launchCommand = (executable === "gparted" || isVentoyGui)
-                ? [Quickshell.shellPath("scripts/launch-privileged-gui.sh"), ...graphicalCommand]
+                ? [Directories.inir, "__launch-privileged-gui", ...graphicalCommand]
                 : graphicalCommand
             ShellExec.execDetachedArgs(launchCommand,
                 displayName.length > 0 ? `Launch ${displayName}` : "",

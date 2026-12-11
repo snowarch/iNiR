@@ -1277,7 +1277,7 @@ Singleton {
     
     Process {
         id: _fetchProfileProc
-        command: [root._ytDlpRunner,
+        command: [Directories.inir, "__yt-dlp",
             ...root._cookieArgs,
             "--flat-playlist",
             "--playlist-end", "1",
@@ -1299,7 +1299,7 @@ Singleton {
     
     Process {
         id: _fetchAvatarProc
-        command: [root._ytDlpRunner,
+        command: [Directories.inir, "__yt-dlp",
             ...root._cookieArgs,
             "--dump-json",
             root.userChannelUrl
@@ -1346,7 +1346,7 @@ Singleton {
 
     Process {
         id: _fetchLikedProc
-        command: [root._ytDlpRunner,
+        command: [Directories.inir, "__yt-dlp",
             ...root._cookieArgs,
             "--flat-playlist",
             "-j",
@@ -1391,7 +1391,7 @@ Singleton {
     
     Process {
         id: _fetchLikedFallbackProc
-        command: [root._ytDlpRunner,
+        command: [Directories.inir, "__yt-dlp",
             ...root._cookieArgs,
             "--flat-playlist",
             "-j",
@@ -1533,7 +1533,6 @@ Singleton {
     // Only use cookies after a session has been validated in this process. The persisted flag is
     // merely an auto-heal hint; using it directly feeds stale cookies to yt-dlp during startup.
     readonly property bool _hasCookieSession: InnerTube.authenticated || root.googleConnected
-    readonly property string _ytDlpRunner: Directories.scriptPath + "/yt-dlp-runtime.sh"
     readonly property var _ytDlpRuntimeArgs: ["--js-runtimes", "deno", "--remote-components", "ejs:github"]
     property var _cookieArgs: root._hasCookieSession
         ? ["--cookies", root._mpvCookiesFile, ...root._ytDlpRuntimeArgs]
@@ -1801,7 +1800,7 @@ echo ""
 
     Process {
         id: _searchProc
-        command: [root._ytDlpRunner,
+        command: [Directories.inir, "__yt-dlp",
             ...root._cookieArgs,
             "--flat-playlist",
             "--no-warnings",
@@ -1853,7 +1852,7 @@ echo ""
     Process {
         id: _resolveYoutubeTrackProc
         property var item: null
-        command: [root._ytDlpRunner,
+        command: [Directories.inir, "__yt-dlp",
             ...root._cookieArgs,
             "-j",
             "--no-warnings",
@@ -1894,7 +1893,7 @@ echo ""
     Process {
         id: _resolveYoutubePlaylistProc
         property var items: []
-        command: [root._ytDlpRunner,
+        command: [Directories.inir, "__yt-dlp",
             ...root._cookieArgs,
             "--flat-playlist",
             "--no-warnings",
@@ -1938,7 +1937,7 @@ echo ""
         property var items: []
         property string requestVideoId: ""
         property bool requestUsedFallback: false
-        command: [root._ytDlpRunner,
+        command: [Directories.inir, "__yt-dlp",
             ...root._cookieArgs,
             "--flat-playlist",
             "--playlist-end", "25",
@@ -2133,7 +2132,7 @@ echo ""
     Process {
         id: _ytPlaylistsProc
         property var results: []
-        command: [root._ytDlpRunner,
+        command: [Directories.inir, "__yt-dlp",
             ...root._cookieArgs,
             "--flat-playlist",
             "--no-warnings",
@@ -2168,7 +2167,7 @@ echo ""
     Process {
         id: _importPlaylistProc
         property var items: []
-        command: [root._ytDlpRunner,
+        command: [Directories.inir, "__yt-dlp",
             ...root._cookieArgs,
             "--flat-playlist",
             "--no-warnings",

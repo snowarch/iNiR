@@ -91,7 +91,7 @@ Singleton {
     Process {
         id: getData
         command: [
-            FileUtils.trimFileProtocol(`${Directories.scriptPath}/keyring/try_lookup.sh`)
+            Directories.inir, "__keyring-lookup"
         ]
         stderr: StdioCollector {
             onStreamFinished: {

@@ -227,8 +227,7 @@ Singleton {
         id: recordProc
         running: false
         command: [
-            "bash",
-            `${Directories.scriptsPath}/voiceSearch/record-voice.sh`,
+            Directories.inir, "__record-voice",
             String(root.recordDuration),
         ]
         stdout: StdioCollector {

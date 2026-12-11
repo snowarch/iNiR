@@ -88,12 +88,11 @@ Scope {
         }
     }
     function unlockKeyring() {
-        // Note: unlock.sh is a bash script, so we run it directly
         unlockKeyringProc.exec({
             environment: ({
                 "UNLOCK_PASSWORD": lockContext.currentText
             }),
-            command: ["bash", Quickshell.shellPath("scripts/keyring/unlock.sh")]
+            command: [Directories.inir, "__keyring-unlock"]
         })
     }
 
