@@ -151,7 +151,7 @@ Singleton {
         }
 
         if (suspendTimeout > 0) {
-            cmd.push("timeout", suspendTimeout.toString(), `/bin/sh -c '${StringUtils.shellSingleQuoteEscape(Session.powerActionScript)}' sh suspend`)
+            cmd.push("timeout", suspendTimeout.toString(), `'${StringUtils.shellSingleQuoteEscape(Directories.inir)}' __power suspend`)
         }
 
         if (lockBeforeSleep) {
