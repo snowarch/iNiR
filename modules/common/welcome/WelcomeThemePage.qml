@@ -95,7 +95,7 @@ Flickable {
                 Layout.fillWidth: false
                 Layout.preferredWidth: 280
                 Layout.maximumWidth: page.width * 0.6
-                currentValue: Appearance.m3colors.darkmode ? "dark" : "light"
+                currentValue: (root.familyLook?.welcomeDark ?? Appearance.m3colors.darkmode) ? "dark" : "light"
                 options: [
                     { displayName: Translation.tr("Light"), icon: "light_mode", value: "light" },
                     { displayName: Translation.tr("Dark"), icon: "dark_mode", value: "dark" }
@@ -107,6 +107,10 @@ Flickable {
         ListView {
             id: strip
             property list<string> found: []
+            readonly property real cell: Math.round(page.stripHeight * (page.styled ? 1.7 : 0.86))
+            readonly property int full: Math.max(1, Math.ceil((strip.width - strip.cell * 0.35) / (strip.cell + page.gap)))
+            readonly property real cardWidth: strip.found.length > strip.full
+                ? Math.floor((strip.width - strip.full * page.gap) / (strip.full + 0.35)) : strip.cell
             Layout.fillWidth: true
             Layout.preferredHeight: page.stripHeight
             orientation: ListView.Horizontal
@@ -138,7 +142,7 @@ Flickable {
                 id: picture
                 required property string modelData
                 readonly property bool worn: (Config.options?.background?.wallpaperPath ?? "") === picture.modelData
-                width: Math.round(page.stripHeight * (page.styled ? 1.7 : 0.86))
+                width: strip.cardWidth
                 height: page.stripHeight
                 buttonRadius: root.welcomePlateRadius
                 colBackground: root.welcomeSurfaceHigh

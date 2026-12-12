@@ -59,6 +59,19 @@ RippleButton {
             }
         }
 
+        Rectangle {
+            visible: !poster.art
+            width: parent.width
+            height: Math.round(poster.wordsBottom * 1.5)
+            topLeftRadius: poster.buttonRadius
+            topRightRadius: poster.buttonRadius
+            gradient: Gradient {
+                GradientStop { position: 0; color: ColorUtils.applyAlpha(poster.ground, 0.9) }
+                GradientStop { position: 0.62; color: ColorUtils.applyAlpha(poster.ground, 0.72) }
+                GradientStop { position: 1; color: ColorUtils.applyAlpha(poster.ground, 0) }
+            }
+        }
+
         ColumnLayout {
             id: words
             x: poster.pad

@@ -13,6 +13,7 @@ import qs.modules.common.functions
 StyledText {
     readonly property var root: WelcomeHost.wizard
     defaultFont: root.welcomeFontMain
+    color: root.welcomeOnSurface
     font.letterSpacing: 0
     font.variableAxes: ({})
 }
