@@ -57,7 +57,7 @@ vec2 toDrawing(vec2 px) {
 // The colour at a depth under the edge (0 at the rim, 1 at the heart); light added, so black is the night showing.
 vec3 ramp(float d) {
     vec3 cool = vivid(u.cool.rgb, 1.55), pale = vivid(u.pale.rgb, 1.2), gold = vivid(u.warm.rgb, 1.35);
-    vec3 ember = vivid(mix(gold, vec3(1.0, 0.16, 0.1), 0.6), 1.3);
+    vec3 ember = u.box.w > 0.5 ? mix(gold, cool, 0.35) : vivid(mix(gold, vec3(1.0, 0.16, 0.1), 0.6), 1.3);
     vec3 deep = cool * cool * vec3(0.55, 0.62, 0.95);
     vec3 c = mix(ember * 0.62, mix(ember, gold, 0.55), smoothstep(0.0, 0.11, d));
     c = mix(c, mix(pale, gold, 0.18) * 0.98, smoothstep(0.08, 0.24, d));
@@ -101,7 +101,8 @@ void main() {
         vec3 cool = vivid(u.cool.rgb, 1.5), fire = vivid(mix(u.warm.rgb, vec3(1.0, 0.16, 0.1), 0.45), 1.3);
         float low = clamp(0.5 + p.y * 0.9, 0.0, 1.0);
         float halo = pow(glow, 1.35) * (1.0 - 0.8 * solid);
-        lit += mix(cool * cool, mix(cool, fire, 0.75), low * 0.8) * halo * mix(0.5, 0.78, wake);
+        if (u.box.w > 0.5) lit += cool * halo * 0.28;
+        else lit += mix(cool * cool, mix(cool, fire, 0.75), low * 0.8) * halo * mix(0.5, 0.78, wake);
     }
 
     // The points: the body's own light drawn out along its way.
@@ -144,12 +145,15 @@ void main() {
 
     if (u.box.w > 0.5) {
         // On paper the same light is pigment: its hue laid on at its own strength, the dark heart as ink.
-        float heart = solid * calm * smoothstep(0.5, 0.0, top);
-        float ink = clamp(top * 1.1 + heart * 0.9, 0.0, 1.0);
+        float heart = solid * calm * (1.0 - smoothstep(0.0, 0.5, top));
+        float ink = clamp(top + heart * 0.89, 0.0, 1.0);
         vec3 hue = lit / max(top, 0.02);
         // Light without a hue would be white on white: it prints as graphite, darker toward the heart.
         float grey = 1.0 - smoothstep(0.12, 0.45, 1.0 - min(hue.r, min(hue.g, hue.b)));
-        vec3 pigment = mix(hue * mix(0.72, 0.98, top) * mix(1.0, 0.46, grey), u.cool.rgb * 0.16, heart);
+        vec3 pigment = hue * mix(0.72, 0.94, top) * mix(1.0, 0.46, grey);
+        // Keep pale yellows and warm highlights distinct from the page without shifting hue.
+        pigment *= min(1.0, 0.64 / max(0.01, dot(pigment, vec3(0.2126, 0.7152, 0.0722))));
+        pigment = mix(pigment, u.cool.rgb * 0.34, heart);
         float cover_ = max(u.ground.a, ink);
         vec3 rgb = mix(u.ground.rgb * u.ground.a, pigment, ink);
         fragColor = vec4(clamp(rgb + n * 0.03 * cover_, 0.0, cover_), cover_) * shape;

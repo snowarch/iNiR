@@ -18,6 +18,7 @@ Item {
     property color ground: "#050507"
     /// Ink on paper instead of light over the night.
     property bool paper: false
+    property bool interactive: !root.paper
     property bool awake: false
     property real radius: 0
     /// Where the drawing stands in the box, and its size against the box's shorter side.
@@ -99,7 +100,9 @@ Item {
         anchors.fill: parent
         source: lit
         radius: root.radius
-        active: !root.paper
+        active: root.interactive && root.motion
+        moving: true
+        paper: root.paper
         tracker: root.tracker
         hand: root.hand
         tint: root.tint

@@ -20,6 +20,8 @@ Item {
     /// The source redraws by itself (a video, an animation): read it every frame while touched.
     property bool moving: false
     property bool active: true
+    /// A translucent source on a light surface sheds ink where it thins.
+    property bool paper: false
     /// type, dash, coin, tile, dust; empty follows the family.
     property string hand: ""
     property real radius: 0
@@ -45,8 +47,7 @@ Item {
     readonly property bool near: root.pointer.x > -root.reach * 0.7 && root.pointer.y > -root.reach * 0.7
         && root.pointer.x < root.width + root.reach * 0.7 && root.pointer.y < root.height + root.reach * 0.7
     readonly property bool touched: root.allowed && hover.hovered && root.near
-    readonly property bool engaged: root.allowed && (root.touched || root._alive) || root.veil > 0
-    property bool _alive: false
+    readonly property bool engaged: (root.allowed && ticker.running) || root.veil > 0
 
     HoverHandler {
         id: hover
@@ -66,16 +67,17 @@ Item {
     property vector4d _powerB: Qt.vector4d(0, 0, 0, 0)
     property rect _drawn: Qt.rect(0, 0, 0, 0)
     readonly property int _points: 8
-    function _begin(): void {
-        if (!root.touched) return
-        if (!root._alive || root._wake.length === 0)
+    onTouchedChanged: {
+        if (!root.touched) {
+            if (!ticker.running) root._wake = []
+            return
+        }
+        if (root._wake.length === 0)
             root._wake = [{ x: root.pointer.x, y: root.pointer.y, s: 0, vx: 0, vy: 0 }]
-        root._alive = true
         ticker.start()
     }
-    onTouchedChanged: root._begin()
     onPointerChanged: if (root.touched && !ticker.running) ticker.start()
-    onAllowedChanged: if (!root.allowed) { ticker.stop(); root._alive = false; root._wake = []; root._publish() }
+    onAllowedChanged: if (!root.allowed) { ticker.stop(); root._wake = []; root._publish() }
 
     function _publish(): void {
         const w = root._wake, none = { x: 0, y: 0, s: 0, vx: 0, vy: 0 }
@@ -109,17 +111,17 @@ Item {
             head.y += dy
             const pace = Math.hypot(dx, dy) / Math.max(dt, 0.001) / root.reach
             // At rest the surface is nearly whole again under the hand; only movement takes it apart.
-            const aim = root.touched ? 0.22 + 0.74 * Math.min(1, pace * 0.55) : 0
-            head.s += (aim - head.s) * (1 - Math.exp(-dt * (aim > head.s ? 8 : 2.1)))
-            const push = Math.min(0.85, pace * 0.3) * root.reach, long = Math.max(0.001, Math.hypot(dx, dy))
-            const lean = 1 - Math.exp(-dt * (pace > 0.1 ? 6 : 1.9))
+            const aim = root.touched ? 0.68 * Math.min(1, pace * 0.4) : 0
+            head.s += (aim - head.s) * (1 - Math.exp(-dt * (aim > head.s ? 10 : 6)))
+            const push = Math.min(0.46, pace * 0.18) * root.reach, long = Math.max(0.001, Math.hypot(dx, dy))
+            const lean = 1 - Math.exp(-dt * 8)
             head.vx += ((pace > 0.04 ? dx / long * push : 0) - head.vx) * lean
             head.vy += ((pace > 0.04 ? dy / long * push : 0) - head.vy) * lean
             const last = wake[1]
             if (root.touched && head.s > 0.3 && (!last || Math.hypot(head.x - last.x, head.y - last.y) > root.reach * 0.5))
-                wake.splice(1, 0, { x: head.x, y: head.y, s: head.s * 0.8, vx: head.vx, vy: head.vy })
+                wake.splice(1, 0, { x: head.x, y: head.y, s: head.s * 0.55, vx: head.vx, vy: head.vy })
             let stir = pace > 0.01 || Math.abs(aim - head.s) > 0.004 || Math.hypot(head.vx, head.vy) > 0.4
-            const fade = Math.exp(-dt * 1.7), back = Math.exp(-dt * 1.1)
+            const fade = Math.exp(-dt * 6), back = Math.exp(-dt * 5)
             for (let i = wake.length - 1; i >= 1; i--) {
                 const point = wake[i]
                 point.s *= fade
@@ -131,7 +133,7 @@ Item {
             root._publish()
             if (!stir) {
                 stop()
-                if (!root.touched) { root._alive = false; root._wake = [] }
+                if (!root.touched) root._wake = []
             }
         }
     }
@@ -161,7 +163,7 @@ Item {
                 readonly property real fine: Math.max(0.8, Math.min(1.5, root.reach / 90))
                 readonly property vector4d box: Qt.vector4d(root.width, root.height, root.radius, Glyph.pitch(root.worn) * fine)
                 readonly property vector4d frame: Qt.vector4d(part.x, part.y, part.width, part.height)
-                readonly property vector4d hand: Qt.vector4d(Math.max(0, Glyph.hands.indexOf(root.worn)), 0, pictured ? 1 : 0, Math.max(8, root.reach))
+                readonly property vector4d hand: Qt.vector4d(Math.max(0, Glyph.hands.indexOf(root.worn)), root.paper ? 1 : 0, pictured ? 1 : 0, Math.max(8, root.reach))
                 readonly property vector4d veil: Qt.vector4d(root.veil, root.origin.x, root.origin.y, root.colour)
                 readonly property color a_: ColorUtils.glow(root.tint)
                 readonly property color b_: ColorUtils.glow(root.warmth)

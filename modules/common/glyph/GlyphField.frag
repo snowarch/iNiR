@@ -9,7 +9,7 @@ layout(std140, binding = 0) uniform buf {
     float qt_Opacity;
     vec4 box;     // the item: px size, corner radius, mark pitch in px
     vec4 frame;   // the part of it drawn here: x, y, width, height in px
-    vec4 hand;    // mark (0 type, 1 dash, 2 coin, 3 tile, 4 dust), unused, 1 with a picture, reach in px
+    vec4 hand;    // mark (0 type, 1 dash, 2 coin, 3 tile, 4 dust), paper, 1 with a picture, reach in px
     vec4 veil;    // how far the veil has gone, where it starts (0..1), colour the pointer brings out
     vec4 inkA;    // rgb, a = strength on an empty ground
     vec4 inkB;
@@ -40,6 +40,7 @@ float rounded(vec2 p, vec2 size, float r) {
 vec3 stir(vec2 p) {
     float k = 1.6 / (u.hand.w * u.hand.w), keep = 1.0;
     vec2 flow = vec2(0.0);
+    float weight = 0.0;
     for (int i = 0; i < 8; i++) {
         float s = i < 4 ? u.powerA[i] : u.powerB[i - 4];
         if (s < 0.004) continue;
@@ -47,6 +48,7 @@ vec3 stir(vec2 p) {
         vec2 d = p - w.xy;
         float e = s * exp(-dot(d, d) * k);
         keep *= 1.0 - e;
+        weight += e;
         flow += e * (w.zw + d * 0.2);
     }
     if (u.veil.x > 0.0005) {
@@ -55,7 +57,8 @@ vec3 stir(vec2 p) {
         float t = clamp((u.veil.x * 1.9 - far_ / span) / 0.8, 0.0, 1.0);
         return vec3((d / max(far_, 1.0) + vec2(0.25, -0.35)) * t * t * u.hand.w * 0.9, t);
     }
-    return vec3(flow, 1.0 - keep);
+    // Doubling back over the same place must not multiply the pointer's velocity.
+    return vec3(flow / max(1.0, weight), 1.0 - keep);
 }
 
 // The mark a grain is drawn with, `l` its weight 0..1; `soft` one pixel in cell units.
@@ -117,7 +120,7 @@ void main() {
     }
 
     // Over a bright ground the grains are its shade, over any other its light.
-    float day = pictured ? smoothstep(0.62, 0.8, luma(ground)) : 0.0;
+    float day = pictured ? smoothstep(0.62, 0.8, mix(u.hand.y, luma(ground), held)) : 0.0;
     // Three depths of grain: the ones still in their place, the ones on their way, the few that went far.
     vec3 lit = vec3(0.0); // times its cover
     float cover = 0.0;
@@ -148,7 +151,7 @@ void main() {
             w = clamp(0.2 + smoothstep(0.02, 0.24, lift), 0.0, 1.0) * s.a * smoothstep(0.02, 0.16, l);
             // A grain is the light it came from, always a step over the ground it crosses; over a bright one, a step under.
             float bright = min(max(l, max(ground.r, max(ground.g, ground.b))) * 1.18 + 0.08, 1.15);
-            c = mix(s.rgb / max(l, 0.05), shade / max(shade.r, max(shade.g, shade.b)), tinted) * bright;
+            c = mix(s.rgb / max(l, 0.05), shade / max(0.05, max(shade.r, max(shade.g, shade.b))), tinted) * bright;
             c = mix(c, min(s.rgb, ground * 0.78), day);
             // One that would not read against that ground stays where it is.
             w *= mix(smoothstep(0.0, 0.1, luma(c) - luma(ground)), 1.0, day);
@@ -180,7 +183,7 @@ void main() {
         result = vec4(ground * body * (1.0 - dust) + lit * stay, alpha);
     } else {
         ground *= 1.0 - 0.05 * open_ * (1.0 - day);
-        float alpha = held * smoothstep(0.006, 0.12, loose);
+        float alpha = held * smoothstep(0.006, 0.65, loose);
         result = vec4(ground * (1.0 - cover) + lit, 1.0) * alpha * inside;
     }
     fragColor = clamp(result, 0.0, 1.0) * u.qt_Opacity;
