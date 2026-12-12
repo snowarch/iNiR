@@ -3,7 +3,12 @@
 # Commands: install, update, status, doctor, rollback, my-changes, uninstall (or TUI if no args)
 
 resolve_bootstrap_repo_root() {
-    local script_dir="$1"
+    local script_dir="$1" status
+    if [[ -f "$script_dir/sdata/lib/native-cli.sh" ]]; then
+        source "$script_dir/sdata/lib/native-cli.sh" || return 1
+        if inir_native_cli setup-root "$script_dir"; then return 0; else status=$?; fi
+        [[ "$status" == 127 ]] || return "$status"
+    fi
 
     if [[ -e "${script_dir}/.git" && -f "${script_dir}/setup" && -f "${script_dir}/shell.qml" ]]; then
         printf '%s' "$script_dir"
@@ -48,7 +53,7 @@ resolve_bootstrap_repo_root() {
 }
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(resolve_bootstrap_repo_root "$SCRIPT_DIR")"
+REPO_ROOT="$(resolve_bootstrap_repo_root "$SCRIPT_DIR")" || exit $?
 
 if [[ ! -d "$REPO_ROOT" || ! -f "$REPO_ROOT/shell.qml" ]]; then
     echo "Error: Could not find iNiR repository (resolved to: ${REPO_ROOT:-<empty>})" >&2
