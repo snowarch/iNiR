@@ -61,7 +61,6 @@ Flickable {
                         id: desk
                         WelcomeDesk {
                             look: page.root.familyWelcome?.profileValues(choice.modelData.id) ?? ({})
-                            awake: choice.awake
                             radius: choice.buttonRadius
                             head: page.head
                         }

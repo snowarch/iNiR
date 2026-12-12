@@ -153,7 +153,7 @@ void main() {
     vec3 halo = vec3(g.y);
 
     vec3 cool = vivid(u.rim.rgb, 1.7);
-    if (u.warm.a < 0.5) cool = mix(cool * cool * vec3(0.8, 0.8, 1.15), cool, smoothstep(0.12, 0.7, g.x));
+    cool = mix(cool * cool * vec3(0.8, 0.8, 1.15), cool, smoothstep(0.12, 0.7, g.x));
     vec3 sun = vivid(u.warm.rgb, 1.25);
     vec3 ember = vivid(mix(sun, vec3(1.0, 0.16, 0.12), 0.55), 1.2);
     float zone = smoothstep(0.46, 0.86, fibres(p * 1.7 + u.lean.w * 3.1));
@@ -161,20 +161,10 @@ void main() {
     vec3 fire = mix(ember, sun, smoothstep(0.12, 0.5, heat));
     vec3 tint = mix(cool, fire, zone * smoothstep(0.03, 0.3, g.x));
 
-    vec3 rgb;
-    if (u.warm.a < 0.5) {
-        vec3 white = pow(clamp(body / 1.1, 0.0, 1.0), vec3(2.4));
-        vec3 lit = tint * body * 1.5 + white * 1.1 + cool * halo * 1.05;
-        lit = 1.0 - exp(-lit * 1.35);
-        float grey = dot(lit, vec3(0.3, 0.59, 0.11));
-        lit = mix(vec3(pow(grey, 1.15)) * 0.56, lit, wake);
-        rgb = 1.0 - (1.0 - u.groundColour.rgb) * (1.0 - lit);
-    } else {
-        float amount = clamp(g.x * 0.95 + g.y * 0.4, 0.0, 1.0);
-        vec3 ink = mix(tint, mix(tint, vec3(1.0), 0.5), smoothstep(0.3, 1.0, g.x));
-        vec3 ash = mix(vec3(0.42), vec3(0.84), smoothstep(0.3, 1.0, g.x));
-        rgb = mix(u.groundColour.rgb, mix(ash, clamp(ink, 0.0, 1.0), wake), amount * mix(0.46, 0.94, wake));
-    }
+    vec3 white = pow(clamp(body / 1.1, 0.0, 1.0), vec3(2.2));
+    vec3 lit = tint * body * 1.7 + white * 1.25 + cool * halo * 1.25;
+    lit = 1.0 - exp(-lit * mix(1.15, 1.7, wake));
+    vec3 rgb = 1.0 - (1.0 - u.groundColour.rgb) * (1.0 - lit);
     rgb += (hash(floor(px) + u.lean.w) - 0.5) * 0.02;
 
     float r0 = u.box.z;

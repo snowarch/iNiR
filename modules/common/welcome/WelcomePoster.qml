@@ -15,9 +15,9 @@ RippleButton {
     property bool selected: false
     property real presence: 1
     property Component art: null
-    readonly property bool paper: !ColorUtils.isDark(root.welcomeSurfaceHigh)
-    readonly property color ground: poster.paper ? ColorUtils.mix(root.welcomeSurfaceHigh, "white", 0.08)
-        : ColorUtils.mix(root.welcomeSurfaceHigh, "black", 0.18)
+    readonly property color ground: "#050507"
+    readonly property color words: "#f6f6f8"
+    readonly property color quiet: "#a3a3ad"
     readonly property bool awake: poster.selected || poster.hovered || poster.activeFocus
     readonly property bool wide: poster.width > poster.height * 1.15
     readonly property bool small: poster.width < 250 || poster.height < 190
@@ -28,7 +28,7 @@ RippleButton {
     buttonRadius: root.welcomePlateRadius
     colBackground: poster.ground
     colBackgroundHover: poster.ground
-    colRipple: ColorUtils.applyAlpha(root.welcomeOnSurface, 0.08)
+    colRipple: ColorUtils.applyAlpha(poster.words, 0.1)
     Accessible.name: poster.title
     Accessible.description: poster.detail
 
@@ -47,7 +47,6 @@ RippleButton {
                 tint: poster.root.welcomeAccent
                 warmth: poster.root.welcomeSecondary
                 ground: poster.ground
-                paper: poster.paper
                 awake: poster.awake
                 radius: poster.buttonRadius
                 reach: [0.74, 0.78, 0.6, 0.64][kind] * poster.presence
@@ -88,21 +87,29 @@ RippleButton {
                     font.pixelSize: poster.small ? 17 : 23
                     font.weight: Font.DemiBold
                     font.letterSpacing: poster.small ? -0.2 : -0.4
-                    color: poster.root.welcomeOnSurface
+                    color: poster.words
                     elide: Text.ElideRight
                 }
                 WelcomeText {
                     visible: poster.badge.length > 0 && !poster.selected
                     text: poster.badge
                     font.pixelSize: poster.root.welcomeFontMeta
-                    color: poster.root.welcomeSecondaryText
+                    color: poster.quiet
                 }
-                MaterialSymbol {
+                Rectangle {
                     visible: opacity > 0
-                    text: "check"
-                    iconSize: 20
-                    color: poster.root.welcomeOnSurface
+                    Layout.alignment: Qt.AlignTop
+                    implicitWidth: 24
+                    implicitHeight: 24
+                    radius: 12
+                    color: poster.root.welcomeAccent
                     opacity: poster.selected ? 1 : 0
+                    MaterialSymbol {
+                        anchors.centerIn: parent
+                        text: "check"
+                        iconSize: 17
+                        color: poster.root.welcomeOnAccent
+                    }
                     Behavior on opacity {
                         enabled: Appearance.animationsEnabled
                         NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
@@ -115,7 +122,7 @@ RippleButton {
                 visible: text.length > 0
                 text: poster.detail
                 font.pixelSize: poster.small ? poster.root.welcomeFontMeta : poster.root.welcomeFontCaption
-                color: poster.root.welcomeSecondaryText
+                color: poster.quiet
                 wrapMode: Text.WordWrap
                 maximumLineCount: poster.small ? 2 : 3
                 elide: Text.ElideRight

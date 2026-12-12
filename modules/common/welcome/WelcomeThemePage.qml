@@ -58,7 +58,6 @@ Flickable {
                     art: Component {
                         Loader {
                             readonly property string look: preset.modelData.globalStyle
-                            readonly property bool awake: preset.awake
                             readonly property real head: preset.wordsBottom + 10
                             readonly property real radius: preset.buttonRadius
                             sourceComponent: page.root.familyWelcome?.styleArt ?? null

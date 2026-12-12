@@ -59,7 +59,6 @@ Flickable {
                             art: Component {
                                 WelcomeDesk {
                                     look: ({ [group.row.key]: option.modelData.value })
-                                    awake: option.awake
                                     radius: option.buttonRadius
                                     head: option.wordsBottom + 12
                                 }

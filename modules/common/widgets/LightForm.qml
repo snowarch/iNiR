@@ -7,7 +7,6 @@ ShaderEffect {
     property color tint: Appearance.colors.colPrimary
     property color warmth: Appearance.colors.colTertiary
     property color ground: "black"
-    property bool paper: false
     property bool awake: false
     property real radius: 0
     property point centre: Qt.point(0.7, 0.7)
@@ -26,7 +25,7 @@ ShaderEffect {
 
     readonly property vector4d box: Qt.vector4d(root.width, root.height, root.radius, 0)
     readonly property vector4d rim: Qt.vector4d(root.tint.r, root.tint.g, root.tint.b, root.wake)
-    readonly property vector4d warm: Qt.vector4d(root.warmth.r, root.warmth.g, root.warmth.b, root.paper ? 1 : 0)
+    readonly property vector4d warm: Qt.vector4d(root.warmth.r, root.warmth.g, root.warmth.b, 1)
     readonly property vector4d groundColour: Qt.vector4d(root.ground.r, root.ground.g, root.ground.b, 1)
     readonly property vector4d pose: Qt.vector4d(root.centre.x, root.centre.y, root.reach, root.angle)
     readonly property vector4d lean: Qt.vector4d(root.leanX, root.leanY, Math.max(0, root.kinds.indexOf(root.form)), root.kinds.indexOf(root.form) + 1)
