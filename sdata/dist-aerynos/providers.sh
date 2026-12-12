@@ -190,21 +190,8 @@ provider_songrec() {
 # Umbriel, which AerynOS doesn't package, from what moss has (wlroots 0.20 among it). /usr/local is where systemd
 # looks for its user units and the login screen for its session, and Umbriel finds its data under the prefix it was
 # built for. Run again by the update when the pin moves or a library under it did.
-# Umbriel and its portal, built at their pins (build_umbriel_source, sdata/lib/user-providers.sh)
 provider_umbriel() {
-  local native_status
-  if native_umbriel_provider source-umbriel; then return 0; else native_status=$?; fi
-  [[ "$native_status" == 127 ]] || return "$native_status"
-  umbriel_build_current && return 0
-  moss_add clang meson ninja pkgconf xwayland 'binary(wayland-scanner)' 'binary(glib-compile-resources)' \
-    'pkgconfig(wayland-server)' 'pkgconfig(wayland-client)' 'pkgconfig(wayland-protocols)' 'pkgconfig(wlroots-0.20)' \
-    'pkgconfig(xkbcommon)' 'pkgconfig(libinput)' 'pkgconfig(libeis-1.0)' 'pkgconfig(pixman-1)' \
-    'pkgconfig(tomlplusplus)' 'pkgconfig(nlohmann_json)' 'pkgconfig(cairo)' 'pkgconfig(pangocairo)' \
-    'pkgconfig(libdrm)' 'pkgconfig(libdisplay-info)' 'pkgconfig(libudev)' 'pkgconfig(libsystemd)' 'pkgconfig(lcms2)' \
-    'pkgconfig(egl)' 'pkgconfig(glesv2)' 'pkgconfig(gbm)' 'pkgconfig(jemalloc)' 'pkgconfig(xcb)' \
-    'pkgconfig(xcb-icccm)' 'pkgconfig(xcb-ewmh)' 'pkgconfig(xcb-shape)' 'pkgconfig(xcb-randr)' 'pkgconfig(xcb-render)' \
-    'pkgconfig(sdbus-c++)' 'pkgconfig(libpipewire-0.3)' 'pkgconfig(gtk4)' || return 1
-  build_umbriel_source
+  native_umbriel_provider source-umbriel
 }
 
 # Darkly builds into ~/.local; Qt finds a plugin there only through QT_PLUGIN_PATH, which the user manager takes from

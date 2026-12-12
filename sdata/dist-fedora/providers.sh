@@ -22,32 +22,7 @@ fedora_detect() {
 # Batch check which packages are available from configured repos.
 # Populates the arrays passed as $1 (available) and $2 (missing).
 dnf_pkgs_available_batch() {
-  if declare -F inir_native_packages >/dev/null; then
-    local native_status
-    if inir_native_packages fedora true "$1" "$2" "${@:3}"; then return 0; else native_status=$?; fi
-    [[ "$native_status" == 127 ]] || return "$native_status"
-  fi
-  local -n _avail=$1 _miss=$2
-  shift 2
-  local -a pkgs=("$@")
-  local available_file
-  available_file="$(mktemp)"
-
-  # Use repoquery to get just package names — handles missing packages gracefully.
-  # --qf '%{name}\n': dnf5 does not end each entry with a newline by itself.
-  dnf -q repoquery --qf '%{name}\n' --available "${pkgs[@]}" 2>/dev/null | sort -u > "$available_file" || true
-  # Also include already-installed packages (they're definitely "available").
-  dnf -q repoquery --qf '%{name}\n' --installed "${pkgs[@]}" 2>/dev/null | sort -u >> "$available_file" || true
-  sort -u -o "$available_file" "$available_file"
-
-  for pkg in "${pkgs[@]}"; do
-    if grep -qx "$pkg" "$available_file"; then
-      _avail+=("$pkg")
-    else
-      _miss+=("$pkg")
-    fi
-  done
-  rm -f "$available_file"
+  inir_native_packages fedora true "$1" "$2" "${@:3}"
 }
 
 version_at_least() {

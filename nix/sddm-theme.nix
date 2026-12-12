@@ -1,4 +1,4 @@
-# The ii-pixel login screen setup installs for SDDM on other distros (sdata/lib/install-pixel-sddm.sh), built
+# The ii-pixel login screen setup installs for SDDM on other distros (inir cli sddm-theme), built
 # read-only: its colours stay the theme's own and its background is `background` (black when null), since the
 # shell cannot write the wallpaper and colours into the store the way it does in /usr/share/sddm/themes elsewhere.
 { pkgs, background ? null }:

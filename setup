@@ -3,13 +3,7 @@
 # Commands: install, update, status, doctor, rollback, my-changes, uninstall (or TUI if no args)
 
 resolve_bootstrap_repo_root() {
-    local script_dir="$1" status
-    if [[ -f "$script_dir/sdata/lib/native-cli.sh" ]]; then
-        source "$script_dir/sdata/lib/native-cli.sh" || return 1
-        if inir_native_cli setup-root "$script_dir"; then return 0; else status=$?; fi
-        [[ "$status" == 127 ]] || return "$status"
-    fi
-
+    local script_dir="$1"
     if [[ -e "${script_dir}/.git" && -f "${script_dir}/setup" && -f "${script_dir}/shell.qml" ]]; then
         printf '%s' "$script_dir"
         return
@@ -159,50 +153,14 @@ _check_privilege_prereqs() {
 }
 
 sync_launcher_from_repo() {
-    local launcher_target="${XDG_BIN_HOME}/inir"
-    local launcher_source="${REPO_ROOT}/scripts/inir"
-    [[ -f "$launcher_source" ]] || return 1
-
+    [[ -f "$REPO_ROOT/scripts/inir" ]] || return 1
     mkdir -p "$XDG_BIN_HOME"
-
-    local source_real target_real install_mode launcher_tmp
-    source_real="$(readlink -f "$launcher_source" 2>/dev/null || printf '%s' "$launcher_source")"
-    target_real="$(readlink -f "$launcher_target" 2>/dev/null || true)"
+    local install_mode
     install_mode="$(get_installed_install_mode 2>/dev/null || true)"
     if [[ -z "$install_mode" || "$install_mode" == "unknown" ]]; then
         install_mode="$(get_install_mode 2>/dev/null || true)"
     fi
-
-    local native_status
-    if inir_native_integration launcher "$REPO_ROOT" "$install_mode"; then return 0; else native_status=$?; fi
-    [[ "$native_status" == 127 ]] || return "$native_status"
-
-    if [[ "$install_mode" == "repo-link" ]]; then
-        if [[ ! -L "$launcher_target" || "$source_real" != "$target_real" ]]; then
-            rm -f "$launcher_target"
-            ln -s "$launcher_source" "$launcher_target"
-        fi
-    elif [[ -L "$launcher_target" ]] || [[ ! -f "$launcher_target" ]] \
-            || ! cmp -s "$launcher_source" "$launcher_target" 2>/dev/null; then
-        # repo-copy owns a real launcher file. `cp -f` follows an existing
-        # symlink, which can silently update an old target while leaving the
-        # launcher itself pointed at the wrong checkout/runtime. Replace the
-        # directory entry atomically so topology and contents are both correct.
-        launcher_tmp="${launcher_target}.tmp.$$"
-        rm -f "$launcher_tmp"
-        install -m755 "$launcher_source" "$launcher_tmp" || return 1
-        mv -f "$launcher_tmp" "$launcher_target" || {
-            rm -f "$launcher_tmp"
-            return 1
-        }
-    fi
-
-    chmod +x "$launcher_source"
-    [[ "$install_mode" == "repo-link" ]] || chmod +x "$launcher_target"
-    ensure_launcher_path_in_shells "$XDG_BIN_HOME"
-    # Tab completion in the person's own shell: a link to the runtime's file, never over one of theirs.
-    "$launcher_target" completions install "$(basename "${SHELL:-bash}")" >/dev/null 2>&1 || true
-    printf '%s\n' "$launcher_target"
+    inir_native_cli integration launcher "$REPO_ROOT" "$install_mode"
 }
 
 sync_user_inir_service_from_repo_if_present() {
@@ -722,7 +680,7 @@ tui_menu() {
         Extras) run_extras ;;
         Config) run_config ;;
         Info) show_info; read -rp "Press Enter to continue..." ;;
-        Doctor) run_doctor ;;
+        Doctor) INIR_SETUP_DIR="$SCRIPT_DIR" inir_cli_run doctor ;;
         Backup) run_backup ;;
         Rollback) run_rollback ;;
         "My Changes") run_my_changes ;;
@@ -1152,275 +1110,14 @@ show_status() {
 # Info — Rich system & shell details dashboard (Ink StatusMessage-inspired)
 ###############################################################################
 show_info() {
-    local native_rc=0
-    inir_native_cli info || native_rc=$?
-    [[ $native_rc == 127 ]] || return "$native_rc"
-    echo ""
-    tui_hero_card "iNiR System Information" \
-        "The useful stuff: platform, runtime, launcher, and the shell state that usually matters when something gets weird." \
-        "This is the quick dashboard. Doctor is the one that actually gets its hands dirty."
-
-    # System detection
-    local distro_name="Unknown"
-    local distro_id="unknown"
-    local os_release=/etc/os-release
-    [[ -s "$os_release" ]] || os_release=/usr/lib/os-release
-    if [[ -f "$os_release" ]]; then
-        source "$os_release"
-        distro_name="${PRETTY_NAME:-$NAME}"
-        distro_id="${ID}"
-    fi
-
-    local current_shell
-    current_shell=$(basename "${SHELL:-unknown}")
-    local session_type="${XDG_SESSION_TYPE:-unknown}"
-
-    local compositor="Not detected"
-    if [[ -n "$NIRI_SOCKET" ]]; then
-        compositor="Niri"
-    elif [[ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]]; then
-        compositor="Hyprland"
-    elif [[ -n "$SWAYSOCK" ]]; then
-        compositor="Sway"
-    elif [[ -n "$XDG_CURRENT_DESKTOP" ]]; then
-        compositor="$XDG_CURRENT_DESKTOP"
-    fi
-
-    local kernel
-    kernel=$(uname -r 2>/dev/null || echo "unknown")
-
-    # iNiR details
-    local installed_ver=$(get_installed_version)
-    local installed_commit=$(get_installed_commit)
-    local installed_mode=$(get_installed_install_mode)
-    local runtime_dir
-    runtime_dir="$(get_runtime_shell_dir)"
-    local config_dir
-    config_dir="$(resolve_inir_config_dir)"
-    local config_file="${config_dir}/config.json"
-    local state_dir="${XDG_STATE_HOME}/quickshell/user/generated"
-    local remote_state="$(setup_remote_state_summary)"
-    local runtime_state="$(setup_runtime_change_summary)"
-    local preserved_mods="$(setup_preserved_mods_summary)"
-
-    # Panel family detection
-    local panel_family="unknown"
-    if [[ -f "$config_file" ]]; then
-        if command -v jq &>/dev/null; then
-            panel_family=$(jq -r '.panelFamily // "ii"' "$config_file" 2>/dev/null || echo "ii")
-        else
-            panel_family=$(sed -n 's/.*"panelFamily"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$config_file" 2>/dev/null | head -1)
-            [[ -z "$panel_family" ]] && panel_family="ii"
-        fi
-    fi
-
-    # Current wallpaper
-    local current_wallpaper="none"
-    local theme_meta="${state_dir}/theme-meta.json"
-    if [[ -f "$theme_meta" ]]; then
-        if command -v jq &>/dev/null; then
-            current_wallpaper=$(jq -r '.wallpaper // .source_path // "none"' "$theme_meta" 2>/dev/null || echo "none")
-        else
-            current_wallpaper=$(sed -n 's/.*"wallpaper"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$theme_meta" 2>/dev/null | head -1)
-            [[ -n "$current_wallpaper" ]] || current_wallpaper=$(sed -n 's/.*"source_path"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$theme_meta" 2>/dev/null | head -1)
-        fi
-        [[ -n "$current_wallpaper" && "$current_wallpaper" != "null" ]] && current_wallpaper="$(basename "$current_wallpaper")"
-    fi
-
-    show_setup_context_card "Runtime Snapshot"
-
-    local sys_info
-    sys_info=$(printf '%s\n%s\n%s\n%s\n%s' \
-        "Distro:      $distro_name" \
-        "Kernel:      $kernel" \
-        "Session:     $session_type" \
-        "Compositor:  $compositor" \
-        "Shell:       $current_shell")
-
-    local shell_info
-    shell_info=$(printf '%s\n%s\n%s\n%s\n%s\n%s' \
-        "Version:     $installed_ver ($installed_commit)" \
-        "Mode:        $installed_mode" \
-        "Family:      $panel_family" \
-        "Wallpaper:   $current_wallpaper" \
-        "Config:      $config_dir" \
-        "Runtime:     ${runtime_dir:-"(missing)"}")
-
-    tui_columns "$sys_info" "$shell_info" 2
-
-    echo ""
-
-    # Paths
-    tui_subtitle "Paths"
-    tui_key_value "Config:" "$config_file"
-    tui_key_value "State:" "$state_dir"
-    tui_key_value "Runtime:" "${runtime_dir:-"(not set)"}"
-    tui_key_value "Repo:" "$REPO_ROOT"
-    tui_key_value "Launcher:" "$(command -v inir 2>/dev/null || echo "${XDG_BIN_HOME}/inir")"
-    tui_key_value "Remote:" "$remote_state"
-    tui_key_value "Runtime State:" "$runtime_state"
-    tui_key_value "Preserved Mods:" "$preserved_mods"
-
-    echo ""
-
-    # Quick health
-    tui_subtitle "Quick Health"
-    if [[ -n "$runtime_dir" && -f "$runtime_dir/shell.qml" ]]; then
-        # whichever runtime runs it, qs-rs or Quickshell (sdata/lib/prebuilt.sh)
-        if shell_qs_running >/dev/null; then
-            tui_check_ok "Shell is running"
-        else
-            tui_check_warn "Shell is not running"
-        fi
-    else
-        tui_check_warn "Runtime payload missing"
-    fi
-
-
-    local snapshot_count=$(list_snapshots 2>/dev/null | wc -l)
-    tui_check_ok "$snapshot_count snapshot(s) available"
-
-    local service_path="${XDG_CONFIG_HOME}/systemd/user/inir.service"
-    if [[ -f "$service_path" ]]; then
-        tui_check_ok "User service file present"
-    else
-        tui_check_warn "User service file missing"
-    fi
-
-    local launcher_path
-    launcher_path="$(command -v inir 2>/dev/null || true)"
-    if [[ -n "$launcher_path" ]]; then
-        tui_check_ok "Launcher resolves to $launcher_path"
-    else
-        tui_check_warn "Launcher not found in PATH"
-    fi
-
-    case "$remote_state" in
-        "diverged") tui_check_fail "Repo remote state: ${remote_state}" ;;
-        "up to date") tui_check_ok "Repo remote state: ${remote_state}" ;;
-        *) tui_check_warn "Repo remote state: ${remote_state}" ;;
-    esac
-
-    if [[ "$runtime_state" == "clean" || "$runtime_state" == "externally managed" ]]; then
-        tui_check_ok "Runtime payload state: ${runtime_state}"
-    else
-        tui_check_warn "Runtime payload state: ${runtime_state}"
-    fi
-
-    echo ""
+    inir_native_cli info
 }
 
 ###############################################################################
 # Config — View and edit shell settings (Ink Select-inspired interactive)
 ###############################################################################
 run_config() {
-    local native_rc=0
-    inir_native_cli config "$@" || native_rc=$?
-    [[ $native_rc == 127 ]] || return "$native_rc"
-
-    echo ""
-    tui_title "iNiR Configuration"
-    echo ""
-
-    local config_dir
-    config_dir="$(resolve_inir_config_dir)"
-    local config_file="${config_dir}/config.json"
-
-    if [[ ! -f "$config_file" ]]; then
-        tui_warn "Config file not found: $config_file"
-        tui_info "Run './setup install' first."
-        echo ""
-        read -rp "Press Enter to continue..."
-        return 0
-    fi
-
-    # Keys as Config.qml names them; a missing key shows the fresh-install value from defaults/config.json.
-    local panel_family="ii" global_style="?" bar_place="?" clock_format="?" search_url="?"
-    if command -v jq &>/dev/null; then
-        local defaults="${REPO_ROOT}/defaults/config.json"
-        # Not jq's `//`: it skips false too, and a switch that is off is a value.
-        read_key() { jq -r --slurpfile d "$defaults" "[($1), (\$d[0] | $1)] | map(select(. != null)) | if length > 0 then .[0] else \"?\" end" "$config_file" 2>/dev/null; }
-        panel_family=$(read_key '.panelFamily')
-        global_style=$(read_key '.material.style.globalStyle')
-        clock_format=$(read_key '.time.format')
-        search_url=$(read_key '.search.engineBaseUrl')
-        if [[ "$(read_key '.material.bar.vertical')" == "true" ]]; then bar_place="vertical"
-        elif [[ "$(read_key '.material.bar.bottom')" == "true" ]]; then bar_place="bottom"
-        else bar_place="top"; fi
-    fi
-
-    tui_summary_card "Current Settings" \
-        "Panel Family:$panel_family" \
-        "Global Style (ii):$global_style" \
-        "Bar (ii):$bar_place" \
-        "Clock Format:$clock_format" \
-        "Search:${search_url%%\?*}"
-
-    echo ""
-
-    local action
-    action=$(tui_choose_rich "Configuration" \
-        "${ICON_ARROW}|Edit in Editor|Open config.json in your editor" \
-        "${ICON_DOT}|Panel Family|Switch between Material ii, Waffle, iRiS and NiHiL" \
-        "${ICON_DOT}|Open Config Dir|Open the config directory" \
-        "${ICON_DOT}|Reset to Defaults|Restore default configuration" \
-        "${ICON_CIRCLE}|Back|Return to main menu")
-
-    case "$action" in
-        "Edit in Editor")
-            local editor="${EDITOR:-${VISUAL:-nano}}"
-            tui_info "Opening $config_file with $editor..."
-            "$editor" "$config_file"
-            tui_success "Config saved; a running shell applies it as soon as the file changes"
-            ;;
-        "Panel Family")
-            echo ""
-            local new_family
-            new_family=$(tui_choose "Select panel family:" "ii" "waffle" "iris" "nihil")
-            if [[ -n "$new_family" && "$new_family" != "$panel_family" ]]; then
-                # A running shell owns the config in memory and would overwrite a direct write: ask it.
-                if bash "${REPO_ROOT}/scripts/inir" panelFamily set "$new_family" &>/dev/null; then
-                    tui_success "Panel family set to: $new_family"
-                elif command -v jq &>/dev/null; then
-                    local tmp_file
-                    tmp_file=$(mktemp)
-                    jq --arg f "$new_family" '.panelFamily = $f' "$config_file" > "$tmp_file" && mv "$tmp_file" "$config_file"
-                    tui_success "Panel family set to: $new_family (applies when the shell starts)"
-                else
-                    tui_warn "jq required to edit config programmatically"
-                    tui_info "Edit $config_file manually"
-                fi
-            else
-                tui_info "No change"
-            fi
-            ;;
-        "Open Config Dir")
-            if command -v xdg-open &>/dev/null; then
-                xdg-open "$config_dir" &>/dev/null &
-                tui_success "Opened in file manager"
-            else
-                tui_info "Path: $config_dir"
-            fi
-            ;;
-        "Reset to Defaults")
-            tui_warn "This will replace your config with defaults."
-            if tui_confirm "Are you sure?" "no"; then
-                if [[ -f "${REPO_ROOT}/defaults/config.json" ]]; then
-                    cp "$config_file" "${config_file}.backup.$(date +%Y%m%d%H%M%S)"
-                    cp "${REPO_ROOT}/defaults/config.json" "$config_file"
-                    tui_success "Config reset to defaults (backup created); a running shell applies it now"
-                else
-                    tui_error "Default config not found; restore the shell's files with: ./setup install"
-                fi
-            fi
-            ;;
-        *)
-            return 0
-            ;;
-    esac
-
-    echo ""
-    read -rp "Press Enter to continue..."
+    inir_native_cli config "$@"
 }
 
 ###############################################################################
@@ -1630,40 +1327,8 @@ run_extras() {
 # Backup — Create a manual snapshot
 ###############################################################################
 run_backup() {
-    local native_rc=0
     [[ "${assume_yes:-false}" == true ]] && set -- "$@" -y
-    inir_native_cli backup "$@" || native_rc=$?
-    [[ $native_rc == 127 ]] || return "$native_rc"
-
-    echo ""
-    tui_title "Manual Backup"
-    echo ""
-
-    # Show existing snapshots
-    local snapshot_count=$(list_snapshots 2>/dev/null | wc -l)
-    tui_info "$snapshot_count existing snapshot(s)"
-    echo ""
-
-    if tui_confirm "Create a new snapshot of the current state?"; then
-        echo ""
-        tui_info "Creating snapshot..."
-
-        local current_ver=$(get_installed_version)
-        local current_commit=$(get_installed_commit)
-        local snapshot_id
-        snapshot_id=$(create_snapshot "manual" "Manual backup via setup TUI" "$current_commit") || snapshot_id=""
-
-        if [[ -n "$snapshot_id" ]]; then
-            tui_alert "success" "Snapshot created" "ID: $snapshot_id\nVersion: $current_ver ($current_commit)\nRestore with: inir rollback"
-        else
-            tui_error "Failed to create snapshot; see why with: ./setup doctor"
-        fi
-    else
-        tui_info "Cancelled"
-    fi
-
-    echo ""
-    read -rp "Press Enter to continue..."
+    inir_native_cli backup "$@"
 }
 
 ###############################################################################
@@ -1804,19 +1469,9 @@ run_install() {
     # Greeting & system info
     source ./sdata/subcmd-install/0.greeting.sh
 
-    if ! $package_install && ! $dependency_repair_only && [[ "$SKIP_ALLFILES" != true && -z "${INIR_NO_CLI:-}" ]] && ! inir_cli_binary_path >/dev/null; then
-        install_inir_cli_binary || true
-    fi
     local stages stage_rc=0
     stages="$(inir_native_cli setup-stages install "$package_install" "$dependency_repair_only" "$SKIP_ALLDEPS" "$SKIP_ALLSETUPS" "$SKIP_ALLFILES" "${OS_GROUP_ID:-}")" || stage_rc=$?
-    if [[ $stage_rc == 127 ]]; then
-        stages=""
-        [[ $SKIP_ALLDEPS == true ]] || stages+=" deps"
-        [[ $SKIP_ALLSETUPS == true ]] || stages+=" system"
-        [[ $SKIP_ALLFILES == true ]] || stages+=" files"
-        $dependency_repair_only || stages+=" finish"
-        if [[ ${OS_GROUP_ID:-} == void && $SKIP_ALLSETUPS != true ]] && ! $package_install && ! $dependency_repair_only; then stages+=" void-login"; fi
-    elif [[ $stage_rc != 0 ]]; then
+    if [[ $stage_rc != 0 ]]; then
         return "$stage_rc"
     fi
     stages=" ${stages//$'\n'/ } "
@@ -1929,233 +1584,7 @@ run_install() {
 # My Changes - View and restore preserved user modifications
 ###############################################################################
 run_my_changes() {
-    local native_rc=0
-    inir_native_cli my-changes "$@" || native_rc=$?
-    [[ $native_rc == 127 ]] || return "$native_rc"
-
-    echo ""
-    tui_title "Your Preserved Modifications"
-    echo ""
-
-    # Check if any preserved modifications exist
-    if [[ ! -d "$USER_MODS_DIR" ]] || [[ -z "$(ls -A "$USER_MODS_DIR" 2>/dev/null)" ]]; then
-        tui_info "No preserved modifications found."
-        echo ""
-        tui_dim "When you update and have local changes, they are saved here."
-        tui_dim "You can then restore them after the update completes."
-        echo ""
-        read -rp "Press Enter to continue..."
-        return 0
-    fi
-
-    # List available preserved modifications
-    local mods_list=($(ls -1t "$USER_MODS_DIR" 2>/dev/null))
-
-    if [[ ${#mods_list[@]} -eq 0 ]]; then
-        tui_info "No preserved modifications found."
-        read -rp "Press Enter to continue..."
-        return 0
-    fi
-
-    # Build options with details
-    local options=()
-    for mod_dir in "${mods_list[@]}"; do
-        local meta="${USER_MODS_DIR}/${mod_dir}/metadata.json"
-        if [[ -f "$meta" ]]; then
-            local mod_count=$(grep -o '"modified_count": [0-9]*' "$meta" 2>/dev/null | grep -o '[0-9]*' || echo 0)
-            local add_count=$(grep -o '"additions_count": [0-9]*' "$meta" 2>/dev/null | grep -o '[0-9]*' || echo 0)
-            local date_formatted=$(echo "$mod_dir" | sed 's/\([0-9]\{4\}\)\([0-9]\{2\}\)\([0-9]\{2\}\)-\([0-9]\{2\}\)\([0-9]\{2\}\)\([0-9]\{2\}\)/\1-\2-\3 \4:\5/')
-            options+=("$date_formatted (${mod_count} modified, ${add_count} added)")
-        else
-            options+=("$mod_dir")
-        fi
-    done
-    options+=("Back")
-
-    local choice
-    choice=$(tui_choose "Select a backup to view/restore:" "${options[@]}")
-
-    [[ "$choice" == "Back" ]] && return 0
-
-    # Find which backup was selected
-    local selected_idx=0
-    for i in "${!options[@]}"; do
-        if [[ "${options[$i]}" == "$choice" ]]; then
-            selected_idx=$i
-            break
-        fi
-    done
-
-    local selected_dir="${mods_list[$selected_idx]}"
-    local selected_path="${USER_MODS_DIR}/${selected_dir}"
-
-    # Show contents of selected backup
-    echo ""
-    tui_subtitle "Contents of $selected_dir"
-    echo ""
-
-    # List modified files
-    if [[ -d "$selected_path" ]]; then
-        local files_found=false
-
-        # Show modified files (excluding _additions and metadata)
-        while IFS= read -r file; do
-            [[ "$file" == *"metadata.json" ]] && continue
-            [[ "$file" == *"_additions"* ]] && continue
-            files_found=true
-            local rel_path="${file#$selected_path/}"
-            echo "    [modified] $rel_path"
-        done < <(find "$selected_path" -type f 2>/dev/null)
-
-        # Show additions
-        if [[ -d "$selected_path/_additions" ]]; then
-            while IFS= read -r file; do
-                files_found=true
-                local rel_path="${file#$selected_path/_additions/}"
-                echo "    [added]    $rel_path"
-            done < <(find "$selected_path/_additions" -type f 2>/dev/null)
-        fi
-
-        if ! $files_found; then
-            tui_dim "    (no files found)"
-        fi
-    fi
-
-    echo ""
-
-    # Action menu
-    local action
-    action=$(tui_choose "What would you like to do?" \
-        "Restore All" \
-        "Restore Single File" \
-        "Open in File Manager" \
-        "Delete This Backup" \
-        "Back")
-
-    case "$action" in
-        "Restore All")
-            echo ""
-            tui_warn "This will copy all preserved files back to your installation."
-            tui_info "Existing files will be overwritten."
-            if tui_confirm "Continue?" "no"; then
-                restore_all_user_mods "$selected_path"
-            fi
-            ;;
-        "Restore Single File")
-            restore_single_user_mod "$selected_path"
-            ;;
-        "Open in File Manager")
-            if command -v xdg-open &>/dev/null; then
-                xdg-open "$selected_path" &>/dev/null &
-                tui_success "Opened in file manager"
-            else
-                tui_info "Path: $selected_path"
-            fi
-            ;;
-        "Delete This Backup")
-            if tui_confirm "Delete this backup permanently?" "no"; then
-                rm -rf "$selected_path"
-                tui_success "Backup deleted"
-            fi
-            ;;
-        *)
-            return 0
-            ;;
-    esac
-
-    echo ""
-    read -rp "Press Enter to continue..."
-}
-
-# Helper: Restore all files from a user-mods backup
-restore_all_user_mods() {
-    local backup_path="$1"
-    local target
-    target="$(get_runtime_shell_dir)"
-    local restored=0
-
-    # Restore modified files
-    while IFS= read -r file; do
-        [[ "$file" == *"metadata.json" ]] && continue
-        [[ "$file" == *"_additions"* ]] && continue
-
-        local rel_path="${file#$backup_path/}"
-        local dest="${target}/${rel_path}"
-
-        mkdir -p "$(dirname "$dest")"
-        cp "$file" "$dest"
-        ((restored++))
-        tui_dim "  Restored: $rel_path"
-    done < <(find "$backup_path" -type f 2>/dev/null)
-
-    # Restore additions
-    if [[ -d "$backup_path/_additions" ]]; then
-        while IFS= read -r file; do
-            local rel_path="${file#$backup_path/_additions/}"
-            local dest="${target}/${rel_path}"
-
-            mkdir -p "$(dirname "$dest")"
-            cp "$file" "$dest"
-            ((restored++))
-            tui_dim "  Restored: $rel_path"
-        done < <(find "$backup_path/_additions" -type f 2>/dev/null)
-    fi
-
-    echo ""
-    tui_success "Restored $restored file(s)"
-    tui_info "Restart the shell to apply changes: inir restart"
-}
-
-# Helper: Restore a single file from user-mods backup
-restore_single_user_mod() {
-    local backup_path="$1"
-    local target
-    target="$(get_runtime_shell_dir)"
-
-    # Build list of files
-    local files=()
-    while IFS= read -r file; do
-        [[ "$file" == *"metadata.json" ]] && continue
-        [[ "$file" == *"_additions"* ]] && continue
-        local rel_path="${file#$backup_path/}"
-        files+=("$rel_path")
-    done < <(find "$backup_path" -type f 2>/dev/null)
-
-    # Add files from _additions
-    if [[ -d "$backup_path/_additions" ]]; then
-        while IFS= read -r file; do
-            local rel_path="${file#$backup_path/_additions/}"
-            files+=("[added] $rel_path")
-        done < <(find "$backup_path/_additions" -type f 2>/dev/null)
-    fi
-
-    if [[ ${#files[@]} -eq 0 ]]; then
-        tui_warn "No files to restore"
-        return 1
-    fi
-
-    files+=("Cancel")
-
-    local choice
-    choice=$(tui_choose "Select file to restore:" "${files[@]}")
-
-    [[ "$choice" == "Cancel" ]] && return 0
-
-    # Handle [added] prefix
-    local src_file dest_file
-    if [[ "$choice" == "[added] "* ]]; then
-        local rel_path="${choice#\[added\] }"
-        src_file="$backup_path/_additions/$rel_path"
-        dest_file="$target/$rel_path"
-    else
-        src_file="$backup_path/$choice"
-        dest_file="$target/$choice"
-    fi
-
-    mkdir -p "$(dirname "$dest_file")"
-    cp "$src_file" "$dest_file"
-    tui_success "Restored: $choice"
-    tui_info "Restart the shell to apply changes: inir restart"
+    inir_native_cli my-changes "$@"
 }
 
 ###############################################################################
@@ -2170,13 +1599,7 @@ _update_status_file="${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/user/updat
 _update_total_steps=7
 
 _write_update_status() {
-    local status="$1"
-    local status_dir rc=0
-    inir_native_cli setup-stages status "$status" || rc=$?
-    [[ $rc == 127 ]] || return 0
-    status_dir="$(dirname "$_update_status_file")"
-    mkdir -p "$status_dir" 2>/dev/null || return 0
-    printf '%s\n' "$status" > "$_update_status_file" 2>/dev/null || true
+    inir_native_cli setup-stages status "$1" || true
 }
 
 _report_progress() {
@@ -2400,115 +1823,27 @@ _update_engines() {
 # new copy won't load goes back to the one it replaced (verified where systemd runs the shell). `data` leaves shell
 # code alone: a full update brought the families with the base and restarts once itself.
 _update_hub_plugins() {
-    local only="${1:-all}"
-    if declare -F inir_native_cli >/dev/null; then
-        local expected="" native_reply native_status
-        [[ "$only" != data ]] || expected="${HUB_INSTALLED_REGISTRY:-}"
-        if native_reply="$(INIR_HUB_FROM_SHELL=1 inir_native_cli hub-update "$only" "$expected")"; then
-            if [[ "$only" == data && -n "$native_reply" ]]; then
-                [[ "$native_reply" =~ ^(absent|[a-f0-9]{64})$ ]] || return 1
-                HUB_INSTALLED_REGISTRY="$native_reply"
-            fi
-            return 0
-        else native_status=$?; fi
-        if [[ "$native_status" != 127 ]]; then
-            [[ "$native_status" != 24 ]] || _report_update_failure 24 "${native_reply:-Hub rollback could not be verified}"
-            return "$native_status"
-        fi
+    local only="${1:-all}" expected="" reply rc=0
+    [[ "$only" != data ]] || expected="${HUB_INSTALLED_REGISTRY:-}"
+    reply="$(INIR_HUB_FROM_SHELL=1 inir_native_cli hub-update "$only" "$expected")" || rc=$?
+    if ((rc)); then
+        [[ "$rc" != 24 ]] || _report_update_failure 24 "${reply:-Hub rollback could not be verified}"
+        return "$rc"
     fi
-    local cli="${INIR_CLI:-${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli/inir}" plugins="${XDG_DATA_HOME:-$HOME/.local/share}/inir/plugins"
-    local state="${XDG_STATE_HOME:-$HOME/.local/state}/inir/hub" pending id kind name names=() code=() keep verified
-    [[ -x "$cli" ]] || return 0
-    local catalogue held baseline reply registry
-    catalogue="$("$cli" hub status --max-age 0 --json 2>/dev/null)" || return 0
-    held="$(jq -r '[.items[]? | select(.update and .compatible and (.reachReview != null or .sourceOffline == true)) | .id] | join(", ")' <<<"$catalogue")"
-    [[ -z "$held" ]] || tui_warn "Hub updates held for review or an unavailable source: $held (see inir hub info ID)"
-    pending="$(jq -r '
-        (.items // [])[] | select(.update and .compatible and (.reachReview == null) and (.sourceOffline != true)
-            and (.conflict != true) and ((.blocked // "") == "")) | [.id // "", .kind // "", (.name // .id // "")] | @tsv
-    ' <<<"$catalogue")" || return 0
-    [[ -n "$pending" ]] || return 0
-    local ids=()
-    while IFS=$'\t' read -r id kind name; do
-        if [[ "$kind" == family || "$kind" == component || "$kind" == design ]]; then
-            [[ "$only" == data ]] && continue
-            code+=("$id")
-        fi
-        ids+=("$id"); names+=("$name")
-    done <<<"$pending"
-    ((${#ids[@]})) || return 0
-    mkdir -p "$state" || return 1
-    keep="$(mktemp -d "$state/.update-XXXXXXXX")" || return 1
-    if ! reply="$(INIR_HUB_FROM_SHELL=1 "$cli" hub checkpoint "$keep/hub" --json)" \
-        || ! baseline="$(jq -er 'select(.ok == true) | .registry | strings | select(. == "absent" or test("^[a-f0-9]{64}$"))' <<<"$reply")"; then
-        tui_warn "Could not save a complete Hub rollback checkpoint; no Hub update was applied"
-        rm -rf "$keep"; return 1
+    if [[ "$only" == data && -n "$reply" ]]; then
+        [[ "$reply" =~ ^(absent|[a-f0-9]{64})$ ]] || return 1
+        HUB_INSTALLED_REGISTRY="$reply"
     fi
-    if [[ "$only" == data && -n "${HUB_INSTALLED_REGISTRY:-}" && "$baseline" != "$HUB_INSTALLED_REGISTRY" ]]; then
-        tui_warn "Hub registry changed during the base update; leaving data updates untouched"
-        rm -rf "$keep"; return 1
-    fi
-    if ! reply="$("$cli" hub update "${ids[@]}" --expect "$baseline" --json)" \
-        || ! registry="$(jq -er 'select(.ok == true) | .registry | strings | select(. == "absent" or test("^[a-f0-9]{64}$"))' <<<"$reply")"; then
-        tui_warn "Could not update ${names[*]} from the hub; inir update tries again"
-        # A failed batch is recovered by the CLI. Keep the checkpoint if the
-        # journal is still pending instead of deleting the only known old copy.
-        [[ -e "$state/pending.json" ]] || rm -rf "$keep"
-        return 1
-    fi
-    [[ "$only" != data ]] || HUB_INSTALLED_REGISTRY="$registry"
-    tui_success "Updated from the hub: ${names[*]}"
-    if ((${#code[@]})) && [[ -n "${NIRI_SOCKET:-}${WAYLAND_DISPLAY:-}" ]] && ! inir_restart_disabled; then
-        if inir_supervised_restart_available; then
-            restart_shell_and_verify 30; verified=$?
-            ((verified == 2)) && tui_warn "Shell restart not confirmed; 'inir logs' shows how it went"
-            if ((verified == 1)); then
-                if INIR_HUB_FROM_SHELL=1 "$cli" hub restore-checkpoint "$keep/hub" --expect "$registry" >/dev/null && restart_shell_and_verify 30; then
-                    _report_update_failure 24 "The new ${names[*]} did not load, so iNiR went back to the one you had. inir update tries again"
-                    tui_warn "The new ${names[*]} did not load; went back to the one you had"
-                    rm -rf "$keep"
-                else
-                    _report_update_failure 24 "Hub rollback could not be verified; checkpoint retained at $keep/hub"
-                    tui_warn "Hub rollback could not be verified; checkpoint retained at $keep/hub"
-                fi
-                return 24
-            fi
-        elif [[ -x "${II_TARGET}/scripts/inir" ]]; then
-            # Non-systemd launchers cannot prove a new shell is healthy here.
-            bash "${II_TARGET}/scripts/inir" restart -c "${II_TARGET}" >/dev/null 2>&1 || true
-            verified=2
-        fi
-    fi
-    # Retain one complete previous generation. Do not discard it until a new
-    # checkpoint exists. Keep unconfirmed restart checkpoints separately.
-    if [[ "${verified:-0}" == 2 ]]; then
-        tui_warn "Hub rollback checkpoint retained at $keep/hub"
-        return 0
-    fi
-    local previous="$state/last-good"
-    if [[ -e "$previous" ]]; then
-        local retired
-        retired="$(mktemp -d "$state/.previous-XXXXXXXX")" || return 1
-        if ! mv -T "$previous" "$retired/hub"; then rmdir "$retired"; return 1; fi
-        if ! mv -T "$keep/hub" "$previous"; then
-            mv -T "$retired/hub" "$previous" || true
-            tui_warn "Hub checkpoint retained at $keep/hub"
-            return 1
-        fi
-        rm -rf "$retired"
-    else
-        mv -T "$keep/hub" "$previous" || return 1
-    fi
-    rmdir "$keep"
 }
 
 _update_dependencies() {
     _step_phase_header 5 "Checking dependencies"
-    # doctor's check, without its own lines: they said "✗ Missing ... Run: ./setup install" for what the next lines
-    # install by themselves (a new version's new packages, every update)
-    check_dependencies >/dev/null 2>&1
-    if [[ ${#doctor_missing_deps[@]} -gt 0 ]]; then
-        tui_info "Packages this version needs: ${doctor_missing_deps[*]}"
+    # what this version needs and this machine has not, as doctor sees it
+    local -a missing=()
+    mapfile -t missing < <(INIR_SETUP_DIR="$REPO_ROOT" inir_cli_run doctor --check --json --offline --only=1 2>/dev/null \
+        | jq -r '.steps[]?.missing[]?')
+    if [[ ${#missing[@]} -gt 0 ]]; then
+        tui_info "Packages this version needs: ${missing[*]}"
         if [[ "${SKIP_ALLDEPS:-false}" == true || "$(read_installed_version_field '.dependencies' setup)" == user ]]; then
             tui_info "--skip-deps: packages are yours to manage, so none are installed"
         elif $ask; then
@@ -2516,7 +1851,7 @@ _update_dependencies() {
             if tui_confirm "Install missing packages now?"; then
                 detect_distro
                 SKIP_SYSUPDATE=true
-                ONLY_MISSING_DEPS="${doctor_missing_deps[*]}"
+                ONLY_MISSING_DEPS="${missing[*]}"
                 # a subshell: a package the distro refuses ends the installer's own run, not the update
                 if (source ./sdata/subcmd-install/1.deps-router.sh); then
                     tui_success "Dependencies installed"
@@ -2531,7 +1866,7 @@ _update_dependencies() {
             tui_info "Installing missing packages via graphical authentication..."
             detect_distro
             SKIP_SYSUPDATE=true
-            ONLY_MISSING_DEPS="${doctor_missing_deps[*]}"
+            ONLY_MISSING_DEPS="${missing[*]}"
             USE_ELEVATE=true  # Signal deps-router to use elevate() instead of sudo
             if (source ./sdata/subcmd-install/1.deps-router.sh); then
                 tui_success "Dependencies installed"
@@ -2547,7 +1882,8 @@ _update_dependencies() {
     fi
     # the fonts the shell and its families ask for: doctor's own repair, into ~/.local/share/fonts
     if [[ "${SKIP_ALLDEPS:-false}" != true && "$(read_installed_version_field '.dependencies' setup)" != user ]]; then
-        check_fonts || true
+        INIR_SETUP_DIR="$REPO_ROOT" inir_cli_run doctor -y --only=2 >/dev/null 2>&1 \
+            || tui_warn "Some fonts could not be installed; inir doctor retries them"
     fi
     # the service was wired before this phase; a package here can bring niri.service itself (Debian's source build)
     if command -v systemctl >/dev/null 2>&1; then
@@ -2654,16 +1990,7 @@ run_update() {
     repo_ver="$(get_repo_version)"
     repo_commit="$(get_repo_commit)"
     update_route="$(inir_native_cli setup-stages update "$source_package" "$installed_strategy" "${_II_POST_PULL:-}" "$installed_ver" "$first_run" "$installed_commit" "$repo_commit")" || route_rc=$?
-    if [[ $route_rc == 127 ]]; then
-        if $source_package; then update_route=package
-        elif [[ $installed_strategy == package-manager ]]; then update_route=managed
-        elif [[ ${_II_POST_PULL:-} == 1 ]]; then update_route=pulled
-        elif [[ ${_II_POST_PULL:-} == local ]]; then update_route=local
-        elif [[ $installed_ver == 0.0.0 && $first_run == true ]]; then update_route=untracked
-        elif [[ -n $installed_commit && $installed_commit == "$repo_commit" ]]; then update_route=current
-        else update_route=sync
-        fi
-    elif [[ $route_rc != 0 ]]; then
+    if [[ $route_rc != 0 ]]; then
         return "$route_rc"
     fi
     if [[ $update_route == managed ]]; then
@@ -3071,7 +2398,7 @@ run_update() {
         elif [[ "$legacy_transition" == "true" ]]; then
             echo ""
             tui_info "Preserving legacy quickshell/ii runtime..."
-            PRESERVED_MODS_DIR=$(preserve_runtime_tree "$runtime_compare_dir" "legacy-runtime") || return 1
+            PRESERVED_MODS_DIR=$(preserve_legacy_runtime "$runtime_compare_dir") || return 1
             tui_success "Legacy runtime preserved"
         elif [[ -f "${runtime_compare_dir}/shell.qml" ]]; then
             # No checksum manifest (v1 or missing) — compare installed files
@@ -3173,27 +2500,7 @@ run_update() {
 
         local themes_rc=0
         inir_native_cli setup-config vesktop "$REPO_ROOT" "$XDG_CONFIG_HOME" "$INSTALLED_LISTFILE" || themes_rc=$?
-        if [[ $themes_rc == 127 ]]; then
-        mkdir -p "${XDG_CONFIG_HOME}/vesktop/themes"
-        mkdir -p "${XDG_CONFIG_HOME}/Vesktop/themes"
-
-        OLD_VESKTOP_THEMES=(
-            "midnight-ii.theme.css"
-            "dms-midnight.theme.css"
-            "system24-ii.theme.css"
-            "system24-palette.css"
-            "ii-palette.css"
-            "ii-system24.theme.css"
-        )
-        for old_theme in "${OLD_VESKTOP_THEMES[@]}"; do
-            [[ -f "${XDG_CONFIG_HOME}/vesktop/themes/${old_theme}" ]] && rm -f "${XDG_CONFIG_HOME}/vesktop/themes/${old_theme}"
-            [[ -f "${XDG_CONFIG_HOME}/Vesktop/themes/${old_theme}" ]] && rm -f "${XDG_CONFIG_HOME}/Vesktop/themes/${old_theme}"
-        done
-
-        install_dir "${REPO_ROOT}/dots/.config/vesktop/themes" "${XDG_CONFIG_HOME}/vesktop/themes"
-        install_dir "${REPO_ROOT}/dots/.config/vesktop/themes" "${XDG_CONFIG_HOME}/Vesktop/themes"
-
-        elif (( themes_rc )); then
+        if (( themes_rc )); then
             _update_rollback_failure "$snapshot_id" "Could not update Vesktop themes"
             return 25
         fi
@@ -3236,23 +2543,7 @@ run_update() {
     local niri_binds_cfg="${XDG_CONFIG_HOME}/niri/config.d/70-binds.kdl"
     if [[ -f "$niri_config" && -x "${XDG_BIN_HOME}/inir" ]]; then
         if niri_can_resolve_launcher_dir "$XDG_BIN_HOME"; then
-            local binds_rc=0
-            inir_native_cli setup-config bindings "$XDG_CONFIG_HOME/niri" || binds_rc=$?
-            if [[ $binds_rc != 127 ]]; then
-                (( binds_rc == 0 )) || tui_warn "Could not refresh Niri bindings"
-            elif [[ -f "$niri_binds_cfg" ]]; then
-                sed -i \
-                    -e 's|spawn "bash" "-lc" "exec \"\$(inir path)/scripts/launch-terminal.sh\""|spawn "inir" "terminal"|' \
-                    -e 's|spawn "bash" "-lc" "exec \"\$(inir path)/scripts/close-window.sh\""|spawn "inir" "close-window"|' \
-                    -e 's|spawn "[^"]*/inir" "|spawn "inir" "|g' \
-                    "$niri_binds_cfg"
-            else
-                sed -i \
-                    -e 's|spawn "bash" "-lc" "exec \"\$(inir path)/scripts/launch-terminal.sh\""|spawn "inir" "terminal"|' \
-                    -e 's|spawn "bash" "-lc" "exec \"\$(inir path)/scripts/close-window.sh\""|spawn "inir" "close-window"|' \
-                    -e 's|spawn "[^"]*/inir" "|spawn "inir" "|g' \
-                    "$niri_config"
-            fi
+            inir_native_cli setup-config bindings "$XDG_CONFIG_HOME/niri" || tui_warn "Could not refresh Niri bindings"
         else
             tui_warn "Niri is still running without ${XDG_BIN_HOME} in PATH; preserving existing launcher paths until the next session"
         fi
@@ -3376,17 +2667,6 @@ run_update() {
 ###############################################################################
 # Doctor
 ###############################################################################
-run_doctor() {
-    detect_distro
-    if [[ -z "${INIR_DOCTOR_ONLY:-}" ]]; then
-        echo ""
-        tui_hero_card "iNiR Doctor" \
-            "Diagnosing and auto-fixing your shell setup."
-        show_setup_context_card "Doctor Context"
-    fi
-    run_doctor_with_fixes
-}
-
 ###############################################################################
 # Parse args
 ###############################################################################
@@ -3432,19 +2712,13 @@ fi
 # A person at a terminal gets the inir binary's wizard when it is here: it asks
 # everything first and runs this same pipeline back (INIR_CLI_DELEGATED).
 hand_to_inir_cli() {
-    [[ -z "${INIR_CLI_DELEGATED:-}" && -z "${INIR_NO_CLI:-}" ]] && $ask && [ -t 1 ] || return 0
-    # a first install has no binary yet: fetch it now, so the person gets the wizard (compositor, login screen,
-    # extras) instead of the bare pipeline; without it the pipeline below runs as before
-    [[ -x "${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli/inir" ]] || install_inir_cli_binary || true
+    [[ -z "${INIR_CLI_DELEGATED:-}" ]] && $ask && [ -t 1 ] || return 0
     local cli
-    for cli in "${INIR_CLI:-}" "${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli/inir" \
-               /usr/local/lib/inir/inir /usr/lib/inir/inir; do
-        [[ -n "$cli" && -f "$cli" && -x "$cli" ]] || continue
-        shopt -s execfail
-        INIR_SETUP_DIR="$SCRIPT_DIR" exec "$cli" "$@"
-        shopt -u execfail
-    done
+    cli="$(inir_native_find setup-stages)" || return 0
+    INIR_SETUP_DIR="$SCRIPT_DIR" exec "$cli" "$@"
 }
+
+inir_setup_cli || exit $?
 
 case "$COMMAND" in
     install)
@@ -3560,31 +2834,10 @@ case "$COMMAND" in
         ;;
     webengine) run_webengine ;;
     doctor)
-        # With the inir binary installed, a plain doctor is its job: it checks in Go and
-        # comes back here for the steps to repair (--only=N, with INIR_CLI_DELEGATED set).
-        if [[ -z "${INIR_CLI_DELEGATED:-}" && -z "${INIR_NO_CLI:-}" ]] \
-                && { ((${#SUBCMD_ARGS[@]} == 0)) || [[ "${SUBCMD_ARGS[*]}" =~ ^(-y|--yes)$ ]]; }; then
-            for _inir_cli in "${INIR_CLI:-}" "${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli/inir" \
-                             /usr/local/lib/inir/inir /usr/lib/inir/inir; do
-                [[ -n "$_inir_cli" && -f "$_inir_cli" && -x "$_inir_cli" ]] || continue
-                _cli_args=(doctor)
-                $ask || _cli_args+=(-y)
-                shopt -s execfail
-                INIR_SETUP_DIR="$SCRIPT_DIR" exec "$_inir_cli" "${_cli_args[@]}"
-                shopt -u execfail
-            done
-        fi
-        for _arg in "${SUBCMD_ARGS[@]}"; do
-            case "$_arg" in
-                -y|--yes) ask=false; assume_yes=true ;;
-                -q|--quiet) quiet=true ;;
-                # Steps by number (--only=5,8): the inir binary checks first and asks for these.
-                --only=*) export INIR_DOCTOR_ONLY="${_arg#--only=}" ;;
-                # One "<step> <pass|fixed|fail>" line per step run.
-                --report=*) export INIR_DOCTOR_REPORT="${_arg#--report=}" ;;
-            esac
-        done
-        run_doctor ;;
+        # The binary checks and repairs; it comes back here only for repair-provider.
+        $ask || SUBCMD_ARGS+=(-y)
+        INIR_SETUP_DIR="$SCRIPT_DIR" inir_cli_run doctor "${SUBCMD_ARGS[@]}"
+        ;;
     rollback) run_rollback "${SUBCMD_ARGS[@]}" ;;
     my-changes) run_my_changes "${SUBCMD_ARGS[@]}" ;;
     uninstall) run_uninstall ;;

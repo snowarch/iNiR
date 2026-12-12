@@ -270,24 +270,6 @@ print_os_group_id_functions=(
   print_alpine_info
 )
 
-# The distro decided quietly and without asking, for a check that branches on it before anything called
-# detect_distro (the update's dependency check). Keeps a group already detected; on an unknown system it leaves
-# OS_GROUP_ID empty and returns 1, never prompting or exiting.
-detect_distro_quietly(){
-  [[ -n "${OS_GROUP_ID:-}" ]] && return 0
-  if declare -F inir_native_cli >/dev/null; then
-    local native_status
-    if _inir_native_distro; then [[ -n "$OS_GROUP_ID" ]]; return $?; else native_status=$?; fi
-    [[ "$native_status" == 127 ]] || return "$native_status"
-  fi
-  local fn quiet=true
-  for fn in "${print_os_group_id_functions[@]}"; do
-    $fn
-    [[ -n "$OS_GROUP_ID" ]] && return 0
-  done
-  return 1
-}
-
 ###############################################################################
 # Main detection function
 ###############################################################################
@@ -298,18 +280,8 @@ detect_distro(){
   OS_VERSION=""
   OS_PRETTY_NAME=""
   
-  local native_status=127
-  if declare -F inir_native_cli >/dev/null; then
-    if _inir_native_distro; then native_status=0; else native_status=$?; fi
-  fi
-  if [[ "$native_status" == 127 ]]; then
-    for fn in "${print_os_group_id_functions[@]}"; do
-      $fn
-      [[ -n "$OS_GROUP_ID" ]] && break
-    done
-  elif [[ "$native_status" != 0 ]]; then
-    return "$native_status"
-  elif ! ${quiet:-false} && [[ -n "$OS_GROUP_ID" ]]; then
+  _inir_native_distro || return $?
+  if ! ${quiet:-false} && [[ -n "$OS_GROUP_ID" ]]; then
     printf 'Detected: %s (%s)\n' "$OS_PRETTY_NAME" "$OS_GROUP_ID"
   fi
 
@@ -359,11 +331,6 @@ is_immutable_distro() {
   esac
 }
 
-# Check if distro uses systemd
-uses_systemd() {
-  [[ -d /run/systemd/system ]]
-}
-
 # Get package manager for current distro
 get_package_manager() {
   case "$OS_GROUP_ID" in
@@ -384,29 +351,6 @@ get_package_manager() {
     alpine) echo "apk" ;;
     *) echo "unknown" ;;
   esac
-}
-
-# Check if AUR is available
-has_aur() {
-  [[ "$OS_GROUP_ID" == "arch" ]]
-}
-
-# Check if COPR is available
-has_copr() {
-  [[ "$OS_GROUP_ID" == "fedora" ]] && ! is_immutable_distro
-}
-
-# Print distro info summary
-print_distro_summary() {
-  echo ""
-  echo -e "${STY_CYAN}System Information:${STY_RST}"
-  echo "  Distribution: ${OS_PRETTY_NAME}"
-  echo "  Family: ${OS_GROUP_ID}"
-  echo "  Package Manager: $(get_package_manager)"
-  [[ -n "$OS_VERSION" ]] && echo "  Version: ${OS_VERSION}"
-  is_immutable_distro && echo "  Type: Immutable/Atomic"
-  uses_systemd && echo "  Init: systemd" || echo "  Init: other"
-  echo ""
 }
 
 _inir_native_distro() {

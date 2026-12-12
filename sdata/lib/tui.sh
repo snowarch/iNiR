@@ -153,32 +153,6 @@ _tui_compute_badge_escapes
 ###############################################################################
 # Core Styling Helpers
 ###############################################################################
-_color() {
-    local fg="$1" text="$2"
-    if $HAS_GUM; then
-        echo "$text" | gum style --foreground "$(_tui_color_value "$fg")"
-    else
-        case "$fg" in
-            212|99|accent|accent-dim)  echo -e "${STY_PURPLE}${text}${STY_RST}" ;;
-            82|success)                echo -e "${STY_GREEN}${text}${STY_RST}" ;;
-            214|208|warning)           echo -e "${STY_YELLOW}${text}${STY_RST}" ;;
-            196|error)                 echo -e "${STY_RED}${text}${STY_RST}" ;;
-            39|info)                   echo -e "${STY_BLUE}${text}${STY_RST}" ;;
-            245|240|muted|dim)         echo -e "${STY_FAINT}${text}${STY_RST}" ;;
-            *)                         echo -e "${text}" ;;
-        esac
-    fi
-}
-
-_bold() {
-    local text="$1"
-    if $HAS_GUM; then
-        echo "$text" | gum style --bold
-    else
-        echo -e "${STY_BOLD}${text}${STY_RST}"
-    fi
-}
-
 _tui_expand_newlines() {
     local text="${1:-}"
     text="${text//\\n/$'\n'}"
@@ -204,17 +178,6 @@ _draw_line() {
 ###############################################################################
 # Spinner
 ###############################################################################
-tui_spin() {
-    local title="$1"; shift
-    if $HAS_GUM; then
-        gum spin --spinner dot --title "$title" --spinner.foreground "$(_tui_color_value accent)" -- "$@"
-    else
-        echo -n "$title... "
-        "$@" >/dev/null 2>&1
-        echo "done"
-    fi
-}
-
 ###############################################################################
 # Styled Output
 ###############################################################################
@@ -316,20 +279,6 @@ tui_confirm() {
     fi
 }
 
-tui_input() {
-    local prompt="$1" default="$2"
-    if $HAS_GUM; then
-        gum input --placeholder "$default" --prompt "$prompt " \
-            --prompt.foreground "$(_tui_color_value accent)" \
-            --cursor.foreground "$(_tui_color_value accent)"
-    else
-        echo -ne "  ${STY_PURPLE}?${STY_RST} $prompt "
-        [[ -n "$default" ]] && echo -ne "${STY_FAINT}($default)${STY_RST} "
-        read -r value
-        echo "${value:-$default}"
-    fi
-}
-
 tui_choose() {
     local header="$1"; shift
     local options=("$@")
@@ -353,36 +302,6 @@ tui_choose() {
             echo "${options[$((selection-1))]}"
         else
             echo "${options[0]}"
-        fi
-    fi
-}
-
-tui_choose_multi() {
-    local header="$1"; shift
-    local options=("$@")
-    if $HAS_GUM; then
-        gum choose --no-limit --header "$header" \
-            --header.foreground "$(_tui_color_value accent)" \
-            --cursor.foreground "$(_tui_color_value accent)" \
-            --selected.foreground "$(_tui_color_value accent)" \
-            "${options[@]}"
-    else
-        echo -e "\n  ${STY_PURPLE}${STY_BOLD}$header${STY_RST}"
-        echo -e "  ${STY_FAINT}(enter numbers separated by space, or 'all')${STY_RST}\n"
-        local i=1
-        for opt in "${options[@]}"; do
-            echo -e "    ${STY_FAINT}$i)${STY_RST} $opt"
-            ((i++))
-        done
-        echo ""
-        echo -ne "  ${STY_PURPLE}${ICON_ARROW}${STY_RST} "
-        read -r selection
-        if [[ "$selection" == "all" ]]; then
-            printf '%s\n' "${options[@]}"
-        else
-            for num in $selection; do
-                [[ "$num" =~ ^[0-9]+$ ]] && echo "${options[$((num-1))]}"
-            done
         fi
     fi
 }
@@ -550,21 +469,6 @@ tui_step() {
     echo ""
 }
 
-tui_progress_bar() {
-    local current="$1" total="$2" width="${3:-30}"
-    local percent=$((current * 100 / total))
-    local filled=$((current * width / total))
-    local empty=$((width - filled))
-    local bar="" i
-    for ((i=0; i<filled; i++)); do bar+="█"; done
-    for ((i=0; i<empty; i++)); do bar+="░"; done
-    if $HAS_GUM; then
-        echo "$bar $percent%" | gum style --foreground "$(_tui_color_value accent)"
-    else
-        echo -e "  ${STY_PURPLE}${bar}${STY_RST} ${percent}%"
-    fi
-}
-
 ###############################################################################
 # Tables — clean aligned columns, no box drawing
 ###############################################################################
@@ -589,24 +493,6 @@ tui_table_footer() {
 ###############################################################################
 # Special Components
 ###############################################################################
-tui_header_block() {
-    local title="$1" subtitle="${2:-}"
-    echo ""
-    if $HAS_GUM; then
-        if [[ -n "$subtitle" ]]; then
-            gum join --vertical \
-                "$(echo "$title" | gum style --foreground "$(_tui_color_value accent)" --bold)" \
-                "$(echo "$subtitle" | gum style --foreground "$(_tui_color_value muted)")"
-        else
-            echo "$title" | gum style --foreground "$(_tui_color_value accent)" --bold
-        fi
-    else
-        echo -e "  ${STY_PURPLE}${STY_BOLD}$title${STY_RST}"
-        [[ -n "$subtitle" ]] && echo -e "  ${STY_FAINT}$subtitle${STY_RST}"
-    fi
-    echo ""
-}
-
 tui_key_value() {
     local key="$1" value="$2" key_width="${3:-14}"
     printf "  ${STY_FAINT}%-${key_width}s${STY_RST} %s\n" "$key" "$value"
@@ -840,27 +726,6 @@ tui_step_skip() { _tui_step_finalize "$STY_FAINT"  "○" "${1:-$_TUI_STEP_MSG}";
 ###############################################################################
 # Stage Header
 ###############################################################################
-tui_stage_header() {
-    local step="$1" total="$2" title="$3" start_s="${4:-}"
-    local elapsed_str=""
-    [[ -n "$start_s" ]] && elapsed_str="  ${STY_FAINT}($(tui_elapsed "$start_s"))${STY_RST}"
-    echo ""
-    if $HAS_GUM; then
-        local stage_badge stage_title
-        stage_badge=$(echo " $step/$total " | gum style --foreground "$(_tui_color_value text)" --background "$(_tui_color_value accent)")
-        stage_title=$(echo "$title" | gum style --foreground "$(_tui_color_value accent)" --bold --padding "0 1")
-        if [[ -n "$start_s" ]]; then
-            gum join --horizontal "$stage_badge" "$stage_title" \
-                "$(echo "$(tui_elapsed "$start_s")" | gum style --foreground "$(_tui_color_value muted)")"
-        else
-            gum join --horizontal "$stage_badge" "$stage_title"
-        fi
-    else
-        echo -e "  ${STY_PURPLE}${STY_BOLD}[$step/$total]${STY_RST} ${STY_BOLD}$title${STY_RST}${elapsed_str}"
-    fi
-    echo ""
-}
-
 ###############################################################################
 # Rich Choose
 ###############################################################################
@@ -1066,20 +931,6 @@ tui_filter() {
 ###############################################################################
 # Columns — side by side, no borders
 ###############################################################################
-tui_columns() {
-    local left="$1" right="$2" gap="${3:-4}"
-    if $HAS_GUM; then
-        local left_styled right_styled
-        left_styled=$(echo "$left" | gum style --padding "0 2")
-        right_styled=$(echo "$right" | gum style --padding "0 2")
-        gum join --horizontal "$left_styled" "$(printf '%*s' "$gap" '')" "$right_styled"
-    else
-        echo "$left"
-        echo ""
-        echo "$right"
-    fi
-}
-
 ###############################################################################
 # Summary Card — title + key-value pairs, no border
 ###############################################################################
@@ -1113,23 +964,3 @@ tui_summary_card() {
 ###############################################################################
 # Keybind Hints
 ###############################################################################
-tui_keyhints() {
-    local hints=("$@")
-    if $HAS_GUM; then
-        local parts=()
-        for hint in "${hints[@]}"; do
-            local key="${hint%% *}" desc="${hint#* }"
-            parts+=("$(gum join --horizontal \
-                "$(echo "$key" | gum style --foreground "$(_tui_color_value accent)" --bold)" \
-                "$(echo " $desc" | gum style --foreground "$(_tui_color_value muted)")")")
-        done
-        gum join --horizontal "${parts[@]}" | gum style --margin "0 1"
-    else
-        local line=""
-        for hint in "${hints[@]}"; do
-            local key="${hint%% *}" desc="${hint#* }"
-            line+="  ${STY_PURPLE}${STY_BOLD}${key}${STY_RST} ${STY_FAINT}${desc}${STY_RST}"
-        done
-        echo -e "$line"
-    fi
-}

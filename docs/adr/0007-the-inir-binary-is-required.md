@@ -7,7 +7,14 @@ one of its own IPC handlers to do something, each a bash start, the binary, a `q
 round trip back into the same process.
 
 The decision of 2026-11-28 establishes Go and Rust as the preferred owners for native operations. The binary is part of
-iNiR, not an option on top of it. This does not mean every remaining script has been migrated; bootstrap, orchestration and supported-version compatibility still use Bash where needed. Retire adapters only when their consumers and compatibility contracts allow it:
+iNiR, not an option on top of it. Since 2026-12-12 no operation has a second implementation in Bash:
+
+- `scripts/inir` finds the binary and execs it. With none, or one older than the tree, setup's words (`update`,
+  `doctor`, `install`...) go to `./setup` and any other command says to run `inir update`.
+- `setup` asks, shows and orders the steps; the binary does them (`inir_native_cli` in `sdata/lib/native-cli.sh`).
+  `inir_setup_cli` runs before any command: a machine with no binary gets the pinned one in its place, and an update
+  from an older iNiR works with a copy under `~/.cache/inir/setup-cli` until it swaps the installed one with the base.
+  No binary of this version and no download means nothing changes (exit 25).
 
 - `setup install` and `setup update` fail when no binary that runs is there after the fetch (`require_inir_cli_binary`
   in `sdata/lib/cli-binary.sh`). A failed download keeps a copy that runs; with none, nothing changes and the
@@ -26,17 +33,14 @@ iNiR, not an option on top of it. This does not mean every remaining script has 
 - `Directories.inir` falls back to `scripts/inir` only for a shell started without the launcher's environment,
   which then hands over to the binary as before.
 
-Each migrated operation has one native owner. Its Bash adapter probes that capability and forwards the original
-result; a native failure never silently runs a second implementation. The older implementation remains only for
-missing-binary bootstrap and previously published CLIs until the compatible release and pin floor is verified.
-`scripts/inir` remains the entry for operations that still need its bootstrap or compatibility contract.
+Each operation has one owner, and a failure is its answer: nothing runs it a second time another way.
 
 ## Installation and repair ownership
 
 The CLI's `internal/session` owns launcher copy/link topology, login PATH blocks, completions, desktop entries,
 bundled-font links, accel hooks and obsolete Niri startup removal. Doctor uses assets from the installed payload,
 including after a rollback with a newer checkout present. Setup and the existing helper entry points use the same
-owner through `inir cli integration`; only an unavailable capability selects the older adapter. Personal profile
+owner through `inir cli integration`. Personal profile
 content, completion targets and unrelated font directories are retained.
 
 The CLI's `internal/prebuilt` owns the scoped WebEngine add-on operation used by Doctor, `inir webengine` and
@@ -47,15 +51,13 @@ last support interrupted repair without moving the parent runtime directory or i
 preserves concurrent foreign edits and retains the recovery copy when it cannot safely restore a file.
 
 The CLI's `internal/prebuilt` also owns verified runtime bundle staging, publication and recovery; `internal/deps`
-owns distro detection, package classification, manager invocation and third-party staging. Existing setup adapters
-probe each provider independently. Missing-binary bootstrap, remaining installation orchestration and older published
-CLIs retain their compatibility contracts. These providers do not imply a published CLI pin upgrade.
+owns distro detection, package classification, manager invocation and third-party staging. These providers do not imply a published CLI pin upgrade.
 
 The shell update service resolves its repository and installed generation through `inir cli update-context`.
 Doctor and the update service share version-record validation and publication. A linked checkout is reconstructed
 from its own VERSION and Git identity; a copied installation keeps its installed generation even when its source
 checkout advances. A package-managed or unrelated test payload cannot overwrite another installation's metadata.
-An already correct record stays untouched. The old discovery pipeline runs only if the new capability is absent.
+An already correct record stays untouched. 
 
 Setup uses the same record publisher through `inir cli version-record`. It verifies the checkout identity for
 source installs, retains package-owned metadata and unknown fields, refuses nonregular destinations, and
@@ -85,7 +87,6 @@ The payload owner also publishes installed manifests and reconciles orphan files
 `inir cli runtime-maintenance`. Doctor and setup share the guarded manifest publisher; unchanged
 records retain their identity. Cleanup verifies the complete manifest against the source policy,
 does not traverse plugin links, and retains private files, optional assets and source directories.
-Missing capability alone selects the previous shell implementation.
 
 The prebuilt provider also prepares the private CLI candidate and publishes it through `inir cli cli-stage`.
 Its native stage records the installed and prepared identities; publication uses the same executable lock as
@@ -98,11 +99,6 @@ pre-dispatch readiness response may be retried, on that same instance. An operat
 does not run the Bash launcher a second time. Thumbnail batches that announced their native protocol follow the
 same boundary: the failed batch completes its queue without launching another writer over its partial results.
 
-Remaining launcher-owned starts and detached windows use `inir cli launch-environment` to obtain the same
-session, GPU, bundled Qt, scaling and logging policy as the native lifecycle. The adapter reads only changed
-environment entries and removals as NUL-terminated records, never shell code. It verifies the complete response
-before applying it and propagates operational failures. The previous environment functions are kept only for
-older binaries and explicit compatibility mode; they are not an alternative policy on a capable CLI.
+Settings and the welcome opened with no shell running get their runtime and environment from the same native launch.
 
-Status: accepted; replaces ADR-0006's "the binary is optional". ADR-0006's hand-over rules stand for the commands
-still in bash.
+Status: accepted; replaces ADR-0006's "the binary is optional". ADR-0006's hand-over no longer exists.

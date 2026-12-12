@@ -19,138 +19,26 @@ SNAPSHOT_PATHS=(
 ###############################################################################
 # Create snapshot
 ###############################################################################
-create_snapshot() (
-    set -o pipefail
+create_snapshot() {
     local reason="${1:-manual}" description="${2:-}" commit_after="${3:-}"
-    local commit_before version_before snapshot_id snapshot_dir staging
+    local commit_before version_before cli
     commit_before="$(get_installed_commit 2>/dev/null)"
     [[ -n "$commit_before" && "$commit_before" != unknown ]] \
         || commit_before="$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
     version_before="$(get_installed_version 2>/dev/null || echo unknown)"
     [[ "$commit_before" =~ ^([a-fA-F0-9]{7,64}|unknown)$ ]] || return 1
-    if declare -F inir_native_cli >/dev/null; then
-        local native_cli native_status
-        native_cli="$(inir_cli_binary_path 2>/dev/null)" || native_cli=""
-        if [[ -n "$native_cli" ]]; then
-            if inir_native_cli snapshot create "$SNAPSHOTS_DIR" "$XDG_CONFIG_HOME" "$INIR_CONFIG_DIR" \
-                "${XDG_STATE_HOME:-$HOME/.local/state}" "${XDG_DATA_HOME:-$HOME/.local/share}" "$(_prebuilt_pins)" \
-                "${INIR_SNAPSHOT_CLI_BEFORE:-$native_cli}" "${HUB_PREPARED_REGISTRY:-}" \
-                "$commit_before" "$version_before" "$reason" "$description" "$commit_after" "$MAX_SNAPSHOTS"; then
-                return 0
-            else native_status=$?; fi
-            [[ "$native_status" == 127 ]] || return "$native_status"
-        fi
-    fi
-    snapshot_id="$(date +%Y%m%d-%H%M%S-%N)-$commit_before"
-    snapshot_dir="$SNAPSHOTS_DIR/$snapshot_id"
-    mkdir -p "$SNAPSHOTS_DIR" || return 1
-    staging="$(mktemp -d "$SNAPSHOTS_DIR/.snapshot-XXXXXXXX")" || return 1
-    trap '[[ -n "$staging" && "$staging" == "$SNAPSHOTS_DIR"/.snapshot-* ]] && rm -rf -- "$staging"' EXIT
-
-    if [[ -d "$XDG_CONFIG_HOME/quickshell/inir" ]]; then
-        rsync -a "$XDG_CONFIG_HOME/quickshell/inir/" "$staging/inir/" || return 1
-    elif [[ -d "$XDG_CONFIG_HOME/quickshell/ii" ]]; then
-        rsync -a --exclude='.ii-manifest' "$XDG_CONFIG_HOME/quickshell/ii/" "$staging/ii/" || return 1
-    else
-        log_error "No installed runtime to snapshot"
-        return 1
-    fi
-
-    # The same Hub lock protects registry and every managed package, including data
-    # items outside the plugin store. Do not publish a partial snapshot on failure.
-    local hub_installed="${XDG_STATE_HOME:-$HOME/.local/state}/inir/hub/installed.json"
-    local cli
     cli="$(inir_cli_binary_path 2>/dev/null)" || cli=""
-    if [[ -n "$cli" ]]; then
-        local expect=()
-        [[ -z "${HUB_PREPARED_REGISTRY:-}" ]] || expect=(--expect "$HUB_PREPARED_REGISTRY")
-        INIR_HUB_FROM_SHELL=1 "$cli" hub checkpoint "$staging/hub" "${expect[@]}" >/dev/null || return 1
-    elif [[ -e "$hub_installed" ]]; then
-        log_error "The Hub registry cannot be backed up without its CLI"
-        return 1
-    fi
-
-    if [[ -f "$INIR_CONFIG_DIR/config.json" ]]; then
-        cp "$INIR_CONFIG_DIR/config.json" "$staging/" || return 1
-    fi
-    if [[ -f "$INIR_CONFIG_DIR/version" ]]; then
-        cp "$INIR_CONFIG_DIR/version" "$staging/installed-version-legacy" || return 1
-    fi
-    if [[ -f "$INIR_CONFIG_DIR/version.json" ]]; then
-        cp "$INIR_CONFIG_DIR/version.json" "$staging/installed-version.json" || return 1
-    fi
-    if [[ -f "$XDG_CONFIG_HOME/niri/config.kdl" ]]; then
-        cp "$XDG_CONFIG_HOME/niri/config.kdl" "$staging/niri-config.kdl" || return 1
-    fi
-    if [[ -d "$XDG_CONFIG_HOME/niri/config.d" ]]; then
-        cp -a "$XDG_CONFIG_HOME/niri/config.d" "$staging/niri-config.d" || return 1
-    fi
-    prebuilt_links > "$staging/prebuilt-links" || return 1
-    local desktop_items_state="${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/user/desktop-items.json"
-    if [[ -f "$desktop_items_state" ]]; then
-        cp "$desktop_items_state" "$staging/desktop-items.json" || return 1
-    fi
-    # Retain the actual executable, not the mutable current symlink.
-    local cli_before="${INIR_SNAPSHOT_CLI_BEFORE:-$cli}"
-    if [[ -n "$cli_before" && -f "$cli_before" ]]; then
-        cp -L --reflink=auto "$cli_before" "$staging/inir-cli" || return 1
-        chmod 0755 "$staging/inir-cli" || return 1
-    fi
-    jq -n --arg id "$snapshot_id" --arg date "$(date -Iseconds)" --arg before "$commit_before" \
-        --arg after "${commit_after:-pending}" --arg version "$version_before" --arg reason "$reason" \
-        --arg description "${description:-Auto snapshot before $reason}" \
-        '{schema:2,id:$id,created_at:$date,commit_before:$before,commit_after:$after,version_before:$version,reason:$reason,description:$description}' \
-        > "$staging/snapshot.json" || return 1
-    mv -T "$staging" "$snapshot_dir" || return 1
-    staging=""
-    cleanup_old_snapshots >&2
-    printf '%s\n' "$snapshot_id"
-)
+    inir_native_cli snapshot create "$SNAPSHOTS_DIR" "$XDG_CONFIG_HOME" "$INIR_CONFIG_DIR" \
+        "${XDG_STATE_HOME:-$HOME/.local/state}" "${XDG_DATA_HOME:-$HOME/.local/share}" "$(_prebuilt_pins)" \
+        "${INIR_SNAPSHOT_CLI_BEFORE:-$cli}" "${HUB_PREPARED_REGISTRY:-}" \
+        "$commit_before" "$version_before" "$reason" "$description" "$commit_after" "$MAX_SNAPSHOTS"
+}
 
 ###############################################################################
 # List snapshots
 ###############################################################################
 list_snapshots() {
-    if declare -F inir_native_cli >/dev/null; then
-        local native_status
-        if inir_native_cli snapshot list "$SNAPSHOTS_DIR"; then return 0; else native_status=$?; fi
-        [[ "$native_status" == 127 ]] || return "$native_status"
-    fi
-    [[ ! -d "$SNAPSHOTS_DIR" ]] && return
-    
-    for dir in $(ls -1t "$SNAPSHOTS_DIR" 2>/dev/null); do
-        local meta="${SNAPSHOTS_DIR}/${dir}/snapshot.json"
-        [[ -f "$meta" ]] && echo "$dir"
-    done
-}
-
-show_snapshots() {
-    local snapshots=($(list_snapshots))
-    
-    if [[ ${#snapshots[@]} -eq 0 ]]; then
-        echo -e "${STY_YELLOW}No snapshots found${STY_RST}"
-        return 1
-    fi
-    
-    echo -e "${STY_CYAN}${STY_BOLD}Available Snapshots${STY_RST}"
-    echo ""
-    
-    local i=1
-    for snap in "${snapshots[@]}"; do
-        local meta="${SNAPSHOTS_DIR}/${snap}/snapshot.json"
-        if [[ -f "$meta" ]] && command -v jq &>/dev/null; then
-            local date=$(jq -r '.created_at' "$meta" | cut -d'T' -f1,2 | tr 'T' ' ')
-            local commit=$(jq -r '.commit_before' "$meta")
-            local reason=$(jq -r '.reason' "$meta")
-            local desc=$(jq -r '.description' "$meta")
-            echo -e "  ${STY_BOLD}[$i]${STY_RST} ${date} (${commit}) - ${reason}"
-            echo -e "      ${STY_FAINT}${desc}${STY_RST}"
-        else
-            echo -e "  ${STY_BOLD}[$i]${STY_RST} ${snap}"
-        fi
-        ((i++))
-    done
-    echo ""
+    inir_native_cli snapshot list "$SNAPSHOTS_DIR"
 }
 
 ###############################################################################
@@ -185,32 +73,19 @@ restore_snapshot() {
     }
     commit_before="$(jq -r '.commit_before // "unknown"' "$meta")"
     schema="$(jq -r '.schema // 1' "$meta")"
-    # Complete schema-2 snapshots have a native checkpoint and saved version
-    # record. Older snapshot shapes keep their historical reader. A failure
-    # from the native owner must never start a second restore.
+    # Complete schema-2 snapshots belong to the binary. The reader below is for the shape iNiR 3.2 and older wrote.
     if [[ "$schema" == 2 && ( "$(jq -r '.native_restore // false' "$meta")" == true ||
-          ( -d "$snapshot_dir/hub" && -f "$snapshot_dir/installed-version.json" ) ) ]] &&
-        declare -F inir_native_cli >/dev/null; then
-        local native_status native_expect="" native_cli_dest=""
-        [[ "$auto" != true ]] || native_expect="${HUB_INSTALLED_REGISTRY:-}"
+          ( -d "$snapshot_dir/hub" && -f "$snapshot_dir/installed-version.json" ) ) ]]; then
+        local action=snapshot-restore expect="" cli_dest=""
+        [[ "$verify" != true ]] || action=snapshot-restore-verified
+        [[ "$auto" != true ]] || expect="${HUB_INSTALLED_REGISTRY:-}"
         if [[ "${INIR_FETCH_CLI:-1}" == 1 && -z "${INIR_CLI:-}" ]]; then
-            native_cli_dest="${INIR_CLI_DEST:-${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli}/inir"
+            cli_dest="${INIR_CLI_DEST:-${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli}/inir"
         fi
-        if [[ "$verify" == true ]]; then
-            if inir_native_cli snapshot-restore-verified "$SNAPSHOTS_DIR" "$snapshot_id" "$XDG_CONFIG_HOME" "$INIR_CONFIG_DIR" \
-                "${XDG_STATE_HOME:-$HOME/.local/state}" "${XDG_DATA_HOME:-$HOME/.local/share}" "$(_prebuilt_pins)" \
-                "${XDG_BIN_HOME:-$HOME/.local/bin}" "$REPO_ROOT" "$native_expect" "$auto" "$native_cli_dest"; then
-                return 0
-            else native_status=$?; fi
-            [[ "$native_status" == 127 ]] || return "$native_status"
-        fi
-        if inir_native_cli snapshot-restore "$SNAPSHOTS_DIR" "$snapshot_id" "$XDG_CONFIG_HOME" "$INIR_CONFIG_DIR" \
+        inir_native_cli "$action" "$SNAPSHOTS_DIR" "$snapshot_id" "$XDG_CONFIG_HOME" "$INIR_CONFIG_DIR" \
             "${XDG_STATE_HOME:-$HOME/.local/state}" "${XDG_DATA_HOME:-$HOME/.local/share}" "$(_prebuilt_pins)" \
-            "${XDG_BIN_HOME:-$HOME/.local/bin}" "$REPO_ROOT" "$native_expect" "$auto" "$native_cli_dest"; then
-            if [[ "$verify" == true ]]; then restart_shell_and_verify 30 >/dev/null; return; fi
-            return 0
-        else native_status=$?; fi
-        [[ "$native_status" == 127 ]] || return "$native_status"
+            "${XDG_BIN_HOME:-$HOME/.local/bin}" "$REPO_ROOT" "$expect" "$auto" "$cli_dest"
+        return
     fi
     local backup_runtime="$snapshot_dir/inir"
     [[ -d "$backup_runtime" ]] || backup_runtime="$snapshot_dir/ii"
@@ -439,198 +314,30 @@ run_rollback() {
         return $?
     fi
 
-    local native_rc=0
     [[ "${assume_yes:-false}" == true ]] && set -- "$@" -y
-    inir_native_cli rollback "$@" || native_rc=$?
-    [[ $native_rc == 127 ]] || return "$native_rc"
-
-    local snapshots=($(list_snapshots))
-    
-    if [[ ${#snapshots[@]} -eq 0 ]]; then
-        tui_warn "No snapshots available"
-        tui_info "Snapshots are created automatically before updates"
-        return 1
-    fi
-    
-    echo ""
-    tui_title "Available Snapshots"
-    echo ""
-    
-    # Build options array with details
-    local options=()
-    local i=1
-    for snap in "${snapshots[@]}"; do
-        local meta="${SNAPSHOTS_DIR}/${snap}/snapshot.json"
-        if [[ -f "$meta" ]] && command -v jq &>/dev/null; then
-            local date=$(jq -r '.created_at' "$meta" 2>/dev/null | cut -d'T' -f1)
-            local time=$(jq -r '.created_at' "$meta" 2>/dev/null | cut -d'T' -f2 | cut -d'-' -f1 | cut -d'+' -f1)
-            local commit=$(jq -r '.commit_before' "$meta" 2>/dev/null)
-            local reason=$(jq -r '.reason' "$meta" 2>/dev/null)
-            options+=("$date $time - $reason ($commit)")
-        else
-            options+=("$snap")
-        fi
-        ((i++))
-    done
-    options+=("Cancel")
-    
-    local choice
-    if $HAS_GUM; then
-        choice=$(gum choose --header "Select snapshot to restore:" "${options[@]}")
-    else
-        echo "Select snapshot to restore:"
-        select c in "${options[@]}"; do
-            choice="$c"
-            break
-        done
-    fi
-    
-    [[ "$choice" == "Cancel" || -z "$choice" ]] && return 0
-    
-    # Find the index of the selected option
-    local idx=-1
-    for ((i=0; i<${#options[@]}; i++)); do
-        if [[ "${options[$i]}" == "$choice" ]]; then
-            idx=$i
-            break
-        fi
-    done
-    
-    if [[ $idx -ge 0 && $idx -lt ${#snapshots[@]} ]]; then
-        local snapshot_id="${snapshots[$idx]}"
-        local meta="${SNAPSHOTS_DIR}/${snapshot_id}/snapshot.json"
-        
-        echo ""
-        tui_warn "This will restore your system to:"
-        if [[ -f "$meta" ]] && command -v jq &>/dev/null; then
-            tui_status_line "Commit:" "$(jq -r '.commit_before' "$meta")" ""
-            tui_status_line "Reason:" "$(jq -r '.reason' "$meta")" ""
-            tui_status_line "Date:" "$(jq -r '.created_at' "$meta" | cut -d'T' -f1)" ""
-        fi
-        echo ""
-        
-        # under -y the pick above is the go-ahead
-        if ! $ask || tui_confirm "Continue with rollback?" "no"; then
-            restore_snapshot "$snapshot_id"
-        else
-            echo "Cancelled."
-        fi
-    else
-        tui_error "Invalid selection"
-    fi
+    inir_native_cli rollback "$@"
 }
 
 ###############################################################################
 # Cleanup
 ###############################################################################
-cleanup_old_snapshots() {
-    [[ ! -d "$SNAPSHOTS_DIR" ]] && return
-    
-    local snapshots=($(list_snapshots))
-    local count=${#snapshots[@]}
-    
-    if [[ $count -gt $MAX_SNAPSHOTS ]]; then
-        local to_delete=$((count - MAX_SNAPSHOTS))
-        for snap in "${snapshots[@]: -$to_delete}"; do
-            rm -rf "${SNAPSHOTS_DIR}/${snap}"
-        done
-    fi
-}
-
 ###############################################################################
 # Check remote for updates
 ###############################################################################
 get_update_tracking_branch() {
-    local native_status
-    if declare -F inir_native_cli >/dev/null; then
-        if inir_native_cli repository-update branch "$REPO_ROOT"; then return 0; else native_status=$?; fi
-        [[ "$native_status" == 127 ]] || return "$native_status"
-    fi
-    local branch=$(git -C "$REPO_ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null)
-    [[ -z "$branch" || "$branch" == "HEAD" ]] && branch="main"
-    printf '%s' "$branch"
+    inir_native_cli repository-update branch "$REPO_ROOT"
 }
 
 repo_worktree_is_clean() {
-    local native_status
-    if declare -F inir_native_cli >/dev/null; then
-        if inir_native_cli repository-update clean "$REPO_ROOT"; then return 0; else native_status=$?; fi
-        [[ "$native_status" == 127 ]] || return "$native_status"
-    fi
-    [[ -e "${REPO_ROOT}/.git" ]] || return 1
-    [[ -z "$(git -C "$REPO_ROOT" status --porcelain --untracked-files=normal 2>/dev/null)" ]]
-}
-
-get_previous_remote_tip() {
-    local branch="${1:-$(get_update_tracking_branch)}"
-    git -C "$REPO_ROOT" rev-parse "refs/remotes/origin/${branch}@{1}" 2>/dev/null
-}
-
-repo_checkout_matches_rewritten_remote_history() {
-    # Realignment is allowed only when HEAD is still part of the last recorded
-    # origin/<branch> lineage. A clean worktree is not enough: local commits also
-    # make `git status` clean, and must never be discarded by a recovery command.
-    local branch="${1:-$(get_update_tracking_branch)}"
-    local current_branch remote previous_remote
-
-    current_branch="$(git -C "$REPO_ROOT" symbolic-ref --quiet --short HEAD 2>/dev/null)" || return 1
-    [[ "$current_branch" == "$branch" ]] || return 1
-
-    remote="origin/${branch}"
-    previous_remote="$(get_previous_remote_tip "$branch")" || return 1
-    git -C "$REPO_ROOT" merge-base --is-ancestor HEAD "$previous_remote" >/dev/null 2>&1 || return 1
-    git -C "$REPO_ROOT" merge-base --is-ancestor "$previous_remote" "$remote" >/dev/null 2>&1 && return 1
-    return 0
+    inir_native_cli repository-update clean "$REPO_ROOT"
 }
 
 is_upstream_rewrite_divergence() {
-    # Automatic recovery additionally requires Git to have recorded the latest
-    # remote movement as a forced update. Manual --realign may relax that label,
-    # but it still uses repo_checkout_matches_rewritten_remote_history() and can
-    # never erase branch-visible local commits or a detached checkout.
-    local branch="${1:-$(get_update_tracking_branch)}"
-    local native_status
-    if declare -F inir_native_cli >/dev/null; then
-        if inir_native_cli repository-update rewrite "$REPO_ROOT" "$branch"; then return 0; else native_status=$?; fi
-        [[ "$native_status" == 127 ]] || return "$native_status"
-    fi
-    local reflog_subject
-
-    reflog_subject="$(git -C "$REPO_ROOT" reflog show -1 --format='%gs' "refs/remotes/origin/${branch}" 2>/dev/null || true)"
-    [[ "$reflog_subject" == *"forced-update"* ]] || return 1
-    repo_checkout_matches_rewritten_remote_history "$branch"
-}
-
-create_repo_recovery_ref() {
-    local branch="${1:-$(get_update_tracking_branch)}"
-    local stamp sha ref
-    stamp="$(date +%Y%m%d-%H%M%S)"
-    sha="$(git -C "$REPO_ROOT" rev-parse HEAD 2>/dev/null)" || return 1
-    ref="refs/inir/recovery/${branch}-${stamp}-${sha:0:8}"
-    git -C "$REPO_ROOT" update-ref "$ref" "$sha" || return 1
-    printf '%s' "$ref"
+    inir_native_cli repository-update rewrite "$REPO_ROOT" "${1:-$(get_update_tracking_branch)}"
 }
 
 realign_repo_to_remote() {
-    local branch="${1:-$(get_update_tracking_branch)}"
-    local remote="origin/${branch}"
-    local recovery_ref
-    local native_status
-    if declare -F inir_native_cli >/dev/null; then
-        if recovery_ref="$(inir_native_cli repository-update realign "$REPO_ROOT" "$branch")"; then
-            INIR_REPO_RECOVERY_REF="$recovery_ref"
-            return 0
-        else native_status=$?; fi
-        [[ "$native_status" == 127 ]] || return "$native_status"
-    fi
-
-    git -C "$REPO_ROOT" rev-parse --verify "$remote" >/dev/null 2>&1 || return 2
-    repo_worktree_is_clean || return 3
-    repo_checkout_matches_rewritten_remote_history "$branch" || return 6
-    recovery_ref="$(create_repo_recovery_ref "$branch")" || return 4
-    git -C "$REPO_ROOT" reset --hard "$remote" >/dev/null 2>&1 || return 5
-    INIR_REPO_RECOVERY_REF="$recovery_ref"
-    return 0
+    INIR_REPO_RECOVERY_REF="$(inir_native_cli repository-update realign "$REPO_ROOT" "${1:-$(get_update_tracking_branch)}")"
 }
 
 show_repo_realign_guidance() {
@@ -650,59 +357,15 @@ check_remote_updates() {
     if [[ ! -e "${REPO_ROOT}/.git" ]]; then
         return 2
     fi
-    local native_status
-    if declare -F inir_native_cli >/dev/null; then
-        if inir_native_cli repository-update check "$REPO_ROOT"; then return 0; else native_status=$?; fi
-        [[ "$native_status" == 127 ]] || return "$native_status"
-    fi
-
-    if ! git -C "$REPO_ROOT" fetch origin --quiet 2>/dev/null; then
-        return 2
-    fi
-
-    local branch
-    branch="$(get_update_tracking_branch)"
-
-    local counts
-    counts="$(git -C "$REPO_ROOT" rev-list --left-right --count "HEAD...origin/${branch}" 2>/dev/null)" || return 2
-
-    local local_only=0
-    local remote_only=0
-    read -r local_only remote_only <<< "$counts"
-
-    if [[ "$local_only" -eq 0 && "$remote_only" -eq 0 ]]; then
-        return 1
-    fi
-    if [[ "$local_only" -eq 0 ]]; then
-        return 0
-    fi
-    if [[ "$remote_only" -eq 0 ]]; then
-        return 3
-    fi
-
-    return 4
+    inir_native_cli repository-update check "$REPO_ROOT"
 }
 
 _repository_update_log() {
-    local direction="$1" branch="$2" native_status
-    if declare -F inir_native_cli >/dev/null; then
-        if inir_native_cli repository-update "$direction" "$REPO_ROOT" "$branch"; then return 0; else native_status=$?; fi
-        [[ "$native_status" == 127 ]] || return "$native_status"
-    fi
-    if [[ "$direction" == incoming ]]; then
-        git -C "$REPO_ROOT" log --oneline -10 "HEAD..origin/$branch" 2>/dev/null
-    else
-        git -C "$REPO_ROOT" log --oneline -10 "origin/$branch..HEAD" 2>/dev/null
-    fi
+    inir_native_cli repository-update "$1" "$REPO_ROOT" "$2"
 }
 
 pull_repo_update() {
-    local branch="$1" native_status
-    if declare -F inir_native_cli >/dev/null; then
-        if inir_native_cli repository-update pull "$REPO_ROOT" "$branch"; then return 0; else native_status=$?; fi
-        [[ "$native_status" == 127 ]] || return "$native_status"
-    fi
-    LC_ALL=C git -C "$REPO_ROOT" pull --ff-only origin "$branch"
+    inir_native_cli repository-update pull "$REPO_ROOT" "$1"
 }
 
 show_pending_commits() {
@@ -748,15 +411,4 @@ show_diverged_commits() {
         echo -e "  ${STY_YELLOW}-${STY_RST} $line"
     done
     echo ""
-}
-
-get_remote_commit() {
-    local native_status
-    if declare -F inir_native_cli >/dev/null; then
-        if inir_native_cli repository-update remote-commit "$REPO_ROOT"; then return 0; else native_status=$?; fi
-        [[ "$native_status" == 127 ]] || return "$native_status"
-    fi
-    local branch
-    branch="$(get_update_tracking_branch)"
-    git -C "$REPO_ROOT" rev-parse --short "origin/${branch}" 2>/dev/null || echo "unknown"
 }
