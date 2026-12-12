@@ -1,0 +1,112 @@
+import QtQuick
+import QtQuick.Layouts
+import qs.modules.common
+import qs.modules.common.widgets
+import qs.modules.common.functions
+
+RippleButton {
+    id: poster
+    readonly property var root: WelcomeHost.wizard
+
+    property string title: ""
+    property string detail: ""
+    property string badge: ""
+    property string form: "bloom"
+    property bool selected: false
+    property real presence: 1
+    property Component art: null
+    readonly property bool paper: !ColorUtils.isDark(root.welcomeSurfaceHigh)
+    readonly property color ground: poster.paper ? ColorUtils.mix(root.welcomeSurfaceHigh, "white", 0.08)
+        : ColorUtils.mix(root.welcomeSurfaceHigh, "black", 0.18)
+    readonly property bool awake: poster.selected || poster.hovered || poster.activeFocus
+    readonly property bool wide: poster.width > poster.height * 1.15
+    readonly property bool small: poster.width < 250 || poster.height < 190
+    readonly property int pad: poster.small ? 15 : 20
+    readonly property real wordsBottom: poster.pad + words.implicitHeight
+
+    Layout.fillWidth: true
+    buttonRadius: root.welcomePlateRadius
+    colBackground: poster.ground
+    colBackgroundHover: poster.ground
+    colRipple: ColorUtils.applyAlpha(root.welcomeOnSurface, 0.08)
+    Accessible.name: poster.title
+    Accessible.description: poster.detail
+
+    contentItem: Item {
+        anchors.fill: parent
+
+        Loader {
+            anchors.fill: parent
+            sourceComponent: poster.art ?? formArt
+        }
+        Component {
+            id: formArt
+            LightForm {
+                readonly property int kind: Math.max(0, kinds.indexOf(poster.form))
+                form: poster.form
+                tint: poster.root.welcomeAccent
+                warmth: poster.root.welcomeSecondary
+                ground: poster.ground
+                paper: poster.paper
+                awake: poster.awake
+                radius: poster.buttonRadius
+                reach: [0.74, 0.78, 0.6, 0.64][kind] * poster.presence
+                angle: [0.5, 0, 0, -0.24][kind]
+                centre: poster.wide ? Qt.point(0.8, 0.66)
+                    : Qt.point([0.66, 0.7, 0.72, 0.68][kind], [0.76, 0.78, 0.76, 0.75][kind])
+                pointer: Qt.point(hover.point.position.x / Math.max(1, width), hover.point.position.y / Math.max(1, height))
+                HoverHandler { id: hover }
+            }
+        }
+
+        ColumnLayout {
+            id: words
+            x: poster.pad
+            y: poster.pad
+            width: parent.width - 2 * poster.pad
+            spacing: poster.small ? 2 : 4
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                WelcomeText {
+                    Layout.fillWidth: true
+                    text: poster.title
+                    font.family: poster.root.welcomeFontTitle
+                    font.pixelSize: poster.small ? 17 : 23
+                    font.weight: Font.DemiBold
+                    font.letterSpacing: poster.small ? -0.2 : -0.4
+                    color: poster.root.welcomeOnSurface
+                    elide: Text.ElideRight
+                }
+                WelcomeText {
+                    visible: poster.badge.length > 0 && !poster.selected
+                    text: poster.badge
+                    font.pixelSize: poster.root.welcomeFontMeta
+                    color: poster.root.welcomeSecondaryText
+                }
+                MaterialSymbol {
+                    visible: opacity > 0
+                    text: "check"
+                    iconSize: 20
+                    color: poster.root.welcomeOnSurface
+                    opacity: poster.selected ? 1 : 0
+                    Behavior on opacity {
+                        enabled: Appearance.animationsEnabled
+                        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                    }
+                }
+            }
+            WelcomeText {
+                Layout.fillWidth: true
+                Layout.maximumWidth: poster.wide && !poster.art ? words.width * 0.62 : words.width
+                visible: text.length > 0
+                text: poster.detail
+                font.pixelSize: poster.small ? poster.root.welcomeFontMeta : poster.root.welcomeFontCaption
+                color: poster.root.welcomeSecondaryText
+                wrapMode: Text.WordWrap
+                maximumLineCount: poster.small ? 2 : 3
+                elide: Text.ElideRight
+            }
+        }
+    }
+}

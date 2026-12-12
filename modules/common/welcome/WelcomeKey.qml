@@ -20,7 +20,7 @@ Rectangle {
     radius: root.welcomeKeyRadius
     color: root.welcomeSurfaceHighest
     border.width: 1
-    border.color: ColorUtils.applyAlpha(root.welcomeOutline, 0.55)
+    border.color: ColorUtils.transparentize(root.welcomeOutline, 0.45)
 
     WelcomeText {
         id: keyLabel

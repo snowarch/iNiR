@@ -35,28 +35,37 @@ RowLayout {
             cookieMorphing: false
             colBackground: active ? root.welcomeAccentContainer
                 : root.welcomeSegmentFill
-            colBackgroundHover: active ? root.welcomeAccentHover : root.welcomeSurfaceHigh
+            colBackgroundHover: active ? root.welcomeAccentHover : root.welcomeSurfaceRaisedHover
             colRipple: root.welcomeSurfaceHighest
             onClicked: segmented.selected(modelData.value)
 
             contentItem: Item {
-                WelcomeText {
+                Row {
+                    id: face
+                    readonly property string icon: String(segmentButton.modelData.icon ?? "")
+                    readonly property bool iconFits: face.icon.length > 0 && words.implicitWidth + 35 <= segmentButton.width
                     anchors.centerIn: parent
-                    text: segmentButton.modelData.displayName
-                    font.family: root.welcomeFontTitle
-                    font.pixelSize: root.welcomeFontCaption
-                    font.weight: segmentButton.active ? Font.Bold : Font.Medium
-                    color: segmentButton.active ? root.welcomeOnSurface : root.welcomeSecondaryText
-                    horizontalAlignment: Text.AlignHCenter
-                }
+                    spacing: 7
 
-                MaterialSymbol {
-                    anchors.left: parent.left
-                    anchors.leftMargin: 10
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: segmentButton.modelData.icon || ""
-                    iconSize: 15
-                    color: segmentButton.active ? root.welcomeAccent : root.welcomeSecondaryText
+                    MaterialSymbol {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: face.iconFits
+                        text: face.icon
+                        iconSize: 16
+                        color: segmentButton.active ? root.welcomeAccent : root.welcomeSecondaryText
+                    }
+
+                    WelcomeText {
+                        id: words
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(implicitWidth, segmentButton.width - (face.iconFits ? 35 : 12))
+                        text: segmentButton.modelData.displayName
+                        font.family: root.welcomeFontTitle
+                        font.pixelSize: root.welcomeFontCaption
+                        font.weight: segmentButton.active ? Font.Bold : Font.Medium
+                        color: segmentButton.active ? root.welcomeOnSurface : root.welcomeSecondaryText
+                        elide: Text.ElideRight
+                    }
                 }
             }
         }

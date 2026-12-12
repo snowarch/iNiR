@@ -1,320 +1,191 @@
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
-import QtQuick.Shapes
-import Quickshell
 import Quickshell.Io
 import Quickshell.Widgets
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
-import qs.modules.common.functions
 
 Flickable {
+    id: page
     readonly property var root: WelcomeHost.wizard
-    id: themeFlickable
+    readonly property int columns: width < 560 ? 2 : width < 820 ? 3 : 5
+    readonly property int gap: root.compact ? 8 : 10
+    readonly property bool styled: root.stylePresets.length > 0
+    readonly property int rows: page.styled ? Math.ceil((root.stylePresets.length + 1) / page.columns) : 0
+    readonly property real stripHeight: page.styled ? (root.compact ? 88 : 104)
+        : Math.max(180, height - topMargin - bottomMargin - header.implicitHeight - column.spacing)
     width: root.stepWidth
-    contentHeight: themeColumn.implicitHeight
+    contentHeight: column.implicitHeight
     clip: true
     boundsBehavior: Flickable.StopAtBounds
     interactive: contentHeight > height
-    bottomMargin: 24
-    topMargin: Math.max(root.compact ? 6 : 10,
-        Math.min(root.compact ? 18 : 24,
-            Math.round((height - themeColumn.implicitHeight - bottomMargin) / 2)))
+    topMargin: root.compact ? 8 : 12
+    bottomMargin: 8
 
-    GridLayout {
-        id: themeColumn
+    ColumnLayout {
+        id: column
         width: parent.width
-        columns: themeFlickable.width < 760 ? 1 : 2
-        columnSpacing: root.compact ? 20 : 28
-        rowSpacing: 16
+        spacing: root.compact ? 10 : 14
 
-        ColumnLayout {
-            visible: root.welcomeStyles
+        GridLayout {
+            id: styles
+            visible: page.styled
             Layout.fillWidth: true
-            Layout.preferredWidth: themeFlickable.width < 760
-                ? themeFlickable.width : (themeFlickable.width - (root.compact ? 20 : 28)) * 0.34
-            Layout.alignment: Qt.AlignTop
-            spacing: 5
+            columns: page.columns
+            columnSpacing: page.gap
+            rowSpacing: page.gap
+            readonly property real cell: (page.width - page.gap * (page.columns - 1)) / page.columns
 
-            RowLayout {
+            Repeater {
+                model: page.root.stylePresets
+                WelcomePoster {
+                    id: preset
+                    required property var modelData
+                    required property int index
+                    readonly property bool broad: index === 0
+                    Layout.fillWidth: false
+                    Layout.columnSpan: preset.broad ? 2 : 1
+                    Layout.preferredWidth: preset.broad ? 2 * styles.cell + page.gap : styles.cell
+                    Layout.preferredHeight: page.columns < 5 ? 160 : Math.max(136, Math.floor((page.height - page.topMargin
+                        - page.bottomMargin - page.stripHeight - header.implicitHeight - 2 * column.spacing
+                        - page.gap * (page.rows - 1)) / page.rows))
+                    title: modelData.name
+                    detail: page.root.familyWelcome?.styleLine(modelData.id) ?? ""
+                    badge: preset.broad ? Translation.tr("Recommended") : ""
+                    selected: page.root.effectiveStylePreset === modelData.id
+                    onClicked: page.root.applyStylePreset(modelData.id)
+                    art: Component {
+                        Loader {
+                            readonly property string look: preset.modelData.globalStyle
+                            readonly property bool awake: preset.awake
+                            readonly property real head: preset.wordsBottom + 10
+                            readonly property real radius: preset.buttonRadius
+                            sourceComponent: page.root.familyWelcome?.styleArt ?? null
+                        }
+                    }
+                }
+            }
+        }
+
+        RowLayout {
+            id: header
+            Layout.fillWidth: true
+            spacing: 16
+            ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 8
-                MaterialSymbol { text: "auto_awesome"; iconSize: 18; color: root.welcomeAccent }
+                spacing: 0
                 WelcomeText {
-                    text: Translation.tr("Style")
-                    font.family: root.welcomeFontTitle
-                    font.pixelSize: root.welcomeFontSection
-                    font.weight: Font.Bold
+                    Layout.fillWidth: true
+                    text: Translation.tr("Wallpaper")
+                    font.pixelSize: root.welcomeFontBody
+                    font.weight: Font.DemiBold
                     color: root.welcomeOnSurface
+                    elide: Text.ElideRight
+                }
+                WelcomeText {
+                    Layout.fillWidth: true
+                    text: Translation.tr("Colors update automatically")
+                    font.pixelSize: root.welcomeFontMeta
+                    color: root.welcomeSecondaryText
+                    elide: Text.ElideRight
+                }
+            }
+            WelcomeSegmentedControl {
+                Layout.fillWidth: false
+                Layout.preferredWidth: 280
+                Layout.maximumWidth: page.width * 0.6
+                currentValue: Appearance.m3colors.darkmode ? "dark" : "light"
+                options: [
+                    { displayName: Translation.tr("Light"), icon: "light_mode", value: "light" },
+                    { displayName: Translation.tr("Dark"), icon: "dark_mode", value: "dark" }
+                ]
+                onSelected: value => MaterialThemeLoader.setDarkMode(value === "dark")
+            }
+        }
+
+        ListView {
+            id: strip
+            property list<string> found: []
+            Layout.fillWidth: true
+            Layout.preferredHeight: page.stripHeight
+            orientation: ListView.Horizontal
+            spacing: page.gap
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            model: strip.found
+
+            Process {
+                running: true
+                command: ["/usr/bin/env", "find", Directories.wallpapersPath, "-maxdepth", "1", "-type", "f",
+                    "(", "-iname", "*.jpg", "-o", "-iname", "*.jpeg", "-o", "-iname", "*.png", "-o", "-iname", "*.webp",
+                    "-o", "-iname", "*.avif", ")", "-printf", "%C@\t%p\n"]
+                stdout: StdioCollector {
+                    onStreamFinished: strip.found = text.split("\n").filter(line => line.length > 0)
+                        .sort((a, b) => parseFloat(b) - parseFloat(a)).map(line => line.slice(line.indexOf("\t") + 1))
+                }
+            }
+
+            WheelHandler {
+                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                onWheel: event => {
+                    const delta = event.angleDelta.y !== 0 ? event.angleDelta.y : event.angleDelta.x
+                    strip.contentX = Math.max(0, Math.min(Math.max(0, strip.contentWidth - strip.width), strip.contentX - delta))
+                }
+            }
+
+            delegate: RippleButton {
+                id: picture
+                required property string modelData
+                readonly property bool worn: (Config.options?.background?.wallpaperPath ?? "") === picture.modelData
+                width: Math.round(page.stripHeight * (page.styled ? 1.7 : 0.86))
+                height: page.stripHeight
+                buttonRadius: root.welcomePlateRadius
+                colBackground: root.welcomeSurfaceHigh
+                colBackgroundHover: root.welcomeSurfaceHigh
+                Accessible.name: picture.modelData.slice(picture.modelData.lastIndexOf("/") + 1)
+                onClicked: Wallpapers.select(picture.modelData)
+
+                contentItem: ClippingRectangle {
+                    anchors.fill: parent
+                    radius: picture.buttonRadius
+                    color: "transparent"
+                    Image {
+                        anchors.fill: parent
+                        source: `file://${picture.modelData}`
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        cache: false
+                        sourceSize.height: Math.round(page.stripHeight * 1.5)
+                        scale: picture.hovered || picture.activeFocus ? 1.04 : 1
+                        Behavior on scale { enabled: Appearance.animationsEnabled; NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+                    }
+                    Rectangle {
+                        anchors { right: parent.right; top: parent.top; margins: 9 }
+                        visible: picture.worn
+                        width: 24
+                        height: 24
+                        radius: 12
+                        color: root.welcomeAccent
+                        MaterialSymbol {
+                            anchors.centerIn: parent
+                            text: "check"
+                            iconSize: 15
+                            color: root.welcomeOnAccent
+                        }
+                    }
                 }
             }
 
             WelcomeText {
-                Layout.fillWidth: true
-                Layout.bottomMargin: 3
-                text: Translation.tr("Choose the look for the whole shell.")
-                font.pixelSize: root.welcomeFontCaption
+                anchors.centerIn: parent
+                visible: strip.found.length === 0
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                text: Translation.tr("No wallpapers found in ~/Pictures/Wallpapers").replace("~/Pictures/Wallpapers", Directories.shortHomePath(Directories.wallpapersPath))
                 color: root.welcomeSecondaryText
-                wrapMode: Text.WordWrap
-            }
-
-            GridLayout {
-                Layout.fillWidth: true
-                columns: 2
-                columnSpacing: 4
-                rowSpacing: 2
-
-                Repeater {
-                    model: root.stylePresets
-                    WelcomeChoiceRow {
-                        required property var modelData
-                        compactRow: true
-                        title: modelData.name
-                        symbol: modelData.icon
-                        selected: root.effectiveStylePreset === modelData.id
-                        onClicked: root.applyStylePreset(modelData.id)
-                    }
-                }
-            }
-        }
-
-        PanelSurface {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            Layout.preferredWidth: themeFlickable.width < 760
-                ? themeFlickable.width : (themeFlickable.width - (root.compact ? 20 : 28)) * 0.66
-            Layout.alignment: Qt.AlignTop
-            implicitHeight: appearanceColumn.implicitHeight + 28
-            surfaceDialect: "material"
-            elevation: 2
-            outlined: false
-            radiusOverride: 16
-
-            ColumnLayout {
-                id: appearanceColumn
-                anchors.fill: parent
-                anchors.margins: 14
-                spacing: root.compact ? 9 : 12
-
-                RowLayout {
-                    visible: root.welcomeStyles
-                    Layout.fillWidth: true
-                    spacing: 8
-                    MaterialCookie {
-                        implicitSize: 38
-                        sides: 8
-                        color: root.welcomeAccentContainer
-                        MaterialSymbol {
-                            anchors.centerIn: parent
-                            text: root.currentStylePreset.icon
-                            iconSize: 19
-                            color: root.welcomeAccent
-                        }
-                    }
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 0
-                        WelcomeText {
-                            text: root.effectiveStylePreset === "custom"
-                                ? Translation.tr("Custom style") : root.currentStylePreset.name
-                            font.family: root.welcomeFontTitle
-                            font.pixelSize: Appearance.font.pixelSize.larger
-                            font.weight: Font.Bold
-                            color: root.welcomeOnSurface
-                        }
-                        WelcomeText {
-                            Layout.fillWidth: true
-                            text: root.currentStylePresetDescription
-                            font.pixelSize: root.welcomeFontCaption
-                            font.weight: Font.Medium
-                            color: root.welcomeSecondaryText
-                            wrapMode: Text.WordWrap
-                            maximumLineCount: 2
-                            elide: Text.ElideRight
-                        }
-                    }
-                    Rectangle {
-                        visible: root.effectiveStylePreset === "material"
-                        implicitWidth: recommendedStyleLabel.implicitWidth + 14
-                        implicitHeight: 22
-                        radius: 11
-                        color: ColorUtils.mix(root.welcomeSurfaceHighest, root.welcomeAccentAlt, 0.62)
-
-                        WelcomeText {
-                            id: recommendedStyleLabel
-                            anchors.centerIn: parent
-                            text: Translation.tr("Recommended")
-                            font.pixelSize: root.welcomeFontMeta
-                            font.weight: Font.Bold
-                            color: ColorUtils.ensureReadable(root.welcomeOnSurface, parent.color, 4.5)
-                        }
-                    }
-                }
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 8
-                    LightDarkPreferenceButton { dark: false }
-                    LightDarkPreferenceButton { dark: true }
-                }
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    implicitHeight: 1
-                    color: ColorUtils.applyAlpha(root.welcomeOutline, 0.34)
-                }
-
-                ColumnLayout {
-                    id: wallpaperGroup
-                    Layout.fillWidth: true
-                    spacing: 7
-
-                    property var wallpapersList: []
-                    readonly property string wallpapersPath: Directories.wallpapersPath
-                    readonly property real itemWidth: root.compact ? 156 : 180
-                    readonly property real itemHeight: root.compact ? 88 : 100
-
-                    Component.onCompleted: wallpaperScanProc.running = true
-
-                    Process {
-                        id: wallpaperScanProc
-                        command: ["/bin/sh", "-c", `find '${wallpaperGroup.wallpapersPath}' -maxdepth 1 -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.avif' \\) -printf '%C@\\t%p\\n' 2>/dev/null`]
-                        stdout: SplitParser {
-                            splitMarker: ""
-                            onRead: data => {
-                                const lines = data.trim().split("\n").filter(l => l.length > 0)
-                                lines.sort((a, b) => parseFloat(b.split("\t")[0]) - parseFloat(a.split("\t")[0]))
-                                wallpaperGroup.wallpapersList = lines.map(l => l.split("\t")[1]).filter(p => p && p.length > 0)
-                            }
-                        }
-                    }
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 7
-                        MaterialSymbol { text: "wallpaper"; iconSize: 17; color: root.welcomeAccent }
-                        WelcomeText {
-                            text: Translation.tr("Wallpaper")
-                            font.family: root.welcomeFontTitle
-                            font.pixelSize: Appearance.font.pixelSize.normal
-                            font.weight: Font.Bold
-                            color: root.welcomeOnSurface
-                        }
-                        Item { Layout.fillWidth: true }
-                        WelcomeText {
-                            text: Translation.tr("Colors update automatically")
-                            color: root.welcomeSecondaryText
-                            font.pixelSize: root.welcomeFontMeta
-                        }
-                    }
-
-            ListView {
-                id: wallpaperCarousel
-                Layout.fillWidth: true
-                Layout.preferredHeight: wallpaperGroup.itemHeight
-                visible: wallpaperGroup.wallpapersList.length > 0
-                orientation: ListView.Horizontal
-                spacing: 7
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
-                model: wallpaperGroup.wallpapersList
-
-                WheelHandler {
-                    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-                    onWheel: event => {
-                        const delta = event.angleDelta.y !== 0 ? event.angleDelta.y : event.angleDelta.x
-                        wallpaperCarousel.contentX = Math.max(0, Math.min(
-                            wallpaperCarousel.contentWidth - wallpaperCarousel.width,
-                            wallpaperCarousel.contentX - delta
-                        ))
-                    }
-                }
-
-                delegate: Item {
-                    id: wpDelegate
-                    required property int index
-                    required property string modelData
-                    readonly property string filePath: modelData
-                    readonly property bool isCurrentWallpaper: (Config.options?.background?.wallpaperPath ?? "") === filePath
-                    readonly property bool isHovered: wpMouseArea.containsMouse
-
-                    width: wallpaperGroup.itemWidth
-                    height: wallpaperGroup.itemHeight
-
-                    PanelSurface {
-                        id: wpThumb
-                        anchors.fill: parent
-                        surfaceDialect: "material"
-                                elevation: 1
-                        cardStyle: true
-                        outlined: wpDelegate.isCurrentWallpaper
-                        borderWidthOverride: wpDelegate.isCurrentWallpaper ? 2 : 0
-                                radiusOverride: 12
-                        clipContent: true
-
-                        Image {
-                            anchors.fill: parent
-                            anchors.margins: wpDelegate.isCurrentWallpaper ? 3 : 0
-                            source: wpDelegate.filePath ? `file://${wpDelegate.filePath}` : ""
-                            fillMode: Image.PreserveAspectCrop
-                            asynchronous: true
-                            cache: false
-                            sourceSize.width: Math.round(wallpaperGroup.itemWidth * 2.25)
-                            sourceSize.height: Math.round(wallpaperGroup.itemHeight * 2.25)
-                        }
-
-                        Rectangle {
-                            anchors.fill: parent
-                            color: wpDelegate.isHovered && !wpDelegate.isCurrentWallpaper ? "#36000000" : "transparent"
-                        }
-
-                                Rectangle {
-                            anchors.right: parent.right
-                            anchors.bottom: parent.bottom
-                                    anchors.margins: 6
-                            visible: wpDelegate.isCurrentWallpaper
-                                    width: 24
-                                    height: 24
-                                    radius: 12
-                                    color: root.welcomeAccent
-                                    MaterialSymbol {
-                                        anchors.centerIn: parent
-                                        text: "check"
-                                        iconSize: 14
-                                        color: root.welcomeOnAccent
-                                    }
-                        }
-
-                        MouseArea {
-                            id: wpMouseArea
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: Wallpapers.select(wpDelegate.filePath)
-                        }
-                    }
-                }
-            }
-
-            Item {
-                Layout.fillWidth: true
-                Layout.preferredHeight: wallpaperGroup.itemHeight
-                visible: wallpaperGroup.wallpapersList.length === 0
-                ColumnLayout {
-                    anchors.centerIn: parent
-                    spacing: 4
-                    MaterialSymbol { Layout.alignment: Qt.AlignHCenter; text: "image"; iconSize: 20; color: root.welcomeOnSurfaceVariant }
-                    WelcomeText {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: Translation.tr("No wallpapers found in ~/Pictures/Wallpapers").replace("~/Pictures/Wallpapers", Directories.shortHomePath(Directories.wallpapersPath))
-                        color: root.welcomeSecondaryText
-                        font.pixelSize: root.welcomeFontMeta
-                    }
-                }
-            }
-        }
+                font.pixelSize: root.welcomeFontMeta
+                elide: Text.ElideRight
             }
         }
     }

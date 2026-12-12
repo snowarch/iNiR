@@ -31,25 +31,28 @@ RippleButton {
         ? ColorUtils.applyAlpha(root.welcomeOnAccent, 0.22)
         : root.welcomeSurfaceHighest
 
-    contentItem: RowLayout {
-        id: actionContent
-        anchors.centerIn: parent
-        spacing: actionButton.materialIcon.length > 0 ? 6 : 0
+    contentItem: Item {
+        Row {
+            id: actionContent
+            anchors.centerIn: parent
+            spacing: 7
 
-        MaterialSymbol {
-            visible: actionButton.materialIcon.length > 0
-            text: actionButton.materialIcon
-            iconSize: 17
-            color: actionButton.primary ? root.welcomeOnAccent : root.welcomeAccent
-        }
+            MaterialSymbol {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: actionButton.materialIcon.length > 0
+                text: actionButton.materialIcon
+                iconSize: 17
+                color: actionButton.primary ? root.welcomeOnAccent : root.welcomeAccent
+            }
 
-        WelcomeText {
-            text: actionButton.label
-            font.family: root.welcomeFontTitle
-            font.pixelSize: root.welcomeFontBody
-            font.weight: actionButton.primary ? Font.Bold : Font.Medium
-            color: actionButton.primary ? root.welcomeOnAccent : root.welcomeOnSurface
-            horizontalAlignment: Text.AlignHCenter
+            WelcomeText {
+                anchors.verticalCenter: parent.verticalCenter
+                text: actionButton.label
+                font.family: root.welcomeFontTitle
+                font.pixelSize: root.welcomeFontBody
+                font.weight: actionButton.primary ? Font.Bold : Font.Medium
+                color: actionButton.primary ? root.welcomeOnAccent : root.welcomeOnSurface
+            }
         }
     }
 }

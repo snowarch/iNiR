@@ -109,8 +109,6 @@ Scope {
     readonly property bool welcomeBorderless: root.familyLook?.welcomeBorderless ?? false
     readonly property real welcomePlateRadius: root.familyLook?.welcomePlateRadius ?? 16
     readonly property color welcomeQuietFill: root.familyLook?.welcomeQuietFill ?? "transparent"
-    readonly property bool welcomeChoiceMark: root.familyLook?.welcomeChoiceMark ?? true
-    readonly property real welcomeIntroShare: root.familyLook?.welcomeIntroShare ?? 0.43
     // What the active family offers on the base steps (its welcome part): starting profiles and style presets, each
     // answering the config values it writes (`profileValues(id)`, `styleValues(id, profile)`). A family with neither
     // keeps only Effects and the wallpaper on those steps; one with its own pages sums them up (`startSummary`).
@@ -311,6 +309,7 @@ Scope {
         }
     ]
     readonly property var placementRows: root.familyWelcome?.placementRows ?? []
+    readonly property string familyArt: String(Plugins.manifests[root.family]?.art ?? "bloom")
 
     readonly property var steps: [
         {
@@ -358,7 +357,7 @@ Scope {
     Component.onCompleted: {
         WelcomeHost.wizard = root
         Quickshell.watchFiles = false
-        MaterialThemeLoader.reapplyTheme()
+        ThemeService.applyCurrentTheme()
         Config.readWriteDelay = 0
         // Staggered entry: scrim first, then card content
         if (Appearance.animationsEnabled) {
@@ -656,7 +655,7 @@ Scope {
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: 1
-                        color: ColorUtils.applyAlpha(root.welcomeOutline, 0.55)
+                        color: ColorUtils.transparentize(root.welcomeOutline, 0.45)
                     }
 
                     ColumnLayout {
@@ -764,7 +763,7 @@ Scope {
                             anchors.top: parent.top
                             width: parent.width
                             height: 1
-                            color: ColorUtils.applyAlpha(root.welcomeOutline, 0.55)
+                            color: ColorUtils.transparentize(root.welcomeOutline, 0.45)
                         }
 
                         RowLayout {

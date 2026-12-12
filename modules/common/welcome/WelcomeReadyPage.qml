@@ -100,7 +100,7 @@ Flickable {
                 Rectangle {
                     Layout.fillWidth: true
                     implicitHeight: 1
-                    color: ColorUtils.applyAlpha(root.welcomeOutline, 0.32)
+                    color: ColorUtils.transparentize(root.welcomeOutline, 0.68)
                 }
 
                 GridLayout {
