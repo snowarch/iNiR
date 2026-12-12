@@ -757,6 +757,9 @@ if [[ -f "$HOME/.zshrc" ]]; then
     log_success "Zsh environment configured"
 fi
 
+_desktop_rc=0
+inir_native_cli setup-assets desktop "$XDG_CONFIG_HOME" || _desktop_rc=$?
+if [[ $_desktop_rc == 127 ]]; then
 # Fix Qt Icons (Apply GTK icon theme to KDE/Qt globals)
 # This ensures Qt apps use the same icons as GTK apps
 GTK_SETTINGS="${XDG_CONFIG_HOME}/gtk-3.0/settings.ini"
@@ -912,6 +915,9 @@ if [[ -n "$WEB_BROWSER" ]]; then
     log_success "Set default web browser: $WEB_BROWSER"
 fi
 
+elif (( _desktop_rc )); then
+  log_warning "Could not configure desktop defaults"
+fi
 tui_info "Copying wallpapers..."
 
 #####################################################################################
@@ -927,6 +933,9 @@ fi
 USER_WALLPAPERS_DIR="${_xdg_pictures}/Wallpapers"
 if [[ -d "${II_TARGET}/assets/wallpapers" ]]; then
   mkdir -p "${USER_WALLPAPERS_DIR}"
+  _walls_rc=0
+  inir_native_cli setup-assets bundled "${II_TARGET}/assets/wallpapers" "$USER_WALLPAPERS_DIR" || _walls_rc=$?
+  if [[ $_walls_rc == 127 ]]; then
   COPIED_COUNT=0
   for wallpaper in "${II_TARGET}/assets/wallpapers"/*; do
     if [[ -f "$wallpaper" ]]; then
@@ -939,6 +948,9 @@ if [[ -d "${II_TARGET}/assets/wallpapers" ]]; then
   done
   if [[ $COPIED_COUNT -gt 0 ]]; then
     log_success "Copied $COPIED_COUNT new wallpapers to ${USER_WALLPAPERS_DIR}"
+  fi
+  elif (( _walls_rc )); then
+    return "$_walls_rc"
   fi
 fi
 

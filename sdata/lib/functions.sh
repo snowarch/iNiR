@@ -337,6 +337,11 @@ rsync_dir() (
 install_theming_templates() (
   local src="$1" dest="$2" manifest tmp
   nix_managed "$dest" && return 0
+  if [[ -z "${INIR_PAYLOAD_LEGACY:-}" ]] && declare -F inir_native_cli >/dev/null; then
+    local status=0
+    inir_native_cli setup-assets templates "$INIR_PAYLOAD_ROOT" "$src" "$dest" "$INSTALLED_LISTFILE" || status=$?
+    [[ $status == 127 ]] || return "$status"
+  fi
   manifest="$dest/templates.json"
   rsync_dir "$src" "$dest" --exclude=/templates.json --exclude=/config.toml || return 1
   if [[ ! -e "$dest/config.toml" && ! -L "$dest/config.toml" ]]; then

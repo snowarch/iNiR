@@ -111,6 +111,15 @@ extras_install_inir_walls() {
   user_wallpapers_dir="$(inir_get_user_wallpapers_dir)"
   mkdir -p "$user_wallpapers_dir"
 
+  if declare -F inir_native_cli >/dev/null; then
+    local status=0
+    EXTRAS_INIR_WALLS_FIRST_IMAGE="$(inir_native_cli setup-assets walls "$walls_repo_url" "$user_wallpapers_dir")" || status=$?
+    if [[ $status != 127 ]]; then
+      if ((status)); then log_warning "Failed to download iNiR-Walls, continuing"; fi
+      return 0
+    fi
+  fi
+
   local walls_tmp
   walls_tmp="$(mktemp -d)"
   local walls_repo_dir="${walls_tmp}/iNiR-Walls"
@@ -171,6 +180,14 @@ extras_install_yamis_icons() {
   local theme_name="yet-another-monochrome-icon-set"
   local dest="${HOME}/.local/share/icons/${theme_name}"
 
+  if declare -F inir_native_cli >/dev/null; then
+    local status=0
+    inir_native_cli setup-assets yamis "$repo_url" "$dest" "${1:-install}" || status=$?
+    if [[ $status != 127 ]]; then
+      if ((status)); then log_warning "YAMIS installation failed, continuing"; fi
+      return 0
+    fi
+  fi
   if ! command -v git >/dev/null 2>&1; then
     log_warning "Git is required to install YAMIS icons, skipping"
     return 0
@@ -215,7 +232,7 @@ extras_install_yamis_icons() {
 extras_refresh_yamis_icons_on_update() {
   local dest="${HOME}/.local/share/icons/yet-another-monochrome-icon-set"
   if [[ -d "${dest}/.git" ]]; then
-    extras_install_yamis_icons
+    extras_install_yamis_icons refresh
   fi
 }
 
