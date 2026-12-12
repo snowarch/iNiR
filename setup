@@ -1791,7 +1791,9 @@ show_update_completion() {
 run_install() {
     detect_distro
     # a package's dependencies and system services are its own (Nix: the module), never this setup's
+    local package_install=false
     if is_packaged_setup; then
+        package_install=true
         export SKIP_ALLDEPS=true
     fi
     local dependency_repair_only=false
@@ -1801,6 +1803,23 @@ run_install() {
 
     # Greeting & system info
     source ./sdata/subcmd-install/0.greeting.sh
+
+    if ! $package_install && ! $dependency_repair_only && [[ "$SKIP_ALLFILES" != true && -z "${INIR_NO_CLI:-}" ]] && ! inir_cli_binary_path >/dev/null; then
+        install_inir_cli_binary || true
+    fi
+    local stages stage_rc=0
+    stages="$(inir_native_cli setup-stages install "$package_install" "$dependency_repair_only" "$SKIP_ALLDEPS" "$SKIP_ALLSETUPS" "$SKIP_ALLFILES" "${OS_GROUP_ID:-}")" || stage_rc=$?
+    if [[ $stage_rc == 127 ]]; then
+        stages=""
+        [[ $SKIP_ALLDEPS == true ]] || stages+=" deps"
+        [[ $SKIP_ALLSETUPS == true ]] || stages+=" system"
+        [[ $SKIP_ALLFILES == true ]] || stages+=" files"
+        $dependency_repair_only || stages+=" finish"
+        if [[ ${OS_GROUP_ID:-} == void && $SKIP_ALLSETUPS != true ]] && ! $package_install && ! $dependency_repair_only; then stages+=" void-login"; fi
+    elif [[ $stage_rc != 0 ]]; then
+        return "$stage_rc"
+    fi
+    stages=" ${stages//$'\n'/ } "
 
     # Check conflicts
     inir_event stage conflicts
@@ -1817,7 +1836,7 @@ run_install() {
         "Version tracking"
 
     # 1. Dependencies
-    if [[ "${SKIP_ALLDEPS}" != "true" ]]; then
+    if [[ $stages == *" deps "* ]]; then
         tui_task_run 0 "packages, runtime, compositor"
         tui_task_finalize
         tui_step 1 3 "Installing dependencies" "Package managers, shell runtime pieces, and compositor requirements."
@@ -1826,44 +1845,27 @@ run_install() {
             tui_error "Dependency installation failed; fix what it printed above, or install them yourself and run: ./setup install --skip-deps"
             return 1
         fi
-        # Reinit after step output to show updated state
         echo ""
-        tui_task_init \
-            "Install dependencies" \
-            "System configuration" \
-            "Install config files" \
-            "Version tracking"
-        _TUI_TASK_STATES[0]="done"
-        _TUI_TASK_DETAILS[0]="complete"
-        tui_task_render
+        tui_task_done 0 "complete"
     else
         tui_task_skip 0 "skipped"
     fi
 
     # 2. System setup (groups, services)
-    if [[ "${SKIP_ALLSETUPS}" != "true" ]]; then
+    if [[ $stages == *" system "* ]]; then
         tui_task_run 1 "groups, services, permissions"
         tui_task_finalize
         tui_step 2 3 "System configuration" "Groups, services, permissions, and machine-level integration."
         inir_event stage system
         source ./sdata/subcmd-install/2.setups.sh
         echo ""
-        tui_task_init \
-            "Install dependencies" \
-            "System configuration" \
-            "Install config files" \
-            "Version tracking"
-        _TUI_TASK_STATES[0]="done"
-        _TUI_TASK_DETAILS[0]="complete"
-        _TUI_TASK_STATES[1]="done"
-        _TUI_TASK_DETAILS[1]="complete"
-        tui_task_render
+        tui_task_done 1 "complete"
     else
         tui_task_skip 1 "skipped"
     fi
 
     # 3. Config files
-    if [[ "${SKIP_ALLFILES}" != "true" ]]; then
+    if [[ $stages == *" files "* ]]; then
         tui_task_run 2 "configs, backups, theming"
         tui_task_finalize
         tui_step 3 3 "Installing config files" "User configs, backups, wallpaper defaults, and generated theme inputs."
@@ -1876,18 +1878,7 @@ run_install() {
             return 1
         fi
         echo ""
-        tui_task_init \
-            "Install dependencies" \
-            "System configuration" \
-            "Install config files" \
-            "Version tracking"
-        _TUI_TASK_STATES[0]="done"
-        _TUI_TASK_DETAILS[0]="complete"
-        _TUI_TASK_STATES[1]="done"
-        _TUI_TASK_DETAILS[1]="complete"
-        _TUI_TASK_STATES[2]="done"
-        _TUI_TASK_DETAILS[2]="complete"
-        tui_task_render
+        tui_task_done 2 "complete"
     else
         tui_task_skip 2 "skipped"
     fi
@@ -1895,7 +1886,7 @@ run_install() {
     # A targeted dependency/provider repair must not claim the current checkout
     # became the installed source. This path is also used by Doctor and the
     # provider idempotency checks from temporary worktrees.
-    if $dependency_repair_only; then
+    if [[ $stages != *" finish "* ]]; then
         tui_task_skip 3 "unchanged"
         tui_task_finalize
         echo ""
@@ -1922,7 +1913,7 @@ run_install() {
     # may replace the installer-provided dhcpcd/wpa_supplicant stack and briefly
     # interrupt networking, while SDDM may take over the display. Offer both
     # only after every install task and version-tracking write has completed.
-    if [[ "${OS_GROUP_ID:-}" == void ]]; then
+    if [[ $stages == *" void-login "* ]]; then
         echo ""
         if ! configure_void_networkmanager_service; then
             tui_warn "NetworkManager could not be enabled; existing Void networking was preserved when possible"
@@ -2180,7 +2171,9 @@ _update_total_steps=7
 
 _write_update_status() {
     local status="$1"
-    local status_dir
+    local status_dir rc=0
+    inir_native_cli setup-stages status "$status" || rc=$?
+    [[ $rc == 127 ]] || return 0
     status_dir="$(dirname "$_update_status_file")"
     mkdir -p "$status_dir" 2>/dev/null || return 0
     printf '%s\n' "$status" > "$_update_status_file" 2>/dev/null || true
@@ -2652,7 +2645,28 @@ run_update() {
     local package_name=$(get_installed_package_name)
     local update_hint=$(get_installed_package_update_hint)
 
-    if [[ "$installed_strategy" == "package-manager" ]] && ! is_packaged_setup; then
+    local source_package=false first_run=false update_route route_rc=0
+    is_packaged_setup && source_package=true
+    [[ -f "$FIRSTRUN_FILE" ]] && first_run=true
+    local installed_ver installed_commit repo_ver repo_commit
+    installed_ver="$(get_installed_version)"
+    installed_commit="$(get_installed_commit)"
+    repo_ver="$(get_repo_version)"
+    repo_commit="$(get_repo_commit)"
+    update_route="$(inir_native_cli setup-stages update "$source_package" "$installed_strategy" "${_II_POST_PULL:-}" "$installed_ver" "$first_run" "$installed_commit" "$repo_commit")" || route_rc=$?
+    if [[ $route_rc == 127 ]]; then
+        if $source_package; then update_route=package
+        elif [[ $installed_strategy == package-manager ]]; then update_route=managed
+        elif [[ ${_II_POST_PULL:-} == 1 ]]; then update_route=pulled
+        elif [[ ${_II_POST_PULL:-} == local ]]; then update_route=local
+        elif [[ $installed_ver == 0.0.0 && $first_run == true ]]; then update_route=untracked
+        elif [[ -n $installed_commit && $installed_commit == "$repo_commit" ]]; then update_route=current
+        else update_route=sync
+        fi
+    elif [[ $route_rc != 0 ]]; then
+        return "$route_rc"
+    fi
+    if [[ $update_route == managed ]]; then
         tui_warn "This iNiR installation is package-managed"
         tui_status_line "Install Mode:" "$installed_mode" ""
         [[ -n "$package_name" ]] && tui_status_line "Package:" "$package_name" ""
@@ -2704,7 +2718,7 @@ run_update() {
     # download changes nothing, and its snapshot of the same state pushed an older one out of the ten kept (11-08,
     # while GitHub answered 504).
     local snapshot_due="" snapshot_id="" packaged=false
-    if is_packaged_setup; then
+    if [[ $update_route == package ]]; then
         # A package (Nix, `make install`) brings the base read-only: the update keeps the person's copy of it in step
         # with the package and brings what no package carries (the Hub's items). The launcher runs this at the
         # session's start whenever the package moved.
@@ -2730,12 +2744,12 @@ run_update() {
         fi
         tui_info "Your iNiR package moved to $(get_repo_version) ($(get_repo_commit)): syncing your copy of it"
         snapshot_due="Before sync to the package's $(get_repo_commit)"
-    elif [[ "${_II_POST_PULL:-}" == "1" ]]; then
+    elif [[ $update_route == pulled ]]; then
         unset _II_POST_PULL
         snapshot_due="${_II_SNAPSHOT_DUE:-}"
         unset _II_SNAPSHOT_DUE
         tui_success "Libraries reloaded after pull"
-    elif [[ "${_II_POST_PULL:-}" == "local" ]]; then
+    elif [[ $update_route == local ]]; then
         unset _II_POST_PULL
         tui_info "Syncing from local repo (git pull skipped)"
         snapshot_due="Before local sync to $(get_repo_commit)"
@@ -2880,14 +2894,9 @@ run_update() {
         # Fall through: rc=1 (no updates) or rc=2 (error) — check local repo vs installed
 
         # Check if local repo is ahead of installed
-        local installed_ver=$(get_installed_version)
-        local installed_commit=$(get_installed_commit)
-        local repo_ver=$(get_repo_version)
-        local repo_commit=$(get_repo_commit)
-
-        if [[ "$installed_ver" == "0.0.0" ]] && [[ -f "${FIRSTRUN_FILE}" ]]; then
+        if [[ $update_route == untracked ]]; then
             tui_info "Detected existing installation without version tracking"
-        elif [[ "$installed_commit" == "$repo_commit" ]]; then
+        elif [[ $update_route == current ]]; then
             if [[ "$update_rc" -eq 2 ]]; then
                 tui_success "Installed version matches this checkout ($installed_ver); newer versions were not checked"
             else
