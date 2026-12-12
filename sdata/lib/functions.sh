@@ -1272,6 +1272,11 @@ configure_void_sddm_service() {
     return 0
   fi
 
+  if [[ $service_dir == /etc/sv/sddm && $service_root == /var/service ]] && declare -F inir_native_cli >/dev/null; then
+    local status=0
+    USE_ELEVATE="${USE_ELEVATE:-false}" inir_native_cli setup-services void-sddm || status=$?
+    [[ $status == 127 ]] || return "$status"
+  fi
   if elevate ln -s "$service_dir" "$service_link"; then
     log_success "SDDM display manager enabled for this boot and future boots"
     return 0
@@ -1338,15 +1343,6 @@ configure_void_networkmanager_service() {
       fi
     fi
 
-    for index in "${!enabled_links[@]}"; do
-      if ! elevate rm -f -- "${enabled_links[$index]}"; then
-        for ((rollback_index = 0; rollback_index < index; rollback_index++)); do
-          elevate ln -s "${enabled_targets[$rollback_index]}" "${enabled_links[$rollback_index]}" >/dev/null 2>&1 || true
-        done
-        log_warning "Could not disable the existing Void network services; restored previous service links"
-        return 1
-      fi
-    done
   elif [[ "$networkmanager_enabled" != true ]]; then
     if [[ "${ask:-true}" != true && "${assume_yes:-false}" != true ]]; then
       log_info "NetworkManager left disabled in non-interactive mode"
@@ -1357,6 +1353,28 @@ configure_void_networkmanager_service() {
       log_info "NetworkManager left disabled"
       return 0
     fi
+  fi
+
+  if [[ $service_dir == /etc/sv/NetworkManager && $service_root == /var/service ]] && declare -F inir_native_cli >/dev/null; then
+    local status=0
+    local -a approved=()
+    for index in "${!enabled_links[@]}"; do
+      approved+=("${enabled_links[$index]}" "${enabled_targets[$index]}")
+    done
+    USE_ELEVATE="${USE_ELEVATE:-false}" inir_native_cli setup-services void-network "${approved[@]}" || status=$?
+    [[ $status == 127 ]] || return "$status"
+  fi
+
+  if [[ ${#enabled_links[@]} -gt 0 ]]; then
+    for index in "${!enabled_links[@]}"; do
+      if ! elevate rm -f -- "${enabled_links[$index]}"; then
+        for ((rollback_index = 0; rollback_index < index; rollback_index++)); do
+          elevate ln -s "${enabled_targets[$rollback_index]}" "${enabled_links[$rollback_index]}" >/dev/null 2>&1 || true
+        done
+        log_warning "Could not disable the existing Void network services; restored previous service links"
+        return 1
+      fi
+    done
   fi
 
   if [[ "$networkmanager_enabled" != true ]] && ! elevate ln -s "$service_dir" "$service_link"; then
