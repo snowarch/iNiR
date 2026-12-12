@@ -2262,7 +2262,7 @@
             "pinned": []
         },
         "player": {
-            "roundCover": false,
+            "cover": "melt",
             "artworkBackground": true,
             "bubbleOpens": "card",
             "cardPinned": false,

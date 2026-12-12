@@ -3790,7 +3790,6 @@
   "A cup that keeps the screen on and the machine up while it is full.": "Чашка, которая держит экран включённым, а компьютер бодрым, пока она полна.",
   "What marks the chosen segment, the lit tile, the current row.": "Чем отмечены выбранный сегмент, горящая плитка и текущая строка.",
   "A hot line on every edge that faces the Island, brightest by it.": "Горячая линия на каждом крае, обращённом к Island, ярче всего рядом с ней.",
-  "Auto gives each area its colour; a line look (Nothing) draws them in ink.": "«Авто» даёт каждому разделу свой цвет; линейный стиль (Nothing) рисует их чернилами.",
   "Auto fills them, as the widgets do; a line look outlines them.": "«Авто» заливает их, как в виджетах; линейный стиль рисует контуром.",
   "The Settings of v2.33 over every page and option of today: plated marks, an area's groups in one list, a sidebar without captions.": "Настройки v2.33 поверх всех сегодняшних страниц и параметров: значки на плашках, группы раздела одним списком, боковая панель без заголовков.",
   "The song takes the Island while it plays, or the bubble beside it.": "Песня занимает Остров, пока играет, или пузырь рядом.",
@@ -4401,5 +4400,6 @@
   "Pictures and covers come apart into glyphs where you point.": "Изображения и обложки рассыпаются на знаки там, куда вы указываете.",
   "How far the glyphs spread from the pointer.": "Как далеко знаки расходятся от указателя.",
   "What a picture comes apart into.": "На что рассыпается изображение.",
-  "Fonts": "Шрифты"
+  "Fonts": "Шрифты",
+  "Glyph effect": "Эффект глифов"
 }

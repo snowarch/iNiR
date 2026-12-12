@@ -3790,7 +3790,6 @@
   "A cup that keeps the screen on and the machine up while it is full.": "Una tazza che tiene lo schermo acceso e la macchina sveglia finché è piena.",
   "What marks the chosen segment, the lit tile, the current row.": "Ciò che segna il segmento scelto, la tessera accesa, la riga corrente.",
   "A hot line on every edge that faces the Island, brightest by it.": "Una linea calda su ogni bordo rivolto verso l'Island, più intensa vicino a essa.",
-  "Auto gives each area its colour; a line look (Nothing) draws them in ink.": "Auto dà a ogni area il suo colore; uno stile a linea (Nothing) li disegna in inchiostro.",
   "Auto fills them, as the widgets do; a line look outlines them.": "Auto li riempie, come i widget; uno stile a linea li disegna in contorno.",
   "The Settings of v2.33 over every page and option of today: plated marks, an area's groups in one list, a sidebar without captions.": "Le impostazioni della v2.33 su ogni pagina e opzione di oggi: icone su placca, i gruppi di ogni area in un elenco, una barra laterale senza titoli.",
   "The song takes the Island while it plays, or the bubble beside it.": "La canzone occupa l’Isola mentre suona, o la bolla accanto.",
@@ -4401,5 +4400,6 @@
   "Pictures and covers come apart into glyphs where you point.": "Immagini e copertine si scompongono in glifi dove punti.",
   "How far the glyphs spread from the pointer.": "Quanto si estendono i glifi dal puntatore.",
   "What a picture comes apart into.": "In cosa si scompone un'immagine.",
-  "Fonts": "Caratteri"
+  "Fonts": "Caratteri",
+  "Glyph effect": "Effetto glifi"
 }
