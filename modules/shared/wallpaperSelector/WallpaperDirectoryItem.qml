@@ -118,6 +118,7 @@ MouseArea {
                 }
 
                 GlyphField {
+                    surface: "gallery"
                     anchors.fill: parent
                     source: thumbnailImageLoader
                     tracker: root

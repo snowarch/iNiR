@@ -18,6 +18,7 @@ Item {
     property color ground: "#050507"
     /// Ink on paper instead of light over the night.
     property bool paper: false
+    property string surface: "lights"
     property bool interactive: !root.paper
     /// Pulse only when a stroke crosses the drawing, never over a neighbouring title.
     property bool responsive: false
@@ -102,6 +103,7 @@ Item {
     }
     GlyphField {
         id: field
+        surface: root.surface
         anchors.fill: parent
         source: lit
         radius: root.radius

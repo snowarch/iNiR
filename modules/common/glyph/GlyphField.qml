@@ -20,6 +20,7 @@ Item {
     /// The source redraws by itself (a video, an animation): read it every frame while touched.
     property bool moving: false
     property bool active: true
+    property string surface: "pictures"
     /// A translucent source on a light surface sheds ink where it thins.
     property bool paper: false
     /// type, dash, coin, tile, dust; empty follows the family.
@@ -43,7 +44,7 @@ Item {
     property var picture: null
 
     readonly property string worn: Glyph.hands.includes(root.hand) ? root.hand : Glyph.hand
-    readonly property bool allowed: root.active && root.visible && Glyph.enabled && root.width > 8 && root.height > 8
+    readonly property bool allowed: root.active && root.visible && Glyph.allows(root.surface) && root.width > 8 && root.height > 8
     readonly property bool near: root.pointer.x > -root.reach * 0.7 && root.pointer.y > -root.reach * 0.7
         && root.pointer.x < root.width + root.reach * 0.7 && root.pointer.y < root.height + root.reach * 0.7
     readonly property bool touched: root.allowed && hover.hovered && root.near
@@ -114,9 +115,9 @@ Item {
             head.y += dy
             const pace = Math.hypot(dx, dy) / Math.max(dt, 0.001) / root.reach
             // A slow pass still lifts the grains. With the hand still, release the texture completely.
-            const aim = root.touched ? 0.96 * Math.min(1, pace * 0.64) : 0
-            head.s += (aim - head.s) * (1 - Math.exp(-dt * (aim > head.s ? 11 : 3.2)))
-            const push = Math.min(0.8, pace * 0.3) * root.reach, long = Math.max(0.001, Math.hypot(dx, dy))
+            const aim = root.touched ? Math.min(1, Glyph.intensity * 0.96 * Math.min(1, pace * 0.64)) : 0
+            head.s += (aim - head.s) * (1 - Math.exp(-dt * (aim > head.s ? 11 : 3.2 / Glyph.trail)))
+            const push = Math.min(0.95, Math.min(0.8, pace * 0.3) * Glyph.intensity) * root.reach, long = Math.max(0.001, Math.hypot(dx, dy))
             const lean = 1 - Math.exp(-dt * (pace > 0.1 ? 8 : 3))
             head.vx += ((pace > 0.04 ? dx / long * push : 0) - head.vx) * lean
             head.vy += ((pace > 0.04 ? dy / long * push : 0) - head.vy) * lean
@@ -124,7 +125,7 @@ Item {
             if (root.touched && head.s > 0.3 && (!last || Math.hypot(head.x - last.x, head.y - last.y) > root.reach * 0.5))
                 wake.splice(1, 0, { x: head.x, y: head.y, s: head.s * 0.8, vx: head.vx, vy: head.vy })
             let stir = pace > 0.01 || Math.abs(aim - head.s) > 0.004 || Math.hypot(head.vx, head.vy) > 0.4
-            const fade = Math.exp(-dt * 2.35), back = Math.exp(-dt * 1.8)
+            const fade = Math.exp(-dt * 2.35 / Glyph.trail), back = Math.exp(-dt * 1.8 / Glyph.trail)
             for (let i = wake.length - 1; i >= 1; i--) {
                 const point = wake[i]
                 point.s *= fade
@@ -164,7 +165,7 @@ Item {
                 readonly property var picture: root.picture ?? shot
                 readonly property bool pictured: root.source !== null || root.picture !== null
                 readonly property real fine: Math.max(0.8, Math.min(1.5, root.reach / 90))
-                readonly property vector4d box: Qt.vector4d(root.width, root.height, root.radius, Glyph.pitch(root.worn) * fine)
+                readonly property vector4d box: Qt.vector4d(root.width, root.height, root.radius, Glyph.pitch(root.worn) * fine * (root.veil > 0 ? 1 : Glyph.size))
                 readonly property vector4d frame: Qt.vector4d(part.x, part.y, part.width, part.height)
                 readonly property vector4d hand: Qt.vector4d(Math.max(0, Glyph.hands.indexOf(root.worn)), root.paper ? 1 : 0, pictured ? 1 : 0, Math.max(8, root.reach))
                 readonly property vector4d veil: Qt.vector4d(root.veil, root.origin.x, root.origin.y, root.colour)

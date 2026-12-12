@@ -315,6 +315,7 @@ Rectangle {
     }
 
     GlyphField {
+        surface: "artwork"
         anchors.fill: parent
         source: root._frontLayer
         radius: root.radius

@@ -15,6 +15,12 @@ Item {
     id: root
 
     property Item picture: null
+    // Breeze keeps source detail. It shares the media clock, handoff and final cache with character art.
+    property var breeze: null
+    property bool breezeMotion: true
+    property string defaultHand: "dust"
+    readonly property bool flowing: root.breeze !== null
+    readonly property size imageSize: Qt.size(Math.max(1, Math.ceil(width * renderScale)), Math.max(1, Math.ceil(height * renderScale)))
     // The picture is only an input: never painted by itself.
     property bool hidePicture: false
     property string source: "picture"
@@ -83,14 +89,15 @@ Item {
         [root.settings.c1, root.settings.c2, root.settings.c3])
     readonly property Item sheet: root.atlas ?? ownAtlas.item
     readonly property var set: Glyphs.charset(root.settings.charset, root.sheet?.counts)
-    readonly property real pace: root.settings.speed / 100
+    readonly property real pace: root.flowing ? Math.max(0.25, Math.min(2, (root.breeze.breezeSpeed ?? 100) / 100)) : root.settings.speed / 100
 
     // What moves, and how often it needs a new frame: the shimmer re-rolls 7 times a second, the rest is smooth.
     readonly property bool turning: root.demo !== null && root.settings.turn
-    readonly property bool smoothMotion: root.settings.rain > 0 || root.settings.glitch > 0 || root.settings.drift > 0
+    readonly property bool smoothMotion: root.flowing || root.settings.rain > 0 || root.settings.glitch > 0 || root.settings.drift > 0
         || root.settings.camera || root.settings.sway || root.settings.pulse || root.turning
     readonly property bool seen: root.live && root.visible && root.shown
-    readonly property bool moving: root.seen && root.mirroredPhase === null && root.settings.motion && (root.smoothMotion || root.settings.shimmer > 0)
+    readonly property bool moving: root.seen && root.mirroredPhase === null
+        && (root.flowing ? root.breezeMotion : root.settings.motion && (root.smoothMotion || root.settings.shimmer > 0))
     readonly property real sway: root.sceneMoving && root.settings.sway
         ? (0.7 * Math.sin(root.sceneClock * 0.7) + 0.3 * Math.sin(root.sceneClock * 1.9 + 1)) * Math.PI / 180 : 0
     property real clock: 0
@@ -125,7 +132,9 @@ Item {
         root._lastMirrorStep = now
         root.redraw(root.composeMotion)
     }
-    onSettingsChanged: { stats.scheduleUpdate(); root.redraw() }
+    onSettingsChanged: { if (!root.flowing) stats.scheduleUpdate(); root.redraw() }
+    // Changing the rendering of the same wallpaper must not replay its entrance.
+    onFlowingChanged: { root.settle(); root.invalidatePicture() }
     onSheetChanged: root.redraw()
     onSetChanged: root.redraw()
     onInksChanged: root.redraw()
@@ -137,7 +146,7 @@ Item {
     readonly property bool paced: ((root.replica && root.mirroredPhase !== null && (root.sceneMoving || root.animated))
         || root.moving || ((root.animated || root.pictureTransitioning) && root.seen) || growing.running)
     function redraw(compose): void {
-        if (compose !== false) {
+        if (!root.flowing && compose !== false) {
             composed.scheduleUpdate()
             glowPass.item?.scheduleUpdate()
         }
@@ -145,7 +154,7 @@ Item {
     }
     function sampleCells(): void {
         cells.scheduleUpdate()
-        stats.scheduleUpdate()
+        if (!root.flowing) stats.scheduleUpdate()
     }
     onColumnsChanged: { stats.scheduleUpdate(); root.redraw() }
     onRowsChanged: { stats.scheduleUpdate(); root.redraw() }
@@ -155,7 +164,7 @@ Item {
     // those, one clock for both. Two clocks at fifteen a second redrew the desktop up to thirty times a second.
     property bool framed: false
     // What a reader of `picture` should hand it: a grid's worth of rows and the glyphs' pace, nothing finer.
-    readonly property int readHeight: Math.ceil(Math.max(root.sampleSize.height,
+    readonly property int readHeight: root.flowing ? root.imageSize.height : Math.ceil(Math.max(root.sampleSize.height,
         root.sampleSize.width * root.height / Math.max(1, root.width)))
     // Quantize still decode sizes to avoid reloading the image on each small
     // adjustment to the grid. Do not decode more than the displayed canvas.
@@ -167,12 +176,12 @@ Item {
     // Video only needs enough source detail to cover each glyph's footprint,
     // not the supersampled intermediate texture's entire size. Keep extra
     // samples for optical zoom and coarse edge analysis.
-    readonly property int videoReadHeight: root.settings.camera || (root.cellWidth >= 5 && root.settings.strokes > 0)
+    readonly property int videoReadHeight: root.flowing ? root.readHeight : root.settings.camera || (root.cellWidth >= 5 && root.settings.strokes > 0)
         ? root.readHeight : Math.min(root.readHeight, Math.ceil(Math.max(root.rows * 1.5,
             root.columns * root.height / Math.max(1, root.width) * 1.25)))
     readonly property int readFps: Math.max(1, Math.min(root.frameLimit > 0 ? root.frameLimit : 30,
         Math.max(10, Math.min(60, Number(root.settings.frameRate) || 20))))
-    readonly property bool composeMotion: root.settings.motion && (root.settings.shimmer > 0 || root.settings.rain > 0
+    readonly property bool composeMotion: !root.flowing && root.settings.motion && (root.settings.shimmer > 0 || root.settings.rain > 0
         || root.settings.drift > 0 || root.settings.camera || root.turning || root.settings.pulse)
     property double _lastFrame: 0
     property double _lastStep: 0
@@ -226,7 +235,7 @@ Item {
     // A new picture comes in the way `settings.intro` says, once.
     function appear(): void {
         growing.stop()
-        if (!root.seen || root.settings.intro === "off") {
+        if (root.flowing || !root.seen || root.settings.intro === "off") {
             root.grow = 1
             return
         }
@@ -260,7 +269,7 @@ Item {
 
     Loader {
         id: ownAtlas
-        active: root.atlas === null
+        active: !root.flowing && root.atlas === null
         sourceComponent: GlyphAtlas {
             custom: root.settings.charset === "custom" ? root.settings.custom : ""
             family: root.fontFamily
@@ -301,7 +310,7 @@ Item {
         id: cells
         sourceItem: root.ownSubject ? subject.item : root.picture
         hideSource: root.ownSubject || root.hidePicture
-        textureSize: root.sampleSize
+        textureSize: root.flowing ? root.imageSize : root.sampleSize
         smooth: true
         mipmap: true
         live: !root.animated && !root.pictureTransitioning
@@ -309,6 +318,7 @@ Item {
 
     ShaderEffect {
         id: statsStage
+        visible: !root.flowing
         width: 2
         height: 1
         blending: false
@@ -324,7 +334,7 @@ Item {
         // A paced picture and its statistics are sampled together. Leave automatic
         // propagation in place for pictures that are not explicitly sampled.
         live: cells.live
-        sourceItem: statsStage
+        sourceItem: root.flowing ? null : statsStage
         hideSource: true
         smooth: false
         textureSize: Qt.size(2, 1)
@@ -332,6 +342,7 @@ Item {
 
     ShaderEffect {
         id: composeStage
+        visible: !root.flowing
         width: root.columns
         height: root.rows
         blending: false
@@ -361,7 +372,7 @@ Item {
     ShaderEffectSource {
         id: composed
         live: !root.paced
-        sourceItem: composeStage
+        sourceItem: root.flowing ? null : composeStage
         hideSource: true
         smooth: true
         mipmap: root.settings.glow > 0
@@ -373,7 +384,7 @@ Item {
     // that small texture in the full-resolution pass. No texture when off.
     Loader {
         id: glowPass
-        active: root.settings.glow > 0
+        active: !root.flowing && root.settings.glow > 0
         sourceComponent: ShaderEffectSource {
             live: !root.paced
             sourceItem: glowStage
@@ -392,8 +403,27 @@ Item {
         }
     }
 
+    Loader {
+        id: breezePass
+        anchors.fill: parent
+        active: root.flowing
+        onLoaded: root.invalidatePicture()
+        sourceComponent: GlyphBreeze {
+            picture: cells
+            accent: root.theme[1]
+            hand: Glyphs.HANDS.includes(root.breeze?.pattern) ? root.breeze.pattern : root.defaultHand
+            clock: root.sceneClock
+            strength: Math.max(0.1, Math.min(1.4, (root.breeze?.breezeStrength ?? 85) / 100))
+            spread: Math.max(0.1, Math.min(1, (root.breeze?.breezeWidth ?? 45) / 100))
+            scaleFactor: Math.max(0.6, Math.min(2.4, (root.breeze?.breezeSize ?? 100) / 100))
+            onCurrentChanged: if (!root.moving) screenCache.scheduleUpdate()
+            onCanvasChanged: screenCache.scheduleUpdate()
+            onAccentChanged: screenCache.scheduleUpdate()
+        }
+    }
     ShaderEffect {
         id: screenPass
+        visible: !root.flowing
         anchors.fill: parent
         readonly property vector4d box: Qt.vector4d(width, height, root.radius, width / root.columns * root.renderScale)
         readonly property vector4d grid: Qt.vector4d(root.columns, root.rows, root.settings.paper ? 1 : 0, root.plate ? 1 : 0)
@@ -402,7 +432,7 @@ Item {
         readonly property vector4d warp: Qt.vector4d(root.settings.curve / 100, root.settings.glitch / 100, root.sceneClock, root.sway)
         readonly property color back: root.settings.back
         readonly property var cells: composed
-        readonly property var atlas: root.sheet?.texture ?? null
+        readonly property var atlas: root.sheet?.texture ?? composed
         readonly property real atlasRows: root.sheet?.atlasRows ?? 28
         readonly property vector2d reveal: Qt.vector2d(Math.max(0, root.intro), root.sceneGrow)
         readonly property real vignette: root.settings.vignette / 100
@@ -417,7 +447,7 @@ Item {
         textureSize: root.renderScale < 1 ? Qt.size(Math.max(1, Math.ceil(root.width * root.renderScale)),
             Math.max(1, Math.ceil(root.height * root.renderScale))) : Qt.size(-1, -1)
         visible: root.cached
-        sourceItem: root.cached ? screenPass : null
+        sourceItem: root.cached ? (root.flowing ? breezePass.item : screenPass) : null
         hideSource: root.cached
         live: !root.paced
     }

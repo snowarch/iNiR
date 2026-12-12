@@ -67,7 +67,17 @@
         "imageDust": true,
         "glyph": {
             "hand": "auto",
-            "reach": 1.0
+            "reach": 1.0,
+            "intensity": 1.0,
+            "trail": 1.0,
+            "size": 1.0,
+            "pictures": true,
+            "artwork": true,
+            "gallery": true,
+            "settings": true,
+            "lights": true,
+            "lockScreen": true,
+            "desktop": false
         },
         "fakeScreenRounding": 0,
         "liquid": {
@@ -243,6 +253,15 @@
         "pauseAnimationOnBattery": true,
         "videoPause": "covered",
         "effects": {
+            "glyphs": {
+                "enable": false,
+                "mode": "classic",
+                "pattern": "auto",
+                "breezeStrength": 85,
+                "breezeWidth": 45,
+                "breezeSize": 100,
+                "breezeSpeed": 100
+            },
             "blurRadius": 22,
             "dim": 0,
             "dynamicDim": 0,

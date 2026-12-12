@@ -625,6 +625,7 @@ Item {
                     sourceSize.height: delegateItem._sourceH
                 }
                 GlyphField {
+                    surface: "gallery"
                     anchors.fill: parent
                     source: picture
                     tracker: delegateItem

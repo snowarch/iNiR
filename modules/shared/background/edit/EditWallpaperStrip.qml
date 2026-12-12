@@ -230,6 +230,7 @@ Item {
                             sourceSize: Qt.size(Math.round(root.thumbW * root.dpr), Math.round(root.thumbH * root.dpr))
                         }
                         GlyphField {
+                            surface: "gallery"
                             anchors.fill: parent
                             source: thumb
                             tracker: tile

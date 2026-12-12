@@ -41,6 +41,7 @@ Item {
         fragmentShader: Qt.resolvedUrl("LightForm.frag.qsb")
     }
     GlyphField {
+        surface: "lights"
         anchors.fill: parent
         source: lit
         radius: root.radius

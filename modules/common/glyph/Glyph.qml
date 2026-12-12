@@ -4,6 +4,7 @@ pragma Singleton
 // A family names its own hand in plugin.json (`glyph`); `appearance.glyph.hand` overrides it for every family.
 
 import QtQuick
+import "GlyphArt.js" as Glyphs
 import Quickshell
 import qs.services
 import qs.modules.common
@@ -12,7 +13,7 @@ import qs.modules.common.functions
 Singleton {
     id: root
 
-    readonly property var hands: ["type", "dash", "coin", "tile", "dust"]
+    readonly property var hands: Glyphs.HANDS
     readonly property bool enabled: Appearance.animationsEnabled && Appearance.effectsEnabled
         && (Config.options?.appearance?.imageDust ?? true)
     /// The family on screen; the wizard, which tries families on, sets its own.
@@ -23,6 +24,13 @@ Singleton {
         return root.hands.includes(chosen) ? chosen : root.familyHand
     }
     readonly property real strength: Math.max(0.4, Math.min(1.6, Config.options?.appearance?.glyph?.reach ?? 1))
+    readonly property var options: Config.options?.appearance?.glyph
+    readonly property real intensity: Math.max(0.2, Math.min(1.4, options?.intensity ?? 1))
+    readonly property real trail: Math.max(0.35, Math.min(2, options?.trail ?? 1))
+    readonly property real size: Math.max(0.6, Math.min(2, options?.size ?? 1))
+    function allows(surface: string): bool {
+        return root.enabled && (root.options?.[surface] ?? (surface !== "desktop"))
+    }
     readonly property var choices: [
         { value: "auto", name: Translation.tr("Automatic"), description: Translation.tr("Each desktop keeps its own.") },
         { value: "type", name: Translation.tr("Letters"), description: Translation.tr("Fine type that swirls with the light.") },
@@ -32,6 +40,6 @@ Singleton {
         { value: "dust", name: Translation.tr("Dust"), description: Translation.tr("Loose grains, the quietest of them.") }
     ]
     function pitch(hand: string): real {
-        return ({ type: 7, dash: 4, coin: 5.5, tile: 5, dust: 4.4 })[hand] ?? 4
+        return Glyphs.pitch(hand)
     }
 }

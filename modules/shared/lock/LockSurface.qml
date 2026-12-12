@@ -100,6 +100,7 @@ MouseArea {
         }
     }
     GlyphField {
+        surface: "lockScreen"
         anchors.fill: parent
         source: backgroundWallpaper
         tracker: root

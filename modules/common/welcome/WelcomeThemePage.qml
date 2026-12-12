@@ -166,6 +166,7 @@ Flickable {
                         Behavior on scale { enabled: Appearance.animationsEnabled; NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
                     }
                     GlyphField {
+                        surface: "settings"
                         anchors.fill: parent
                         source: still
                         tracker: picture

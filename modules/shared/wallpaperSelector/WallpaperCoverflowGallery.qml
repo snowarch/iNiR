@@ -601,6 +601,7 @@ Item {
                         sourceSize.height: Math.round(root.thumbHeight * 1.15 * root._dpr)
                     }
                     GlyphField {
+                        surface: "gallery"
                         anchors.fill: parent
                         source: thumbPicture
                         tracker: thumb

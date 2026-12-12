@@ -75,15 +75,30 @@ Loader {
         && !GlobalStates.screenLocked && !Appearance._gameModeActive && !Wallpapers.batteryPauseActive
         && Wallpapers.videoMotionAllowedOn(root.output)
     readonly property var options: Config.options?.background?.effects?.glyphs ?? ({})
-    readonly property bool ownSubject: root.options.source === "word" || Glyphs.demo(String(root.options.source ?? "")) !== null
+    readonly property bool breeze: root.options.mode === "breeze"
+    readonly property bool ownSubject: !root.breeze && (root.options.source === "word" || Glyphs.demo(String(root.options.source ?? "")) !== null)
+
+    // The optional pointer pass reads the finished desktop. Replicas and glass never track the mouse.
+    Loader {
+        anchors.fill: parent
+        z: 1
+        active: root.publishPhase && root.active && root.seen && root.pictureReady && !!root.item?.texture && Glyph.allows("desktop")
+        sourceComponent: GlyphField {
+            surface: "desktop"
+            picture: root.item?.texture ?? null
+        }
+    }
 
     active: Wallpapers.glyphs && root.picture !== null
     sourceComponent: GlyphArt {
         id: art
         picture: root.picture
+        breeze: root.breeze ? root.options : null
+        defaultHand: Glyph.hand
+        breezeMotion: Appearance.animationsEnabled && Appearance.effectsEnabled
         source: {
             const chosen = String(root.options.source ?? "wallpaper")
-            return chosen === "wallpaper" ? "picture" : chosen
+            return root.breeze || chosen === "wallpaper" ? "picture" : chosen
         }
         word: String(root.options.word ?? "")
         settings: Glyphs.settings(key => root.options[key] ?? Glyphs.wallpaperFallback(Glyphs.option(key)))

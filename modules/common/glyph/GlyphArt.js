@@ -1,5 +1,11 @@
 .pragma library
 
+// Shared by the pointer, the wallpaper and their swatches. Order matches GlyphMark.glsl.
+var HANDS = ["type", "dash", "coin", "tile", "dust"]
+function pitch(hand) {
+    return ({ type: 7, dash: 4, coin: 5.5, tile: 5, dust: 4.4 })[hand] ?? 4
+}
+
 // Everything GlyphArt knows that is not drawing: the glyph atlas, the character sets, the palettes, the looks and
 // the list of options a person can tune. The wallpaper effect, the Afterglyph widget and every Settings page read
 // this one file. A port of winchxyz/afterglyph (MIT): its glyphs, sets, palettes and looks, value for value.

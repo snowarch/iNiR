@@ -161,6 +161,16 @@ JsonAdapter {
         property JsonObject glyph: JsonObject {
             property string hand: "auto" // auto (each family's own), type, dash, coin, tile, dust
             property real reach: 1.0
+            property real intensity: 1.0
+            property real trail: 1.0
+            property real size: 1.0
+            property bool pictures: true
+            property bool artwork: true
+            property bool gallery: true
+            property bool settings: true
+            property bool lights: true
+            property bool lockScreen: true
+            property bool desktop: false
         }
         property JsonObject customTheme: JsonObject {
             property bool darkmode: true
@@ -1609,6 +1619,12 @@ JsonAdapter {
             // glyph/GlyphArt.js (percent where it says so); choosing a look writes the ones a look decides.
             property JsonObject glyphs: JsonObject {
                 property bool enable: false
+                property string mode: "classic"
+                property string pattern: "auto"
+                property int breezeStrength: 85
+                property int breezeWidth: 45
+                property int breezeSize: 100
+                property int breezeSpeed: 100
                 property string source: "wallpaper" // wallpaper, word, or a built-in subject (iris, planet, jelly, helix, knot, heart, crystal, amphora, mushroom)
                 property string word: ""
                 property string look: "signal"
