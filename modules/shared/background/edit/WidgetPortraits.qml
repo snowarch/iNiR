@@ -17,7 +17,8 @@ import qs.modules.shared.background.widgets
 Item {
     id: root
 
-    // The widget keys the shelf shows, and the screen it arranges (a widget out there takes its own picture).
+    // The widget keys the shelf shows, and the screen it arranges (a widget out there takes its own picture). With no
+    // screen named, as in Settings, every widget is photographed here.
     property var keys: []
     property string outputName: ""
     property bool running: GlobalStates.widgetEditMode
@@ -129,7 +130,7 @@ Item {
         DesktopEditStage.pictures
         const due = root.keys.filter(key => root.takenAt(key) < Math.max(1, root.colouredAt)
             && root.failed[key + "@" + DesktopEditStage.pictureKey] !== root.colouredAt
-            && !root.onDesktop(key) && root.fileOf(key).length > 0)
+            && (root.outputName.length === 0 || !root.onDesktop(key)) && root.fileOf(key).length > 0)
         return [...due.filter(key => root.takenAt(key) === 0), ...due.filter(key => root.takenAt(key) > 0)]
     }
     property var sitting: ({})
