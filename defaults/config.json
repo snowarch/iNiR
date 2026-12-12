@@ -2789,7 +2789,8 @@
         },
         "bar": {
             "bottom": true,
-            "floating": true,
+            "floating": false,
+            "startIcon": "vela",
             "iconSize": 26,
             "leftAlignApps": false,
             "monochromeIcons": false,
@@ -2895,7 +2896,7 @@
             },
             "clock": {
                 "style": "default",
-                "position": "center"
+                "position": "topCenter"
             },
             "notifications": {
                 "enable": false,
