@@ -14,6 +14,10 @@ Item {
     property real reach: 28
     // The head's own fade, longer where keys float over the list's top: the rows are gone before they reach them.
     property real headReach: root.reach
+    // Reserve space for fixed controls before starting the fade.
+    property real headInset: 0
+    readonly property real inset: Math.min(1, Math.max(0, headInset / Math.max(1, headReach)))
+    function headStop(t: real): real { return inset + (1 - inset) * t }
     property bool blurs: true
     property real blurMax: 24
     // The corners of what holds the list: rows passing them are cut by the same curve, never by a square clip.
@@ -51,9 +55,9 @@ Item {
             radius: root.radius
             gradient: Gradient {
                 orientation: root.horizontal ? Gradient.Horizontal : Gradient.Vertical
-                GradientStop { position: 0; color: root.atTop ? "transparent" : "white" }
-                GradientStop { position: root.headShare * 0.35; color: root.atTop ? Qt.rgba(1, 1, 1, 0.2) : "white" }
-                GradientStop { position: root.headShare * 0.7; color: root.atTop ? Qt.rgba(1, 1, 1, 0.65) : "white" }
+                GradientStop { position: root.headShare * root.inset; color: root.atTop ? "transparent" : "white" }
+                GradientStop { position: root.headShare * root.headStop(0.35); color: root.atTop ? Qt.rgba(1, 1, 1, 0.2) : "white" }
+                GradientStop { position: root.headShare * root.headStop(0.7); color: root.atTop ? Qt.rgba(1, 1, 1, 0.65) : "white" }
                 GradientStop { position: root.headShare; color: "white" }
                 GradientStop { position: 1 - root.share; color: "white" }
                 GradientStop { position: 1 - root.share * 0.7; color: root.atBottom ? Qt.rgba(1, 1, 1, 0.65) : "white" }
@@ -73,9 +77,9 @@ Item {
         bottomLeftRadius: root.horizontal ? root.bottomLeftRadius : 0
         gradient: Gradient {
             orientation: root.horizontal ? Gradient.Horizontal : Gradient.Vertical
-            GradientStop { position: 0; color: root.veil }
-            GradientStop { position: 0.35; color: Qt.alpha(root.veil, 0.8) }
-            GradientStop { position: 0.7; color: Qt.alpha(root.veil, 0.35) }
+            GradientStop { position: root.inset; color: root.veil }
+            GradientStop { position: root.headStop(0.35); color: Qt.alpha(root.veil, 0.8) }
+            GradientStop { position: root.headStop(0.7); color: Qt.alpha(root.veil, 0.35) }
             GradientStop { position: 1; color: Qt.alpha(root.veil, 0) }
         }
     }
