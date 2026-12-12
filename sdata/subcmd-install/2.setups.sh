@@ -80,94 +80,13 @@ function setup_user_groups(){
 #####################################################################################
 # Systemd services
 #####################################################################################
-function setup_systemd_services(){
-  tui_info "Setting up systemd services..."
-
-  if [[ "${OS_GROUP_ID:-}" == void ]]; then
-    tui_info "Setting up Void runit session services..."
-    if ! command -v sv >/dev/null 2>&1; then
-      log_warning "runit 'sv' not found, skipping Void service setup"
-      return 0
-    fi
-    if [[ "${assume_yes:-false}" == true ]] \
-        || { [[ "${ask:-true}" == true ]] && tui_confirm "Enable Void session services (dbus, elogind, polkitd, turnstiled)?" "yes"; }; then
-      if elevate sh -c 'ln -sfn /etc/sv/dbus /var/service/dbus && ln -sfn /etc/sv/elogind /var/service/elogind && ln -sfn /etc/sv/polkitd /var/service/polkitd && ln -sfn /etc/sv/turnstiled /var/service/turnstiled'; then
-        log_success "Void session services enabled"
-        ensure_void_elogind_mounts || log_warning "Could not add elogind's boot mounts: a login can hang when D-Bus starts elogind first"
-      else
-        log_warning "Could not enable all Void session services"
-        return 1
-      fi
-    else
-      log_info "Enable Void session services with: sudo ln -s /etc/sv/{dbus,elogind,polkitd,turnstiled} /var/service/"
-    fi
-    if [[ -f /etc/turnstile/turnstiled.conf ]]; then
-      if [[ "${assume_yes:-false}" == true ]] \
-          || { [[ "${ask:-true}" == true ]] && tui_confirm "Set turnstile manage_rundir=no for elogind?" "yes"; }; then
-        if elevate sh -c 'if grep -q "^[[:space:]]*manage_rundir[[:space:]]*=" /etc/turnstile/turnstiled.conf; then sed -i -E "s/^[[:space:]]*manage_rundir[[:space:]]*=.*/manage_rundir = no/" /etc/turnstile/turnstiled.conf; else printf "\nmanage_rundir = no\n" >> /etc/turnstile/turnstiled.conf; fi'; then
-          log_success "Turnstile configured to use elogind's runtime directory"
-        else
-          log_warning "Could not configure turnstile for elogind"
-          return 1
-        fi
-      else
-        log_warning "Turnstile still manages /run/user; set manage_rundir = no for elogind"
-      fi
-    fi
-    # NetworkManager activation is intentionally deferred until the installer
-    # has finished. Replacing Void's base dhcpcd/wpa_supplicant services can
-    # briefly interrupt the connection that is still needed during setup.
-    # Power Profiles is a base UI capability; Quickshell talks to its system
-    # D-Bus service directly, so Void needs the packaged runit service active.
-    if [[ ! -d /etc/sv/power-profiles-daemon ]]; then
-      log_warning "Power Profiles service directory missing (/etc/sv/power-profiles-daemon); reinstall power-profiles-daemon"
-    elif [[ "${assume_yes:-false}" == true ]] \
-        || { [[ "${ask:-true}" == true ]] && tui_confirm "Enable power-profiles-daemon system service?" "yes"; }; then
-      if elevate sh -c 'ln -sfn /etc/sv/power-profiles-daemon /var/service/power-profiles-daemon'; then
-        log_success "Power Profiles service enabled"
-      else
-        log_warning "Could not enable power-profiles-daemon"
-        return 1
-      fi
-    else
-      log_info "Enable Power Profiles with: sudo ln -s /etc/sv/power-profiles-daemon /var/service/"
-    fi
-    # Bluetooth toolkit provider: enable bluetoothd via runit with confirmation.
-    if ${INSTALL_TOOLKIT:-true}; then
-      if [[ -d /etc/sv/bluetoothd ]]; then
-        if [[ "${assume_yes:-false}" == true ]] \
-            || { [[ "${ask:-true}" == true ]] && tui_confirm "Enable Bluetooth (bluetoothd) system service?" "yes"; }; then
-          if elevate sh -c 'ln -sfn /etc/sv/bluetoothd /var/service/bluetoothd'; then
-            log_success "Bluetooth service enabled"
-          else
-            log_warning "Could not enable Bluetooth service"
-            return 1
-          fi
-        else
-          log_info "Enable Bluetooth with: sudo ln -s /etc/sv/bluetoothd /var/service/"
-        fi
-      else
-        log_warning "Bluetooth service directory missing (/etc/sv/bluetoothd); reinstall the bluez package"
-      fi
-      # ydotool is optional (toolkit): a missing permission is a warning, and inir doctor repairs it later.
-      configure_void_ydotool_uinput || log_warning "ydotool can't type yet; inir doctor sets up /dev/uinput once udev runs"
-    fi
-    return 0
-  fi
-  
-  # Check if systemd is available
-  if ! command -v systemctl &>/dev/null || [[ ! -d /run/systemd/system ]]; then
-    log_warning "systemd not available, skipping service setup"
-    log_info "If using a non-systemd init (runit, openrc, etc.), configure services manually"
-    return 0
-  fi
-  
+_legacy_systemd_services() {
   # i2c-dev module for ddcutil. Written only when it is not there: a reinstall needs no sudo.
   if ! grep -qx 'i2c-dev' /etc/modules-load.d/i2c-dev.conf 2>/dev/null; then
     # AerynOS's stateless /etc starts without the folder
     v pkg_sudo sh -c 'mkdir -p /etc/modules-load.d && printf "%s\n" i2c-dev > /etc/modules-load.d/i2c-dev.conf'
   fi
-  
+
   # ydotool service - create user service symlink if needed
   # Check multiple possible locations (varies by distro)
   # Some distros (EndeavourOS) ship ydotool as a user unit directly
@@ -196,7 +115,7 @@ function setup_systemd_services(){
   if ! $ydotool_service_found && command -v ydotool &>/dev/null; then
     log_warning "ydotool installed but no systemd service found"
   fi
-  
+
   # Enable ydotool only if service exists
   if $ydotool_service_found && has_usable_systemd_user_manager; then
     v systemctl --user daemon-reload
@@ -204,12 +123,126 @@ function setup_systemd_services(){
   elif $ydotool_service_found; then
     log_info "ydotool service found, but no usable systemd user manager is active"
   fi
-  
+
   # Bluetooth (optional)
   # Enabled is enough: without an adapter the unit stays inactive by its own condition, and
   # starts when one appears. Optional, so it never stops the install.
   if command -v bluetoothctl &>/dev/null && ! systemctl is-enabled --quiet bluetooth 2>/dev/null; then
     pkg_sudo systemctl enable bluetooth --now || log_warning "Could not enable the Bluetooth service"
+  fi
+}
+
+_setup_service() {
+  local status=127
+  if declare -F inir_native_cli >/dev/null; then
+    status=0
+    USE_ELEVATE="${USE_ELEVATE:-false}" inir_native_cli setup-services "$@" || status=$?
+  fi
+  return "$status"
+}
+
+function setup_systemd_services(){
+  tui_info "Setting up systemd services..."
+
+  if [[ "${OS_GROUP_ID:-}" == void ]]; then
+    tui_info "Setting up Void runit session services..."
+    if ! command -v sv >/dev/null 2>&1; then
+      log_warning "runit 'sv' not found, skipping Void service setup"
+      return 0
+    fi
+    if [[ "${assume_yes:-false}" == true ]] \
+        || { [[ "${ask:-true}" == true ]] && tui_confirm "Enable Void session services (dbus, elogind, polkitd, turnstiled)?" "yes"; }; then
+      if _setup_service void-session; then
+        log_success "Void session services enabled"
+      elif [[ $? == 127 ]]; then
+        if elevate sh -c 'ln -sfn /etc/sv/dbus /var/service/dbus && ln -sfn /etc/sv/elogind /var/service/elogind && ln -sfn /etc/sv/polkitd /var/service/polkitd && ln -sfn /etc/sv/turnstiled /var/service/turnstiled'; then
+          log_success "Void session services enabled"
+          ensure_void_elogind_mounts || log_warning "Could not add elogind's boot mounts: a login can hang when D-Bus starts elogind first"
+        else
+          log_warning "Could not enable all Void session services"
+          return 1
+        fi
+      else
+        log_warning "Could not enable all Void session services"
+        return 1
+      fi
+    else
+      log_info "Enable Void session services with: sudo ln -s /etc/sv/{dbus,elogind,polkitd,turnstiled} /var/service/"
+    fi
+    if [[ -f /etc/turnstile/turnstiled.conf ]]; then
+      if [[ "${assume_yes:-false}" == true ]] \
+          || { [[ "${ask:-true}" == true ]] && tui_confirm "Set turnstile manage_rundir=no for elogind?" "yes"; }; then
+        if _setup_service turnstile; then
+          log_success "Turnstile configured to use elogind's runtime directory"
+        elif [[ $? == 127 ]] && elevate sh -c 'if grep -q "^[[:space:]]*manage_rundir[[:space:]]*=" /etc/turnstile/turnstiled.conf; then sed -i -E "s/^[[:space:]]*manage_rundir[[:space:]]*=.*/manage_rundir = no/" /etc/turnstile/turnstiled.conf; else printf "\nmanage_rundir = no\n" >> /etc/turnstile/turnstiled.conf; fi'; then
+          log_success "Turnstile configured to use elogind's runtime directory"
+        else
+          log_warning "Could not configure turnstile for elogind"
+          return 1
+        fi
+      else
+        log_warning "Turnstile still manages /run/user; set manage_rundir = no for elogind"
+      fi
+    fi
+    # NetworkManager activation is intentionally deferred until the installer
+    # has finished. Replacing Void's base dhcpcd/wpa_supplicant services can
+    # briefly interrupt the connection that is still needed during setup.
+    # Power Profiles is a base UI capability; Quickshell talks to its system
+    # D-Bus service directly, so Void needs the packaged runit service active.
+    if [[ ! -d /etc/sv/power-profiles-daemon ]]; then
+      log_warning "Power Profiles service directory missing (/etc/sv/power-profiles-daemon); reinstall power-profiles-daemon"
+    elif [[ "${assume_yes:-false}" == true ]] \
+        || { [[ "${ask:-true}" == true ]] && tui_confirm "Enable power-profiles-daemon system service?" "yes"; }; then
+      if _setup_service power-profiles-daemon; then
+        log_success "Power Profiles service enabled"
+      elif [[ $? == 127 ]] && elevate sh -c 'ln -sfn /etc/sv/power-profiles-daemon /var/service/power-profiles-daemon'; then
+        log_success "Power Profiles service enabled"
+      else
+        log_warning "Could not enable power-profiles-daemon"
+        return 1
+      fi
+    else
+      log_info "Enable Power Profiles with: sudo ln -s /etc/sv/power-profiles-daemon /var/service/"
+    fi
+    # Bluetooth toolkit provider: enable bluetoothd via runit with confirmation.
+    if ${INSTALL_TOOLKIT:-true}; then
+      if [[ -d /etc/sv/bluetoothd ]]; then
+        if [[ "${assume_yes:-false}" == true ]] \
+            || { [[ "${ask:-true}" == true ]] && tui_confirm "Enable Bluetooth (bluetoothd) system service?" "yes"; }; then
+          if _setup_service bluetoothd; then
+            log_success "Bluetooth service enabled"
+          elif [[ $? == 127 ]] && elevate sh -c 'ln -sfn /etc/sv/bluetoothd /var/service/bluetoothd'; then
+            log_success "Bluetooth service enabled"
+          else
+            log_warning "Could not enable Bluetooth service"
+            return 1
+          fi
+        else
+          log_info "Enable Bluetooth with: sudo ln -s /etc/sv/bluetoothd /var/service/"
+        fi
+      else
+        log_warning "Bluetooth service directory missing (/etc/sv/bluetoothd); reinstall the bluez package"
+      fi
+      # ydotool is optional (toolkit): a missing permission is a warning, and inir doctor repairs it later.
+      configure_void_ydotool_uinput || log_warning "ydotool can't type yet; inir doctor sets up /dev/uinput once udev runs"
+    fi
+    return 0
+  fi
+  
+  # Check if systemd is available
+  if ! command -v systemctl &>/dev/null || [[ ! -d /run/systemd/system ]]; then
+    log_warning "systemd not available, skipping service setup"
+    log_info "If using a non-systemd init (runit, openrc, etc.), configure services manually"
+    return 0
+  fi
+  
+  local user_manager=false status=0
+  has_usable_systemd_user_manager && user_manager=true
+  _setup_service systemd "$user_manager" || status=$?
+  if [[ $status == 127 ]]; then
+    _legacy_systemd_services || return 1
+  elif [[ $status != 0 ]]; then
+    return "$status"
   fi
 
   # SDDM display manager. A machine without a login screen gets SDDM. One that already has another
@@ -229,6 +262,15 @@ function setup_systemd_services(){
     fi
 
     if [[ "$take_over" == true ]]; then
+      status=0
+      _setup_service sddm "$current_dm" || status=$?
+      if [[ $status == 0 ]]; then
+        log_success "SDDM service enabled"
+        INIR_REBOOT_REASONS+=("SDDM is your login screen now${current_dm:+, instead of ${current_dm%.service}}")
+        return 0
+      elif [[ $status != 127 ]]; then
+        return "$status"
+      fi
       if [[ -n "$current_dm" && "$current_dm" != "sddm.service" ]]; then
         log_info "Removing conflicting display-manager.service -> ${current_dm}"
         elevate rm -f /etc/systemd/system/display-manager.service 2>/dev/null || true
@@ -251,6 +293,11 @@ function setup_systemd_services(){
 # Super-tap daemon (tap Super key to toggle overview)
 #####################################################################################
 function setup_super_daemon(){
+  if declare -F inir_native_cli >/dev/null; then
+    local status=0
+    inir_native_cli setup-super enable "$(inir_supervisor)" "$REPO_ROOT" || status=$?
+    [[ $status == 127 ]] || return "$status"
+  fi
   tui_info "Setting up Super-tap daemon..."
 
   local service_src="${REPO_ROOT}/scripts/systemd/inir-super-overview.service"
@@ -298,6 +345,11 @@ function setup_super_daemon(){
 }
 
 function disable_super_daemon_if_present(){
+  if declare -F inir_native_cli >/dev/null; then
+    local status=0
+    inir_native_cli setup-super disable "$(inir_supervisor)" "$REPO_ROOT" || status=$?
+    [[ $status == 127 ]] || return "$status"
+  fi
   tui_info "Cleaning up legacy Super-tap daemon..."
 
   local config_dir="${XDG_CONFIG_HOME:-${HOME}/.config}"
