@@ -320,6 +320,11 @@ _runtime_rsync() {
 rsync_dir() (
   set -o pipefail
   nix_managed "$2" && { echo -e "${STY_BLUE}[$0]: '$2' is managed by Nix (Home Manager), leaving it as it is.${STY_RST}"; return 0; }
+  if [[ -z "${INIR_PAYLOAD_LEGACY:-}" ]] && declare -F inir_native_cli >/dev/null; then
+    local status=0
+    inir_native_cli install-dir "$INIR_PAYLOAD_ROOT" "$1" "$2" "$INSTALLED_LISTFILE" "${@:3}" || status=$?
+    [[ $status == 127 ]] || return "$status"
+  fi
   x mkdir -p "$2"
   local dest
   dest="$(realpath -se -- "$2")" || return
@@ -359,15 +364,9 @@ install_theming_templates() (
   fi
 )
 
-rsync_dir__sync() (
-  set -o pipefail
-  nix_managed "$2" && { echo -e "${STY_BLUE}[$0]: '$2' is managed by Nix (Home Manager), leaving it as it is.${STY_RST}"; return 0; }
-  x mkdir -p "$2"
-  local dest
-  dest="$(realpath -se -- "$2")" || return
-  x mkdir -p "$(dirname "${INSTALLED_LISTFILE}")"
-  _runtime_rsync "$1" "$2" --delete --out-format='%i %n' | awk -v d="$dest" '$1 ~ /^>/{ sub(/^[^ ]+ /,""); printf d "/" $0 "\n" }' >> "${INSTALLED_LISTFILE}"
-)
+rsync_dir__sync() {
+  rsync_dir "$1" "$2" --delete
+}
 
 function install_file(){
   local s="$1"
