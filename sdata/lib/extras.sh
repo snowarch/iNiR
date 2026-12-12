@@ -357,6 +357,15 @@ extras_install_void_warp() {
     log_warning "Cloudflare WARP extra is only provided by iNiR on Void Linux"
     return 1
   fi
+  if declare -F inir_native_cli >/dev/null; then
+    local rc=0
+    inir_native_cli void-warp "${1:-install}" "${ask:-true}" "$(extras_void_warp_state_file)" "${INIR_WARP_PACKAGES_FILE:-}" "$INIR_WARP_PACKAGES_URL" "$INIR_WARP_REPO_BASE_URL" "$INIR_WARP_FALLBACK_VERSION" "$INIR_WARP_FALLBACK_FILENAME" "$INIR_WARP_FALLBACK_SHA256" || rc=$?
+    if [[ $rc == 10 ]]; then
+      configure_void_warp_service
+      return $?
+    fi
+    [[ $rc == 127 ]] || return "$rc"
+  fi
   if [[ "$(uname -m)" != x86_64 ]]; then
     log_warning "Cloudflare WARP extra currently supports Void x86_64 only"
     return 1
@@ -432,7 +441,7 @@ extras_refresh_void_warp_on_update() {
   fi
   [[ "${OS_GROUP_ID:-}" == void ]] || return 0
   extras_void_warp_owned || return 0
-  extras_install_void_warp
+  extras_install_void_warp refresh
 }
 
 # Resolve the latest inir-mascot release tag from the GitHub redirect
