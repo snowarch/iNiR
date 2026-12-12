@@ -337,6 +337,11 @@ rsync_dir() (
 install_theming_templates() (
   local src="$1" dest="$2" manifest tmp
   nix_managed "$dest" && return 0
+  if [[ -z "${INIR_PAYLOAD_LEGACY:-}" ]] && declare -F inir_native_cli >/dev/null; then
+    local status=0
+    inir_native_cli setup-assets templates "$INIR_PAYLOAD_ROOT" "$src" "$dest" "$INSTALLED_LISTFILE" || status=$?
+    [[ $status == 127 ]] || return "$status"
+  fi
   manifest="$dest/templates.json"
   rsync_dir "$src" "$dest" --exclude=/templates.json --exclude=/config.toml || return 1
   if [[ ! -e "$dest/config.toml" && ! -L "$dest/config.toml" ]]; then
@@ -1399,6 +1404,17 @@ configure_void_warp_service() {
   [[ "${OS_GROUP_ID:-}" == void ]] || return 0
   [[ -x /usr/local/bin/warp-svc ]] || return 0
 
+  if declare -F inir_native_cli >/dev/null; then
+    local rc=0
+    inir_native_cli void-warp service check || rc=$?
+    if [[ $rc == 10 ]]; then
+      if [[ "${ask:-true}" != true ]] || tui_confirm "Enable Cloudflare WARP system service?" "yes"; then
+        inir_native_cli void-warp service enable || return 1
+      fi
+      return 0
+    fi
+    [[ $rc == 127 ]] || return "$rc"
+  fi
   local run_file=/etc/sv/warp-svc/run
   local log_run_file=/etc/sv/warp-svc/log/run
   local service_link=/var/service/warp-svc
