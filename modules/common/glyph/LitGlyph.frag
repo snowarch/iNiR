@@ -57,8 +57,8 @@ vec2 toDrawing(vec2 px) {
 // The colour at a depth under the edge (0 at the rim, 1 at the heart); light added, so black is the night showing.
 vec3 ramp(float d) {
     vec3 cool = vivid(u.cool.rgb, 1.55), pale = vivid(u.pale.rgb, 1.2), gold = vivid(u.warm.rgb, 1.35);
-    vec3 ember = u.box.w > 0.5 ? mix(gold, cool, 0.35) : vivid(mix(gold, vec3(1.0, 0.16, 0.1), 0.6), 1.3);
-    vec3 deep = cool * cool * vec3(0.55, 0.62, 0.95);
+    vec3 ember = u.box.w > 0.5 ? mix(gold, cool, 0.35) : vivid(gold * gold, 1.3);
+    vec3 deep = cool * cool * mix(vec3(0.55), vec3(0.95), cool);
     vec3 c = mix(ember * 0.62, mix(ember, gold, 0.55), smoothstep(0.0, 0.11, d));
     c = mix(c, mix(pale, gold, 0.18) * 0.98, smoothstep(0.08, 0.24, d));
     c = mix(c, mix(pale, cool, 0.35) * 0.95, smoothstep(0.22, 0.42, d));
@@ -98,7 +98,7 @@ void main() {
         // The thinning body is airbrushed: its own density falls, never a cut.
         solid = body * (1.0 - smoothstep(0.15, 0.85, gone));
         lit = ramp(d.x) * solid;
-        vec3 cool = vivid(u.cool.rgb, 1.5), fire = vivid(mix(u.warm.rgb, vec3(1.0, 0.16, 0.1), 0.45), 1.3);
+        vec3 cool = vivid(u.cool.rgb, 1.5), fire = vivid(u.warm.rgb, 1.3);
         float low = clamp(0.5 + p.y * 0.9, 0.0, 1.0);
         float halo = pow(glow, 1.35) * (1.0 - 0.8 * solid);
         if (u.box.w > 0.5) lit += cool * halo * 0.28;
@@ -152,7 +152,7 @@ void main() {
         float grey = 1.0 - smoothstep(0.12, 0.45, 1.0 - min(hue.r, min(hue.g, hue.b)));
         vec3 pigment = hue * mix(0.72, 0.94, top) * mix(1.0, 0.46, grey);
         // Keep pale yellows and warm highlights distinct from the page without shifting hue.
-        pigment *= min(1.0, 0.64 / max(0.01, dot(pigment, vec3(0.2126, 0.7152, 0.0722))));
+        pigment *= min(1.0, 0.53 / max(0.01, dot(pigment, vec3(0.2126, 0.7152, 0.0722))));
         pigment = mix(pigment, u.cool.rgb * 0.34, heart);
         float cover_ = max(u.ground.a, ink);
         vec3 rgb = mix(u.ground.rgb * u.ground.a, pigment, ink);

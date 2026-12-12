@@ -148,11 +148,15 @@ void main() {
             // Light and detail shed grains; an even field keeps still but for a few.
             l = max(s.r, max(s.g, s.b));
             float lift = mix(max(over, 0.0), abs(over), day) + 0.3 * length(s.rgb - wide);
-            w = clamp(0.2 + smoothstep(0.02, 0.24, lift), 0.0, 1.0) * s.a * smoothstep(0.02, 0.16, l);
+            // Graphite on paper has detail in its darkness, even where the source is nearly black.
+            float value = mix(l, max(l, 1.0 - l), day);
+            w = clamp(0.2 + smoothstep(0.02, 0.24, lift), 0.0, 1.0) * s.a * smoothstep(0.02, 0.16, value);
             // A grain is the light it came from, always a step over the ground it crosses; over a bright one, a step under.
             float bright = min(max(l, max(ground.r, max(ground.g, ground.b))) * 1.18 + 0.08, 1.15);
             c = mix(s.rgb / max(l, 0.05), shade / max(0.05, max(shade.r, max(shade.g, shade.b))), tinted) * bright;
-            c = mix(c, min(s.rgb, ground * 0.78), day);
+            vec3 ink = mix(s.rgb, shade, tinted);
+            c = mix(c, min(ink, mix(vec3(u.hand.y), ground, held) * 0.68), day);
+            l = value;
             // One that would not read against that ground stays where it is.
             w *= mix(smoothstep(0.0, 0.1, luma(c) - luma(ground)), 1.0, day);
         } else {
@@ -174,6 +178,7 @@ void main() {
     vec4 result;
     if (!pictured) {
         float alpha = u.inkA.a * open_ * (0.05 + 0.6 * cover);
+        if (u.hand.y > 0.5) lit *= 0.52;
         result = vec4((u.inkA.rgb * (1.0 - cover) + lit) * alpha, alpha) * inside;
     } else if (veiled) {
         // First its body thins to nothing, then the grains that were it.
@@ -183,8 +188,10 @@ void main() {
         result = vec4(ground * body * (1.0 - dust) + lit * stay, alpha);
     } else {
         ground *= 1.0 - 0.05 * open_ * (1.0 - day);
-        float alpha = held * smoothstep(0.006, 0.65, loose);
-        result = vec4(ground * (1.0 - cover) + lit, 1.0) * alpha * inside;
+        // The lifted grains carry their own coverage across a transparent edge. Only the
+        // blurred body stays inside the source, so the wake can leave a dissolving picture.
+        float body = held * (1.0 - cover);
+        result = vec4(ground * body + lit, body + cover) * smoothstep(0.006, 0.19, loose) * inside;
     }
     fragColor = clamp(result, 0.0, 1.0) * u.qt_Opacity;
 }

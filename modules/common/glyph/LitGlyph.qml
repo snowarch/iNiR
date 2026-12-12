@@ -19,7 +19,11 @@ Item {
     /// Ink on paper instead of light over the night.
     property bool paper: false
     property bool interactive: !root.paper
+    /// Pulse only when a stroke crosses the drawing, never over a neighbouring title.
+    property bool responsive: false
     property bool awake: false
+    readonly property bool stirred: root.responsive && field.impulse > 0.14
+        && Math.hypot(field.pointer.x - root.centre.x * width, field.pointer.y - root.centre.y * height) < lit.body * 0.64
     property real radius: 0
     /// Where the drawing stands in the box, and its size against the box's shorter side.
     property point centre: Qt.point(0.72, 0.66)
@@ -39,8 +43,8 @@ Item {
     property bool motion: Appearance.animationsEnabled
 
     readonly property int side: root.width * root.reach > 260 ? 512 : 256
-    property real wake: root.awake ? 1 : 0
-    Behavior on wake { enabled: root.motion; NumberAnimation { duration: root.awake ? 320 : 460; easing.type: Easing.OutCubic } }
+    property real wake: root.awake ? 1 : root.stirred ? 0.85 : 0
+    Behavior on wake { enabled: root.motion; NumberAnimation { duration: root.stirred ? 220 : root.awake ? 320 : 460; easing.type: Easing.OutCubic } }
 
     Item {
         id: plate
@@ -97,6 +101,7 @@ Item {
         fragmentShader: Qt.resolvedUrl("LitGlyph.frag.qsb")
     }
     GlyphField {
+        id: field
         anchors.fill: parent
         source: lit
         radius: root.radius

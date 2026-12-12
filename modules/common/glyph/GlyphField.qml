@@ -49,6 +49,9 @@ Item {
     readonly property bool touched: root.allowed && hover.hovered && root.near
     readonly property bool engaged: (root.allowed && ticker.running) || root.veil > 0
 
+    // A lit drawing can answer the same stroke without another hover handler or clock.
+    readonly property real impulse: root.engaged ? root._powerA.x : 0
+
     HoverHandler {
         id: hover
         parent: root.tracker ?? root
@@ -110,18 +113,18 @@ Item {
             head.x += dx
             head.y += dy
             const pace = Math.hypot(dx, dy) / Math.max(dt, 0.001) / root.reach
-            // At rest the surface is nearly whole again under the hand; only movement takes it apart.
-            const aim = root.touched ? 0.68 * Math.min(1, pace * 0.4) : 0
-            head.s += (aim - head.s) * (1 - Math.exp(-dt * (aim > head.s ? 10 : 6)))
-            const push = Math.min(0.46, pace * 0.18) * root.reach, long = Math.max(0.001, Math.hypot(dx, dy))
-            const lean = 1 - Math.exp(-dt * 8)
+            // A slow pass still lifts the grains. With the hand still, release the texture completely.
+            const aim = root.touched ? 0.96 * Math.min(1, pace * 0.64) : 0
+            head.s += (aim - head.s) * (1 - Math.exp(-dt * (aim > head.s ? 11 : 3.2)))
+            const push = Math.min(0.8, pace * 0.3) * root.reach, long = Math.max(0.001, Math.hypot(dx, dy))
+            const lean = 1 - Math.exp(-dt * (pace > 0.1 ? 8 : 3))
             head.vx += ((pace > 0.04 ? dx / long * push : 0) - head.vx) * lean
             head.vy += ((pace > 0.04 ? dy / long * push : 0) - head.vy) * lean
             const last = wake[1]
             if (root.touched && head.s > 0.3 && (!last || Math.hypot(head.x - last.x, head.y - last.y) > root.reach * 0.5))
-                wake.splice(1, 0, { x: head.x, y: head.y, s: head.s * 0.55, vx: head.vx, vy: head.vy })
+                wake.splice(1, 0, { x: head.x, y: head.y, s: head.s * 0.8, vx: head.vx, vy: head.vy })
             let stir = pace > 0.01 || Math.abs(aim - head.s) > 0.004 || Math.hypot(head.vx, head.vy) > 0.4
-            const fade = Math.exp(-dt * 6), back = Math.exp(-dt * 5)
+            const fade = Math.exp(-dt * 2.35), back = Math.exp(-dt * 1.8)
             for (let i = wake.length - 1; i >= 1; i--) {
                 const point = wake[i]
                 point.s *= fade
