@@ -193,7 +193,7 @@ Item {
             right: Math.min(root.widget.scaledScreenWidth - pad, root.safeRight - DesktopArrange.gap),
             bottom: Math.min(root.widget.scaledScreenHeight - pad, root.safeBottom - DesktopArrange.gap)
         }
-        const spot = Lume.quietest(root.widget._wallpaperOutput, root.widget.width, root.widget.height, bounds, avoid,
+        const spot = Lume.quietest(root.widget.backdropOutput, root.widget.width, root.widget.height, bounds, avoid,
             DesktopArrange.gap, root.strategy === "mostBusy")
         root._pending = spot === null
         if (!spot)

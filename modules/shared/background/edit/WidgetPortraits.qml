@@ -187,7 +187,8 @@ Item {
             watchdog.restart()
             seat.setSource(root.fileOf(key), {
                 screenWidth: root.screenWidth, screenHeight: root.screenHeight,
-                scaledScreenWidth: root.screenWidth, scaledScreenHeight: root.screenHeight
+                scaledScreenWidth: root.screenWidth, scaledScreenHeight: root.screenHeight,
+                backdropOutput: root.outputName || GlobalStates.focusedScreen?.name || (Quickshell.screens[0]?.name ?? "")
             })
         }
         function release(): void {
