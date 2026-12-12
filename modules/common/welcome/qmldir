@@ -12,3 +12,5 @@ WelcomeReadyPage 1.0 WelcomeReadyPage.qml
 WelcomeSegmentedControl 1.0 WelcomeSegmentedControl.qml
 WelcomeText 1.0 WelcomeText.qml
 WelcomeThemePage 1.0 WelcomeThemePage.qml
+WelcomeIcon 1.0 WelcomeIcon.qml
+WelcomePlate 1.0 WelcomePlate.qml

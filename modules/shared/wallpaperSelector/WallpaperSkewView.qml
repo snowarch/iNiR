@@ -6,6 +6,7 @@ import qs.modules.common
 import qs.modules.common.models
 import qs.modules.common.widgets
 import qs.modules.common.functions
+import qs.modules.common.glyph
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -607,6 +608,7 @@ Item {
                 anchors.fill: parent
 
                 ThumbnailImage {
+                    id: picture
                     visible: delegateItem.filePath.length > 0 && delegateItem.mediaKind !== "video"
                     anchors.fill: parent
                     fillMode: Image.PreserveAspectCrop
@@ -621,6 +623,12 @@ Item {
                     mipmap: true
                     sourceSize.width: delegateItem._sourceW
                     sourceSize.height: delegateItem._sourceH
+                }
+                GlyphField {
+                    anchors.fill: parent
+                    source: picture
+                    tracker: delegateItem
+                    active: picture.visible && delegateItem.isCurrent
                 }
 
                 // Video first frame

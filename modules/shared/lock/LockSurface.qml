@@ -11,6 +11,7 @@ import qs.services.deferred
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
+import qs.modules.common.glyph
 import qs.modules.shared.background.widgets.clock as BackgroundClock
 import Quickshell
 import Quickshell.Services.SystemTray
@@ -97,6 +98,13 @@ MouseArea {
             xScale: root.blurEnabled ? root.blurZoom : 1
             yScale: root.blurEnabled ? root.blurZoom : 1
         }
+    }
+    GlyphField {
+        anchors.fill: parent
+        source: backgroundWallpaper
+        tracker: root
+        active: !root.blurEnabled && backgroundWallpaper.visible
+        reach: 150
     }
 
     Image {

@@ -5,11 +5,12 @@ import Quickshell.Widgets
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
+import qs.modules.common.glyph
 
 Flickable {
     id: page
     readonly property var root: WelcomeHost.wizard
-    readonly property int columns: width < 560 ? 2 : width < 820 ? 3 : 5
+    readonly property int columns: width < 560 ? 2 : width < 760 ? 4 : 5
     readonly property int gap: root.compact ? 8 : 10
     readonly property bool styled: root.stylePresets.length > 0
     readonly property int rows: page.styled ? Math.ceil((root.stylePresets.length + 1) / page.columns) : 0
@@ -154,6 +155,7 @@ Flickable {
                     radius: picture.buttonRadius
                     color: "transparent"
                     Image {
+                        id: still
                         anchors.fill: parent
                         source: `file://${picture.modelData}`
                         fillMode: Image.PreserveAspectCrop
@@ -163,6 +165,14 @@ Flickable {
                         scale: picture.hovered || picture.activeFocus ? 1.04 : 1
                         Behavior on scale { enabled: Appearance.animationsEnabled; NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
                     }
+                    GlyphField {
+                        anchors.fill: parent
+                        source: still
+                        tracker: picture
+                        active: still.status === Image.Ready
+                        tint: root.welcomeAccent
+                        warmth: root.welcomeSecondary
+                    }
                     Rectangle {
                         anchors { right: parent.right; top: parent.top; margins: 9 }
                         visible: picture.worn
@@ -170,7 +180,7 @@ Flickable {
                         height: 24
                         radius: 12
                         color: root.welcomeAccent
-                        MaterialSymbol {
+                        WelcomeIcon {
                             anchors.centerIn: parent
                             text: "check"
                             iconSize: 15

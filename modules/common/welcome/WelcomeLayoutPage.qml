@@ -6,7 +6,7 @@ import qs.modules.common
 Flickable {
     id: page
     readonly property var root: WelcomeHost.wizard
-    readonly property bool narrow: width < 760
+    readonly property bool narrow: width < 660
     readonly property int gap: root.compact ? 12 : 14
     readonly property int rows: root.placementRows.length
     readonly property real rowHeight: (height - topMargin - bottomMargin - column.spacing * (rows - 1)) / Math.max(1, rows)

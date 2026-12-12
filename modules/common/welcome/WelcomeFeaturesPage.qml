@@ -5,7 +5,7 @@ import qs.services
 Flickable {
     id: page
     readonly property var root: WelcomeHost.wizard
-    readonly property bool narrow: width < 760
+    readonly property bool narrow: width < 660
     readonly property int gap: root.compact ? 12 : 14
     readonly property bool profiles: root.profileChoices.length > 0
     property real head: 96

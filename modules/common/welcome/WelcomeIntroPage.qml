@@ -6,7 +6,7 @@ import qs.modules.common
 Flickable {
     id: welcomeFlickable
     readonly property var root: WelcomeHost.wizard
-    readonly property bool narrow: width < 820
+    readonly property bool narrow: width < 700
     readonly property int gap: root.compact ? 12 : 14
     width: root.stepWidth
     contentHeight: welcomeColumn.implicitHeight
@@ -41,7 +41,8 @@ Flickable {
                     detail: Translation.tr(String(manifest.tagline ?? ""))
                     form: String(manifest.art ?? "bloom")
                     selected: root.family === modelData
-                    onClicked: root.chooseFamily(modelData)
+                    id: poster
+                    onClicked: root.chooseFamily(modelData, poster)
                 }
             }
         }
@@ -49,6 +50,7 @@ Flickable {
         WelcomeText {
             id: note
             Layout.fillWidth: true
+            horizontalAlignment: root.familyWelcome?.centred ? Text.AlignHCenter : Text.AlignLeft
             text: Translation.tr("You can change this later in Settings.")
             font.pixelSize: root.welcomeFontCaption
             color: root.welcomeSecondaryText

@@ -23,8 +23,8 @@ FadeLoader 1.0 FadeLoader.qml
 Favicon 1.0 Favicon.qml
 FloatingActionButton 1.0 FloatingActionButton.qml
 FocusedScrollMouseArea 1.0 FocusedScrollMouseArea.qml
-LightForm 1.0 LightForm.qml
-LitGlyph 1.0 LitGlyph.qml
+LightForm 1.0 ../glyph/LightForm.qml
+LitGlyph 1.0 ../glyph/LitGlyph.qml
 LiquidGlass 1.0 LiquidGlass.qml
 GlassBackground 1.0 GlassBackground.qml
 EffectiveWallpaperView 1.0 EffectiveWallpaperView.qml
@@ -133,11 +133,11 @@ WindowDialogParagraph 1.0 WindowDialogParagraph.qml
 WindowDialog 1.0 WindowDialog.qml
 WindowDialogTitle 1.0 WindowDialogTitle.qml
 WindowRuleSketch 1.0 WindowRuleSketch.qml
-GlyphArt 1.0 GlyphArt.qml
-GlyphAtlas 1.0 GlyphAtlas.qml
-GlyphLookGrid 1.0 GlyphLookGrid.qml
-GlyphWord 1.0 GlyphWord.qml
-WallpaperGlyphs 1.0 WallpaperGlyphs.qml
+GlyphArt 1.0 ../glyph/GlyphArt.qml
+GlyphAtlas 1.0 ../glyph/GlyphAtlas.qml
+GlyphLookGrid 1.0 ../glyph/GlyphLookGrid.qml
+GlyphWord 1.0 ../glyph/GlyphWord.qml
+WallpaperGlyphs 1.0 ../glyph/WallpaperGlyphs.qml
 WallpaperCrossfader 1.0 WallpaperCrossfader.qml
 VideoCrossfader 1.0 VideoCrossfader.qml
 WallpaperVideoReplica 1.0 WallpaperVideoReplica.qml

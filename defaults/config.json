@@ -65,6 +65,10 @@
         "colorInvert": false,
         "softenColors": true,
         "imageDust": true,
+        "glyph": {
+            "hand": "auto",
+            "reach": 1.0
+        },
         "fakeScreenRounding": 0,
         "liquid": {
             "blur": 13,

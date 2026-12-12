@@ -9,6 +9,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
+import qs.modules.common.glyph
 import qs.modules.shared.background.edit
 
 // The wallpapers of the folder, in a row above the shrunk desktop. A tap previews one on the desktop at once; Done
@@ -219,6 +220,7 @@ Item {
                         // The cached thumbnail (a video's own still), never the original: a row of 4K pictures was
                         // decoded whole for tiles 150 px wide each time Edit Mode opened.
                         ThumbnailImage {
+                            id: thumb
                             anchors.fill: parent
                             sourcePath: tile.fileIsDir ? "" : tile.cleanPath
                             cleanVideoStill: true
@@ -226,6 +228,11 @@ Item {
                             fillMode: Image.PreserveAspectCrop
                             cache: true
                             sourceSize: Qt.size(Math.round(root.thumbW * root.dpr), Math.round(root.thumbH * root.dpr))
+                        }
+                        GlyphField {
+                            anchors.fill: parent
+                            source: thumb
+                            tracker: tile
                         }
 
                         // The rest of the row recedes a little, so the one on show reads at a glance.

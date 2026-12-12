@@ -7,7 +7,7 @@ import Quickshell.Io
 import qs.modules.common.functions
 import qs.modules.common.models
 import qs.services
-import "widgets/GlyphArt.js" as Glyphs
+import "glyph/GlyphArt.js" as Glyphs
 
 Singleton {
     id: root

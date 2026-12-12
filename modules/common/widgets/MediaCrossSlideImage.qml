@@ -5,6 +5,7 @@ import Qt5Compat.GraphicalEffects as GE
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
+import qs.modules.common.glyph
 
 Rectangle {
     id: root
@@ -23,6 +24,9 @@ Rectangle {
     property real blurMax: 32
     property real saturation: 1
     property bool animateChanges: Appearance.animationsEnabled
+    /// Comes apart into glyphs under the pointer; a backdrop or a cover the size of an icon never does.
+    property bool breaks: !root.effectEnabled && Math.min(root.width, root.height) >= 44
+    property Item tracker: root.parent
     property int enterDuration: Appearance.animationsEnabled
         ? Appearance.animation.elementMoveEnter.duration : 240
     property int exitDuration: Appearance.animationsEnabled
@@ -308,6 +312,14 @@ Rectangle {
             blurMax: root.blurMax
             saturation: root.saturation
         }
+    }
+
+    GlyphField {
+        anchors.fill: parent
+        source: root._frontLayer
+        radius: root.radius
+        tracker: root.tracker
+        active: root.breaks && root._hasRenderableArt && !root._transitionRunning
     }
 
     Rectangle {

@@ -1,12 +1,5 @@
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
-import QtQuick.Shapes
-import Quickshell
-import Quickshell.Io
-import Quickshell.Widgets
-import qs.services
-import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
 
@@ -18,13 +11,13 @@ RippleButton {
     property string title: ""
     property string subtitle: ""
 
-    implicitHeight: 46
+    implicitHeight: 54
     buttonRadius: root.welcomeControlRadius
     rippleEnabled: true
     cookieMorphing: false
-    colBackground: root.welcomeSegmentFill
-    colBackgroundHover: root.welcomeSurfaceHigh
-    colRipple: root.welcomeSurfaceHighest
+    colBackground: "transparent"
+    colBackgroundHover: ColorUtils.applyAlpha(root.welcomeOnSurface, 0.07)
+    colRipple: ColorUtils.applyAlpha(root.welcomeOnSurface, 0.12)
 
     contentItem: RowLayout {
         anchors.fill: parent
@@ -32,7 +25,7 @@ RippleButton {
         anchors.rightMargin: 12
         spacing: 10
 
-        MaterialSymbol {
+        WelcomeIcon {
             text: listAction.materialIcon
             iconSize: 18
             color: root.welcomeAccent
@@ -59,7 +52,7 @@ RippleButton {
             }
         }
 
-        MaterialSymbol {
+        WelcomeIcon {
             text: "arrow_forward"
             iconSize: 16
             color: root.welcomeSecondaryText

@@ -1,0 +1,11 @@
+module qs.modules.common.glyph
+singleton Glyph 1.0 Glyph.qml
+GlyphField 1.0 GlyphField.qml
+GlyphVeil 1.0 GlyphVeil.qml
+LitGlyph 1.0 LitGlyph.qml
+LightForm 1.0 LightForm.qml
+GlyphArt 1.0 GlyphArt.qml
+GlyphAtlas 1.0 GlyphAtlas.qml
+GlyphLookGrid 1.0 GlyphLookGrid.qml
+GlyphWord 1.0 GlyphWord.qml
+WallpaperGlyphs 1.0 WallpaperGlyphs.qml

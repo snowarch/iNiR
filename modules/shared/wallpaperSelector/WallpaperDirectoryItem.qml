@@ -2,6 +2,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
+import qs.modules.common.glyph
 import QtQuick
 import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects as GE
@@ -114,6 +115,13 @@ MouseArea {
                         sourceSize.height: Math.round(wallpaperItemImageContainer.height * root._dpr
                             * root.thumbnailResolutionScale)
                     }
+                }
+
+                GlyphField {
+                    anchors.fill: parent
+                    source: thumbnailImageLoader
+                    tracker: root
+                    active: thumbnailImageLoader.item?.status === Image.Ready
                 }
 
                 Loader {

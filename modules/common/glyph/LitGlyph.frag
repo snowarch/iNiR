@@ -13,7 +13,6 @@ layout(std140, binding = 0) uniform buf {
     vec4 pale;     // rgb, a = fibre strength
     vec4 ground;   // rgb, a = cover
     vec4 pose;     // centre (0..1), body size in px, turn
-    vec4 hand;     // pointer (0..1), dust presence, reach in px
     vec4 lens;     // the mask's side in px, 0, 0, 0
     vec4 origin;   // the fibres' root in the drawing (-1..1), then fade from the left edge and from the top, 0..1 of the box
 } u;
@@ -126,26 +125,6 @@ vec3 light(vec2 px) {
 void main() {
     vec2 px = qt_TexCoord0 * u.box.xy;
     vec3 lit = light(px);
-
-    // Under the pointer the light comes apart into its dots, each in the colour it holds (the references' print).
-    if (u.hand.z > 0.004) {
-        vec2 d = px - u.hand.xy * u.box.xy;
-        float field = u.hand.z * exp(-dot(d, d) / (u.hand.w * u.hand.w) * 1.7);
-        if (field > 0.01) {
-            float pitch = clamp(u.pose.z * 0.016, 4.0, 6.5);
-            vec2 cell = floor(px / pitch);
-            float seed = hash(cell), seed2 = hash(cell + 41.7);
-            vec2 away = d / (length(d) + 20.0);
-            vec2 centre = (cell + 0.5) * pitch;
-            vec3 held = light(centre - away * field * u.hand.w * 0.1 * (0.4 + seed));
-            float level = max(held.r, max(held.g, held.b));
-            vec3 hue = 0.5 + 0.5 * cos(6.2832 * (seed2 + vec3(0.0, 0.33, 0.67)));
-            held = mix(held, held * (0.45 + 1.25 * hue), 0.5 * field);
-            float size = mix(0.14, 0.46, level);
-            float dot_ = 1.0 - smoothstep(size - 0.09, size + 0.09, length(fract(px / pitch) - 0.5));
-            lit = mix(lit, held * dot_ * 1.35, smoothstep(0.1, 0.65, field + (seed - 0.5) * 0.3));
-        }
-    }
 
     lit *= smoothstep(0.0, max(u.origin.z, 1e-4), qt_TexCoord0.x) * smoothstep(0.0, max(u.origin.w, 1e-4), qt_TexCoord0.y);
     float grain = (hash(floor(px) + u.warm.a * 37.0) - 0.5) * 0.022;

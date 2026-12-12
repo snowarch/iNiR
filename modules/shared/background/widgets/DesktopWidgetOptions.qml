@@ -8,7 +8,7 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.services
 import "japaneseTypography/JapaneseTypographyPresets.js" as JapanesePresets
-import "root:modules/common/widgets/GlyphArt.js" as Glyphs
+import "root:modules/common/glyph/GlyphArt.js" as Glyphs
 
 // Every desktop widget's options as rows: Settings and the edit sheets draw them. A widget lists its own in `options` of
 // its widget.json and a family its rows in `widgetOptions` of its plugin.json; this file adds what every widget carries

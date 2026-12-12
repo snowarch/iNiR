@@ -1,146 +1,134 @@
+pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
-import QtQuick.Shapes
-import Quickshell
-import Quickshell.Io
-import Quickshell.Widgets
 import qs.services
 import qs.modules.common
-import qs.modules.common.widgets
 import qs.modules.common.functions
 
+// The last step: the family lit, carrying what was chosen; beside it the keys to remember and three doors.
 Flickable {
+    id: page
     readonly property var root: WelcomeHost.wizard
-    id: readyFlickable
+    readonly property bool narrow: width < 620
+    readonly property int gap: root.compact ? 12 : 14
+    readonly property bool roomy: height > 575
     width: root.stepWidth
-    contentHeight: readyColumn.implicitHeight
+    contentHeight: column.implicitHeight
     clip: true
     boundsBehavior: Flickable.StopAtBounds
     interactive: contentHeight > height
-    bottomMargin: 12
-    topMargin: Math.max(root.compact ? 8 : 12,
-        Math.min(root.compact ? 12 : 16,
-            Math.round((height - readyColumn.implicitHeight - bottomMargin) / 2)))
+    topMargin: root.compact ? 8 : 12
+    bottomMargin: 8
 
-    ColumnLayout {
-        id: readyColumn
+    readonly property var summary: [
+        root.welcomeProfiles ? { label: Translation.tr("Starting point"), value: root.familyWelcome?.startSummary ?? root.selectedProfileTitle } : null,
+        root.welcomeStyles ? { label: Translation.tr("Style"), value: root.familyWelcome?.styleSummary
+            ?? (root.effectiveStylePreset === "custom" ? Translation.tr("Custom") : root.currentStylePreset.name) } : null,
+        { label: Translation.tr("Effects"), value: root.effectivePerformancePreset === "custom" ? Translation.tr("Custom") : root.currentPerformancePreset.name }
+    ].filter(row => row !== null && String(row.value ?? "").length > 0)
+
+    GridLayout {
+        id: column
         width: parent.width
-        spacing: root.compact ? 10 : 14
+        columns: page.narrow ? 1 : 2
+        columnSpacing: page.gap
+        rowSpacing: page.gap
 
-        PanelSurface {
+        WelcomePoster {
+            id: poster
+            Layout.preferredWidth: 10
+            Layout.preferredHeight: page.narrow ? 260 : Math.max(side.implicitHeight, page.height - page.topMargin - page.bottomMargin)
+            title: page.root.familyTitle
+            detail: Translation.tr("You can change any of this later in Settings.")
+            form: page.root.familyArt
+            lit: true
+            onClicked: ShellExec.inir(["settings"])
+        }
+
+        ColumnLayout {
+            id: side
             Layout.fillWidth: true
-            implicitHeight: readySummaryColumn.implicitHeight + 24
-            surfaceDialect: "material"
-            elevation: 2
-            borderless: root.welcomeBorderless
-            outlined: false
-            radiusOverride: root.welcomePlateRadius
+            Layout.preferredWidth: 13
+            Layout.alignment: Qt.AlignTop
+            spacing: page.gap
 
-            WelcomeFill {}
-
-            ColumnLayout {
-                id: readySummaryColumn
-                anchors.fill: parent
-                anchors.margins: 12
-                spacing: 10
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 12
-                    Loader {
-                        active: !!root.familyWelcome?.mark
-                        visible: active
-                        Layout.preferredWidth: 36
-                        Layout.preferredHeight: 36
-                        sourceComponent: root.familyWelcome?.mark ?? null
-                    }
-                    MaterialCookie {
-                        visible: !root.familyWelcome?.mark
-                        implicitSize: 46
-                        sides: 8
-                        color: root.welcomeAccentContainer
-
-                        MaterialSymbol {
-                            anchors.centerIn: parent
-                            text: "check"
-                            iconSize: 24
-                            color: root.welcomeAccent
-                        }
-                    }
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 1
-                        WelcomeText {
-                            text: Translation.tr("Setup ready")
-                            font.family: root.welcomeFontTitle
-                            font.pixelSize: Appearance.font.pixelSize.large * 1.08
-                            font.weight: Font.DemiBold
-                            color: root.welcomeOnSurface
-                        }
-                        WelcomeText {
-                            Layout.fillWidth: true
-                            text: Translation.tr("You can change any of this later in Settings.")
-                            font.pixelSize: root.welcomeFontCaption
-                            color: root.welcomeSecondaryText
-                            wrapMode: Text.WordWrap
-                        }
-                    }
-
-                    MascotImage {
-                        previewMode: true
-                        pose: "about-confident"
-                        visible: status === Image.Ready && readyFlickable.width >= 720
-                        Layout.preferredWidth: visible ? 80 : 0
-                        Layout.preferredHeight: visible ? 90 : 0
-                        Layout.alignment: Qt.AlignVCenter
-                    }
-                }
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    implicitHeight: 1
-                    color: ColorUtils.transparentize(root.welcomeOutline, 0.68)
-                }
-
-                GridLayout {
-                    Layout.fillWidth: true
-                    columns: readyFlickable.width < 720 ? 2 : 4
-                    columnSpacing: 18
-                    rowSpacing: 8
-
+            WelcomePlate {
+                Layout.fillWidth: true
+                padding: page.root.compact ? 16 : 20
+                Row {
+                    id: facts
+                    width: parent.width
+                    spacing: 18
                     Repeater {
-                        model: [
-                            root.welcomeProfiles ? { icon: "tune", label: Translation.tr("Starting point"), value: root.familyWelcome?.startSummary ?? root.selectedProfileTitle } : null,
-                            root.welcomeStyles ? { icon: "palette", label: Translation.tr("Style"), value: root.familyWelcome?.styleSummary
-                                ?? (root.effectiveStylePreset === "custom" ? Translation.tr("Custom") : root.currentStylePreset.name) } : null,
-                            { icon: "dashboard", label: Translation.tr("Family"), value: root.familyTitle },
-                            { icon: "speed", label: Translation.tr("Effects"), value: root.effectivePerformancePreset === "custom" ? Translation.tr("Custom") : root.currentPerformancePreset.name }
-                        ].filter(row => row !== null)
-
-                        RowLayout {
+                        model: page.summary
+                        Column {
+                            id: fact
                             required property var modelData
-                            Layout.fillWidth: true
-                            spacing: 8
-                            MaterialSymbol {
-                                text: modelData.icon
-                                iconSize: 17
-                                color: root.welcomeAccent
+                            width: (facts.width - 18 * (page.summary.length - 1)) / Math.max(1, page.summary.length)
+                            spacing: 3
+                            WelcomeText {
+                                width: parent.width
+                                text: fact.modelData.label
+                                font.pixelSize: page.root.welcomeFontMeta
+                                color: page.root.welcomeSecondaryText
+                                elide: Text.ElideRight
                             }
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                spacing: 0
-                                WelcomeText {
-                                    text: modelData.label
-                                    font.pixelSize: root.welcomeFontMeta
-                                    color: root.welcomeSecondaryText
+                            WelcomeText {
+                                width: parent.width
+                                text: fact.modelData.value
+                                font.family: page.root.welcomeFontTitle
+                                font.pixelSize: page.root.welcomeFontSection
+                                font.weight: Font.DemiBold
+                                color: page.root.welcomeOnSurface
+                                elide: Text.ElideRight
+                            }
+                        }
+                    }
+                }
+            }
+
+            WelcomePlate {
+                Layout.fillWidth: true
+                padding: page.root.compact ? 16 : 20
+                Column {
+                    width: parent.width
+                    spacing: 12
+                    WelcomeText {
+                        text: Translation.tr("Keyboard")
+                        font.family: page.root.welcomeFontTitle
+                        font.pixelSize: page.root.welcomeFontSection
+                        font.weight: Font.DemiBold
+                        color: page.root.welcomeOnSurface
+                    }
+                    Grid {
+                        width: parent.width
+                        columns: 2
+                        columnSpacing: 18
+                        rowSpacing: page.roomy ? 20 : 12
+                        Repeater {
+                            model: [
+                                { keys: "Super+Space", words: Translation.tr("App launcher") },
+                                { keys: "Super+/", words: Translation.tr("All shortcuts") },
+                                { keys: "Super+,", words: Translation.tr("Settings") },
+                                { keys: "Super+V", words: Translation.tr("Clipboard history") }
+                            ]
+                            Column {
+                                id: bind
+                                required property var modelData
+                                width: (parent.width - 18) / 2
+                                spacing: 5
+                                Row {
+                                    spacing: 4
+                                    Repeater {
+                                        model: bind.modelData.keys.split("+")
+                                        WelcomeKey { required property string modelData; key: modelData }
+                                    }
                                 }
                                 WelcomeText {
-                                    Layout.fillWidth: true
-                                    text: modelData.value
-                                    font.pixelSize: root.welcomeFontCaption
-                                    font.weight: Font.DemiBold
-                                    color: root.welcomeOnSurface
+                                    width: parent.width
+                                    text: bind.modelData.words
+                                    font.pixelSize: page.root.welcomeFontCaption
+                                    color: page.root.welcomeSecondaryText
                                     elide: Text.ElideRight
                                 }
                             }
@@ -148,196 +136,48 @@ Flickable {
                     }
                 }
             }
-        }
 
-        // Two task columns use the full content field. Like Dashboard, each
-        // column owns one semantic group instead of stacking decorative cards.
-        GridLayout {
-            Layout.fillWidth: true
-            Layout.topMargin: 2
-            columns: readyFlickable.width < 760 ? 1 : 2
-            columnSpacing: root.compact ? 10 : 14
-            rowSpacing: root.compact ? 10 : 14
-
-            // Keyboard shortcuts card
-            PanelSurface {
+            WelcomePlate {
                 Layout.fillWidth: true
-                Layout.preferredWidth: readyFlickable.width < 760 ? readyFlickable.width : 420
-                Layout.alignment: Qt.AlignTop
-                implicitHeight: shortcutsCardCol.implicitHeight + 20
-                surfaceDialect: "material"
-                elevation: 1
-                borderless: root.welcomeBorderless
-                outlined: false
-                radiusOverride: root.welcomePlateRadius
-
-                WelcomeFill {}
-
-                ColumnLayout {
-                    id: shortcutsCardCol
-                    anchors {
-                        fill: parent
-                        margins: 10
-                    }
-                    spacing: 8
-
-                    RowLayout {
-                        spacing: 8
-                        MaterialSymbol { text: "keyboard"; iconSize: 18; color: root.welcomeAccent }
-                        WelcomeText {
-                            text: Translation.tr("Keyboard")
-                            font.family: root.welcomeFontTitle
-                            font.pixelSize: Appearance.font.pixelSize.normal
-                            font.weight: Font.Bold
-                        }
-                        Item { Layout.fillWidth: true }
-                        WelcomeText {
-                            text: Translation.tr("Full list: Super+/")
-                            font.pixelSize: root.welcomeFontMeta
-                            color: root.welcomeSecondaryText
-                        }
-                    }
-
+                padding: 6
+                Column {
+                    width: parent.width
                     Repeater {
                         model: [
-                            { keys: "Super+/",     desc: Translation.tr("All shortcuts") },
-                            { keys: "Super+Space", desc: Translation.tr("App launcher") },
-                            { keys: "Super+,",     desc: Translation.tr("Settings") },
-                            { keys: "Super+V",     desc: Translation.tr("Clipboard history") }
-                        ]
-                        RowLayout {
-                            Layout.fillWidth: true
-                            required property var modelData
-                            spacing: 10
-
-                            Row {
-                                Layout.preferredWidth: root.compact ? 138 : 154
-                                spacing: 2
-                                Repeater {
-                                    model: modelData.keys.split("+")
-                                    WelcomeKey {
-                                        required property string modelData
-                                        key: modelData
-                                    }
-                                }
-                            }
-                            WelcomeText {
-                                Layout.fillWidth: true
-                                text: modelData.desc
-                                font.pixelSize: root.welcomeFontCaption
-                                color: root.welcomeSecondaryText
-                                horizontalAlignment: Text.AlignLeft
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Try it now — interactive action card
-            PanelSurface {
-                Layout.fillWidth: true
-                Layout.preferredWidth: readyFlickable.width < 760 ? readyFlickable.width : 580
-                Layout.alignment: Qt.AlignTop
-                implicitHeight: tryItCardCol.implicitHeight + 20
-                surfaceDialect: "material"
-                elevation: 2
-                borderless: root.welcomeBorderless
-                outlined: false
-                radiusOverride: root.welcomePlateRadius
-
-                WelcomeFill {}
-
-                ColumnLayout {
-                    id: tryItCardCol
-                    anchors {
-                        fill: parent
-                        margins: 10
-                    }
-                    spacing: 6
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 8
-                        MaterialSymbol { text: "rocket_launch"; iconSize: 18; color: root.welcomeAccent }
-                        WelcomeText {
-                            text: Translation.tr("Quick actions")
-                            font.family: root.welcomeFontTitle
-                            font.pixelSize: Appearance.font.pixelSize.normal
-                            font.weight: Font.Bold
-                        }
-                        Item { Layout.fillWidth: true }
-                    }
-
-                    Repeater {
-                        model: [
-                            {
-                                icon: "tune",
-                                label: Translation.tr("Open quick settings"),
-                                sub: Translation.tr("Network, audio and brightness"),
-                                target: "controlPanel",
-                                fn: "toggle"
-                            },
-                            {
-                                icon: "wallpaper",
-                                label: Translation.tr("Pick a wallpaper"),
-                                sub: Translation.tr("Choose a background"),
-                                target: "wallpaperSelector",
-                                fn: "toggle"
-                            },
-                            {
-                                icon: "keyboard",
-                                label: Translation.tr("Show all shortcuts"),
-                                sub: Translation.tr("Open the full shortcut list"),
-                                target: "cheatsheet",
-                                fn: "toggle"
-                            }
+                            { icon: "tune", label: Translation.tr("Open quick settings"), sub: Translation.tr("Network, audio and brightness"), target: "controlPanel" },
+                            { icon: "wallpaper", label: Translation.tr("Pick a wallpaper"), sub: Translation.tr("Choose a background"), target: "wallpaperSelector" },
+                            { icon: "keyboard", label: Translation.tr("Show all shortcuts"), sub: Translation.tr("Open the full shortcut list"), target: "cheatsheet" }
                         ]
                         WelcomeListAction {
-                            Layout.fillWidth: true
                             required property var modelData
+                            width: parent.width
+                            implicitHeight: page.roomy ? 68 : 54
                             materialIcon: modelData.icon
                             title: modelData.label
                             subtitle: modelData.sub
-
-                            onClicked: ShellExec.ipc(modelData.target, modelData.fn)
+                            onClicked: ShellExec.ipc(modelData.target, "toggle")
                         }
                     }
                 }
             }
-        }
 
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.topMargin: 2
-            spacing: 6
-
-            Item { Layout.fillWidth: true }
-
-            WelcomeActionButton {
-                materialIcon: "settings"
-                label: Translation.tr("Settings")
-                onClicked: ShellExec.inir(["settings"])
-            }
-
-            WelcomeActionButton {
-                materialIcon: "open_in_new"
-                label: Translation.tr("Troubleshoot")
-                onClicked: Qt.openUrlExternally("https://inir.space/docs/limitations/")
-            }
-
-            WelcomeActionButton {
-                materialIcon: "menu_book"
-                label: Translation.tr("Docs")
-                onClicked: Qt.openUrlExternally("https://inir.space/docs/")
-            }
-
-            WelcomeActionButton {
-                materialIcon: "bug_report"
-                label: Translation.tr("Report")
-                onClicked: Qt.openUrlExternally("https://github.com/snowarch/inir/issues")
+            Flow {
+                Layout.fillWidth: true
+                spacing: 8
+                Repeater {
+                    model: [
+                        { label: Translation.tr("Docs"), icon: "menu_book", url: "https://inir.space/docs/" },
+                        { label: Translation.tr("Troubleshoot"), icon: "open_in_new", url: "https://inir.space/docs/limitations/" },
+                        { label: Translation.tr("Report"), icon: "bug_report", url: "https://github.com/snowarch/inir/issues" }
+                    ]
+                    WelcomeActionButton {
+                        required property var modelData
+                        label: modelData.label
+                        materialIcon: modelData.icon
+                        onClicked: Qt.openUrlExternally(modelData.url)
+                    }
+                }
             }
         }
-
-        Item { Layout.preferredHeight: 2 }
     }
 }

@@ -1286,7 +1286,7 @@ ShellRoot {
 
         // Later in the cycle slides left, earlier slides right.
         const direction = nextIndex > currentIndex ? "left" : "right"
-        root.startFamilyTransition(nextFamily, direction)
+        root.startFamilyTransition(nextFamily, direction, false)
     }
 
     function setPanelFamily(family: string) {
@@ -1295,11 +1295,25 @@ ShellRoot {
             const currentIndex = families.indexOf(currentFamily)
             const nextIndex = families.indexOf(family)
             const direction = nextIndex > currentIndex ? "left" : "right"
-            root.startFamilyTransition(family, direction)
+            root.startFamilyTransition(family, direction, false)
         }
     }
 
-    function startFamilyTransition(targetFamily: string, direction: string) {
+    // The welcome wizard changes families under its own dissolve: no overlay, and a choice made mid-change is kept.
+    property string _wornNext: ""
+    function wearPanelFamily(family: string): void {
+        if (!families.includes(family)) return
+        if (root._transitionInProgress) { root._wornNext = family; return }
+        if (family !== (Config.options?.panelFamily ?? "ii")) root.startFamilyTransition(family, "left", true)
+    }
+
+    function wearNext(): void {
+        const next = root._wornNext
+        root._wornNext = ""
+        if (next.length > 0) root.wearPanelFamily(next)
+    }
+
+    function startFamilyTransition(targetFamily: string, direction: string, bare: bool) {
         // A transition that never finished used to wedge every later switch:
         // the guard stayed true, so this returned silently, and because the
         // overlay was never armed its own watchdog could not run either. If the
@@ -1326,7 +1340,7 @@ ShellRoot {
         }
 
         // Keep old and new layer-shell trees out of the same Wayland dispatch.
-        if (!(Config.options?.familyTransitionAnimation ?? true)) {
+        if (bare || !(Config.options?.familyTransitionAnimation ?? true)) {
             _transitionInProgress = true
             _transitionUsesOverlay = false
             root._warmFamily(targetFamily)
@@ -1443,6 +1457,7 @@ ShellRoot {
             if (directSwap) {
                 root._transitionInProgress = false
                 root._transitionUsesOverlay = false
+                root.wearNext()
             }
         }
     }
@@ -1466,6 +1481,7 @@ ShellRoot {
         _transitionUsesOverlay = false
         GlobalStates.familyTransitionActive = false
         GlobalStates.familyTransitionTarget = ""
+        root.wearNext()
     }
 
     // Do not retain the inactive family's visual imports outside a transition.
@@ -1495,5 +1511,7 @@ ShellRoot {
         function cycle(): void { root.cyclePanelFamily() }
         /// Set specific family ("ii", "waffle", or "iris")
         function set(family: string): void { root.setPanelFamily(family) }
+        /// Change to a family at once, without the full-screen transition (the welcome wizard, whose own window dissolves)
+        function wear(family: string): void { root.wearPanelFamily(family) }
     }
 }

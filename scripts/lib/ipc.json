@@ -3271,6 +3271,14 @@
      ],
      "description": "Set specific family (\"ii\", \"waffle\", or \"iris\")",
      "values": []
+    },
+    {
+     "name": "wear",
+     "args": [
+      "family"
+     ],
+     "description": "Change to a family at once, without the full-screen transition (the welcome wizard, whose own window dissolves)",
+     "values": []
     }
    ]
   },

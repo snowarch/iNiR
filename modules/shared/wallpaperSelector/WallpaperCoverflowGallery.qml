@@ -6,6 +6,7 @@ import qs.modules.common
 import qs.modules.common.models
 import qs.modules.common.widgets
 import qs.modules.common.functions
+import qs.modules.common.glyph
 import QtQuick
 import QtQuick.Effects
 import Quickshell
@@ -585,6 +586,7 @@ Item {
                     }
 
                     ThumbnailImage {
+                        id: thumbPicture
                         visible: thumb.mediaKind !== "video"
                         anchors.fill: parent
                         generateThumbnail: true
@@ -597,6 +599,12 @@ Item {
                         mipmap: true
                         sourceSize.width: Math.round(root.thumbWidth * 1.15 * root._dpr)
                         sourceSize.height: Math.round(root.thumbHeight * 1.15 * root._dpr)
+                    }
+                    GlyphField {
+                        anchors.fill: parent
+                        source: thumbPicture
+                        tracker: thumb
+                        active: thumbPicture.visible
                     }
 
                     Image {

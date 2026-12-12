@@ -157,7 +157,11 @@ JsonAdapter {
             property string nightStart: "18:00"
         }
         property bool softenColors: true
-        property bool imageDust: true
+        property bool imageDust: true // surfaces come apart into glyphs under the pointer (modules/common/glyph)
+        property JsonObject glyph: JsonObject {
+            property string hand: "auto" // auto (each family's own), type, dash, coin, tile, dust
+            property real reach: 1.0
+        }
         property JsonObject customTheme: JsonObject {
             property bool darkmode: true
             property string m3background: "#282828"
@@ -1602,7 +1606,7 @@ JsonAdapter {
             property int dim: 0 // 0-100 percentage (base overlay)
             property int dynamicDim: 0 // Extra dim when there are windows on the current workspace (0-100)
             // The wallpaper (still, GIF or video) drawn as glowing glyphs. Every key after `look` is an option of
-            // widgets/GlyphArt.js (percent where it says so); choosing a look writes the ones a look decides.
+            // glyph/GlyphArt.js (percent where it says so); choosing a look writes the ones a look decides.
             property JsonObject glyphs: JsonObject {
                 property bool enable: false
                 property string source: "wallpaper" // wallpaper, word, or a built-in subject (iris, planet, jelly, helix, knot, heart, crystal, amphora, mushroom)

@@ -1,0 +1,37 @@
+pragma Singleton
+
+// The policy of the glyph effect, one for the whole shell: whether surfaces come apart at all, and in which hand.
+// A family names its own hand in plugin.json (`glyph`); `appearance.glyph.hand` overrides it for every family.
+
+import QtQuick
+import Quickshell
+import qs.services
+import qs.modules.common
+import qs.modules.common.functions
+
+Singleton {
+    id: root
+
+    readonly property var hands: ["type", "dash", "coin", "tile", "dust"]
+    readonly property bool enabled: Appearance.animationsEnabled && Appearance.effectsEnabled
+        && (Config.options?.appearance?.imageDust ?? true)
+    /// The family on screen; the wizard, which tries families on, sets its own.
+    property string family: Config.options?.panelFamily ?? "ii"
+    readonly property string familyHand: String(Plugins.manifests[root.family]?.glyph ?? "dust")
+    readonly property string hand: {
+        const chosen = String(Config.options?.appearance?.glyph?.hand ?? "auto")
+        return root.hands.includes(chosen) ? chosen : root.familyHand
+    }
+    readonly property real strength: Math.max(0.4, Math.min(1.6, Config.options?.appearance?.glyph?.reach ?? 1))
+    readonly property var choices: [
+        { value: "auto", name: Translation.tr("Automatic"), description: Translation.tr("Each desktop keeps its own.") },
+        { value: "type", name: Translation.tr("Letters"), description: Translation.tr("Fine type that swirls with the light.") },
+        { value: "dash", name: Translation.tr("Dashes"), description: Translation.tr("Short lines woven into the picture.") },
+        { value: "coin", name: Translation.tr("Discs"), description: Translation.tr("Round dots that take the theme's tones.") },
+        { value: "tile", name: Translation.tr("Tiles"), description: Translation.tr("Small squares sized by the light.") },
+        { value: "dust", name: Translation.tr("Dust"), description: Translation.tr("Loose grains, the quietest of them.") }
+    ]
+    function pitch(hand: string): real {
+        return ({ type: 9, dash: 4, coin: 9, tile: 9, dust: 3.4 })[hand] ?? 4
+    }
+}

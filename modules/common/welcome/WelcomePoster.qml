@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.modules.common
 import qs.modules.common.widgets
+import qs.modules.common.glyph
 import qs.modules.common.functions
 
 RippleButton {
@@ -15,10 +16,12 @@ RippleButton {
     property bool selected: false
     property real presence: 1
     property Component art: null
+    /// Lit with nobody on it.
+    property bool lit: false
     readonly property color ground: "#050507"
     readonly property color words: shade.words
     readonly property color quiet: "#a3a3ad"
-    readonly property bool awake: poster.selected || poster.hovered || poster.activeFocus
+    readonly property bool awake: poster.lit || poster.selected || poster.hovered || poster.activeFocus
     readonly property bool wide: poster.width > poster.height * 1.15
     readonly property bool small: poster.width < 250 || poster.height < 190
     readonly property int pad: poster.small ? 15 : 20
@@ -53,6 +56,8 @@ RippleButton {
                 angle: [0.5, 0, 0, -0.24][kind]
                 centre: poster.wide ? Qt.point(0.8, 0.66)
                     : Qt.point([0.66, 0.7, 0.72, 0.68][kind], [0.76, 0.78, 0.76, 0.75][kind])
+                tracker: poster
+                rest: 0.5
                 pointer: Qt.point(hover.point.position.x / Math.max(1, width), hover.point.position.y / Math.max(1, height))
                 HoverHandler { id: hover }
             }
@@ -63,6 +68,15 @@ RippleButton {
             visible: !poster.art
             anchors.fill: parent
             radius: poster.buttonRadius
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            visible: poster.root.familyWelcome?.chosenFrame === true && poster.selected
+            radius: poster.buttonRadius
+            color: "transparent"
+            border.width: 2
+            border.color: poster.root.welcomeAccent
         }
 
         ColumnLayout {
@@ -98,10 +112,10 @@ RippleButton {
                     radius: 12
                     color: ColorUtils.glow(poster.root.welcomeAccent)
                     opacity: poster.selected ? 1 : 0
-                    MaterialSymbol {
+                    WelcomeIcon {
                         anchors.centerIn: parent
                         text: "check"
-                        iconSize: 17
+                        iconSize: 16
                         color: poster.ground
                     }
                     Behavior on opacity {
