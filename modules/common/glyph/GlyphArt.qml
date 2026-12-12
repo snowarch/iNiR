@@ -98,9 +98,10 @@ Item {
     property var mirroredPhase: null
     readonly property real sceneClock: root.mirroredPhase?.clock ?? root.clock
     readonly property real sceneGrow: root.mirroredPhase?.grow ?? root.grow
-    // Editorial reveals are a final-screen operation. Cell classification,
-    // statistics and the bloom field need not be recomputed at display rate.
-    readonly property int editorialIntro: root.settings.intro === "folio" ? 1 : root.settings.intro === "aperture" ? 2 : 0
+    // How a new picture comes in is the screen pass's own work: the cells, their statistics and the bloom are decided
+    // once, and the front crosses them at the display's rate.
+    readonly property int intro: ["off", "folio", "aperture", "grow", "scan", "type", "centre", "dissolve"].indexOf(root.settings.intro)
+    onGrowChanged: if (growing.running) screenCache.scheduleUpdate()
     readonly property bool sceneMoving: root.mirroredPhase?.moving ?? root.moving
     readonly property Item texture: root.cached ? screenCache : null
     readonly property int mirroredFrame: root.mirroredPhase?.frame ?? -1
@@ -122,7 +123,7 @@ Item {
         const now = Date.now()
         if (root.mirroredPhase !== null && now - root._lastMirrorStep < 1000 / root.readFps - 4) return
         root._lastMirrorStep = now
-        root.redraw(root.composeMotion || (root.sceneGrow < 1 && root.editorialIntro === 0))
+        root.redraw(root.composeMotion)
     }
     onSettingsChanged: { stats.scheduleUpdate(); root.redraw() }
     onSheetChanged: root.redraw()
@@ -170,7 +171,7 @@ Item {
         ? root.readHeight : Math.min(root.readHeight, Math.ceil(Math.max(root.rows * 1.5,
             root.columns * root.height / Math.max(1, root.width) * 1.25)))
     readonly property int readFps: Math.max(1, Math.min(root.frameLimit > 0 ? root.frameLimit : 30,
-        Math.max(10, Math.min(30, Number(root.settings.frameRate) || 20))))
+        Math.max(10, Math.min(60, Number(root.settings.frameRate) || 20))))
     readonly property bool composeMotion: root.settings.motion && (root.settings.shimmer > 0 || root.settings.rain > 0
         || root.settings.drift > 0 || root.settings.camera || root.turning || root.settings.pulse)
     property double _lastFrame: 0
@@ -184,7 +185,7 @@ Item {
         root._lastStep = now
         if (root.moving) root.clock += elapsed / 1000 * root.pace
         if (samplePicture) root.sampleCells()
-        root.redraw(samplePicture || root.composeMotion || (growing.running && root.editorialIntro === 0))
+        root.redraw(samplePicture || root.composeMotion)
         root.stepped(samplePicture)
     }
     function pictureFrame(): void {
@@ -252,8 +253,8 @@ Item {
         target: root
         property: "grow"
         to: 1
-        duration: (root.editorialIntro === 1 ? 1900 : root.editorialIntro === 2 ? 2200 : 2600) / Math.max(0.25, root.pace)
-        easing.type: root.editorialIntro ? Easing.Linear : Easing.OutCubic
+        duration: 2000 / Math.max(0.25, root.pace)
+        easing.type: Easing.InOutSine
         onFinished: root.redraw()
     }
 
@@ -343,8 +344,8 @@ Item {
         readonly property vector4d hue: Qt.vector4d(root.settings.hue / 360, root.settings.rainbow / 100,
             root.settings.drift / 100, root.settings.rain / 100)
         readonly property vector4d cut: Qt.vector4d(root.settings.cut / 100 * 0.55, root.settings.cut / 100 * 1.45,
-            root.settings.outline ? 1 : 0, ["off", "grow", "scan", "type", "centre", "dissolve"].indexOf(root.settings.intro))
-        readonly property vector4d clock: Qt.vector4d(root.sceneClock, !root.shown ? 0 : root.editorialIntro || root.sceneGrow >= 1 ? 2 : root.sceneGrow,
+            root.settings.outline ? 1 : 0, 0)
+        readonly property vector4d clock: Qt.vector4d(root.sceneClock, root.shown ? 1 : 0,
             root.settings.camera && root.settings.motion ? 1 + (Glyphs.cameraAt(root.sceneClock) - 0.6) * 0.875 : 1,
             root.width / Math.max(1, root.height))
         readonly property vector4d extra: Qt.vector4d(root.settings.pulse && root.settings.motion ? 1 : 0,
@@ -403,7 +404,7 @@ Item {
         readonly property var cells: composed
         readonly property var atlas: root.sheet?.texture ?? null
         readonly property real atlasRows: root.sheet?.atlasRows ?? 28
-        readonly property vector2d reveal: Qt.vector2d(root.editorialIntro, root.sceneGrow)
+        readonly property vector2d reveal: Qt.vector2d(Math.max(0, root.intro), root.sceneGrow)
         readonly property real vignette: root.settings.vignette / 100
         readonly property var glowField: glowPass.item ?? composed
         fragmentShader: Qt.resolvedUrl("GlyphArt.frag.qsb")

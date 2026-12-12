@@ -32,6 +32,6 @@ Singleton {
         { value: "dust", name: Translation.tr("Dust"), description: Translation.tr("Loose grains, the quietest of them.") }
     ]
     function pitch(hand: string): real {
-        return ({ type: 9, dash: 4, coin: 9, tile: 9, dust: 3.4 })[hand] ?? 4
+        return ({ type: 7, dash: 4, coin: 5.5, tile: 5, dust: 4.4 })[hand] ?? 4
     }
 }

@@ -16,9 +16,9 @@ layout(std140, binding = 0) uniform buf {
     vec4 tone;
     // x: hue shift in turns, y: rainbow, z: drift, w: digit rain.
     vec4 hue;
-    // xy: where the cut starts and ends; z: 1 draws the outline; w: intro (1 grow, 2 scan, 3 type, 4 centre, 5 dissolve).
+    // xy: where the cut starts and ends; z: 1 draws the outline.
     vec4 cut;
-    // x: seconds; y: intro 0..1 (2 = no intro); z: zoom; w: columns over rows as seen.
+    // x: seconds; y: 0 hides every glyph; z: zoom; w: columns over rows as seen.
     vec4 clock;
     // x: pulse; y: log2(samples per cell); z: source fidelity; w: cell width.
     vec4 extra;
@@ -250,24 +250,6 @@ void main() {
         }
     }
 
-    if (u.clock.y < 1.5) {
-        // The intro: a front crosses the picture, digits flickering on it.
-        float d = hash(cell * 0.71);
-        if (u.cut.w < 1.5) d = ((1.0 - uv.y) + abs(uv.x - 0.5) * 0.5) / 1.25;
-        else if (u.cut.w < 2.5) d = uv.y;
-        else if (u.cut.w < 3.5) d = (cell.y + uv.x) / u.grid.y;
-        else if (u.cut.w < 4.5) d = length((uv - 0.5) * vec2(u.clock.w, 1.0)) / length(vec2(u.clock.w, 1.0) * 0.5);
-        float front = u.clock.y * 1.14 - d;
-        if (front < 0.0) {
-            glyph = 0.0;
-            light = 0.0;
-        } else {
-            if (front < 0.11 && glyph > 0.5) {
-                glyph = 32.0 + floor(hash(cell + floor(u.clock.y * 90.0)) * 10.0);
-                light = max(light, 0.8);
-            }
-            light *= clamp(front / 0.025, 0.0, 1.0);
-        }
-    }
+    if (u.clock.y < 0.5) light = glyph = 0.0;
     fragColor = vec4(colour * light, glyph / 255.0);
 }

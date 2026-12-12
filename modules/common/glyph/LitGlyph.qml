@@ -4,7 +4,7 @@ import qs.modules.common
 import qs.modules.common.functions
 
 /**
- * A glyph drawn as light over the night: fibres, a bright rim and the edge's own colours, in the family's accent.
+ * A glyph drawn as an eclipse is lit: a burning rim, pale, the family's accent, then dark; its far side comes apart in points.
  * `glyph` names a Material Symbol; `art` replaces it with a drawing of one's own (its alpha is the shape). It is
  * still at rest: it draws again only while it wakes or while the pointer takes it apart (GlyphField).
  */
@@ -25,14 +25,16 @@ Item {
     property real reach: 0.9
     property real turn: 0
     property real seed: 0.3
-    property point origin: Qt.point(-0.45, 1.12)
-    /// The share of the box the light takes to come in from the left and from the top, so words there stay clear.
+    /// How much of the body comes apart (0 whole, 1 half of it), which way it leaves (degrees, 0 right, 90 down).
+    property real apart: 0.8
+    property real way: -28
+    /// The share of the box the light takes to come in from the left, the top and the foot, so words there stay clear.
     property real calmLeft: 0
     property real calmTop: 0
-    /// The item whose hover takes it apart, its hand, and the glyphs at its edges with nobody there.
+    property real calmFoot: 0
+    /// The item whose hover takes it apart and its hand.
     property Item tracker: root
     property string hand: ""
-    property real rest: 0
     property bool motion: Appearance.animationsEnabled
 
     readonly property int side: root.width * root.reach > 260 ? 512 : 256
@@ -76,18 +78,21 @@ Item {
         id: lit
         anchors.fill: parent
         supportsAtlasTextures: false
+        // Drawn once and kept: a page that scrolls carries the picture, not the light's whole sum.
+        layer.enabled: true
         readonly property var mask: drawn
         readonly property vector4d box: Qt.vector4d(width, height, root.radius, root.paper ? 1 : 0)
         readonly property color glow: ColorUtils.glow(root.tint)
         readonly property color fire: ColorUtils.glow(root.warmth)
         readonly property vector4d cool: Qt.vector4d(glow.r, glow.g, glow.b, root.wake)
         readonly property vector4d warm: Qt.vector4d(fire.r, fire.g, fire.b, root.seed)
-        readonly property vector4d pale: Qt.vector4d(root.pale.r, root.pale.g, root.pale.b, 1)
+        readonly property vector4d pale: Qt.vector4d(root.pale.r, root.pale.g, root.pale.b, root.apart)
         readonly property vector4d ground: Qt.vector4d(root.ground.r, root.ground.g, root.ground.b, root.ground.a)
         readonly property real body: Math.min(width, height) * root.reach
         readonly property vector4d pose: Qt.vector4d(root.centre.x, root.centre.y, body, root.turn)
-        readonly property vector4d lens: Qt.vector4d(root.side, 0, 0, 0)
-        readonly property vector4d origin: Qt.vector4d(root.origin.x, root.origin.y, root.calmLeft, root.calmTop)
+        readonly property real away: root.way * Math.PI / 180 - root.turn
+        readonly property vector4d lens: Qt.vector4d(root.side, Math.max(2.6, Math.min(6.5, body / 46)), Math.cos(away), Math.sin(away))
+        readonly property vector4d calm: Qt.vector4d(root.calmLeft, root.calmTop, root.calmFoot, body < 90 ? 0.6 : 1)
         fragmentShader: Qt.resolvedUrl("LitGlyph.frag.qsb")
     }
     GlyphField {
@@ -97,7 +102,6 @@ Item {
         active: !root.paper
         tracker: root.tracker
         hand: root.hand
-        rest: root.rest
         tint: root.tint
         warmth: root.warmth
         pale: root.pale

@@ -352,7 +352,7 @@ var OPTIONS = [
                 ["type", "Types out, row by row"], ["centre", "Spreads from the centre"], ["dissolve", "Fades in at random"],
                 ["folio", "Folio"], ["aperture", "Aperture"]] },
     { key: "smoothLoop", kind: "switch", fallback: false, group: "Motion", label: "Seamless loop" },
-    { key: "frameRate", kind: "range", fallback: 20, min: 10, max: 30, step: 5, unit: "fps", group: "Motion", label: "Frame rate" },
+    { key: "frameRate", kind: "range", fallback: 20, min: 10, max: 60, step: 5, unit: "fps", group: "Motion", label: "Frame rate" },
     { key: "speed",    kind: "range", fallback: 100, min: 25, max: 200, step: 5, unit: "%", group: "Motion", label: "Speed" },
     { key: "sway",     kind: "switch", fallback: true, group: "Motion", label: "Gentle sway", when: ["motion", true] },
     { key: "camera",   kind: "switch", fallback: false, group: "Motion", label: "Slow camera moves", when: ["motion", true] },

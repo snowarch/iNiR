@@ -15,10 +15,9 @@ Item {
     property real angle: 0
     property point pointer: Qt.point(0.5, 0.5)
     property bool motion: Appearance.animationsEnabled
-    /// The item whose hover takes it apart, its hand, and the glyphs at its edges with nobody there.
+    /// The item whose hover takes it apart and its hand.
     property Item tracker: root
     property string hand: ""
-    property real rest: 0
 
     readonly property var kinds: ["bloom", "iris", "eclipse", "panes"]
     property real wake: root.awake ? 1 : 0
@@ -47,7 +46,6 @@ Item {
         radius: root.radius
         tracker: root.tracker
         hand: root.hand
-        rest: root.rest
         tint: root.tint
         warmth: root.warmth
     }
