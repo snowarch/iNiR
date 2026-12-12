@@ -8,9 +8,11 @@ INIR_CONFIG_DIR="${DOTS_CORE_CONFDIR:-${XDG_CONFIG_HOME}/inir}"
 
 uninstall_native_files() {
     declare -F inir_native_cli >/dev/null || return 127
-    inir_native_cli uninstall-files "$1" "$HOME" "$XDG_CONFIG_HOME" "$INIR_CONFIG_DIR" \
+    local capability=uninstall-files
+    case "$1" in stop|remove|shared) capability=uninstall-cleanup ;; esac
+    inir_native_cli "$capability" "$1" "$HOME" "$XDG_CONFIG_HOME" "$INIR_CONFIG_DIR" \
         "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "${XDG_DATA_HOME:-$HOME/.local/share}" \
-        "${XDG_BIN_HOME:-$HOME/.local/bin}" "${BACKUP_DIR:-$HOME/inir-backup}"
+        "${XDG_BIN_HOME:-$HOME/.local/bin}" "${BACKUP_DIR:-$HOME/inir-backup}" "${@:2}"
 }
 
 ###############################################################################
@@ -307,6 +309,11 @@ get_package_removal_safety() {
 ###############################################################################
 
 uninstall_stop_services() {
+    local native_status=0
+    uninstall_native_files stop || native_status=$?
+    if [[ "$native_status" != 127 ]]; then
+        return "$native_status"
+    fi
     tui_info "Stopping iNiR services..."
 
     local user_service_root="${XDG_CONFIG_HOME:-$HOME/.config}/service"
@@ -527,6 +534,11 @@ uninstall_create_backup() {
 }
 
 uninstall_remove_inir_only() {
+    local native_status=0
+    uninstall_native_files remove || native_status=$?
+    if [[ "$native_status" != 127 ]]; then
+        return "$native_status"
+    fi
     local removed=0
     local _start=$SECONDS
 
@@ -541,7 +553,7 @@ uninstall_remove_inir_only() {
     local total=0
     for path in "${!INIR_ONLY_PATHS[@]}"; do
         local ep
-        ep=$(eval echo "$path")
+        ep="$path"
         [[ -e "$ep" ]] && ((total++))
     done
 
@@ -551,7 +563,7 @@ uninstall_remove_inir_only() {
         local idx=0
         for path in "${!INIR_ONLY_PATHS[@]}"; do
             local ep
-            ep=$(eval echo "$path")
+            ep="$path"
             local desc="${INIR_ONLY_PATHS[$path]}"
 
             if [[ -d "$ep" ]]; then
@@ -598,6 +610,16 @@ uninstall_remove_inir_only() {
     tui_success "Removed $removed iNiR-exclusive item(s)  (${_elapsed}s)"
 }
 
+uninstall_remove_shared() {
+    local native_status=0
+    uninstall_native_files shared "$1" || native_status=$?
+    if [[ "$native_status" == 127 ]]; then
+        rm -rf -- "$1"
+    else
+        return "$native_status"
+    fi
+}
+
 uninstall_handle_shared_configs() {
     local removed=0
     local kept=0
@@ -615,7 +637,7 @@ uninstall_handle_shared_configs() {
 
     for path in "${!SHARED_PATHS[@]}"; do
         local ep
-        ep=$(eval echo "$path")
+        ep="$path"
         [[ ! -e "$ep" ]] && continue
 
         parse_shared_path_meta "${SHARED_PATHS[$path]}"
@@ -747,11 +769,7 @@ uninstall_handle_shared_configs() {
                 echo -e "    ${STY_YELLOW}⊘${STY_RST} Keeping"
                 ((kept++))
             else
-                if [[ -d "$ep" ]]; then
-                    rm -rf "$ep"
-                else
-                    rm -f "$ep"
-                fi
+                uninstall_remove_shared "$ep" || return 1
                 echo -e "    ${STY_RED}✗${STY_RST} Removed"
                 ((removed++))
             fi
@@ -766,7 +784,7 @@ uninstall_handle_shared_configs() {
             local reason="${_reason[$ep]}"
             local level="${_level[$ep]}"
             if [[ "$level" == "inir_default" ]]; then
-                [[ -d "$ep" ]] && rm -rf "$ep" || rm -f "$ep"
+                uninstall_remove_shared "$ep" || return 1
                 echo -e "  ${STY_RED}✗${STY_RST} Removed: $desc ($reason)"
                 ((removed++))
             else
@@ -793,7 +811,7 @@ uninstall_handle_quickshell_shared() {
         echo ""
         for path in "${!QUICKSHELL_SHARED[@]}"; do
             local ep
-            ep=$(eval echo "$path")
+            ep="$path"
             local desc="${QUICKSHELL_SHARED[$path]}"
             [[ -e "$ep" ]] && echo -e "  ${STY_YELLOW}⊘${STY_RST} Keeping: $desc"
         done
@@ -807,14 +825,14 @@ uninstall_handle_quickshell_shared() {
             local _removed=0
             for path in "${!QUICKSHELL_SHARED[@]}"; do
                 local ep
-                ep=$(eval echo "$path")
+                ep="$path"
                 local desc="${QUICKSHELL_SHARED[$path]}"
                 if [[ -d "$ep" ]]; then
-                    rm -rf "$ep"
+                    uninstall_remove_shared "$ep" || return 1
                     echo -e "  ${STY_RED}✗${STY_RST} Removed: $desc"
                     ((_removed++))
                 elif [[ -f "$ep" ]]; then
-                    rm -f "$ep"
+                    uninstall_remove_shared "$ep" || return 1
                     echo -e "  ${STY_RED}✗${STY_RST} Removed: $desc"
                     ((_removed++))
                 fi
@@ -827,7 +845,7 @@ uninstall_handle_quickshell_shared() {
         else
             for path in "${!QUICKSHELL_SHARED[@]}"; do
                 local ep
-                ep=$(eval echo "$path")
+                ep="$path"
                 local desc="${QUICKSHELL_SHARED[$path]}"
                 [[ -e "$ep" ]] && echo -e "  ${STY_YELLOW}⊘${STY_RST} Keeping: $desc"
             done
@@ -1182,21 +1200,16 @@ run_uninstall() {
     fi
 
     # Stop services
-    uninstall_stop_services
+    uninstall_stop_services || return 1
 
     # Restore while the native CLI still exists. Keep the backup on any failure.
     uninstall_restore_preinstall_configs || return 1
     uninstall_remove_shell_integration || return 1
 
-    # Remove iNiR-exclusive files (always safe)
+    uninstall_handle_shared_configs || return 1
+    uninstall_handle_quickshell_shared || return 1
     uninstall_remove_inir_only || return 1
     uninstall_reload_user_systemd
-
-    # Handle shared configs (ask user)
-    uninstall_handle_shared_configs
-
-    # Handle quickshell shared resources
-    uninstall_handle_quickshell_shared
 
     # Show manual steps (interactive only — don't overwhelm non-interactive output)
     if $ask; then
@@ -1271,7 +1284,7 @@ run_uninstall_quick() {
     fi
 
     # Stop services
-    uninstall_stop_services
+    uninstall_stop_services || return 1
 
     # Remove only iNiR-exclusive files
     ask=false  # Disable prompts for shared configs
