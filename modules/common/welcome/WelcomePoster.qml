@@ -57,9 +57,6 @@ RippleButton {
                 centre: poster.wide ? Qt.point(0.8, 0.66)
                     : Qt.point([0.66, 0.7, 0.72, 0.68][kind], [0.76, 0.78, 0.76, 0.75][kind])
                 tracker: poster
-                rest: 0.5
-                pointer: Qt.point(hover.point.position.x / Math.max(1, width), hover.point.position.y / Math.max(1, height))
-                HoverHandler { id: hover }
             }
         }
 

@@ -132,6 +132,9 @@ void main() {
     float n = 0.5 * (hash(floor(px) + seed * 37.0) + hash(floor(px * 0.5) + 5.1)) - 0.5;
     float calm = smoothstep(0.0, max(u.calm.x, 1e-4), qt_TexCoord0.x) * smoothstep(0.0, max(u.calm.y, 1e-4), qt_TexCoord0.y)
         * smoothstep(0.0, max(u.calm.z, 1e-4), 1.0 - qt_TexCoord0.y);
+    // Without a ground of its own the halo ends before the box does, so the box is never seen.
+    vec2 rim = min(px, u.box.xy - px) / (0.2 * min(u.box.x, u.box.y));
+    calm *= mix(smoothstep(0.0, 1.0, min(rim.x, rim.y) + 0.02), 1.0, u.ground.a);
     lit = clamp(lit * mix(1.0, 1.12, wake) * (1.0 + n * 0.22), 0.0, 1.0) * calm;
 
     vec2 q = abs(px - u.box.xy * 0.5) - u.box.xy * 0.5 + u.box.z;
@@ -144,7 +147,9 @@ void main() {
         float heart = solid * calm * smoothstep(0.5, 0.0, top);
         float ink = clamp(top * 1.1 + heart * 0.9, 0.0, 1.0);
         vec3 hue = lit / max(top, 0.02);
-        vec3 pigment = mix(hue * mix(0.72, 0.98, top), u.cool.rgb * 0.16, heart);
+        // Light without a hue would be white on white: it prints as graphite, darker toward the heart.
+        float grey = 1.0 - smoothstep(0.12, 0.45, 1.0 - min(hue.r, min(hue.g, hue.b)));
+        vec3 pigment = mix(hue * mix(0.72, 0.98, top) * mix(1.0, 0.46, grey), u.cool.rgb * 0.16, heart);
         float cover_ = max(u.ground.a, ink);
         vec3 rgb = mix(u.ground.rgb * u.ground.a, pigment, ink);
         fragColor = vec4(clamp(rgb + n * 0.03 * cover_, 0.0, cover_), cover_) * shape;
