@@ -8,12 +8,10 @@ tui_title "System Setup"
 #####################################################################################
 # User groups
 #####################################################################################
-function setup_user_groups(){
-  tui_info "Setting up user groups..."
-  
+_legacy_user_groups() {
   # Add user to required groups
   local groups_before=" $(id -nG) "
-  local required_groups="video,i2c,input"
+  required_groups="video,i2c,input"
 
   # Void requires network and bluetooth group membership for their providers.
   if [[ "${OS_GROUP_ID:-}" == void ]]; then
@@ -39,13 +37,33 @@ function setup_user_groups(){
     x pkg_sudo usermod -aG "$missing_groups" "$(whoami)"
   fi
 
-  local group group_changed=false
+  local group
   for group in ${required_groups//,/ }; do
     if [[ "$groups_before" != *" $group "* ]]; then
       group_changed=true
       break
     fi
   done
+}
+
+function setup_user_groups(){
+  tui_info "Setting up user groups..."
+
+  local required_groups group_changed=false result native_status=127
+  if declare -F inir_native_cli >/dev/null; then
+    if result=$(USE_ELEVATE="${USE_ELEVATE:-false}" inir_native_cli setup-groups "${OS_GROUP_ID:-}" "${INSTALL_TOOLKIT:-true}"); then
+      IFS=$'\t' read -r required_groups group_changed <<< "$result"
+      [[ -n "$required_groups" && "$group_changed" =~ ^(true|false)$ ]] || return 1
+      native_status=0
+    else
+      native_status=$?
+    fi
+  fi
+  if [[ "$native_status" == 127 ]]; then
+    _legacy_user_groups || return 1
+  elif [[ "$native_status" != 0 ]]; then
+    return "$native_status"
+  fi
 
   if [[ "$group_changed" == true ]]; then
     if [[ "${OS_GROUP_ID:-}" == void ]]; then
