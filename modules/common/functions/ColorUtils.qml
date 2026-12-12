@@ -521,6 +521,11 @@ Singleton {
         }
         return Qt.rgba(root._gam(lr), root._gam(lg), root._gam(lb), c.a)
     }
+    /** A colour as light over black: a light scheme's deep accent raised until it glows there. */
+    function glow(color) {
+        const c = Qt.color(color)
+        return root.toneOf(c) >= 58 ? c : root.atTone(c, 64)
+    }
     // The colour on another hue (0..1), its saturation and tone kept.
     function atHue(color, hue) {
         const c = Qt.color(color)

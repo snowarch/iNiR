@@ -96,13 +96,13 @@ RippleButton {
                     implicitWidth: 24
                     implicitHeight: 24
                     radius: 12
-                    color: poster.root.welcomeAccent
+                    color: ColorUtils.glow(poster.root.welcomeAccent)
                     opacity: poster.selected ? 1 : 0
                     MaterialSymbol {
                         anchors.centerIn: parent
                         text: "check"
                         iconSize: 17
-                        color: poster.root.welcomeOnAccent
+                        color: poster.ground
                     }
                     Behavior on opacity {
                         enabled: Appearance.animationsEnabled

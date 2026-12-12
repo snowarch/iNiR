@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.modules.common
+import qs.modules.common.functions
 
 /**
  * A glyph drawn as light over the night: fibres, a bright rim and the edge's own colours, in the family's accent.
@@ -13,7 +14,7 @@ Item {
     property Component art: null
     property color tint: Appearance.colors.colPrimary
     property color warmth: Appearance.colors.colTertiary
-    property color pale: Qt.lighter(root.tint, 1.35)
+    property color pale: ColorUtils.atTone(root.tint, 90)
     property color ground: "#050507"
     /// Ink on paper instead of light over the night.
     property bool paper: false
@@ -77,8 +78,10 @@ Item {
         supportsAtlasTextures: false
         readonly property var mask: drawn
         readonly property vector4d box: Qt.vector4d(width, height, root.radius, root.paper ? 1 : 0)
-        readonly property vector4d cool: Qt.vector4d(root.tint.r, root.tint.g, root.tint.b, root.wake)
-        readonly property vector4d warm: Qt.vector4d(root.warmth.r, root.warmth.g, root.warmth.b, root.seed)
+        readonly property color glow: ColorUtils.glow(root.tint)
+        readonly property color fire: ColorUtils.glow(root.warmth)
+        readonly property vector4d cool: Qt.vector4d(glow.r, glow.g, glow.b, root.wake)
+        readonly property vector4d warm: Qt.vector4d(fire.r, fire.g, fire.b, root.seed)
         readonly property vector4d pale: Qt.vector4d(root.pale.r, root.pale.g, root.pale.b, 1)
         readonly property vector4d ground: Qt.vector4d(root.ground.r, root.ground.g, root.ground.b, root.ground.a)
         readonly property real body: Math.min(width, height) * root.reach

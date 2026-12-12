@@ -1,5 +1,6 @@
 import QtQuick
 import qs.modules.common
+import qs.modules.common.functions
 
 ShaderEffect {
     id: root
@@ -24,8 +25,10 @@ ShaderEffect {
     Behavior on leanY { enabled: root.motion; NumberAnimation { duration: 420; easing.type: Easing.OutCubic } }
 
     readonly property vector4d box: Qt.vector4d(root.width, root.height, root.radius, 0)
-    readonly property vector4d rim: Qt.vector4d(root.tint.r, root.tint.g, root.tint.b, root.wake)
-    readonly property vector4d warm: Qt.vector4d(root.warmth.r, root.warmth.g, root.warmth.b, 1)
+    readonly property color glow: ColorUtils.glow(root.tint)
+    readonly property color fire: ColorUtils.glow(root.warmth)
+    readonly property vector4d rim: Qt.vector4d(root.glow.r, root.glow.g, root.glow.b, root.wake)
+    readonly property vector4d warm: Qt.vector4d(root.fire.r, root.fire.g, root.fire.b, 1)
     readonly property vector4d groundColour: Qt.vector4d(root.ground.r, root.ground.g, root.ground.b, 1)
     readonly property vector4d pose: Qt.vector4d(root.centre.x, root.centre.y, root.reach, root.angle)
     readonly property vector4d lean: Qt.vector4d(root.leanX, root.leanY, Math.max(0, root.kinds.indexOf(root.form)), root.kinds.indexOf(root.form) + 1)
