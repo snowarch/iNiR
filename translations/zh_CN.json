@@ -4401,5 +4401,6 @@
   "Pictures and covers come apart into glyphs where you point.": "图片和封面会在指针所指之处散成字形。",
   "How far the glyphs spread from the pointer.": "字形从指针向外扩散的距离。",
   "What a picture comes apart into.": "图片散成什么。",
-  "Fonts": "字体"
+  "Fonts": "字体",
+  "Glyph effect": "字形效果"
 }

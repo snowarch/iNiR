@@ -4401,5 +4401,6 @@
   "Pictures and covers come apart into glyphs where you point.": "画像やカバーがポインターの位置でグリフに分かれます。",
   "How far the glyphs spread from the pointer.": "グリフがポインターから広がる距離。",
   "What a picture comes apart into.": "画像が何に分かれるか。",
-  "Fonts": "フォント"
+  "Fonts": "フォント",
+  "Glyph effect": "グリフ効果"
 }
