@@ -24,6 +24,7 @@ Favicon 1.0 Favicon.qml
 FloatingActionButton 1.0 FloatingActionButton.qml
 FocusedScrollMouseArea 1.0 FocusedScrollMouseArea.qml
 LightForm 1.0 LightForm.qml
+LitGlyph 1.0 LitGlyph.qml
 LiquidGlass 1.0 LiquidGlass.qml
 GlassBackground 1.0 GlassBackground.qml
 EffectiveWallpaperView 1.0 EffectiveWallpaperView.qml
