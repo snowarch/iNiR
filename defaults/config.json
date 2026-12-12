@@ -2790,7 +2790,6 @@
         "bar": {
             "bottom": true,
             "floating": false,
-            "startIcon": "vela",
             "iconSize": 26,
             "leftAlignApps": false,
             "monochromeIcons": false,
