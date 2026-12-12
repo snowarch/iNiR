@@ -330,6 +330,16 @@ function disable_super_daemon_if_present(){
 #####################################################################################
 function setup_desktop_settings(){
   tui_info "Applying desktop settings..."
+  local native_status
+  if declare -F inir_native_cli >/dev/null; then
+    if inir_native_cli setup-desktop "$REPO_ROOT"; then
+      log_success "Desktop settings applied"
+      return 0
+    else
+      native_status=$?
+    fi
+    [[ "$native_status" == 127 ]] || return "$native_status"
+  fi
 
   local preferred_icon_theme="WhiteSur-dark"
   local icon_theme="$preferred_icon_theme"
