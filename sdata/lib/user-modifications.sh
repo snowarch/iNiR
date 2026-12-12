@@ -133,6 +133,10 @@ detect_user_modifications_by_source_comparison() {
     local target_dir="$1"
     local repo_root="$2"
 
+    local native_rc=0
+    inir_native_cli setup-config compare "$target_dir" "$repo_root" || native_rc=$?
+    [[ $native_rc == 127 ]] || return "$native_rc"
+
     local runtime_root_manifest="${repo_root}/sdata/runtime-root-files.txt"
     local runtime_dirs_manifest="${repo_root}/sdata/runtime-payload-dirs.txt"
     local checksum_extensions="qml|js|py|sh|fish"
@@ -259,6 +263,11 @@ preserve_runtime_tree() {
     local source_dir="$1"
     local label="${2:-runtime}"
 
+    if [[ $label == legacy-runtime ]]; then
+        local native_rc=0
+        inir_native_cli setup-config legacy-runtime "$source_dir" "$USER_MODS_DIR" || native_rc=$?
+        [[ $native_rc == 127 ]] || return "$native_rc"
+    fi
     local timestamp
     timestamp=$(date +%Y%m%d-%H%M%S)
     local preserve_dir="${USER_MODS_DIR}/${timestamp}"

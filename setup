@@ -3071,7 +3071,7 @@ run_update() {
         elif [[ "$legacy_transition" == "true" ]]; then
             echo ""
             tui_info "Preserving legacy quickshell/ii runtime..."
-            PRESERVED_MODS_DIR=$(preserve_runtime_tree "$runtime_compare_dir" "legacy-runtime")
+            PRESERVED_MODS_DIR=$(preserve_runtime_tree "$runtime_compare_dir" "legacy-runtime") || return 1
             tui_success "Legacy runtime preserved"
         elif [[ -f "${runtime_compare_dir}/shell.qml" ]]; then
             # No checksum manifest (v1 or missing) — compare installed files
@@ -3080,7 +3080,7 @@ run_update() {
             tui_info "No checksum manifest — comparing installed files against repo..."
 
             local modified_files_str
-            modified_files_str=$(detect_user_modifications_by_source_comparison "$runtime_compare_dir" "$REPO_ROOT")
+            modified_files_str=$(detect_user_modifications_by_source_comparison "$runtime_compare_dir" "$REPO_ROOT") || return 1
 
             local mod_count=0
             [[ -n "$modified_files_str" ]] && mod_count=$(echo "$modified_files_str" | grep -c . || echo 0)
@@ -3236,7 +3236,11 @@ run_update() {
     local niri_binds_cfg="${XDG_CONFIG_HOME}/niri/config.d/70-binds.kdl"
     if [[ -f "$niri_config" && -x "${XDG_BIN_HOME}/inir" ]]; then
         if niri_can_resolve_launcher_dir "$XDG_BIN_HOME"; then
-            if [[ -f "$niri_binds_cfg" ]]; then
+            local binds_rc=0
+            inir_native_cli setup-config bindings "$XDG_CONFIG_HOME/niri" || binds_rc=$?
+            if [[ $binds_rc != 127 ]]; then
+                (( binds_rc == 0 )) || tui_warn "Could not refresh Niri bindings"
+            elif [[ -f "$niri_binds_cfg" ]]; then
                 sed -i \
                     -e 's|spawn "bash" "-lc" "exec \"\$(inir path)/scripts/launch-terminal.sh\""|spawn "inir" "terminal"|' \
                     -e 's|spawn "bash" "-lc" "exec \"\$(inir path)/scripts/close-window.sh\""|spawn "inir" "close-window"|' \
