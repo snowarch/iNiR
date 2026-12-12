@@ -3789,7 +3789,6 @@
   "A cup that keeps the screen on and the machine up while it is full.": "満たされている間、画面をつけたままマシンを起こしておくカップ。",
   "What marks the chosen segment, the lit tile, the current row.": "選んだセグメント、点灯したタイル、現在の行の印。",
   "A hot line on every edge that faces the Island, brightest by it.": "Island に面したすべての縁に走る熱い光の線。Island に近いほど明るい。",
-  "Auto gives each area its colour; a line look (Nothing) draws them in ink.": "自動では各エリアに固有の色を使い、線のスタイル（Nothing）ではインクで描きます。",
   "Auto fills them, as the widgets do; a line look outlines them.": "自動ではウィジェットと同じく塗りつぶし、線のスタイルでは輪郭で描きます。",
   "The Settings of v2.33 over every page and option of today: plated marks, an area's groups in one list, a sidebar without captions.": "今日のすべてのページとオプションに v2.33 の設定画面を重ねます：プレート付きアイコン、エリアのグループを1つのリストに、見出しのないサイドバー。",
   "The song takes the Island while it plays, or the bubble beside it.": "再生中の曲がアイランド、または横のバブルに表示されます。",

@@ -24,8 +24,10 @@ float noise(vec2 p) {
 }
 // How far gone the picture is at a point of the box: 0 whole, 1 nothing left.
 float gone(vec2 px) {
-    vec2 w = u.run.xy;
-    float along = dot(px / u.box.xy - 0.5, w) / (abs(w.x) + abs(w.y)) + 0.5;
+    vec2 w = u.run.xy, at = px / u.box.xy - 0.5;
+    // Two whole steps instead of a unit vector: it leaves toward a corner, round both of its sides.
+    float along = abs(w.x) + abs(w.y) > 1.5 ? sqrt(length(pow(max(at * w + 0.5, 0.0), vec2(2.0))))
+        : dot(at, w) / (abs(w.x) + abs(w.y)) + 0.5;
     vec2 q = px / 90.0 + u.tune.w * 17.0;
     float ragged = (noise(q) - 0.5) + 0.5 * (noise(q * 2.7 + 5.3) - 0.5);
     return clamp((along + ragged * u.tune.y - u.run.z) / max(u.run.w - u.run.z, 1e-3), 0.0, 1.0);

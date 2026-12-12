@@ -414,6 +414,15 @@ function _withdrawn(obj) {
     return changed;
 }
 
+// The round-cover switch became one choice with the cover that comes apart toward the words; round stays round.
+function _coverShape(obj) {
+    const round = _get(obj, "iris.player.roundCover");
+    if (round === undefined) return false;
+    if (round === true) _set(obj, "iris.player.cover", "round");
+    _remove(obj, "iris.player.roundCover");
+    return true;
+}
+
 // "Dodge windows" (dock shown on an empty workspace under Hover) was what "Show on desktop" already does: it turns
 // that switch on and goes.
 function _dodgeWindows(obj) {
@@ -567,6 +576,7 @@ function migrate(obj) {
     changed = _widgetSizes(obj, fromV2) || changed;
     changed = _onePlace(obj) || changed;
     changed = _withdrawn(obj) || changed;
+    changed = _coverShape(obj) || changed;
     changed = _customToBase(obj) || changed;
     changed = _honestWidgets(obj) || changed;
     changed = _ownSounds(obj) || changed;

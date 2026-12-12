@@ -17,6 +17,8 @@ Item {
     property bool moving: false
     /// Which way it leaves, in degrees: 0 right, 90 down, 180 left, -90 up.
     property real way: 90
+    /// Leaves by both sides of the corner `way` points at (45, 135, -45, -135), so neither ends in an edge.
+    property bool corner: false
     /// Where along that way it starts to go and where nothing is left, 0..1 of the box.
     property real start: 0.45
     property real end: 1
@@ -46,7 +48,9 @@ Item {
         readonly property var source: copy
         readonly property real angle: root.way * Math.PI / 180
         readonly property vector4d box: Qt.vector4d(width, height, root.radius, root.pitch)
-        readonly property vector4d run: Qt.vector4d(Math.cos(angle), Math.sin(angle), root.start, root.end)
+        readonly property vector4d run: root.corner
+            ? Qt.vector4d(Math.cos(angle) < 0 ? -1 : 1, Math.sin(angle) < 0 ? -1 : 1, root.start, root.end)
+            : Qt.vector4d(Math.cos(angle), Math.sin(angle), root.start, root.end)
         readonly property vector4d tune: Qt.vector4d(root.grain, root.ragged, root.points, root.seed)
         fragmentShader: Qt.resolvedUrl("GlyphDissolve.frag.qsb")
     }
