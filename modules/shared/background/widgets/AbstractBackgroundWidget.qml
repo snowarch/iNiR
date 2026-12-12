@@ -739,13 +739,13 @@ AbstractWidget {
 
     // The reading comes from WallpaperLuma's grid of the wallpaper this output shows, summed under
     // the widget's own rect: instant, so it follows the widget live while it is dragged.
-    readonly property string _wallpaperOutput: root.outputName.replace(/^lock:/, "")
-    readonly property string _lumaPath: Lume.wallpaperOf(root._wallpaperOutput)
+    property string backdropOutput: root.outputName.replace(/^lock:/, "")
+    readonly property string _lumaPath: Lume.wallpaperOf(root.backdropOutput)
     readonly property var _backdropSample: {
         void Lume.revision
         if (!root._regionSampling || root._lumaPath.length === 0)
             return null
-        return Lume.read(root._wallpaperOutput, root.x, root.y, root.width, root.height)
+        return Lume.read(root.backdropOutput, root.x, root.y, root.width, root.height)
     }
     on_BackdropSampleChanged: root._applyBackdropSample()
 
