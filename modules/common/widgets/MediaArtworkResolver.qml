@@ -401,6 +401,7 @@ QtObject {
             file -b --mime-type -- "$src" 2>/dev/null | grep -q '^image/' || { rm -f -- "$out"; exit 2; }
             mkdir -p "$dir"
             tmp="$out.tmp.$$"
+            trap 'rm -f -- "$tmp"' EXIT
             cp -f -- "$src" "$tmp" && \
             [ -s "$tmp" ] && mv -f "$tmp" "$out" || { rm -f "$tmp"; exit 1; }
         `, "_", sourceFilePath, artFilePath, root.cacheDirectory]
@@ -462,6 +463,7 @@ QtObject {
             if [ -s "$out" ]; then exit 0; fi
             mkdir -p "$dir"
             tmp="$out.tmp.$$"
+            trap 'rm -f -- "$tmp"' EXIT
             printf '%s' "$b64" | base64 -d > "$tmp" 2>/dev/null && \
             file -b --mime-type "$tmp" | grep -q '^image/' && \
             mv -f "$tmp" "$out" || { rm -f "$tmp"; exit 1; }
@@ -492,6 +494,7 @@ QtObject {
             if [ -s "$out" ]; then exit 0; fi
             mkdir -p "$dir"
             tmp="$out.tmp.$$"
+            trap 'rm -f -- "$tmp"' EXIT
             curl -fsSL --connect-timeout 4 --max-time 12 "$target" -o "$tmp" && \
             [ -s "$tmp" ] && file -b --mime-type "$tmp" | grep -q '^image/' && \
             mv -f "$tmp" "$out" || { rm -f "$tmp"; exit 1; }

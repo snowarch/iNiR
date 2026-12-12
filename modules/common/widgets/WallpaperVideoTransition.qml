@@ -24,7 +24,10 @@ ShaderEffect {
     property var fromImage: fromFrame
     property var toImage: toFrame
     property real time: progress * 2.0
-    property vector2d aspectRatio: Qt.vector2d(width / Math.max(1, height), 1)
+    // pixelate and stripes read the two sides as separate uniforms, as in WallpaperCrossfader.
+    property real aspectX: width / Math.max(1, height)
+    property real aspectY: 1
+    property vector2d aspectRatio: Qt.vector2d(aspectX, aspectY)
     property vector2d origin: Qt.vector2d(0.5, 0.5)
     property vector2d resolution: Qt.vector2d(width, height)
     property color studioSurface: Appearance.colors.colLayer0Base
