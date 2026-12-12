@@ -1570,6 +1570,12 @@ reconcile_inir_supervisor() {
   local supervisor
   supervisor="$(inir_supervisor)"
 
+  if declare -F inir_native_cli >/dev/null; then
+    local status=0
+    inir_native_cli setup-supervisor "$supervisor" "${OS_GROUP_ID:-}" "${INSTALL_TOOLKIT:-true}" || status=$?
+    [[ $status == 127 ]] || return "$status"
+  fi
+
   if [[ -x "$launcher_path" ]]; then
     mkdir -p "$runit_service_dir"
     local launcher_quoted
