@@ -1175,6 +1175,11 @@ configure_void_ydotool_uinput() {
 
   if [[ "${ask:-true}" != true ]] \
       || tui_confirm "Configure uinput permissions for ydotool?" "yes"; then
+    if declare -F inir_native_cli >/dev/null; then
+      local status=0
+      USE_ELEVATE="${USE_ELEVATE:-false}" inir_native_cli setup-services uinput || status=$?
+      [[ $status == 127 ]] || return "$status"
+    fi
     if elevate sh -c 'mkdir -p /etc/udev/rules.d && printf "%s\n" uinput > /etc/modules-load.d/inir-ydotool.conf && printf "%s\n" '\''KERNEL=="uinput", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput"'\'' > /etc/udev/rules.d/80-inir-ydotool.rules && udevadm control --reload-rules && modprobe uinput && udevadm trigger --name-match=uinput && udevadm settle'; then
       if [[ -c /dev/uinput ]] \
           && [[ "$(stat -c %G /dev/uinput 2>/dev/null)" == input ]] \
