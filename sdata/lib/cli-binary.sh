@@ -6,35 +6,9 @@
 # INIR_CLI_RELEASES points at another release directory (a mirror, or file:// in the bench). A failed or unverified
 # download keeps the old copy, and so does one newer than the pin: it runs an older base, an older one no newer base.
 
+source "$(dirname "${BASH_SOURCE[0]}")/native-cli.sh"
+
 # The binary that runs here, in the order the launcher looks for it.
-inir_native_integration() {
-  [[ -z "${INIR_NO_CLI:-}" && -z "${INIR_INTEGRATION_LEGACY:-}" ]] || return 127
-  local cli native_status
-  for cli in "${INIR_CLI:-}" "${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli/inir" \
-             /usr/local/lib/inir/inir /usr/lib/inir/inir; do
-    [[ -n "$cli" && -f "$cli" && -x "$cli" ]] || continue
-    [[ "$("$cli" cli integration --probe 2>/dev/null)" == integration-v1 ]] || continue
-    if "$cli" cli integration "$@"; then return 0; else native_status=$?; fi
-    [[ "$native_status" != 127 ]] || native_status=126
-    return "$native_status"
-  done
-  return 127
-}
-
-inir_native_runtime_addon() {
-  [[ -z "${INIR_NO_CLI:-}" && -z "${INIR_PREBUILT_LEGACY:-}" ]] || return 127
-  local cli native_status
-  for cli in "${INIR_CLI:-}" "${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli/inir" \
-             /usr/local/lib/inir/inir /usr/lib/inir/inir; do
-    [[ -n "$cli" && -f "$cli" && -x "$cli" ]] || continue
-    [[ "$("$cli" cli runtime-addon --probe 2>/dev/null)" == runtime-addon-v1 ]] || continue
-    if "$cli" cli runtime-addon install "$@"; then return 0; else native_status=$?; fi
-    [[ "$native_status" != 127 ]] || native_status=126
-    return "$native_status"
-  done
-  return 127
-}
-
 inir_cli_binary_path() {
   local cli
   for cli in "${INIR_CLI:-}" "${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli/inir" \
@@ -63,12 +37,6 @@ _inir_cli_above() {
   [[ -n "$1" && -n "$2" && "$1" != "$2" && "$(printf '%s\n' "$1" "$2" | sort -V | tail -n1)" == "$1" ]]
 }
 
-inir_cli_outdated() {
-  inir_cli_binary_path >/dev/null || return 0
-  [[ "${INIR_FETCH_CLI:-1}" == 1 ]] || return 1
-  _inir_cli_above "$(_inir_cli_pin)" "$(_inir_cli_version "${INIR_CLI_DEST:-${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli}/inir")"
-}
-
 # Fetches the pinned binary; true only when one that runs is here afterwards (the new one, or the copy a failed
 # download kept).
 require_inir_cli_binary() {
@@ -79,12 +47,34 @@ require_inir_cli_binary() {
   return 1
 }
 
+# A minimal system (Debian netinst, Void base) can have no curl: wget and Void's own fetcher do, and with none of them
+# curl is the one package this asks for before the binary can work out the rest.
+_inir_fetcher() {
+  local tool
+  for tool in curl wget xbps-fetch; do command -v "$tool" >/dev/null 2>&1 && return 0; done
+  printf '  curl is needed to download the inir command; installing it\n' >&2
+  if command -v pacman >/dev/null 2>&1; then sudo pacman -S --needed --noconfirm curl
+  elif command -v apt-get >/dev/null 2>&1; then sudo apt-get update -qq && sudo apt-get install -y curl ca-certificates
+  elif command -v dnf >/dev/null 2>&1; then sudo dnf install -y curl
+  elif command -v zypper >/dev/null 2>&1; then sudo zypper --non-interactive install curl
+  elif command -v moss >/dev/null 2>&1; then sudo moss install -y curl
+  else printf '  install curl with your package manager and run this again\n' >&2; return 1
+  fi >&2
+  command -v curl >/dev/null 2>&1
+}
+
+_inir_fetch() { # URL FILE SECONDS
+  if command -v curl >/dev/null 2>&1; then curl -fsSL --retry 2 --max-time "$3" -o "$2" "$1"
+  elif command -v wget >/dev/null 2>&1; then wget -q --tries=3 --timeout="$3" -O "$2" "$1"
+  else xbps-fetch -o "$2" "$1" >/dev/null 2>&1
+  fi
+}
+
 install_inir_cli_binary() {
   [[ "${INIR_FETCH_CLI:-1}" == 1 ]] || return 0
-  if declare -F inir_native_cli >/dev/null && [[ -z "${INIR_PREBUILT_LEGACY:-}" ]]; then
-    local native_status
-    if inir_native_cli runtime-bundle cli "${REPO_ROOT}/sdata/prebuilt.json" "${INIR_CLI_DEST:-${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli}"; then return 0; else native_status=$?; fi
-    [[ "$native_status" == 127 ]] || return "$native_status"
+  if inir_native_find runtime-bundle >/dev/null; then
+    inir_native_cli runtime-bundle cli "${REPO_ROOT}/sdata/prebuilt.json" "${INIR_CLI_DEST:-${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli}"
+    return
   fi
   local arch
   case "$(uname -m)" in
@@ -99,12 +89,13 @@ install_inir_cli_binary() {
   local dest="${INIR_CLI_DEST:-${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli}"
   _inir_cli_above "$(_inir_cli_version "$dest/inir")" "$version" && return 0
   local name="inir_linux_${arch}.tar.gz" tmp out rc=1 why=""
+  _inir_fetcher || return 1
   tmp="$(mktemp -d)" || return 1
   # each step says what failed, on stderr: a quiet failure surfaced later as "could not get your families".
   # It is tried where it will run: a temp dir is often mounted noexec, and then nothing there runs.
-  if ! curl -fsSL --retry 2 --max-time 60 -o "$tmp/$name" "$base/$name"; then
+  if ! _inir_fetch "$base/$name" "$tmp/$name" 120; then
     why="could not download $base/$name"
-  elif ! curl -fsSL --retry 2 --max-time 30 -o "$tmp/checksums.txt" "$base/checksums.txt"; then
+  elif ! _inir_fetch "$base/checksums.txt" "$tmp/checksums.txt" 30; then
     why="could not download $base/checksums.txt"
   elif ! (cd "$tmp" && grep -E "  ${name}\$" checksums.txt | sha256sum -c --status -); then
     why="$name does not match the release's checksums.txt"
@@ -128,45 +119,30 @@ install_inir_cli_binary() {
 # Stage a candidate for a base transaction without changing the installed CLI.
 # The caller owns the stage until the runtime checkpoint is complete.
 stage_inir_cli_binary() {
-  local dest="$1" previous="$2" stage
-  if declare -F inir_native_cli >/dev/null && [[ -z "${INIR_PREBUILT_LEGACY:-}" ]]; then
-    local native_status
-    if inir_native_cli cli-stage prepare "${REPO_ROOT}/sdata/prebuilt.json" "$dest" "$previous"; then return 0; else native_status=$?; fi
-    [[ "$native_status" == 127 ]] || return "$native_status"
-  fi
-  mkdir -p "$dest" || return 1
-  stage="$(mktemp -d "$dest/.inir-preflight-XXXXXXXX")" || return 1
-  if [[ -n "$previous" ]] && {
-    ! cp -L --reflink=auto "$previous" "$stage/previous" ||
-    ! cp --reflink=auto "$stage/previous" "$stage/inir"
-  }; then
-    rm -rf -- "$stage"; return 1
-  fi
-  # The normal downloader keeps a usable older copy on network failure.
-  INIR_CLI_DEST="$stage" install_inir_cli_binary || true
-  if [[ ! -x "$stage/inir" ]] || ! "$stage/inir" cli version >/dev/null 2>&1; then
-    rm -rf -- "$stage"; return 1
-  fi
-  printf '%s\n' "$stage"
+  inir_native_cli cli-stage prepare "${REPO_ROOT}/sdata/prebuilt.json" "$1" "$2"
 }
 
 # Publish only the candidate whose Hub plan and snapshot were checked. Refuse a
 # concurrent CLI replacement rather than overwriting another update.
 activate_staged_inir_cli() {
-  local stage="$1" dest="$2" previous="$3" snapshot="$4"
-  if declare -F inir_native_cli >/dev/null && [[ -z "${INIR_PREBUILT_LEGACY:-}" ]]; then
-    local native_status
-    if inir_native_cli cli-stage activate "$stage" "$dest" "$previous" "$snapshot"; then return 0; else native_status=$?; fi
-    [[ "$native_status" == 127 ]] || return "$native_status"
+  inir_native_cli cli-stage activate "$1" "$2" "$3" "$4"
+}
+
+# inir_setup_cli: a binary for this run of setup. A machine with none gets the pinned one in its place; one with the
+# version before keeps it (the update swaps it with the base, or puts it back) and setup works with a copy of its own.
+inir_setup_cli() {
+  local own="${XDG_CACHE_HOME:-$HOME/.cache}/inir/setup-cli"
+  if inir_native_find setup-stages >/dev/null; then
+    [[ -n "${INIR_SETUP_CLI:-}" ]] || rm -rf -- "$own"
+    return 0
   fi
-  [[ "$stage" == "$dest"/.inir-preflight-* && -x "$stage/inir" ]] || return 1
-  if [[ -n "$previous" ]]; then
-    cmp -s "$previous" "$snapshot" || return 1
-    # If the previous CLI was a system binary, a concurrently installed local
-    # binary is also a conflict.
-    [[ "$previous" == "$dest/inir" || ! -e "$dest/inir" ]] || return 1
+  if inir_cli_binary_path >/dev/null; then
+    INIR_CLI_DEST="$own" install_inir_cli_binary && export INIR_SETUP_CLI="$own/inir"
   else
-    [[ ! -e "$dest/inir" && ! -L "$dest/inir" ]] || return 1
+    install_inir_cli_binary
   fi
-  mv -Tf "$stage/inir" "$dest/inir"
+  inir_native_find setup-stages >/dev/null && return 0
+  printf 'iNiR setup needs the inir command of this version%s\n' \
+    "$([[ "${INIR_FETCH_CLI:-1}" == 1 ]] || printf ' (INIR_FETCH_CLI=0: the package or INIR_CLI must provide it)')" >&2
+  return 25
 }

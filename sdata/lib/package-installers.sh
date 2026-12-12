@@ -13,39 +13,6 @@ _is_graphical_env() {
   [[ -n "${DISPLAY}" ]] || [[ -n "${WAYLAND_DISPLAY}" ]] || [[ -n "${XDG_SESSION_TYPE}" && "${XDG_SESSION_TYPE}" == "wayland" || "${XDG_SESSION_TYPE}" == "x11" ]]
 }
 
-# Detect available privilege escalation methods
-_detect_privilege_method() {
-  local method=""
-  
-  # Check for graphical methods first (polkit-based)
-  if command -v pkexec &>/dev/null && [[ -n "${DBUS_SESSION_BUS_ADDRESS}" ]]; then
-    # Test if polkit can authenticate
-    if pkexec --version &>/dev/null; then
-      method="pkexec"
-    fi
-  fi
-  
-  # Check for elevate (available in some graphical environments)
-  if [[ -z "$method" ]] && command -v elevate &>/dev/null; then
-    method="elevate"
-  fi
-  
-  # Check for sudo
-  if [[ -z "$method" ]] && command -v sudo &>/dev/null; then
-    # Test if user has sudo permissions (non-interactive)
-    if sudo -n true 2>/dev/null; then
-      method="sudo"
-    fi
-  fi
-  
-  # Check for su (requires root password, not sudo password)
-  if [[ -z "$method" ]] && command -v su &>/dev/null && [[ -r /etc/shadow || $(id -u) -eq 0 ]]; then
-    method="su"
-  fi
-  
-  echo "$method"
-}
-
 # Show environment-specific instructions
 _show_privilege_instructions() {
   local reason="$1"
@@ -146,15 +113,12 @@ power_profiles_enable() {
 
 # Use elevate() when USE_ELEVATE is set (graphical mode), otherwise use sudo
 pkg_sudo() {
-  if declare -F inir_native_cli >/dev/null; then
-    case "${1:-}" in
-      pacman|xbps-install|apt|apt-get|dnf|moss|zypper|rpm|dpkg)
-        local native_status
-        if SKIP_ALLDEPS="${SKIP_ALLDEPS:-false}" USE_ELEVATE="${USE_ELEVATE:-false}" inir_native_cli dependency-provider run auto "$@"; then return 0; else native_status=$?; fi
-        [[ "$native_status" == 127 ]] || return "$native_status"
-        ;;
-    esac
-  fi
+  case "${1:-}" in
+    pacman|xbps-install|apt|apt-get|dnf|moss|zypper|rpm|dpkg)
+      SKIP_ALLDEPS="${SKIP_ALLDEPS:-false}" USE_ELEVATE="${USE_ELEVATE:-false}" inir_native_cli dependency-provider run auto "$@"
+      return
+      ;;
+  esac
   # --skip-deps means the user owns their packages: no step installs any.
   if [[ "${SKIP_ALLDEPS:-false}" == "true" ]] && pkg_command_installs "$@"; then
     echo -e "${STY_YELLOW:-}  Skipped with --skip-deps: $*${STY_RST:-}" >&2
@@ -262,16 +226,6 @@ install-yay(){
   rm -rf "${TMPDIR:-/tmp}/buildyay"
 }
 
-install-paru(){
-  tui_info "Installing paru (AUR helper)..."
-  x pkg_sudo pacman -S --needed --noconfirm base-devel git
-  x git clone https://aur.archlinux.org/paru-bin.git "${TMPDIR:-/tmp}/buildparu"
-  x cd "${TMPDIR:-/tmp}/buildparu"
-  x makepkg -si --noconfirm
-  x cd "${REPO_ROOT}"
-  rm -rf "${TMPDIR:-/tmp}/buildparu"
-}
-
 ensure_aur_helper(){
   if command -v yay &>/dev/null; then
     AUR_HELPER="yay"
@@ -306,24 +260,6 @@ ensure_aur_helper(){
 # Font Installation (All distros)
 #####################################################################################
 
-install-font-from-url(){
-  local font_name="$1"
-  local url="$2"
-  local font_dir="${HOME}/.local/share/fonts"
-
-  mkdir -p "$font_dir"
-
-  log_info "Downloading $font_name..."
-  if curl -fsSL -o "$font_dir/${font_name}.ttf" "$url" 2>/dev/null; then
-    fc-cache -f "$font_dir" 2>/dev/null
-    log_success "$font_name installed"
-    return 0
-  else
-    log_warning "Could not download $font_name"
-    return 1
-  fi
-}
-
 # The three glyph sets a person can pick. Rounded draws the shell, so only its loss is worth failing for.
 install-material-symbols(){
   local set url font_dir="${HOME}/.local/share/fonts" missing=0
@@ -347,239 +283,17 @@ install-material-symbols(){
   return "$missing"
 }
 
-install-jetbrains-mono-nerd(){
-  if fc-list | grep -qi "JetBrainsMono Nerd"; then
-    log_success "JetBrains Mono Nerd Font already installed"
-    return 0
-  fi
-
-  log_info "Downloading JetBrains Mono Nerd Font..."
-
-  local font_dir="${HOME}/.local/share/fonts"
-  local temp_dir="${TMPDIR:-/tmp}/nerdfonts-$$"
-  mkdir -p "$font_dir" "$temp_dir"
-
-  if curl -fsSL -o "$temp_dir/JetBrainsMono.zip" \
-    "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip"; then
-    unzip -o "$temp_dir/JetBrainsMono.zip" -d "$font_dir" >/dev/null 2>&1
-    fc-cache -f "$font_dir"
-    log_success "JetBrains Mono Nerd Font installed"
-  else
-    log_warning "Could not download JetBrains Mono Nerd Font"
-  fi
-
-  rm -rf "$temp_dir"
-}
-
-install-geist-font(){
-  if fc-list | grep -qi "Geist"; then
-    log_success "Geist font already installed"
-    return 0
-  fi
-
-  log_info "Downloading Geist font..."
-
-  local font_dir="${HOME}/.local/share/fonts"
-  local temp_dir="${TMPDIR:-/tmp}/geist-font-$$"
-  mkdir -p "$font_dir" "$temp_dir"
-
-  if curl -fsSL -o "$temp_dir/geist.zip" \
-    "https://github.com/vercel/geist-font/releases/download/v1.8.2/geist-font-v1.8.2.zip"; then
-    unzip -o "$temp_dir/geist.zip" -d "$temp_dir" >/dev/null 2>&1
-    find "$temp_dir" -path "*/ttf/*.ttf" -exec cp {} "$font_dir/" \;
-    fc-cache -f "$font_dir"
-    log_success "Geist font installed"
-  else
-    log_warning "Could not download Geist font"
-  fi
-
-  rm -rf "$temp_dir"
-}
-
-install-space-grotesk(){
-  if fc-list | grep -qi "Space Grotesk"; then
-    log_success "Space Grotesk already installed"
-    return 0
-  fi
-
-  install-font-from-url "SpaceGrotesk" \
-    "https://github.com/floriankarsten/space-grotesk/raw/master/fonts/ttf/SpaceGrotesk%5Bwght%5D.ttf"
-}
-
-install-rubik-font(){
-  if fc-list | grep -qi "Rubik"; then
-    log_success "Rubik font already installed"
-    return 0
-  fi
-
-  install-font-from-url "Rubik" \
-    "https://github.com/googlefonts/rubik/raw/main/fonts/variable/Rubik%5Bwght%5D.ttf"
-}
-
 #####################################################################################
 # Icon Theme Installation (All distros)
 #####################################################################################
-
-install-whitesur-icons(){
-  local icon_dir="${HOME}/.local/share/icons"
-
-  if [[ -d "$icon_dir/WhiteSur-dark" ]]; then
-    log_success "WhiteSur icon theme already installed"
-    return 0
-  fi
-
-  log_info "Installing WhiteSur icon theme..."
-
-  local temp_dir="${TMPDIR:-/tmp}/whitesur-icons-$$"
-  mkdir -p "$temp_dir" "$icon_dir"
-
-  if curl -fsSL -o "$temp_dir/whitesur.tar.gz" \
-    "https://github.com/vinceliuice/WhiteSur-icon-theme/archive/refs/heads/master.tar.gz"; then
-    tar -xzf "$temp_dir/whitesur.tar.gz" -C "$temp_dir"
-    cd "$temp_dir/WhiteSur-icon-theme-master"
-    ./install.sh -d "$icon_dir" -t default >/dev/null 2>&1 || {
-      # Fallback: manual copy
-      cp -r src/WhiteSur "$icon_dir/WhiteSur" 2>/dev/null || true
-      cp -r src/WhiteSur-dark "$icon_dir/WhiteSur-dark" 2>/dev/null || true
-      cp -r src/WhiteSur-light "$icon_dir/WhiteSur-light" 2>/dev/null || true
-    }
-    cd - >/dev/null
-    log_success "WhiteSur icon theme installed"
-  else
-    log_warning "Could not download WhiteSur icon theme"
-  fi
-
-  rm -rf "$temp_dir"
-}
-
-install-mactahoe-icons(){
-  local icon_dir="${HOME}/.local/share/icons"
-
-  if [[ -d "$icon_dir/MacTahoe" ]]; then
-    log_success "MacTahoe icon theme already installed"
-    return 0
-  fi
-
-  log_info "Installing MacTahoe icon theme..."
-
-  local temp_dir="${TMPDIR:-/tmp}/mactahoe-icons-$$"
-  mkdir -p "$temp_dir" "$icon_dir"
-
-  if curl -fsSL -o "$temp_dir/mactahoe.tar.gz" \
-    "https://github.com/vinceliuice/MacTahoe-icon-theme/archive/refs/heads/master.tar.gz"; then
-    tar -xzf "$temp_dir/mactahoe.tar.gz" -C "$temp_dir"
-    cd "$temp_dir/MacTahoe-icon-theme-master" 2>/dev/null || cd "$temp_dir/MacTahoe-icon-theme-main"
-    ./install.sh -d "$icon_dir" >/dev/null 2>&1
-    cd - >/dev/null
-    log_success "MacTahoe icon theme installed"
-  else
-    log_warning "Could not download MacTahoe icon theme"
-  fi
-
-  rm -rf "$temp_dir"
-}
 
 #####################################################################################
 # Cursor Theme Installation (All distros)
 #####################################################################################
 
-install-bibata-cursors(){
-  local icon_dir="${HOME}/.local/share/icons"
-
-  if [[ -d "$icon_dir/Bibata-Modern-Classic" ]]; then
-    log_success "Bibata cursor theme already installed"
-    return 0
-  fi
-
-  log_info "Installing Bibata cursor theme..."
-
-  local temp_dir="${TMPDIR:-/tmp}/bibata-cursors-$$"
-  mkdir -p "$temp_dir" "$icon_dir"
-
-  # Download Bibata Modern Classic (dark)
-  if curl -fsSL -o "$temp_dir/bibata-classic.tar.xz" \
-    "https://github.com/ful1e5/Bibata_Cursor/releases/latest/download/Bibata-Modern-Classic.tar.xz"; then
-    tar -xf "$temp_dir/bibata-classic.tar.xz" -C "$icon_dir"
-    log_success "Bibata Modern Classic cursor installed"
-  fi
-
-  # Download Bibata Modern Ice (light)
-  if curl -fsSL -o "$temp_dir/bibata-ice.tar.xz" \
-    "https://github.com/ful1e5/Bibata_Cursor/releases/latest/download/Bibata-Modern-Ice.tar.xz"; then
-    tar -xf "$temp_dir/bibata-ice.tar.xz" -C "$icon_dir"
-    log_success "Bibata Modern Ice cursor installed"
-  fi
-
-  rm -rf "$temp_dir"
-}
-
 #####################################################################################
 # GitHub Binary Installation (All distros)
 #####################################################################################
-
-install-github-binary(){
-  local name="$1"
-  local repo="$2"
-  local asset_pattern="$3"
-  local install_path="${4:-/usr/local/bin}"
-
-  if command -v "$name" &>/dev/null; then
-    log_success "$name already installed"
-    return 0
-  fi
-
-  log_info "Installing $name from GitHub..."
-
-  local download_url
-  download_url=$(curl -s "https://api.github.com/repos/${repo}/releases/latest" | \
-    jq -r ".assets[] | select(.name | test(\"${asset_pattern}\")) | .browser_download_url" | head -1)
-
-  if [[ -z "$download_url" || "$download_url" == "null" ]]; then
-    log_warning "Could not find $name binary, skipping"
-    return 1
-  fi
-
-  local temp_dir="${TMPDIR:-/tmp}/${name}-install-$$"
-  mkdir -p "$temp_dir"
-
-  local filename=$(basename "$download_url")
-  if curl -fsSL -o "$temp_dir/$filename" "$download_url"; then
-    case "$filename" in
-      *.tar.gz|*.tgz)
-        tar -xzf "$temp_dir/$filename" -C "$temp_dir"
-        local binary=$(find "$temp_dir" -type f -name "$name" -o -type f -executable | grep -v "\.tar" | head -1)
-        [[ -n "$binary" ]] && pkg_sudo cp "$binary" "$install_path/$name"
-        ;;
-      *.zip)
-        unzip -o "$temp_dir/$filename" -d "$temp_dir" >/dev/null
-        local binary=$(find "$temp_dir" -type f -name "$name" | head -1)
-        [[ -n "$binary" ]] && pkg_sudo cp "$binary" "$install_path/$name"
-        ;;
-      *.rpm)
-        pkg_sudo dnf install -y "$temp_dir/$filename" 2>/dev/null || \
-        pkg_sudo rpm -i "$temp_dir/$filename" 2>/dev/null
-        ;;
-      *.deb)
-        pkg_sudo dpkg -i "$temp_dir/$filename" 2>/dev/null || \
-        pkg_sudo apt-get install -f -y 2>/dev/null
-        ;;
-      *)
-        # Direct binary
-        pkg_sudo cp "$temp_dir/$filename" "$install_path/$name"
-        ;;
-    esac
-    pkg_sudo chmod +x "$install_path/$name" 2>/dev/null
-    log_success "$name installed"
-  else
-    log_warning "Failed to download $name"
-  fi
-
-  rm -rf "$temp_dir"
-}
-
-install-cliphist(){
-  install-github-binary "cliphist" "sentriz/cliphist" "linux-amd64$"
-}
 
 install-starship(){
   if command -v starship &>/dev/null; then

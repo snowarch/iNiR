@@ -33,12 +33,12 @@ case "$OS_GROUP_ID" in
     
   void)
     printf "${STY_GREEN}Using Void Linux installer${STY_RST}\n"
-    if ! inir_void_preflight void-release-profile ./sdata/lib/check-void-release-profile.sh; then
+    if ! inir_native_cli void-release-profile; then
       printf "${STY_RED}Void release-profile preflight failed.${STY_RST}\n" >&2
       printf "${STY_YELLOW}The supported target is Void Linux x86_64 glibc. Set INIR_SKIP_VOID_PROFILE_PREFLIGHT=1 only for unsupported development experiments.${STY_RST}\n" >&2
       return 1
     fi
-    if ! inir_void_preflight void-graphics ./sdata/lib/check-void-graphics.sh; then
+    if ! inir_native_cli void-graphics; then
       printf "${STY_RED}Void graphics preflight failed.${STY_RST}\n" >&2
       printf "${STY_YELLOW}Fix the base Void graphics stack before installing iNiR, or set INIR_SKIP_GRAPHICS_PREFLIGHT=1 to bypass this check deliberately.${STY_RST}\n" >&2
       return 1

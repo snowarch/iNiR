@@ -44,10 +44,6 @@ inir_config_file() {
     printf '%s/config.json\n' "$(inir_config_dir)"
 }
 
-inir_version_file() {
-    printf '%s/version.json\n' "$(inir_config_dir)"
-}
-
 # A package (Nix, `make install`) ships the base read-only and the shell runs the person's copy of it
 # (~/.config/quickshell/inir). The stamp names the payload that copy came from: the launcher syncs it again only
 # when the package moved.
@@ -66,9 +62,5 @@ inir_write_package_stamp() {
     local file
     file="$(inir_package_stamp_file)"
     mkdir -p "${file%/*}" && inir_package_stamp "$1" > "$file"
-}
-
-inir_installed_marker_file() {
-    printf '%s/installed_true\n' "$(inir_config_dir)"
 }
 

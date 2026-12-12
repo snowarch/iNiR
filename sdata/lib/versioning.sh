@@ -150,16 +150,6 @@ get_installed_version_file() {
     fi
 }
 
-get_installed_version_json() {
-    local version_file
-    version_file="$(get_installed_version_file)"
-    if [[ -n "$version_file" ]]; then
-        cat "$version_file"
-    else
-        echo '{"version":"0.0.0","commit":"unknown","installed_at":"unknown","source":"unknown"}'
-    fi
-}
-
 # Get just the version string
 get_installed_version() {
     # For repo-link mode the runtime IS the repo — use live VERSION file,
@@ -439,33 +429,7 @@ get_install_mode() {
     echo "unknown"
 }
 
-get_update_strategy() {
-    if [[ -n "${INIR_UPDATE_STRATEGY:-}" ]]; then
-        echo "$INIR_UPDATE_STRATEGY"
-        return
-    fi
-
-    case "$(get_install_mode)" in
-        repo-copy|repo-link) echo "repo-setup" ;;
-        package-managed) echo "package-manager" ;;
-        *) echo "unknown" ;;
-    esac
-}
-
-get_version_repo_path() {
-    if [[ -n "${INIR_REPO_PATH:-}" ]]; then
-        printf '%s' "$INIR_REPO_PATH"
-        return
-    fi
-
-    case "$(get_update_strategy)" in
-        repo-setup) printf '%s' "${REPO_ROOT:-}" ;;
-        *) printf '%s' "" ;;
-    esac
-}
-
 _native_version_record() {
-    declare -F inir_native_cli >/dev/null || return 127
     INIR_INSTALL_MODE="${INIR_INSTALL_MODE:-}" INIR_UPDATE_STRATEGY="${INIR_UPDATE_STRATEGY:-}" \
         INIR_REPO_PATH="${INIR_REPO_PATH:-}" INIR_PACKAGE_MANAGER="${INIR_PACKAGE_MANAGER:-}" \
         INIR_PACKAGE_NAME="${INIR_PACKAGE_NAME:-}" INIR_PACKAGE_UPDATE_HINT="${INIR_PACKAGE_UPDATE_HINT:-}" \
@@ -473,88 +437,8 @@ _native_version_record() {
 }
 
 write_version_info_json() {
-    local file="$1"
-    local version="$2"
-    local commit="$3"
-    local source="$4"
-    local native_status
-    if _native_version_record write "$file" "$REPO_ROOT" "$XDG_CONFIG_HOME_RESOLVED" "$CONFIG_DIR" "$version" "$commit" "$source"; then
-        return 0
-    else native_status=$?; fi
-    [[ "$native_status" == 127 ]] || return "$native_status"
-    local timestamp=$(date -Iseconds)
-    local repo_path
-    local install_mode
-    local update_strategy
-    local package_manager="${INIR_PACKAGE_MANAGER:-$(payload_version_field '.packageManager // .package_manager')}"
-    local package_name="${INIR_PACKAGE_NAME:-$(payload_version_field '.packageName // .package_name')}"
-    local package_update_hint="${INIR_PACKAGE_UPDATE_HINT:-$(payload_version_field '.packageUpdateHint // .package_update_hint')}"
-    local dependencies="${INIR_DEPENDENCIES:-}"
-
-    [[ -n "$dependencies" ]] || dependencies="$(read_installed_version_field '.dependencies' setup)"
-    repo_path="$(get_version_repo_path)"
-    install_mode="$(get_install_mode)"
-    update_strategy="$(get_update_strategy)"
-
-    mkdir -p "$(dirname "$file")" || return 1
-
-    if command -v jq &>/dev/null; then
-        jq -n \
-            --arg v "$version" \
-            --arg c "$commit" \
-            --arg t "$timestamp" \
-            --arg s "$source" \
-            --arg r "$repo_path" \
-            --arg m "$install_mode" \
-            --arg u "$update_strategy" \
-            --arg pm "$package_manager" \
-            --arg pn "$package_name" \
-            --arg ph "$package_update_hint" \
-            --arg d "$dependencies" \
-            '{
-                version: $v,
-                commit: $c,
-                installed_at: $t,
-                installedAt: $t,
-                source: $s,
-                repo_path: $r,
-                repoPath: $r,
-                install_mode: $m,
-                installMode: $m,
-                update_strategy: $u,
-                updateStrategy: $u,
-                package_manager: $pm,
-                packageManager: $pm,
-                package_name: $pn,
-                packageName: $pn,
-                package_update_hint: $ph,
-                packageUpdateHint: $ph,
-                dependencies: $d
-            }' > "$file"
-    else
-        cat > "$file" << EOF
-{
-  "version": "$version",
-  "commit": "$commit",
-  "installed_at": "$timestamp",
-  "installedAt": "$timestamp",
-  "source": "$source",
-  "repo_path": "$repo_path",
-  "repoPath": "$repo_path",
-  "install_mode": "$install_mode",
-  "installMode": "$install_mode",
-  "update_strategy": "$update_strategy",
-  "updateStrategy": "$update_strategy",
-  "package_manager": "$package_manager",
-  "packageManager": "$package_manager",
-  "package_name": "$package_name",
-  "packageName": "$package_name",
-  "package_update_hint": "$package_update_hint",
-  "packageUpdateHint": "$package_update_hint",
-  "dependencies": "$dependencies"
-}
-EOF
-    fi
+    local file="$1" version="$2" commit="$3" source="$4"
+    _native_version_record write "$file" "$REPO_ROOT" "$XDG_CONFIG_HOME_RESOLVED" "$CONFIG_DIR" "$version" "$commit" "$source"
 }
 
 # Save installed version info
@@ -562,245 +446,17 @@ set_installed_version() {
     local version="${1:-$(get_repo_version)}"
     local commit="${2:-$(get_repo_commit)}"
     local source="${3:-git}"
-    local native_status
-    if _native_version_record set "$VERSION_FILE_LOCAL" "$REPO_ROOT" "$XDG_CONFIG_HOME_RESOLVED" "$CONFIG_DIR" "$version" "$commit" "$source"; then
-        return 0
-    else native_status=$?; fi
-    [[ "$native_status" == 127 ]] || return "$native_status"
-    
-    write_version_info_json "$VERSION_FILE_LOCAL" "$version" "$commit" "$source" || return $?
-
-    # Also update old format for backwards compatibility
-    echo "$version" > "${CONFIG_DIR}/version"
+    _native_version_record set "$VERSION_FILE_LOCAL" "$REPO_ROOT" "$XDG_CONFIG_HOME_RESOLVED" "$CONFIG_DIR" "$version" "$commit" "$source"
 }
 
 #####################################################################################
 # Remote Version Checking
 #####################################################################################
 
-# Check if cache is still valid
-is_cache_valid() {
-    if [[ ! -f "$VERSION_CACHE_FILE" ]]; then
-        return 1
-    fi
-    
-    local cache_time
-    if command -v jq &>/dev/null; then
-        cache_time=$(jq -r '.cached_at // 0' "$VERSION_CACHE_FILE" 2>/dev/null)
-    else
-        return 1
-    fi
-    
-    local now=$(date +%s)
-    local age=$((now - cache_time))
-    
-    [[ $age -lt $VERSION_CACHE_TTL ]]
-}
-
-# Get remote version (with caching)
-get_remote_version() {
-    local force="${1:-false}"
-    
-    # Check cache first
-    if [[ "$force" != "true" ]] && is_cache_valid; then
-        if command -v jq &>/dev/null; then
-            jq -r '.version // "unknown"' "$VERSION_CACHE_FILE"
-            return 0
-        fi
-    fi
-    
-    # Fetch from GitHub
-    if ! command -v curl &>/dev/null; then
-        echo "unknown"
-        return 1
-    fi
-    
-    local response
-    response=$(curl -sf --max-time 5 "${GITHUB_API}/releases/latest" 2>/dev/null)
-    
-    if [[ -n "$response" ]] && command -v jq &>/dev/null; then
-        local version=$(echo "$response" | jq -r '.tag_name // "unknown"' | sed 's/^v//')
-        local commit=$(echo "$response" | jq -r '.target_commitish // "unknown"')
-        
-        # Update cache
-        mkdir -p "$(dirname "$VERSION_CACHE_FILE")"
-        jq -n \
-            --arg v "$version" \
-            --arg c "$commit" \
-            --argjson t "$(date +%s)" \
-            '{version: $v, commit: $c, cached_at: $t}' > "$VERSION_CACHE_FILE"
-        
-        echo "$version"
-        return 0
-    fi
-    
-    # Fallback: check git remote
-    if command -v git &>/dev/null && [[ -e "${REPO_ROOT}/.git" ]]; then
-        git -C "$REPO_ROOT" fetch --tags --quiet 2>/dev/null
-        local latest_tag=$(git -C "$REPO_ROOT" describe --tags --abbrev=0 2>/dev/null | sed 's/^v//')
-        if [[ -n "$latest_tag" ]]; then
-            echo "$latest_tag"
-            return 0
-        fi
-    fi
-    
-    echo "unknown"
-    return 1
-}
-
-# Get latest commit from remote
-get_remote_commit() {
-    if ! command -v git &>/dev/null || [[ ! -e "${REPO_ROOT}/.git" ]]; then
-        echo "unknown"
-        return 1
-    fi
-    
-    local branch=$(git -C "$REPO_ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null)
-    [[ -z "$branch" || "$branch" == "HEAD" ]] && branch="main"
-    
-    git -C "$REPO_ROOT" fetch --quiet 2>/dev/null
-    git -C "$REPO_ROOT" rev-parse --short "origin/${branch}" 2>/dev/null || echo "unknown"
-}
-
 #####################################################################################
 # Version Comparison
 #####################################################################################
 
-# Compare semantic versions (returns: -1, 0, 1)
-compare_versions() {
-    local v1="$1"
-    local v2="$2"
-    
-    # Remove 'v' prefix if present
-    v1="${v1#v}"
-    v2="${v2#v}"
-    
-    if [[ "$v1" == "$v2" ]]; then
-        echo 0
-        return
-    fi
-    
-    # Split into parts
-    local IFS='.'
-    read -ra V1 <<< "$v1"
-    read -ra V2 <<< "$v2"
-    
-    for i in 0 1 2; do
-        local n1="${V1[$i]:-0}"
-        local n2="${V2[$i]:-0}"
-        
-        # Remove non-numeric suffixes for comparison
-        n1="${n1%%[^0-9]*}"
-        n2="${n2%%[^0-9]*}"
-        
-        if [[ "$n1" -lt "$n2" ]]; then
-            echo -1
-            return
-        elif [[ "$n1" -gt "$n2" ]]; then
-            echo 1
-            return
-        fi
-    done
-    
-    echo 0
-}
-
-# Check if update is available
-check_update_available() {
-    local installed=$(get_installed_version)
-    local remote=$(get_remote_version)
-    local installed_commit=$(get_installed_commit)
-    local remote_commit=$(get_remote_commit)
-    
-    # If versions differ, update available
-    local cmp=$(compare_versions "$installed" "$remote")
-    if [[ "$cmp" == "-1" ]]; then
-        return 0  # Update available
-    fi
-    
-    # If same version but different commit, update available
-    if [[ "$installed_commit" != "unknown" && "$remote_commit" != "unknown" ]]; then
-        if [[ "$installed_commit" != "$remote_commit" ]]; then
-            return 0  # Update available
-        fi
-    fi
-    
-    return 1  # No update
-}
-
 #####################################################################################
 # Display Functions
 #####################################################################################
-
-show_version_status() {
-    local installed=$(get_installed_version)
-    local installed_commit=$(get_installed_commit)
-    local installed_mode=$(get_installed_install_mode)
-    local installed_strategy=$(get_installed_update_strategy)
-    local repo_version=$(get_repo_version)
-    local repo_commit=$(get_repo_commit)
-    
-    echo ""
-    echo -e "${STY_CYAN}${STY_BOLD}iNiR Version Status${STY_RST}"
-    echo ""
-    echo -e "  ${STY_BOLD}Installed:${STY_RST}  $installed (${installed_commit})"
-    echo -e "  ${STY_BOLD}Mode:${STY_RST}      $installed_mode"
-    echo -e "  ${STY_BOLD}Updates:${STY_RST}   $installed_strategy"
-
-    if [[ "$installed_strategy" == "package-manager" ]]; then
-        local hint
-        hint=$(get_installed_package_update_hint)
-        [[ -n "$hint" ]] && echo -e "  ${STY_BOLD}Command:${STY_RST}   $hint"
-    elif [[ "$installed_mode" != "repo-link" ]]; then
-        echo -e "  ${STY_BOLD}Repository:${STY_RST} $repo_version (${repo_commit})"
-    fi
-    
-    # Check if local repo is ahead/behind (skip for repo-link: installed IS the repo)
-    if [[ "$installed_strategy" != "package-manager" && "$installed_mode" != "repo-link" ]] && ([[ "$installed" != "$repo_version" ]] || [[ "$installed_commit" != "$repo_commit" ]]); then
-        echo ""
-        echo -e "  ${STY_YELLOW}→ Repository has newer version${STY_RST}"
-        echo -e "  ${STY_YELLOW}  Run: ./setup update${STY_RST}"
-    else
-        echo ""
-        echo -e "  ${STY_GREEN}✓ Up to date${STY_RST}"
-    fi
-    
-    # Check remote (optional, may fail without network)
-    if [[ "$installed_strategy" != "package-manager" ]]; then
-        echo ""
-        echo -e "${STY_FAINT}Checking remote...${STY_RST}"
-        local remote
-        remote=$(get_remote_version true 2>/dev/null) || true
-        if [[ -n "$remote" && "$remote" != "unknown" ]]; then
-            local cmp=$(compare_versions "$repo_version" "$remote")
-            if [[ "$cmp" == "-1" ]]; then
-                echo -e "  ${STY_YELLOW}${STY_BOLD}New release available:${STY_RST} v$remote"
-                echo -e "  ${STY_YELLOW}Run: git pull && ./setup update${STY_RST}"
-            else
-                echo -e "  ${STY_GREEN}✓ Latest release: v$remote${STY_RST}"
-            fi
-        else
-            echo -e "  ${STY_FAINT}Could not check remote (no network or no releases)${STY_RST}"
-        fi
-    fi
-}
-
-show_changelog() {
-    local lines="${1:-20}"
-    
-    if [[ ! -f "$CHANGELOG_FILE" ]]; then
-        echo -e "${STY_YELLOW}No changelog found.${STY_RST}"
-        echo -e "Check commits: git log --oneline -20"
-        return 1
-    fi
-    
-    echo -e "${STY_CYAN}${STY_BOLD}iNiR Changelog${STY_RST}"
-    echo ""
-    head -n "$lines" "$CHANGELOG_FILE"
-    
-    local total_lines=$(wc -l < "$CHANGELOG_FILE")
-    if [[ "$total_lines" -gt "$lines" ]]; then
-        echo ""
-        echo -e "${STY_FAINT}... showing first $lines lines. See CHANGELOG.md for full history.${STY_RST}"
-    fi
-}

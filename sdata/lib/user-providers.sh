@@ -35,28 +35,7 @@ JETBRAINS_NERD_URL="https://github.com/ryanoasis/nerd-fonts/releases/download/v$
 # The native provider owns download verification and confined extraction.
 # Historical CLIs keep this bootstrap recipe until the published floor moves.
 prepare_user_archive() {
-  local url="$1" sha="$2" target="$3" strip="${4:-0}" native_status
-  if declare -F inir_native_cli >/dev/null; then
-    if inir_native_cli third-party archive "$url" "$sha" "$target" "$strip"; then return 0; else native_status=$?; fi
-    [[ "$native_status" == 127 ]] || return "$native_status"
-  fi
-  [[ ! -e "$target" && ! -L "$target" ]] || return 1
-  local temp archive
-  temp="$(mktemp -d)" || return 1
-  archive="$temp/download"
-  if ! curl -fsSL --max-time 300 -o "$archive" "$url" \
-      || ! printf '%s  %s\n' "$sha" "$archive" | sha256sum -c - >/dev/null 2>&1 \
-      || ! mkdir -p "$target"; then
-    rm -rf "$temp"
-    return 1
-  fi
-  if [[ "$url" == *.zip ]]; then
-    [[ "$strip" == 0 ]] && unzip -q "$archive" -d "$target"; native_status=$?
-  else
-    tar -xf "$archive" --strip-components="$strip" -C "$target"; native_status=$?
-  fi
-  rm -rf "$temp"
-  if [[ "$native_status" != 0 ]]; then rm -rf "$target"; return "$native_status"; fi
+  inir_native_cli third-party archive "$1" "$2" "$3" "${4:-0}"
 }
 
 install_user_adw_gtk3() {
@@ -172,72 +151,13 @@ install_user_visual_themes() {
 }
 
 install_user_verified_file() {
-  if declare -F inir_native_cli >/dev/null; then
-    local native_status
-    if inir_native_cli third-party file "$2" "$3" "$4"; then return 0; else native_status=$?; fi
-    [[ "$native_status" == 127 ]] || return "$native_status"
-  fi
-  local label="$1" url="$2" expected_sha="$3" target="$4"
-  local tmp
-
-  if [[ -s "$target" ]] \
-      && printf '%s  %s\n' "$expected_sha" "$target" | sha256sum -c - >/dev/null 2>&1; then
-    return 0
-  fi
-
-  mkdir -p "$(dirname "$target")"
-  tmp="${target}.part.$$"
-  if ! curl -fsSL --max-time 120 -o "$tmp" "$url" \
-      || ! printf '%s  %s\n' "$expected_sha" "$tmp" | sha256sum -c - >/dev/null 2>&1 \
-      || ! mv -f "$tmp" "$target"; then
-    rm -f "$tmp"
-    log_warning "Could not provision verified font: $label"
-    return 1
-  fi
+  inir_native_cli third-party file "$2" "$3" "$4"
 }
 
 install_user_roboto_flex() {
-  local data_home font_dir target temp_dir archive extracted
-  data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
-  font_dir="$data_home/fonts"
-  target="$font_dir/RobotoFlex.ttf"
-
-  if declare -F inir_native_cli >/dev/null; then
-    local native_status
-    if inir_native_cli third-party font \
-        "https://github.com/googlefonts/roboto-flex/releases/download/${ROBOTO_FLEX_VERSION}/roboto-flex-fonts.zip" \
-        "$ROBOTO_FLEX_SHA256" "$target" "$ROBOTO_FLEX_FONT_SHA256"; then return 0; else native_status=$?; fi
-    [[ "$native_status" == 127 ]] || return "$native_status"
-  fi
-
-  if [[ -s "$target" ]] \
-      && printf '%s  %s\n' "$ROBOTO_FLEX_FONT_SHA256" "$target" | sha256sum -c - >/dev/null 2>&1; then
-    return 0
-  fi
-
-  temp_dir="$(mktemp -d)" || return 1
-  archive="$temp_dir/roboto-flex.zip"
-  extracted="$temp_dir/RobotoFlex.ttf"
-  if ! curl -fsSL --max-time 120 -o "$archive" \
-      "https://github.com/googlefonts/roboto-flex/releases/download/${ROBOTO_FLEX_VERSION}/roboto-flex-fonts.zip" \
-      || ! printf '%s  %s\n' "$ROBOTO_FLEX_SHA256" "$archive" | sha256sum -c - >/dev/null 2>&1 \
-      || ! name="$(unzip -Z1 "$archive" | grep -m1 '/variable/.*\.ttf$')" \
-      || ! unzip -p "$archive" "${name//\[/[[]}" > "$extracted"; then  # unzip reads [...] as a wildcard: [[] is a [
-    rm -rf "$temp_dir"
-    log_warning "Could not extract verified Roboto Flex ${ROBOTO_FLEX_VERSION}"
-    return 1
-  fi
-  if ! printf '%s  %s\n' "$ROBOTO_FLEX_FONT_SHA256" "$extracted" | sha256sum -c - >/dev/null 2>&1; then
-    rm -rf "$temp_dir"
-    log_warning "Roboto Flex extracted font checksum mismatch"
-    return 1
-  fi
-  mkdir -p "$font_dir"
-  if ! install -m 0644 "$extracted" "$target"; then
-    rm -rf "$temp_dir"
-    return 1
-  fi
-  rm -rf "$temp_dir"
+  inir_native_cli third-party font \
+    "https://github.com/googlefonts/roboto-flex/releases/download/${ROBOTO_FLEX_VERSION}/roboto-flex-fonts.zip" \
+    "$ROBOTO_FLEX_SHA256" "${XDG_DATA_HOME:-$HOME/.local/share}/fonts/RobotoFlex.ttf" "$ROBOTO_FLEX_FONT_SHA256"
 }
 
 install_user_fonts() {
@@ -364,46 +284,7 @@ install_user_jetbrains_nerd() {
 # install_user_binary NAME VERSION URL SHA256 [MEMBER]: a pinned upstream program into XDG_BIN_HOME. MEMBER is its path
 # inside a tar archive; without one the download is the program itself.
 install_user_binary() {
-  if declare -F inir_native_cli >/dev/null; then
-    local native_status
-    if inir_native_cli third-party binary "$@"; then return 0; else native_status=$?; fi
-    [[ "$native_status" == 127 ]] || return "$native_status"
-  fi
-  local name="$1" version="$2" url="$3" sha="$4" member="${5:-}"
-  local target marker_dir marker temp_dir file
-  target="${XDG_BIN_HOME:-$HOME/.local/bin}/$name"
-  marker_dir="${XDG_DATA_HOME:-$HOME/.local/share}/inir/providers"
-  marker="$marker_dir/$name"
-
-  if [[ -x "$target" && "$(cat "$marker" 2>/dev/null || true)" == "${version}:${sha}" ]]; then
-    return 0
-  fi
-
-  temp_dir="$(mktemp -d "${TMPDIR:-/tmp}/inir-$name.XXXXXX")" || return 1
-  file="$temp_dir/download"
-  if ! curl -fsSL --max-time 300 -o "$file" "$url" \
-      || ! printf '%s  %s\n' "$sha" "$file" | sha256sum -c - >/dev/null 2>&1; then
-    rm -rf "$temp_dir"
-    log_warning "Could not download verified $name $version"
-    return 1
-  fi
-  if [[ -n "$member" ]]; then
-    if ! tar -xf "$file" -C "$temp_dir" "$member" 2>/dev/null; then
-      rm -rf "$temp_dir"
-      log_warning "$name $version: $member is not in the archive"
-      return 1
-    fi
-    file="$temp_dir/$member"
-  fi
-  if [[ ! -s "$file" ]] || ! install -Dm755 "$file" "$target"; then
-    rm -rf "$temp_dir"
-    log_warning "Could not install $name to $target"
-    return 1
-  fi
-  mkdir -p "$marker_dir"
-  printf '%s\n' "${version}:${sha}" > "$marker"
-  rm -rf "$temp_dir"
-  log_success "$name $version installed"
+  inir_native_cli third-party binary "$@"
 }
 
 # darkly_find SUBDIR NAME [PLUGIN_DIR]: Darkly's NAME under SUBDIR of the Qt plugin dirs, PLUGIN_DIR first
@@ -592,62 +473,10 @@ UMBRIEL_PREFIX=/usr/local
 umbriel_build_record() { printf '%s\n' "${XDG_DATA_HOME:-$HOME/.local/share}/inir/providers/umbriel"; }
 
 native_umbriel_provider() {
-  declare -F inir_native_cli >/dev/null || return 127
   local payload
   payload="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)" || return 1
   SKIP_ALLDEPS="${SKIP_ALLDEPS:-false}" USE_ELEVATE="${USE_ELEVATE:-false}" \
     inir_native_cli compositor-package "$1" "$payload"
-}
-
-# umbriel_build_current: both pins are what is built here, and both programs still start on today's libraries
-umbriel_build_current() {
-  local native_status
-  if native_umbriel_provider umbriel-current; then return 0; else native_status=$?; fi
-  [[ "$native_status" == 127 ]] || return "$native_status"
-  [[ "$(cat "$(umbriel_build_record)" 2>/dev/null)" == "$UMBRIEL_COMMIT:$UMBRIEL_PORTAL_COMMIT" ]] \
-    && home_build_runs "$UMBRIEL_PREFIX/bin/umbriel" \
-    && home_build_runs "$UMBRIEL_PREFIX/libexec/xdg-desktop-portal-umbriel"
-}
-
-# umbriel_meson_install NAME COMMIT SHA256 DIR JOBS MESON_OPTION...: one noctalia-dev project at its commit, checked
-# against its sha256, built in DIR and installed under UMBRIEL_PREFIX
-umbriel_meson_install() {
-  local name="$1" commit="$2" sha="$3" dir="$4/$1" jobs="$5"
-  shift 5
-  mkdir -p "$dir" || return 1
-  if ! curl -fsSL --max-time 300 -o "$dir.tar.gz" "https://github.com/noctalia-dev/$name/archive/$commit.tar.gz" \
-      || ! printf '%s  %s\n' "$sha" "$dir.tar.gz" | sha256sum -c - >/dev/null 2>&1 \
-      || ! tar -xf "$dir.tar.gz" -C "$dir"; then
-    log_warning "Could not fetch verified $name source"
-    return 1
-  fi
-  meson setup "$dir/build" "$dir/$name-$commit" --prefix "$UMBRIEL_PREFIX" --buildtype release "$@" \
-    && meson compile -C "$dir/build" -j "$jobs" \
-    && pkg_sudo meson install -C "$dir/build" --no-rebuild
-}
-
-build_umbriel_source() {
-  umbriel_build_current && return 0
-  local temp_dir jobs record ok=false
-  temp_dir="$(mktemp -d "${TMPDIR:-/tmp}/inir-umbriel.XXXXXX")" || return 1
-  # a C++23 unit of Umbriel takes up to 1.5 GB: one job per 1.5 GB free, never more than the cores
-  jobs="$(awk '/^MemAvailable:/ { print int($2 / 1500000) }' /proc/meminfo)"
-  (( jobs < 1 )) && jobs=1
-  (( jobs > $(nproc) )) && jobs="$(nproc)"
-  tui_info "Building Umbriel ${UMBRIEL_COMMIT:0:12} and its screen-sharing portal (not packaged here; a few minutes)..."
-  if umbriel_meson_install umbriel "$UMBRIEL_COMMIT" "$UMBRIEL_SHA256" "$temp_dir" "$jobs" \
-        -Dtests=disabled -Dharness=disabled \
-      && umbriel_meson_install xdg-desktop-portal-umbriel "$UMBRIEL_PORTAL_COMMIT" "$UMBRIEL_PORTAL_SHA256" \
-        "$temp_dir" "$jobs" -Dtests=false; then
-    record="$(umbriel_build_record)"
-    mkdir -p "${record%/*}" && printf '%s\n' "$UMBRIEL_COMMIT:$UMBRIEL_PORTAL_COMMIT" > "$record" && ok=true
-  fi
-  rm -rf "$temp_dir"
-  if ! $ok || ! umbriel_build_current; then
-    log_warning "Umbriel ${UMBRIEL_COMMIT:0:12} build failed"
-    return 1
-  fi
-  log_success "Umbriel ${UMBRIEL_COMMIT:0:12} and its portal installed in $UMBRIEL_PREFIX"
 }
 
 # Native GPU Screen Recorder: distro packages first, pinned official source otherwise.
@@ -655,36 +484,9 @@ build_umbriel_source() {
 GSR_VERSION=6.2.1
 GSR_COMMIT=663efa8d52ec9c4914d521be82f67769a456fdc7
 gsr_compatible() {
-  local have native_status
-  if declare -F inir_native_cli >/dev/null; then
-    if inir_native_cli gsr-source check; then return 0; else native_status=$?; fi
-    [[ "$native_status" == 127 ]] || return "$native_status"
-  fi
-  have="$(gpu-screen-recorder --version 2>/dev/null)" || return 1
-  [[ "$have" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]] || return 1
-  [[ "$(printf '%s\n' 5.13.8 "$have" | sort -V | head -1)" == 5.13.8 ]]
+  inir_native_cli gsr-source check
 }
 
-build_gsr_source() (
-  local tmp native_status
-  if declare -F inir_native_cli >/dev/null; then
-    if SKIP_ALLDEPS="${SKIP_ALLDEPS:-false}" USE_ELEVATE="${USE_ELEVATE:-false}" inir_native_cli gsr-source build "$GSR_VERSION" "$GSR_COMMIT"; then
-      return 0
-    else native_status=$?; fi
-    [[ "$native_status" == 127 ]] || return "$native_status"
-  fi
-  tmp="$(mktemp -d "${TMPDIR:-/tmp}/inir-gsr-build.XXXXXX")" || return 1
-  trap 'rm -rf -- "$tmp"' EXIT
-  log_info "Building GPU Screen Recorder $GSR_VERSION from its pinned upstream revision"
-  git clone --depth 1 --branch "$GSR_VERSION" https://repo.dec05eba.com/gpu-screen-recorder "$tmp/src" &&
-    [[ "$(git -C "$tmp/src" rev-parse HEAD)" == "$GSR_COMMIT" ]] &&
-    meson setup "$tmp/build" "$tmp/src" --prefix /usr/local --buildtype release \
-      -Dsystemd=false -Dcapabilities=false -Dnvidia_suspend_fix=false -Dffmpeg_static=false &&
-    meson compile -C "$tmp/build" &&
-    [[ "$("$tmp/build/gpu-screen-recorder" --version)" == "$GSR_VERSION" ]] &&
-    pkg_sudo install -d -o root -g root -m0755 /usr/local/bin &&
-    pkg_sudo install -o root -g root -m0755 "$tmp/build/gsr-kms-server" /usr/local/bin/gsr-kms-server &&
-    pkg_sudo setcap cap_sys_admin+ep /usr/local/bin/gsr-kms-server &&
-    pkg_sudo install -o root -g root -m0755 "$tmp/build/gsr-cli" "$tmp/build/gpu-screen-recorder" /usr/local/bin/ &&
-    gsr_compatible
-)
+build_gsr_source() {
+  SKIP_ALLDEPS="${SKIP_ALLDEPS:-false}" USE_ELEVATE="${USE_ELEVATE:-false}" inir_native_cli gsr-source build "$GSR_VERSION" "$GSR_COMMIT"
+}

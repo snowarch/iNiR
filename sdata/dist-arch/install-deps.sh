@@ -318,30 +318,7 @@ if $_keep_existing_quickshell; then
 fi
 REPO_FALLBACK_PACKAGES=()
 _repo_installable=()
-_native_status=127
-if declare -F inir_native_packages >/dev/null; then
-  if inir_native_packages arch false _repo_installable REPO_FALLBACK_PACKAGES "${_all_official[@]}"; then _native_status=0; else _native_status=$?; fi
-fi
-if [[ "$_native_status" == 127 ]]; then
-mapfile -t _missing_official < <(pacman -T "${_all_official[@]}" 2>/dev/null || true)
-REPO_FALLBACK_PACKAGES=()
-_repo_installable=()
-
-# Derivatives such as Manjaro can lag Arch `extra`. Only send packages that
-# actually exist in the configured sync databases to pacman; preserve the old
-# AUR recovery path for anything missing from those repositories. pacman -Si
-# reads the already-synced local metadata, so this adds no network round trip.
-for pkg in "${_missing_official[@]}"; do
-  if pacman -Si "$pkg" &>/dev/null; then
-    _repo_installable+=("$pkg")
-  else
-    REPO_FALLBACK_PACKAGES+=("$pkg")
-  fi
-done
-
-elif [[ "$_native_status" != 0 ]]; then
-  return "$_native_status"
-fi
+inir_native_packages arch false _repo_installable REPO_FALLBACK_PACKAGES "${_all_official[@]}" || return
 
 if [[ ${#_repo_installable[@]} -gt 0 ]]; then
   log_info "Installing ${#_repo_installable[@]} missing packages from official repos..."

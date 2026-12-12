@@ -61,7 +61,7 @@ pkgs.stdenvNoCC.mkDerivation {
     store="$out/lib/inir/prebuilt"
     mkdir -p "$payload" "$store" "$out/bin" "$out/share/applications" "$out/share/icons/hicolor/scalable/apps"
 
-    bash -c 'source sdata/lib/runtime-payload.sh && runtime_payload copy --root . --target "$1"' _ "$payload"
+    INIR_CLI=${lib.getExe prebuilt.inir-cli} bash -c 'source sdata/lib/runtime-payload.sh && runtime_payload copy --root . --target "$1"' _ "$payload"
     chmod +x "$payload/setup" "$payload/scripts/inir"
 
     # the login theme whole, for systems that take it from the package; real files, and runtime-exclusions.json keeps

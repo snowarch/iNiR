@@ -43,7 +43,7 @@ Setup renders a run file under `~/.config/service/`, and one of two owners start
 
 ## The launcher
 
-`scripts/inir` hands supported commands to the required Go CLI. Native session and shell packages own `inir run`, process identity and runtime selection; compatibility adapters remain for older installed binaries. `inir run` does what a bare `qs` does not:
+`scripts/inir` finds the required Go CLI and starts it. Its native session and shell packages own `inir run`, process identity and runtime selection.
 
 - Checks Quickshell and Qt ABI compatibility.
 - Sets `QT_SCALE_FACTOR=1` and `QT_SCALE_FACTOR_ROUNDING_POLICY=RoundPreferFloor`, and a `QT_LOGGING_RULES` filter.
