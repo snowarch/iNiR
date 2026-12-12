@@ -103,12 +103,15 @@ QtObject {
     readonly property int rowGap: 2
 
     // ── Text ──
-    readonly property color subheaderColor: Appearance.editorialEverywhere ? Appearance.editorial.accent
+    // The current place, an open fold, the caret and the focus of a field.
+    readonly property color accentColor: Appearance.editorialEverywhere ? Appearance.editorial.accent
         : Appearance.regaliaEverywhere ? Appearance.regalia.onColor
         : Appearance.zzzEverywhere ? Appearance.zzz.accent
         : Appearance.angelEverywhere ? Appearance.angel.colPrimary
         : Appearance.inirEverywhere ? Appearance.inir.colAccent
         : Appearance.colors.colPrimary
+    // A heading is told by its weight and the room around it; the accent stays for what is on or here.
+    readonly property color subheaderColor: root.labelColor
     readonly property color labelColor: Appearance.angelEverywhere ? Appearance.angel.colText
         : Appearance.inirEverywhere ? Appearance.inir.colText
         : Appearance.colors.colOnSurface
@@ -122,7 +125,6 @@ QtObject {
 
     // ── Cards (classic sections) and the older names the pages draw their own pieces with ──
     // classic values are v2.33's
-    readonly property color accentColor: root.subheaderColor
     readonly property int cardRadius: !root.classic ? root.tileOuterRadius
         : Appearance.angelEverywhere ? Appearance.angel.roundingNormal
         : Appearance.regaliaEverywhere ? Appearance.regalia.roundNormal
@@ -180,7 +182,7 @@ QtObject {
         : Appearance.auroraEverywhere ? Appearance.aurora.colSubSurfaceHover
         : Appearance.colors.colLayer1Hover
     readonly property int headerPaddingX: root.tilePaddingX
-    readonly property color iconExpandedColor: root.subheaderColor
+    readonly property color iconExpandedColor: root.accentColor
     readonly property color iconCollapsedColor: root.supportingColor
 
     // Lays out every tile under a section by where it sits. Tiles in one group, or loose in the section, run on until
