@@ -1579,7 +1579,7 @@ MouseArea {
                                 }
                             }
                             iconSize: 20
-                            color: root._zzz ? Appearance.zzz.onSticker : Appearance.colors.colOnPrimary
+                            color: root._zzz ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnPrimary
                         }
                         
                         MouseArea {
@@ -2088,7 +2088,7 @@ MouseArea {
             text: lockBtn.icon
             iconSize: 22
             color: root._zzz
-                ? (lockBtn.toggled ? Appearance.zzz.onSticker : Appearance.zzz.onColor)
+                ? (lockBtn.toggled ? Appearance.zzz.inkOnSticker : Appearance.zzz.onColor)
                 : root.editorial
                     ? (lockBtn.toggled ? Appearance.editorial.accentInk : Appearance.editorial.ink)
                     : (lockBtn.toggled ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSurface)

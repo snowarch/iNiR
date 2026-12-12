@@ -403,7 +403,7 @@ Scope {
                     visible: active
                     sourceComponent: DescriptionLabel {
                         text: Translation.tr("Your package manager is running")
-                        textColor: Appearance.zzzEverywhere ? Appearance.zzz.onSecondary : Appearance.colors.colOnErrorContainer
+                        textColor: Appearance.zzzEverywhere ? Appearance.zzz.inkOnSecondary : Appearance.colors.colOnErrorContainer
                         color: Appearance.zzzEverywhere ? Appearance.zzz.secondary : Appearance.colors.colErrorContainer
                         Behavior on color {
                             enabled: Appearance.animationsEnabled
@@ -416,7 +416,7 @@ Scope {
                     visible: active
                     sourceComponent: DescriptionLabel {
                         text: Translation.tr("There might be a download in progress")
-                        textColor: Appearance.zzzEverywhere ? Appearance.zzz.onSecondary : Appearance.colors.colOnErrorContainer
+                        textColor: Appearance.zzzEverywhere ? Appearance.zzz.inkOnSecondary : Appearance.colors.colOnErrorContainer
                         color: Appearance.zzzEverywhere ? Appearance.zzz.secondary : Appearance.colors.colErrorContainer
                         Behavior on color {
                             enabled: Appearance.animationsEnabled

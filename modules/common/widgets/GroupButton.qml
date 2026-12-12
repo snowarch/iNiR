@@ -238,7 +238,7 @@ Button {
         color: Appearance.regaliaEverywhere
             ? (root.toggled ? Appearance.regalia.primaryPlateInk : Appearance.regalia.onColor)
             : Appearance.zzzEverywhere
-                ? (root.toggled ? Appearance.zzz.onSticker : Appearance.zzz.ink)
+                ? (root.toggled ? Appearance.zzz.inkOnSticker : Appearance.zzz.ink)
                 : Appearance.editorialEverywhere
                     ? (root.toggled ? Appearance.editorial.accentInk : Appearance.editorial.ink)
                 : Appearance.colors.colOnLayer0

@@ -82,7 +82,7 @@ GroupButton {
         readonly property bool rect: kind === "rect"
         readonly property bool card: kind === "card"
         readonly property color barFill: root.held ? ColorUtils.applyAlpha(Appearance.colors.colOnSurface, 0.6)
-            : root.toggled ? ColorUtils.mix(Appearance.zzz.onSticker, Appearance.zzz.sticker, 0.75)
+            : root.toggled ? ColorUtils.mix(Appearance.zzz.inkOnSticker, Appearance.zzz.sticker, 0.75)
             : ColorUtils.applyAlpha(Appearance.zzz.ink, 0.5)
 
         Rectangle {
@@ -157,7 +157,7 @@ GroupButton {
                     : Appearance.regaliaEverywhere
                     ? (root.toggled ? Appearance.regalia.primaryPlateInk : Appearance.regalia.onColor)
                     : Appearance.zzzEverywhere
-                        ? (root.toggled ? Appearance.zzz.onSticker : Appearance.zzz.ink)
+                        ? (root.toggled ? Appearance.zzz.inkOnSticker : Appearance.zzz.ink)
                         : Appearance.editorialEverywhere
                             ? (root.toggled ? Appearance.editorial.accentInk : Appearance.editorial.accent)
                         : (root.toggled ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSurfaceVariant)
@@ -206,7 +206,7 @@ GroupButton {
                         : Appearance.regaliaEverywhere
                         ? (root.toggled ? Appearance.regalia.primaryPlateInk : Appearance.regalia.onColor)
                         : Appearance.zzzEverywhere
-                            ? (root.toggled ? Appearance.zzz.onSticker : Appearance.zzz.ink)
+                            ? (root.toggled ? Appearance.zzz.inkOnSticker : Appearance.zzz.ink)
                             : Appearance.editorialEverywhere
                                 ? (root.toggled ? Appearance.editorial.accentInk : Appearance.editorial.ink)
                             : (root.toggled ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSurfaceVariant)

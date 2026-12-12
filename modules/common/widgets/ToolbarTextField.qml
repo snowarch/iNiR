@@ -36,7 +36,7 @@ TextField {
     }
     renderType: Text.NativeRendering
     selectedTextColor: Appearance.regaliaEverywhere ? Appearance.regalia.primaryPlateInk
-        : Appearance.zzzEverywhere ? Appearance.zzz.onSignal : Appearance.colors.colOnSecondaryContainer
+        : Appearance.zzzEverywhere ? Appearance.zzz.inkOnSignal : Appearance.colors.colOnSecondaryContainer
     selectionColor: Appearance.regaliaEverywhere ? Appearance.regalia.primaryPlate
         : Appearance.zzzEverywhere ? Appearance.zzz.signal : Appearance.colors.colSecondaryContainer
 

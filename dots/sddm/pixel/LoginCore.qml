@@ -24,7 +24,7 @@ QtObject {
     // Thin strokes (a caret, a rule, a ring) need chroma to read as colour; the palette's accent is a pastel.
     readonly property color accentInk: Qt.hsla(core.accent.hslHue, Math.min(1, core.accent.hslSaturation * 1.1 + 0.1),
         Math.min(core.accent.hslLightness, 0.7), 1)
-    readonly property color onAccent: core.accent.hslLightness > 0.6 ? "#101012" : "#ffffff"
+    readonly property color inkOnAccent: core.accent.hslLightness > 0.6 ? "#101012" : "#ffffff"
     readonly property color highlight: core.cfg("irisHighlight", "#ff9f0a")
     readonly property color danger: core.cfg("irisDanger", "#ff6961")
     readonly property color surface: core.cfg("irisSurface", "#0b0b0c")

@@ -49,7 +49,7 @@ RippleButton {
         : Appearance.angelEverywhere ? Appearance.angel.colText
         : Appearance.inirEverywhere ? Appearance.inir.colText : Appearance.colors.colOnLayer1
     readonly property color selectedTextColor: root.editorial ? Appearance.editorial.fieldInk
-        : root.zzzEverywhere ? Appearance.zzz.onSticker
+        : root.zzzEverywhere ? Appearance.zzz.inkOnSticker
         : Appearance.regaliaEverywhere ? Appearance.regalia.primaryPlateInk
         : Appearance.angelEverywhere ? Appearance.angel.colText
         : Appearance.inirEverywhere ? Appearance.inir.colText
@@ -125,7 +125,7 @@ RippleButton {
     // Matched-char colour must contrast with the CURRENT row background: when the
     // row is selected the bg is the accent plate, so the accent-coloured match
     // would vanish into it — switch to onSignal (the readable on-accent ink).
-    property string highlightPrefix: `<u><font color="${root.editorial ? (root.isHighlighted ? Appearance.editorial.fieldInk : Appearance.editorial.accent) : root.zzzEverywhere ? (root.isHighlighted ? Appearance.zzz.onSticker : Appearance.zzz.accent) : Appearance.regaliaEverywhere ? (root.isHighlighted ? Appearance.regalia.primaryPlateInk : Appearance.regalia.hardwarePrimary) : Appearance.inirEverywhere ? Appearance.inir.colPrimary : Appearance.colors.colPrimary}">`
+    property string highlightPrefix: `<u><font color="${root.editorial ? (root.isHighlighted ? Appearance.editorial.fieldInk : Appearance.editorial.accent) : root.zzzEverywhere ? (root.isHighlighted ? Appearance.zzz.inkOnSticker : Appearance.zzz.accent) : Appearance.regaliaEverywhere ? (root.isHighlighted ? Appearance.regalia.primaryPlateInk : Appearance.regalia.hardwarePrimary) : Appearance.inirEverywhere ? Appearance.inir.colPrimary : Appearance.colors.colPrimary}">`
     property string highlightSuffix: `</font></u>`
     function highlightContent(content, query) {
         if (!query || query.length === 0 || content == query || fontType === "monospace")

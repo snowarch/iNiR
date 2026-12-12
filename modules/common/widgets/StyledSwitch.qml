@@ -98,7 +98,7 @@ Switch {
                 : Appearance.regalia.onMuted)
             : root.checked
                 ? (Appearance.editorialEverywhere ? Appearance.editorial.accentInk
-                    : Appearance.zzzEverywhere ? Appearance.zzz.onSticker
+                    : Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker
                     : Appearance.angelEverywhere ? Appearance.angel.colOnPrimary
                     : Appearance.colors.colOnPrimary)
                 : (Appearance.editorialEverywhere ? Appearance.editorial.muted : Appearance.colors.colOutline)

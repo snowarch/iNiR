@@ -36,7 +36,7 @@ RippleButton {
              : Appearance.angelEverywhere ? Appearance.angel.colGlassCardActive
              : Appearance.inirEverywhere ? Appearance.inir.colPrimaryContainerActive
              : Appearance.colors.colPrimaryContainerActive
-    property color colOnBackground: Appearance.zzzEverywhere ? Appearance.zzz.onSticker
+    property color colOnBackground: Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker
                                   : Appearance.angelEverywhere ? Appearance.angel.colPrimary
                                   : Appearance.inirEverywhere ? Appearance.inir.colOnPrimaryContainer
                                   : Appearance.colors.colOnPrimaryContainer

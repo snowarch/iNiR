@@ -45,7 +45,7 @@ Item {
     readonly property color surfaceColor: Appearance.zzzEverywhere ? Appearance.zzz.paper : Appearance.inirEverywhere ? playerBase.inirLayer1 : (root.effectiveColors?.colPrimaryContainer ?? Appearance.colors.colPrimaryContainer)
     readonly property color ink: Appearance.zzzEverywhere ? Appearance.zzz.ink : Appearance.inirEverywhere ? playerBase.inirText : (root.effectiveColors?.colOnPrimaryContainer ?? Appearance.colors.colOnPrimaryContainer)
     readonly property color accent: Appearance.zzzEverywhere ? Appearance.zzz.accent : Appearance.inirEverywhere ? playerBase.inirPrimary : (root.effectiveColors?.colPrimary ?? Appearance.colors.colPrimary)
-    readonly property color onAccent: root.effectiveColors?.colOnPrimary ?? Appearance.colors.colOnPrimary
+    readonly property color inkOnAccent: root.effectiveColors?.colOnPrimary ?? Appearance.colors.colOnPrimary
 
     StyledRectangularShadow {
         target: card
@@ -213,7 +213,7 @@ Item {
                                     text: "lyrics"
                                     iconSize: root.buttonIconSize
                                     fill: root.lyricsExpanded ? 1 : 0
-                                    color: root.lyricsExpanded ? root.onAccent : root.ink
+                                    color: root.lyricsExpanded ? root.inkOnAccent : root.ink
                                 }
                             }
 
@@ -223,7 +223,7 @@ Item {
                                     ? MaterialShape.Shape.Square
                                     : MaterialShape.Shape.Cookie12Sided
                                 color: root.accent
-                                colSymbol: root.onAccent
+                                colSymbol: root.inkOnAccent
                                 text: playerBase.effectiveIsPlaying ? "pause" : "play_arrow"
                                 iconSize: root.buttonIconSize + 6
                                 fill: 1

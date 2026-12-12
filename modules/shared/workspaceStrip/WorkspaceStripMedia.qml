@@ -467,7 +467,7 @@ PanelSurface {
                             ? (media.isPlaying ? "pause" : "play_arrow")
                             : modelData.icon
                         color: parent.isPlay
-                            ? (media._zzz ? Appearance.zzz.onSticker : Appearance.colors.colOnPrimary)
+                            ? (media._zzz ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnPrimary)
                             : (media._zzz ? Appearance.zzz.onColor : Appearance.colors.colOnLayer2)
                     }
                 }

@@ -16,7 +16,7 @@ LoginSurface {
     readonly property color ink: root.core.cfg("onSurfaceColor", "#e6e1e5")
     readonly property color inkSoft: root.core.cfg("onSurfaceVariantColor", "#cac4d0")
     readonly property color act: root.core.cfg("primaryColor", "#a8c7fa")
-    readonly property color onAct: root.core.cfg("onPrimaryColor", "#0b1d36")
+    readonly property color inkOnAct: root.core.cfg("onPrimaryColor", "#0b1d36")
     readonly property color wrong: root.core.cfg("errorColor", "#ffb4ab")
     readonly property bool lightMat: root.mat.hslLightness > 0.5
     readonly property color well: root.lightMat ? Qt.rgba(0, 0, 0, 0.075) : Qt.rgba(1, 1, 1, 0.08)
@@ -243,7 +243,7 @@ LoginSurface {
                 shown: entry.count > 0
                 busy: root.core.signingIn
                 fill: root.act
-                ink: root.onAct
+                ink: root.inkOnAct
                 symbolFont: root.core.symbolFont
                 onActivated: root.core.signIn()
             }

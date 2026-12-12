@@ -21,7 +21,7 @@ RippleButton {
     property real baseHeight: 45
     // What a family may restyle; the defaults are Material's and Waffle's keycap.
     property color colKeyText: Appearance.zzzEverywhere ? Appearance.zzz.ink : Appearance.colors.colOnLayer1
-    property color colKeyTextToggled: Appearance.zzzEverywhere ? Appearance.zzz.onSticker : Appearance.colors.colOnPrimary
+    property color colKeyTextToggled: Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnPrimary
     property string keyFontFamily: Appearance.font.family.main
     property string glyphFontFamily: Appearance.font.family.iconMaterial
     property real keyFontSize: Appearance.font.pixelSize.large

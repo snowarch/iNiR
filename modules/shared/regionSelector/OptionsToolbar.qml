@@ -86,7 +86,7 @@ Toolbar {
         colBackground: Appearance.zzzEverywhere ? Appearance.zzz.sticker : Appearance.colors.colSecondaryContainer
         colBackgroundHover: Appearance.zzzEverywhere ? Appearance.colors.colPrimaryHover : Appearance.colors.colSecondaryContainerHover
         colRipple: Appearance.zzzEverywhere ? Appearance.colors.colPrimaryActive : Appearance.colors.colSecondaryContainerActive
-        colOnBackground: Appearance.zzzEverywhere ? Appearance.zzz.onSticker : Appearance.colors.colOnSecondaryContainer
+        colOnBackground: Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnSecondaryContainer
     }
     FloatingActionButton {
         Layout.alignment: Qt.AlignVCenter
@@ -97,7 +97,7 @@ Toolbar {
         colBackground: Appearance.zzzEverywhere ? Appearance.zzz.sticker : Appearance.colors.colSecondaryContainer
         colBackgroundHover: Appearance.zzzEverywhere ? Appearance.colors.colPrimaryHover : Appearance.colors.colSecondaryContainerHover
         colRipple: Appearance.zzzEverywhere ? Appearance.colors.colPrimaryActive : Appearance.colors.colSecondaryContainerActive
-        colOnBackground: Appearance.zzzEverywhere ? Appearance.zzz.onSticker : Appearance.colors.colOnSecondaryContainer
+        colOnBackground: Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnSecondaryContainer
     }
 
     onActionChanged: actionBar.setCurrentIndex(root.indexForAction(root.action))

@@ -67,7 +67,7 @@ MaterialShape { // App icon
             }
             anchors.fill: parent
             color: Appearance.zzzEverywhere
-                ? (isUrgent ? Appearance.zzz.onSecondary : Appearance.zzz.ink)
+                ? (isUrgent ? Appearance.zzz.inkOnSecondary : Appearance.zzz.ink)
                 : isUrgent ? Appearance.colors.colOnPrimaryContainer : Appearance.colors.colOnSecondaryContainer
             iconSize: root.materialIconSize
             horizontalAlignment: Text.AlignHCenter

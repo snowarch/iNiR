@@ -10,7 +10,7 @@ Rectangle {
 
     property string symbol: ""
     property color accentColor: Appearance.zzz.sticker
-    property color inkColor: Appearance.zzz.onSticker
+    property color inkColor: Appearance.zzz.inkOnSticker
     property int badgeSize: 26
     property bool filled: false
 

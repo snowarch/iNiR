@@ -128,7 +128,7 @@ Rectangle {
                 text: "edit"
                 iconSize: Appearance.font.pixelSize.larger
                 color: dirEditButton.toggled
-                    ? (Appearance.zzzEverywhere ? Appearance.zzz.onSticker : Appearance.colors.colOnPrimary)
+                    ? (Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : Appearance.colors.colOnPrimary)
                     : (Appearance.zzzEverywhere ? Appearance.zzz.ink : Appearance.colors.colOnLayer2)
             }
 

@@ -57,14 +57,14 @@ RippleButton { // Expand button
                 text: root.count
                 font.pixelSize: root.fontSize
                 color: Appearance.zzzEverywhere
-                    ? (expanded ? Appearance.zzz.onSticker : Appearance.zzz.ink)
+                    ? (expanded ? Appearance.zzz.inkOnSticker : Appearance.zzz.ink)
                     : Appearance.colors.colOnLayer2
             }
             MaterialSymbol {
                 text: "keyboard_arrow_down"
                 iconSize: root.iconSize
                 color: Appearance.zzzEverywhere
-                    ? (expanded ? Appearance.zzz.onSticker : Appearance.zzz.ink)
+                    ? (expanded ? Appearance.zzz.inkOnSticker : Appearance.zzz.ink)
                     : Appearance.colors.colOnLayer2
                 rotation: expanded ? 180 : 0
                 Behavior on rotation {

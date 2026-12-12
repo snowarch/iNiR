@@ -348,12 +348,12 @@ Item {
                     : Appearance.angelEverywhere ? Appearance.angel.colText
                     : Appearance.inirEverywhere ? Appearance.inir.colText : Appearance.colors.colOnLayer1
                 readonly property color selectedTextColor: root.editorial ? Appearance.editorial.fieldInk
-                    : root.zzzEverywhere ? Appearance.zzz.onSignal
+                    : root.zzzEverywhere ? Appearance.zzz.inkOnSignal
                     : Appearance.angelEverywhere ? Appearance.angel.colText
                     : Appearance.inirEverywhere ? Appearance.inir.colText
                     : Appearance.colors.colOnLayer1
                 readonly property color descriptionTextColor: delegateBtn.isHighlighted
-                    ? (root.editorial ? Appearance.editorial.fieldInk : root.zzzEverywhere ? Appearance.zzz.onSignal
+                    ? (root.editorial ? Appearance.editorial.fieldInk : root.zzzEverywhere ? Appearance.zzz.inkOnSignal
                         : Appearance.angelEverywhere ? Appearance.angel.colText
                         : Appearance.inirEverywhere ? Appearance.inir.colTextSecondary
                         : Appearance.colors.colOnLayer1)
@@ -500,7 +500,7 @@ Item {
                             animateFill: true
                             color: {
                                 if (root.zzzEverywhere)
-                                    return delegateBtn.isHighlighted ? Appearance.zzz.onAccent : delegateBtn.normalTextColor
+                                    return delegateBtn.isHighlighted ? Appearance.zzz.inkOnAccent : delegateBtn.normalTextColor
                                 if (isPackage && entry.pkg?.installed)
                                     return Appearance.inirEverywhere ? Appearance.inir.colPrimary : Appearance.colors.colPrimary
                                 return delegateBtn.isHighlighted
@@ -614,7 +614,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: Translation.tr("Installed")
                                 font.pixelSize: Appearance.font.pixelSize.smallest
-                                color: root.zzzEverywhere ? Appearance.zzz.onSignal
+                                color: root.zzzEverywhere ? Appearance.zzz.inkOnSignal
                                     : Appearance.inirEverywhere ? Appearance.inir.colPrimary : Appearance.colors.colPrimary
                             }
                         }

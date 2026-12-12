@@ -40,8 +40,8 @@ RippleButton {
         : editorial ? Appearance.colors.colPrimaryActive
         : Appearance.inirEverywhere ? Appearance.inir.colPrimaryActive : Appearance.colors.colPrimaryActive
     property color colText: Appearance.zzzEverywhere
-        ? ((button.down || button.keyboardDown) ? Appearance.zzz.onSignal
-            : (button.focus || button.hovered) ? Appearance.zzz.onSticker : Appearance.zzz.ink)
+        ? ((button.down || button.keyboardDown) ? Appearance.zzz.inkOnSignal
+            : (button.focus || button.hovered) ? Appearance.zzz.inkOnSticker : Appearance.zzz.ink)
         : editorial ? ((button.down || button.keyboardDown || button.focus) ? Appearance.editorial.accentInk : Appearance.editorial.ink)
         : (button.down || button.keyboardDown || button.focus || button.hovered) ?
         (Appearance.inirEverywhere ? Appearance.inir.colOnPrimary : Appearance.colors.colOnPrimary)

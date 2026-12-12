@@ -295,7 +295,7 @@ Item {
             font.weight: Font.Bold
             font.features: { "tnum": 1 }
             color: card._zzz
-                ? (card.isActiveWs ? Appearance.zzz.onSticker
+                ? (card.isActiveWs ? Appearance.zzz.inkOnSticker
                     : card.selected ? Appearance.zzz.accent : Appearance.zzz.onColor)
                 : card.isActiveWs ? Appearance.colors.colOnPrimary
                 : card.selected ? Appearance.colors.colPrimary

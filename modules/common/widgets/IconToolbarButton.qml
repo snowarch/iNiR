@@ -30,7 +30,7 @@ ToolbarButton {
         : Appearance.colors.colSecondaryContainerActive
     property color colText: toggled
         ? (Appearance.regaliaEverywhere ? Appearance.regalia.primaryPlateInk
-            : Appearance.zzzEverywhere ? Appearance.zzz.onSticker
+            : Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker
             : Appearance.inirEverywhere ? Appearance.inir.colOnSelection : Appearance.colors.colOnSecondaryContainer)
         : (Appearance.regaliaEverywhere ? Appearance.regalia.onColor
             : Appearance.zzzEverywhere ? Appearance.zzz.ink

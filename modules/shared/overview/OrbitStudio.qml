@@ -220,7 +220,7 @@ FocusScope {
         readonly property color studioContentColor: Appearance.regaliaEverywhere
             ? (deckChip.toggled ? Appearance.regalia.primaryPlateInk : Appearance.regalia.onColor)
             : Appearance.zzzEverywhere
-                ? (deckChip.toggled ? Appearance.zzz.onSticker : Appearance.zzz.ink)
+                ? (deckChip.toggled ? Appearance.zzz.inkOnSticker : Appearance.zzz.ink)
                 : (deckChip.toggled ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSecondaryContainer)
 
         buttonText: deckChip.text

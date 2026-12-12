@@ -210,7 +210,7 @@ LoginSurface {
                 shown: entry.count > 0
                 busy: root.core.signingIn
                 fill: root.core.accent
-                ink: root.core.onAccent
+                ink: root.core.inkOnAccent
                 symbolFont: root.core.symbolFont
                 onActivated: root.core.signIn()
             }

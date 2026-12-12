@@ -96,7 +96,7 @@ TabButton {
                     font.pixelSize: Appearance.font.pixelSize.small
                     font.weight: Font.Medium
                     color: Appearance.regaliaEverywhere ? Appearance.regalia.primaryPlateInk
-                        : Appearance.zzzEverywhere ? Appearance.zzz.onSticker
+                        : Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker
                         : Appearance.editorialEverywhere ? Appearance.editorial.fieldInk
                         : Appearance.colors.colOnPrimary
                     Behavior on color {

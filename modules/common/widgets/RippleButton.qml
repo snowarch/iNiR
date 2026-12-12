@@ -390,7 +390,7 @@ Button {
         color: Appearance.regaliaEverywhere
             ? (root.toggled ? Appearance.regalia.primaryPlateInk : Appearance.regalia.onColor)
             : Appearance.zzzEverywhere
-                ? (root.toggled ? Appearance.zzz.onSticker : Appearance.zzz.onColor)
+                ? (root.toggled ? Appearance.zzz.inkOnSticker : Appearance.zzz.onColor)
                 : Appearance.colors.colOnLayer0
     }
 }

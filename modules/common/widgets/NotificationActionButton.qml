@@ -69,7 +69,7 @@ RippleButton {
             : Appearance.regaliaEverywhere
             ? (button.critical ? Appearance.regalia.signalPlateInk : Appearance.regalia.onColor)
             : Appearance.zzzEverywhere
-            ? (button.critical ? Appearance.zzz.onSecondary : Appearance.zzz.ink)
+            ? (button.critical ? Appearance.zzz.inkOnSecondary : Appearance.zzz.ink)
             : button.critical
                 ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer3
 

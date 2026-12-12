@@ -119,7 +119,7 @@ Item {
                     badgeSize: 34
                     symbol: PolkitService.batteryChargeLimitRequest ? "battery_saver" : "security"
                     accentColor: Appearance.zzz.secondary
-                    inkColor: Appearance.zzz.onSecondary
+                    inkColor: Appearance.zzz.inkOnSecondary
                     filled: true
                 }
 
@@ -224,12 +224,12 @@ Item {
                 colBackground: Appearance.zzzEverywhere
                     ? Appearance.zzz.secondary : Appearance.colors.colPrimary
                 colBackgroundHover: Appearance.zzzEverywhere
-                    ? ColorUtils.mix(Appearance.zzz.secondary, Appearance.zzz.onSecondary, 0.88)
+                    ? ColorUtils.mix(Appearance.zzz.secondary, Appearance.zzz.inkOnSecondary, 0.88)
                     : Appearance.colors.colPrimaryHover
                 colRipple: Appearance.zzzEverywhere
                     ? Appearance.zzz.accentSoft : Appearance.colors.colPrimaryActive
                 colText: Appearance.zzzEverywhere
-                    ? Appearance.zzz.onSecondary : Appearance.colors.colOnPrimary
+                    ? Appearance.zzz.inkOnSecondary : Appearance.colors.colOnPrimary
                 onClicked: root.submit()
             }
         }

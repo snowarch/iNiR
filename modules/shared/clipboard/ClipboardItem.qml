@@ -218,7 +218,7 @@ RippleButton {
             StyledText {
                 font.pixelSize: Appearance.font.pixelSize.smaller
                 color: Appearance.zzzEverywhere
-                    ? ((root.down || root.keyboardDown) ? Appearance.zzz.onSignal : Appearance.zzz.inkMuted)
+                    ? ((root.down || root.keyboardDown) ? Appearance.zzz.inkOnSignal : Appearance.zzz.inkMuted)
                     : root.isSelected && Appearance.editorialEverywhere ? Appearance.editorial.fieldInk
                     : (root.isSelected || root.hovered || root.focus) ? (Appearance.inirEverywhere ? Appearance.inir.colOnLayer3 : Appearance.colors.colOnLayer3) : (Appearance.inirEverywhere ? Appearance.inir.colTextSecondary : Appearance.colors.colSubtext)
                 visible: root.itemType && root.itemType != Translation.tr("App")
@@ -242,7 +242,7 @@ RippleButton {
                             anchors.centerIn: parent
                             text: "check"
                             font.pixelSize: Appearance.font.pixelSize.normal
-                            color: Appearance.zzzEverywhere ? Appearance.zzz.onSticker
+                            color: Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker
                                 : Appearance.inirEverywhere ? Appearance.inir.colOnPrimary : Appearance.colors.colOnPrimary
                             Behavior on color {
                                 enabled: Appearance.animationsEnabled
@@ -266,7 +266,7 @@ RippleButton {
                     font.pixelSize: Appearance.font.pixelSize.small
                     font.family: Appearance.font.family[root.fontType]
                     color: Appearance.zzzEverywhere
-                        ? ((root.down || root.keyboardDown) ? Appearance.zzz.onSignal : Appearance.zzz.ink)
+                        ? ((root.down || root.keyboardDown) ? Appearance.zzz.inkOnSignal : Appearance.zzz.ink)
                         : root.isSelected && Appearance.editorialEverywhere ? Appearance.editorial.fieldInk
                         : (root.isSelected || root.hovered || root.focus) ? (Appearance.inirEverywhere ? Appearance.inir.colOnLayer3 : Appearance.colors.colOnLayer3) : (Appearance.inirEverywhere ? Appearance.inir.colText : Appearance.colors.colOnSurface)
                     horizontalAlignment: Text.AlignLeft

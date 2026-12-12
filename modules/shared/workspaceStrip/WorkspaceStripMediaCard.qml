@@ -229,7 +229,7 @@ Item {
                 fill: 1
                 iconSize: 14
                 color: card._zzz
-                    ? (card.isPlaying ? Appearance.zzz.onSticker : Appearance.zzz.onColor)
+                    ? (card.isPlaying ? Appearance.zzz.inkOnSticker : Appearance.zzz.onColor)
                     : (card.isPlaying ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer3)
             }
         }

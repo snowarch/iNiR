@@ -27,7 +27,7 @@ Item {
     readonly property color dangerColor: Appearance.zzzEverywhere
         ? Appearance.zzz.tertiary : Appearance.colors.colError
     readonly property color dangerForeground: Appearance.zzzEverywhere
-        ? Appearance.zzz.onTertiary : Appearance.colors.colOnError
+        ? Appearance.zzz.inkOnTertiary : Appearance.colors.colOnError
     readonly property color detailSurface: Appearance.cookieEverywhere
         ? Appearance.cookie.secondaryFace
         : Appearance.zzzEverywhere ? Appearance.zzz.paperAlt

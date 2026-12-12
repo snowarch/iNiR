@@ -387,7 +387,7 @@ MouseArea {
                             contentItem: RowLayout {
                                 MaterialSymbol {
                                     color: quickDirButton.toggled
-                                        ? (Appearance.zzzEverywhere ? Appearance.zzz.onSticker
+                                        ? (Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker
                                             : root.editorial ? Appearance.editorial.fieldInk
                                             : Appearance.colors.colOnSecondaryContainer)
                                         : (Appearance.zzzEverywhere ? Appearance.zzz.ink
@@ -402,7 +402,7 @@ MouseArea {
                                     Layout.fillWidth: true
                                     horizontalAlignment: Text.AlignLeft
                                     color: quickDirButton.toggled
-                                        ? (Appearance.zzzEverywhere ? Appearance.zzz.onSticker
+                                        ? (Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker
                                             : root.editorial ? Appearance.editorial.fieldInk
                                             : Appearance.colors.colOnSecondaryContainer)
                                         : (Appearance.zzzEverywhere ? Appearance.zzz.ink

@@ -699,7 +699,7 @@ Singleton {
         property color colPrimary: root.editorialEverywhere ? root.editorial.accent
             : root.regaliaEverywhere ? root.regalia.hardwarePrimary : root.zzzEverywhere ? root.zzz.accent : _glassInk(m3colors.m3primary)
         property color colOnPrimary: root.editorialEverywhere ? root.editorial.accentInk
-            : root.regaliaEverywhere ? root.regalia.hardwarePrimaryInk : root.zzzEverywhere ? root.zzz.onAccent : m3colors.m3onPrimary
+            : root.regaliaEverywhere ? root.regalia.hardwarePrimaryInk : root.zzzEverywhere ? root.zzz.inkOnAccent : m3colors.m3onPrimary
         property color colPrimaryHover: root.editorialEverywhere ? root.editorial.accentHover : root.regaliaEverywhere ? root.regalia.hardwarePrimaryHover : ColorUtils.mix(colors.colPrimary, colLayer1Hover, 0.87)
         property color colPrimaryActive: root.editorialEverywhere ? root.editorial.accentPressed : root.regaliaEverywhere ? root.regalia.hardwarePrimaryActive : ColorUtils.mix(colors.colPrimary, colLayer1Active, 0.7)
         property color colPrimaryContainer: root.editorialEverywhere ? root.editorial.field : root.regaliaEverywhere ? root.regalia.primaryPlate : root.cookieEverywhere ? root.cookie.primaryFace : root.zzzEverywhere ? ColorUtils.mix(root.zzz.bg3, root.zzz.sticker, 0.20) : m3colors.m3primaryContainer
@@ -710,7 +710,7 @@ Singleton {
         property color colSecondary: root.editorialEverywhere ? root.editorial.accent : root.regaliaEverywhere ? root.regalia.hardwareSecondary : root.zzzEverywhere ? root.zzz.secondary : _glassInk(m3colors.m3secondary)
         property color colSecondaryHover: root.regaliaEverywhere ? root.regalia.hardwareSecondaryHover : ColorUtils.mix(colSecondary, colLayer1Hover, 0.85)
         property color colSecondaryActive: root.regaliaEverywhere ? root.regalia.hardwareSecondaryActive : ColorUtils.mix(colSecondary, colLayer1Active, 0.4)
-        property color colOnSecondary: root.editorialEverywhere ? root.editorial.accentInk : root.regaliaEverywhere ? root.regalia.hardwareSecondaryInk : root.zzzEverywhere ? root.zzz.onSecondary : m3colors.m3onSecondary
+        property color colOnSecondary: root.editorialEverywhere ? root.editorial.accentInk : root.regaliaEverywhere ? root.regalia.hardwareSecondaryInk : root.zzzEverywhere ? root.zzz.inkOnSecondary : m3colors.m3onSecondary
         property color colSecondaryContainer: root.editorialEverywhere ? root.editorial.secondaryField : root.regaliaEverywhere ? root.regalia.secondaryPlate : root.cookieEverywhere ? root.cookie.secondaryFace : root.zzzEverywhere ? ColorUtils.mix(root.zzz.bg3, root.zzz.secondary, 0.18) : m3colors.m3secondaryContainer
         property color colSecondaryContainerHover: root.editorialEverywhere ? ColorUtils.mix(root.editorial.secondaryField, root.editorial.ink, 0.94) : root.regaliaEverywhere ? root.regalia.secondaryPlateHover : ColorUtils.mix(colSecondaryContainer, colOnSecondaryContainer, 0.90)
         property color colSecondaryContainerActive: root.editorialEverywhere ? ColorUtils.mix(root.editorial.secondaryField, root.editorial.ink, 0.88) : root.regaliaEverywhere ? root.regalia.secondaryPlateActive : ColorUtils.mix(colSecondaryContainer, colOnSecondaryContainer, 0.54)
@@ -722,7 +722,7 @@ Singleton {
         property color colTertiaryContainer: root.editorialEverywhere ? root.editorial.tertiaryField : root.regaliaEverywhere ? root.regalia.tertiaryPlate : root.cookieEverywhere ? root.cookie.tertiaryFace : root.zzzEverywhere ? ColorUtils.mix(root.zzz.bg3, root.zzz.tertiary, 0.18) : m3colors.m3tertiaryContainer
         property color colTertiaryContainerHover: root.editorialEverywhere ? ColorUtils.mix(root.editorial.tertiaryField, root.editorial.ink, 0.94) : root.regaliaEverywhere ? root.regalia.tertiaryPlateHover : ColorUtils.mix(colTertiaryContainer, colOnTertiaryContainer, 0.90)
         property color colTertiaryContainerActive: root.editorialEverywhere ? ColorUtils.mix(root.editorial.tertiaryField, root.editorial.ink, 0.88) : root.regaliaEverywhere ? root.regalia.tertiaryPlateActive : ColorUtils.mix(colTertiaryContainer, colLayer1Active, 0.54)
-        property color colOnTertiary: root.regaliaEverywhere ? root.regalia.hardwareTertiaryInk : root.zzzEverywhere ? root.zzz.onAccent : m3colors.m3onTertiary
+        property color colOnTertiary: root.regaliaEverywhere ? root.regalia.hardwareTertiaryInk : root.zzzEverywhere ? root.zzz.inkOnAccent : m3colors.m3onTertiary
         property color colOnTertiaryContainer: root.editorialEverywhere ? root.editorial.tertiaryFieldInk : root.regaliaEverywhere ? root.regalia.tertiaryPlateInk : root.cookieEverywhere ? root.cookie.onFace : root.zzzEverywhere ? root.zzz.onColor : m3colors.m3onTertiaryContainer
         // Surface
         property color colBackgroundSurfaceContainer: root.editorialEverywhere ? root.editorial.layer(2) : root.regaliaEverywhere ? root.regalia.bg2 : root.cookieEverywhere ? root.cookie.bg2 : root.zzzEverywhere ? root.zzz.bg2 : ColorUtils.transparentize(m3colors.m3surfaceContainer, root.backgroundTransparency)
@@ -736,7 +736,7 @@ Singleton {
         property color colOnSurfaceVariant: root.editorialEverywhere ? root.editorial.muted : root.regaliaEverywhere ? root.regalia.onMuted : root.cookieEverywhere ? root.cookie.inkMuted : root.zzzEverywhere ? ColorUtils.applyAlpha(root.zzz.onColor, 0.78) : m3colors.m3onSurfaceVariant
         // Misc
         property color colTooltip: root.editorialEverywhere ? root.editorial.ink : root.regaliaEverywhere ? root.regalia.primaryPlate : root.zzzEverywhere ? root.zzz.contrastPlate : m3colors.m3inverseSurface
-        property color colOnTooltip: root.editorialEverywhere ? root.editorial.paperOnInk : root.regaliaEverywhere ? root.regalia.primaryPlateInk : root.zzzEverywhere ? root.zzz.onContrastPlate : m3colors.m3inverseOnSurface
+        property color colOnTooltip: root.editorialEverywhere ? root.editorial.paperOnInk : root.regaliaEverywhere ? root.regalia.primaryPlateInk : root.zzzEverywhere ? root.zzz.inkOnContrastPlate : m3colors.m3inverseOnSurface
         property color colScrim: root.regaliaEverywhere ? root.regalia.scrim : ColorUtils.transparentize(m3colors.m3scrim, 0.5)
         property color colShadow: root.regaliaEverywhere ? root.regalia.shadow
             : (m3colors.transparent ? "transparent" : ColorUtils.transparentize(m3colors.m3shadow, 0.7))
@@ -765,7 +765,7 @@ Singleton {
         property color colWarningContainer: root.regaliaEverywhere ? root.regalia.warningPlate : root.zzzEverywhere
             ? root.zzz.secondary : m3colors.m3tertiaryContainer
         property color colOnWarningContainer: root.regaliaEverywhere ? root.regalia.warningPlateInk : root.zzzEverywhere
-            ? root.zzz.onSecondary : m3colors.m3onTertiaryContainer
+            ? root.zzz.inkOnSecondary : m3colors.m3onTertiaryContainer
     }
 
     editorial: QtObject {
@@ -1338,7 +1338,7 @@ Singleton {
         readonly property color colWarningContainer: ColorUtils.transparentize(
             Appearance.zzzEverywhere ? root.zzz.secondary : root.m3colors.m3tertiary, 0.42)
         readonly property color colOnWarningContainer: Appearance.zzzEverywhere
-            ? root.zzz.onSecondary : root.m3colors.m3onTertiaryContainer
+            ? root.zzz.inkOnSecondary : root.m3colors.m3onTertiaryContainer
         readonly property color colInfo: root.m3colors.m3secondary
         
         // ═══════════════════════════════════════════════════════════════
@@ -1754,7 +1754,7 @@ Singleton {
         readonly property color accent: _primarySat > 0.05
             ? ColorUtils.ensureReadable(ColorUtils.adjustSaturation(ColorUtils.colorWithLightness(_srcPrimary, dark ? 0.60 : 0.46), signalRelax), bg4, 4.5)
             : ColorUtils.ensureReadable(ColorUtils.adjustSaturation(_srcPrimary, 1.05), bg4, 4.5)
-        readonly property color onAccent: ColorUtils.ensureReadable(root.m3colors.m3onPrimary, accent, 4.5)
+        readonly property color inkOnAccent: ColorUtils.ensureReadable(root.m3colors.m3onPrimary, accent, 4.5)
         // sticker = the filled/active plate (toggled buttons, active chips). A
         // confident accent at slightly deeper lightness so it reads as "active on"
         // without glare; NOT a muddy accent+ground mix.
@@ -1767,18 +1767,18 @@ Singleton {
             _primarySat > 0.05 ? ColorUtils.adjustSaturation(ColorUtils.colorWithLightness(_srcPrimary, dark ? 0.58 : 0.40), signalRelax)
                               : ColorUtils.adjustSaturation(_srcPrimary, 1.0),
             bg4, 3.0)
-        readonly property color onSticker: ColorUtils.ensureReadable(onAccent, sticker, 4.5)
+        readonly property color inkOnSticker: ColorUtils.ensureReadable(inkOnAccent, sticker, 4.5)
         // Softer accent for LARGE filled areas (slider fills) so a big block of
         // signal colour reads as a calm console state, not a glare.
         readonly property color accentSoft: ColorUtils.adjustSaturation(ColorUtils.colorWithLightness(_srcPrimary, dark ? 0.50 : 0.52), signalRelax)
-        readonly property color onAccentSoft: ColorUtils.ensureReadable(root.m3colors.m3onPrimary, accentSoft, 4.5)
+        readonly property color inkOnAccentSoft: ColorUtils.ensureReadable(root.m3colors.m3onPrimary, accentSoft, 4.5)
         // secondary/tertiary derive from the wallpaper's own m3secondary/m3tertiary.
         readonly property color secondary: ColorUtils.ensureReadable(
             ColorUtils.adjustSaturation(ColorUtils.colorWithLightness(root.m3colors.m3secondary, dark ? 0.62 : 0.44), signalRelax), bg4, 3.0)
         readonly property color tertiary: ColorUtils.ensureReadable(
             ColorUtils.adjustSaturation(ColorUtils.colorWithLightness(root.m3colors.m3tertiary, dark ? 0.60 : 0.46), signalRelax), bg4, 3.0)
-        readonly property color onSecondary: ColorUtils.ensureReadable(onColor, secondary, 4.5)
-        readonly property color onTertiary: ColorUtils.ensureReadable(onColor, tertiary, 4.5)
+        readonly property color inkOnSecondary: ColorUtils.ensureReadable(onColor, secondary, 4.5)
+        readonly property color inkOnTertiary: ColorUtils.ensureReadable(onColor, tertiary, 4.5)
 
         // Comic stroke — a mid tone between text and ground so it stays visible on
         // BOTH dark and light surfaces (a theme-deep outline went invisible on
@@ -1802,11 +1802,11 @@ Singleton {
         // chrome panel (clean separation now the backdrop grid is gone).
         readonly property color tile: Qt.hsla(surfaceHue, surfaceSat * 0.62, dark ? 0.082 : 0.890, 1.0)
         readonly property color contrastPlate: Qt.hsla(surfaceHue, surfaceSat * 0.36, dark ? 0.860 : 0.085, 1.0)
-        readonly property color onContrastPlate: ColorUtils.ensureReadable(onColor, contrastPlate, 4.5)
+        readonly property color inkOnContrastPlate: ColorUtils.ensureReadable(onColor, contrastPlate, 4.5)
         readonly property color chromeStroke: ColorUtils.applyAlpha(onColor, dark ? 0.18 : 0.22)
         readonly property color quietStroke: ColorUtils.applyAlpha(onColor, dark ? 0.24 : 0.30)
         readonly property color signal: accent
-        readonly property color onSignal: onAccent
+        readonly property color inkOnSignal: inkOnAccent
         readonly property color posterWarm: secondary
         readonly property color posterCool: tertiary
 
@@ -1827,8 +1827,8 @@ Singleton {
         // (Names kept for the consumers that reference them; values are generated.)
         readonly property color lemonLime: secondary
         readonly property color pureOrange: accent
-        readonly property color limeInk: onSecondary
-        readonly property color orangeInk: onAccent
+        readonly property color limeInk: inkOnSecondary
+        readonly property color orangeInk: inkOnAccent
         readonly property color limeReadable: ColorUtils.ensureReadable(lemonLime, bg0, 4.5)
         readonly property color orangeReadable: ColorUtils.ensureReadable(pureOrange, bg0, 4.5)
         readonly property color technicalGrid: ColorUtils.transparentize(onColor, dark ? 0.92 : 0.89)

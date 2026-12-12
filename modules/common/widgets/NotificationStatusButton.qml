@@ -34,7 +34,7 @@ GroupButton {
         : Appearance.inirEverywhere ? Appearance.inir.colLayer2Active
         : Appearance.auroraEverywhere ? Appearance.aurora.colSubSurfaceActive : Appearance.colLayer2Active
     property color colText: Appearance.zzzEverywhere
-        ? (toggled ? Appearance.zzz.onSticker : Appearance.zzz.ink)
+        ? (toggled ? Appearance.zzz.inkOnSticker : Appearance.zzz.ink)
         : Appearance.inirEverywhere
         ? (toggled ? Appearance.inir.colOnPrimaryContainer : Appearance.inir.colText)
         : Appearance.editorialEverywhere
