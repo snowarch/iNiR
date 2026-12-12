@@ -6,8 +6,8 @@ hundred `Quickshell.shellPath("scripts/inir")` calls in the base and the familie
 one of its own IPC handlers to do something, each a bash start, the binary, a `qs ipc call` process and a socket
 round trip back into the same process.
 
-iNiR now runs on Go and Rust and nothing it runs is bash (owner's decision, 2026-11-28). The binary is part of
-iNiR, not an option on top of it:
+The decision of 2026-11-28 establishes Go and Rust as the preferred owners for native operations. The binary is part of
+iNiR, not an option on top of it. This does not mean every remaining script has been migrated; bootstrap, orchestration and supported-version compatibility still use Bash where needed. Retire adapters only when their consumers and compatibility contracts allow it:
 
 - `setup install` and `setup update` fail when no binary that runs is there after the fetch (`require_inir_cli_binary`
   in `sdata/lib/cli-binary.sh`). A failed download keeps a copy that runs; with none, nothing changes and the

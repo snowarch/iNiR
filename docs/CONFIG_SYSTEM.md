@@ -38,9 +38,9 @@ Waffle and iRiS do not have Easy mode.
 
 ## Where settings are saved
 
-Everything is stored in one file, `~/.config/inir/config.json`. Settings writes it for you, so nobody needs to touch it.
+Main settings are stored in `~/.config/inir/config.json`. Settings writes it for you. Some independent runtime data and migrated data have their own storage.
 
-The file only holds what you changed; anything it doesn't say comes from the shell's defaults. It has two kinds of
+The file can include persisted default values as well as custom settings. Missing keys take their values from the schema defaults. It has two kinds of
 sections:
 
 - **Shell sections** hold what every family shares: `weather`, `ytmusic`, `apps` (your pinned apps live in
