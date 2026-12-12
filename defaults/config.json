@@ -1421,13 +1421,13 @@
     },
     "sounds": {
         "battery": false,
-        "notifications": true,
+        "notifications": false,
         "pomodoro": false,
-        "pack": "auto",
-        "steps": 1,
+        "pack": "orbit",
+        "steps": 2,
         "timer": false,
         "volume": 0.5,
-        "session": true,
+        "session": false,
         "ui": false,
         "uiVolume": 0.6,
         "events": {

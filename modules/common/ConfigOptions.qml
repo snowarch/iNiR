@@ -2275,11 +2275,11 @@ JsonAdapter {
         property bool battery: false
         property bool timer: false
         property bool pomodoro: false
-        property string pack: "auto"
+        property string pack: "orbit"
         property int steps: 0 // The last step of ConfigMigrations' sound steps this file took
-        property bool notifications: true
+        property bool notifications: false
         property real volume: 0.5
-        property bool session: true // the desktop arriving, locking and unlocking
+        property bool session: false // the desktop arriving, locking and unlocking
         property bool ui: false // panels opening and closing, selection, switches, volume, screenshots, devices
         property real uiVolume: 0.6
         property JsonObject events: JsonObject {

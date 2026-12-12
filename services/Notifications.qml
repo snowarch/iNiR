@@ -523,7 +523,7 @@ Singleton {
                 }
 
                 // Optional notification sound
-                if ((Config.options?.sounds?.notifications ?? true) && !root.silent) {
+                if ((Config.options?.sounds?.notifications ?? false) && !root.silent) {
                     Audio.playEvent(notification.urgency === NotificationUrgency.Critical
                         ? "notificationCritical" : "notification");
                 }

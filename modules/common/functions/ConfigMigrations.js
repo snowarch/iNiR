@@ -463,17 +463,23 @@ function _honestWidgets(obj) {
 
 // The system sound theme (pack "classic", per-event names such as "message-new-instant") left the shell: every sound
 // is one of ours. Step 1 moves a file off it once, onto Aurora, so a pack of yours chosen later for an event stays.
-const soundSteps = 1;
+// Step 2 turns the factory's alerts and session chimes off and moves "auto" to Orbit.
+const soundSteps = 2;
 function _ownSounds(obj) {
     if (!_isObject(obj.sounds)) obj.sounds = {};
     const sounds = obj.sounds;
-    if (Number(sounds.steps ?? 0) >= soundSteps) return false;
-    if (sounds.pack === undefined || sounds.pack === "classic") sounds.pack = "auto";
-    if (_isObject(sounds.events))
-        for (const [event, value] of Object.entries(sounds.events))
-            if (typeof value === "string" && value !== "" && !value.startsWith("/") && !value.startsWith("file://"))
-                sounds.events[event] = "";
-    delete sounds.theme;
+    const taken = Number(sounds.steps ?? 0);
+    if (taken >= soundSteps) return false;
+    if (taken < 1) {
+        if (_isObject(sounds.events))
+            for (const [event, value] of Object.entries(sounds.events))
+                if (typeof value === "string" && value !== "" && !value.startsWith("/") && !value.startsWith("file://"))
+                    sounds.events[event] = "";
+        delete sounds.theme;
+    }
+    if (["auto", "classic", undefined].includes(sounds.pack)) sounds.pack = "orbit";
+    sounds.notifications = false;
+    sounds.session = false;
     sounds.steps = soundSteps;
     return true;
 }
