@@ -524,6 +524,11 @@ extras_refresh_mascot_pack_on_update() {
   latest="$(extras_mascot_latest_tag)"
   [[ -n "$latest" ]] || return 0
 
+  if declare -F inir_native_cli >/dev/null; then
+    local status=0
+    inir_native_cli mascot-pack refresh "$dest" "$state_file" "$(extras_mascot_release_base_url)" "$latest" || status=$?
+    [[ $status == 127 ]] || return 0
+  fi
   if [[ -f "$state_file" ]]; then
     local tree_count tree_hash
     read -r tree_count tree_hash < <(extras_mascot_tree "$dest")
@@ -558,6 +563,11 @@ extras_install_mascot_pack() {
   if [[ ! -d "$shell_dir" ]]; then
     log_warning "iNiR shell dir not found at ${shell_dir}, skipping mascot pack"
     return 0
+  fi
+  if declare -F inir_native_cli >/dev/null; then
+    local status=0
+    inir_native_cli mascot-pack install "$dest" "${XDG_STATE_HOME:-$HOME/.local/state}/inir/mascot-pack-state.json" "$base_url" "${requested_tag:-$(extras_mascot_latest_tag)}" || status=$?
+    [[ $status == 127 ]] || return 0
   fi
   mkdir -p "$dest"
 
