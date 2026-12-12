@@ -3171,6 +3171,9 @@ run_update() {
         echo ""
         tui_info "Updating Vesktop themes..."
 
+        local themes_rc=0
+        inir_native_cli setup-config vesktop "$REPO_ROOT" "$XDG_CONFIG_HOME" "$INSTALLED_LISTFILE" || themes_rc=$?
+        if [[ $themes_rc == 127 ]]; then
         mkdir -p "${XDG_CONFIG_HOME}/vesktop/themes"
         mkdir -p "${XDG_CONFIG_HOME}/Vesktop/themes"
 
@@ -3190,6 +3193,10 @@ run_update() {
         install_dir "${REPO_ROOT}/dots/.config/vesktop/themes" "${XDG_CONFIG_HOME}/vesktop/themes"
         install_dir "${REPO_ROOT}/dots/.config/vesktop/themes" "${XDG_CONFIG_HOME}/Vesktop/themes"
 
+        elif (( themes_rc )); then
+            _update_rollback_failure "$snapshot_id" "Could not update Vesktop themes"
+            return 25
+        fi
         tui_success "Vesktop themes updated"
     fi
 

@@ -21,6 +21,14 @@ done
 ensure_config_dir_link || log_warning "Could not link ~/.config/illogical-impulse to ~/.config/inir"
 
 #####################################################################################
+INIR_LAUNCHER_PATH="${XDG_BIN_HOME}/inir"
+INIR_APPLICATIONS_DIR="${XDG_DATA_HOME}/applications"
+INIR_ICON_DIR="${XDG_DATA_HOME}/icons/hicolor/scalable/apps"
+local _use_systemd=false
+
+_prepare_rc=0
+inir_native_cli setup-config prepare "$DOTS_CORE_CONFDIR" "$FIRSTRUN_FILE" "$XDG_STATE_HOME" "$XDG_CACHE_HOME" || _prepare_rc=$?
+if [[ $_prepare_rc == 127 ]]; then
 # Reinstall after `setup uninstall`: its backup brings the settings and state back,
 # so this is not a first install (that would reset the user's niri and dotfiles).
 #####################################################################################
@@ -36,11 +44,6 @@ if [[ ! -f "${FIRSTRUN_FILE}" && ! -f "${DOTS_CORE_CONFDIR}/config.json" ]]; the
     log_success "Settings restored from the last uninstall: ${_uninstall_backup}"
   fi
 fi
-
-INIR_LAUNCHER_PATH="${XDG_BIN_HOME}/inir"
-INIR_APPLICATIONS_DIR="${XDG_DATA_HOME}/applications"
-INIR_ICON_DIR="${XDG_DATA_HOME}/icons/hicolor/scalable/apps"
-local _use_systemd=false
 
 # Create quickshell state directories
 v mkdir -p "${XDG_STATE_HOME}/quickshell/user/generated/wallpaper"
@@ -76,6 +79,9 @@ if [[ ! -f "$NEW_NOTIF_PATH" ]]; then
 fi
 
 #####################################################################################
+elif (( _prepare_rc )); then
+  return "$_prepare_rc"
+fi
 # Determine first run
 #####################################################################################
 case "${INSTALL_FIRSTRUN}" in
@@ -285,6 +291,13 @@ tui_info "Installing config files..."
 case "${SKIP_NIRI}" in
   true) sleep 0;;
   *)
+    _niri_rc=0
+    _niri_kde=false
+    _niri_launcher=false
+    kde_platform_theme_present && _niri_kde=true
+    niri_can_resolve_launcher_dir "$XDG_BIN_HOME" && _niri_launcher=true
+    inir_native_cli setup-config niri "$REPO_ROOT" "$XDG_CONFIG_HOME/niri" "$INSTALLED_LISTFILE" "$INSTALL_FIRSTRUN" "$_niri_kde" "$_niri_launcher" "${OS_SPECIFIC_ID:-}" || _niri_rc=$?
+    if [[ $_niri_rc == 127 ]]; then
     NIRI_CONFIG="${XDG_CONFIG_HOME}/niri/config.kdl"
 
     # On updates, preserve the user's config and only patch launcher/theme bits.
@@ -358,12 +371,17 @@ case "${SKIP_NIRI}" in
         log_warning "Niri is still running without ${XDG_BIN_HOME} in PATH — preserving existing launcher paths until the next session"
       fi
 
+    fi
+    elif (( _niri_rc )); then
+      return "$_niri_rc"
+    fi
+    if [[ -f "$XDG_CONFIG_HOME/niri/config.kdl" ]]; then
       # Materialize the cursor everywhere XWayland apps look. niri already exports
       # XCURSOR_* to the clients it spawns, but X11/Electron apps (Spotify, etc.)
       # that request the core X cursor resolve it through ~/.icons/default, which
       # otherwise inherits Adwaita and shows a different pointer. sync-cursor reads
       # the theme from the niri KDL, so it runs once that config is in place.
-      if "${REPO_ROOT}/scripts/lib/accel-run" niri-config sync-cursor >/dev/null 2>&1; then
+      if INIR_SHELL="${INIR_SHELL:-$REPO_ROOT}" "$(prebuilt_accel_bin)" niri-config sync-cursor >/dev/null 2>&1; then
         log_success "Cursor theme synced for XWayland apps"
       else
         log_warning "Cursor theme not synced for XWayland apps (inir-accel missing or niri config unreadable)"
@@ -471,6 +489,9 @@ if command -v sddm &>/dev/null && ! is_packaged_setup; then
   fi
 fi
 
+_config_rc=0
+inir_native_cli setup-config install "$REPO_ROOT" "$XDG_CONFIG_HOME" "$INSTALLED_LISTFILE" "$XDG_DATA_HOME" "$XDG_STATE_HOME" "$DOTS_CORE_CONFDIR" "$INSTALL_FIRSTRUN" "${RESET_DOLPHIN_LAYOUT:-false}" "${INIR_SET_DEFAULT_SHELL:-false}" "$(xdg_data_path Kvantum/Colloid || true)" || _config_rc=$?
+if [[ $_config_rc == 127 ]]; then
 # Starship (prompt)
 if [[ -f "defaults/starship/starship.toml" ]]; then
   install_file__auto_backup "defaults/starship/starship.toml" "${XDG_CONFIG_HOME}/starship.toml"
@@ -721,11 +742,17 @@ if command -v jq >/dev/null 2>&1 \
 fi
 
 #####################################################################################
+elif (( _config_rc )); then
+  return "$_config_rc"
+fi
 repair_legacy_quickshell_malloc_environment || true
 
 #####################################################################################
 # Mark first run complete
 #####################################################################################
+_finish_rc=0
+inir_native_cli setup-config finish "$FIRSTRUN_FILE" "$INSTALLED_LISTFILE" || _finish_rc=$?
+if [[ $_finish_rc == 127 ]]; then
 function gen_firstrun(){
   x mkdir -p "$(dirname ${FIRSTRUN_FILE})"
   x touch "${FIRSTRUN_FILE}"
@@ -736,6 +763,9 @@ function gen_firstrun(){
 v gen_firstrun
 v dedup_and_sort_listfile "${INSTALLED_LISTFILE}" "${INSTALLED_LISTFILE}"
 
+elif (( _finish_rc )); then
+  return "$_finish_rc"
+fi
 #####################################################################################
 # Environment variables are configured in Niri
 #####################################################################################
@@ -1015,6 +1045,9 @@ if [[ "${INSTALL_FIRSTRUN}" == true && -n "${DEFAULT_WALLPAPER}" && -f "${DEFAUL
 
   # Update config.json with default wallpaper path
   shell_config_json="${DOTS_CORE_CONFDIR}/config.json"
+_wallpaper_rc=0
+inir_native_cli setup-config wallpaper "$shell_config_json" "$DEFAULT_WALLPAPER" || _wallpaper_rc=$?
+if [[ $_wallpaper_rc == 127 ]]; then
   if [[ -f "$shell_config_json" ]]; then
     if command -v jq >/dev/null 2>&1; then
       jq --arg path "${DEFAULT_WALLPAPER}" '.background.wallpaperPath = $path' \
@@ -1024,6 +1057,9 @@ if [[ "${INSTALL_FIRSTRUN}" == true && -n "${DEFAULT_WALLPAPER}" && -f "${DEFAUL
     fi
   fi
 
+elif (( _wallpaper_rc )); then
+  return "$_wallpaper_rc"
+fi
   # Initial theme colors (inir-accel, fetched above)
   _init_accel="$(prebuilt_accel_bin)"
   _init_template_dir="${XDG_CONFIG_HOME}/matugen"
