@@ -16,7 +16,7 @@ RippleButton {
     property real presence: 1
     property Component art: null
     readonly property color ground: "#050507"
-    readonly property color words: "#f6f6f8"
+    readonly property color words: shade.words
     readonly property color quiet: "#a3a3ad"
     readonly property bool awake: poster.selected || poster.hovered || poster.activeFocus
     readonly property bool wide: poster.width > poster.height * 1.15
@@ -58,17 +58,11 @@ RippleButton {
             }
         }
 
-        Rectangle {
+        PosterShade {
+            id: shade
             visible: !poster.art
-            width: parent.width
-            height: Math.round(poster.wordsBottom * 1.5)
-            topLeftRadius: poster.buttonRadius
-            topRightRadius: poster.buttonRadius
-            gradient: Gradient {
-                GradientStop { position: 0; color: ColorUtils.applyAlpha(poster.ground, 0.9) }
-                GradientStop { position: 0.62; color: ColorUtils.applyAlpha(poster.ground, 0.72) }
-                GradientStop { position: 1; color: ColorUtils.applyAlpha(poster.ground, 0) }
-            }
+            anchors.fill: parent
+            radius: poster.buttonRadius
         }
 
         ColumnLayout {

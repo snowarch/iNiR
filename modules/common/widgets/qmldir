@@ -67,6 +67,7 @@ NotificationItem 1.0 NotificationItem.qml
 OrganicAudioBlob 1.0 OrganicAudioBlob.qml
 NotificationListView 1.0 NotificationListView.qml
 PagePlaceholder 1.0 PagePlaceholder.qml
+PosterShade 1.0 PosterShade.qml
 PaletteFade 1.0 PaletteFade.qml
 PanelSurface 1.0 PanelSurface.qml
 EditorialRule 1.0 EditorialRule.qml
@@ -132,7 +133,6 @@ WindowDialog 1.0 WindowDialog.qml
 WindowDialogTitle 1.0 WindowDialogTitle.qml
 WindowRuleSketch 1.0 WindowRuleSketch.qml
 GlyphArt 1.0 GlyphArt.qml
-ImageDust 1.0 ImageDust.qml
 GlyphAtlas 1.0 GlyphAtlas.qml
 GlyphLookGrid 1.0 GlyphLookGrid.qml
 GlyphWord 1.0 GlyphWord.qml

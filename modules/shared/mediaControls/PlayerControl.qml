@@ -322,7 +322,6 @@ Item {
                     : Appearance.inirEverywhere ? root.inirTextSecondary
                     : (blendedColors?.colSubtext ?? Appearance.colors.colSubtext)
                 iconSize: 32
-                breaks: Appearance.editorialEverywhere
             }
 
             // Info & controls
