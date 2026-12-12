@@ -1799,7 +1799,7 @@ run_install() {
 
     # Check conflicts
     inir_event stage conflicts
-    check_conflicts
+    check_conflicts || return 1
 
     # Show tasuku-style task overview before starting
     echo ""
