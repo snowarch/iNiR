@@ -6,7 +6,7 @@ layout(std140,binding=0) uniform buf {
     float qt_Opacity;
     vec4 geometry;
     vec4 interaction;
-    vec4 wake;
+    vec2 finish;
 };
 layout(binding=1) uniform sampler2D picture;
 
@@ -23,61 +23,48 @@ float rounded(vec2 p,vec2 size,float r) {
     return length(max(q,vec2(0.)))+min(max(q.x,q.y),0.)-r;
 }
 void main() {
+    vec2 uv=qt_TexCoord0;
     vec2 size=max(geometry.xy,vec2(1.));
-    vec2 px=qt_TexCoord0*size;
-    float reach=interaction.w;
-    vec2 head=interaction.xy*size;
-    vec2 seg=head-wake.xy*size;
-    float span=length(seg);
-    float kept=min(span,reach*1.6);
-    vec2 dir=span>.5?seg/span:vec2(0.);
-    vec2 tail=head-dir*kept;
-    float along=kept>.5?clamp(dot(px-tail,dir)/kept,0.,1.):1.;
-    vec2 d=px-(tail+dir*kept*along);
-    float r=reach*mix(.45,1.,along);
-    float field=interaction.z*mix(.5,1.,along)*exp(-dot(d,d)/(r*r)*1.65);
-    float inside=1.-smoothstep(-.75,.25,rounded(px,size,min(wake.w,min(size.x,size.y)*.5)));
-    field*=inside;
-    if(field<.01) {
+    vec2 px=uv*size;
+    vec2 d=px-interaction.xy*size;
+    float reach=max(1.,interaction.w);
+    float field=interaction.z*exp(-dot(d,d)/(reach*reach)*1.65);
+    if(field<.008) {
         fragColor=vec4(0.);
         return;
     }
+    vec4 original=art(uv);
 
-    float pitch=clamp(min(size.x,size.y)*.0145,3.,6.5);
+    float pitch=clamp(min(size.x,size.y)*.012,2.6,4.6);
     vec2 cell=floor(px/pitch);
     vec2 f=fract(px/pitch)-.5;
-    float lane=floor((cell.x+mod(cell.y*7.,3.))/3.);
-    float run=step(.91,hash(vec2(lane,cell.y)+vec2(5.,91.)));
-    float seed=mix(hash(cell),hash(vec2(lane,cell.y)+vec2(3.,17.)),run);
-    float tone=hash(cell+vec2(19.,37.));
-    float spark=hash(cell+vec2(71.,13.));
+    float seed=hash(cell);
+    float seed2=hash(cell+vec2(19.,37.));
+    float angle=seed2*6.2831853;
+    vec2 jitter=vec2(cos(angle),sin(angle));
+    float breakup=field*(.42+.18*seed2);
+    float release=smoothstep(.96-breakup-.10,.96-breakup+.08,seed);
 
-    float core=smoothstep(seed-.05,seed+.05,field*.94);
-    float stray=step(.972,spark)*smoothstep(.02,.12,field)*(1.-smoothstep(.3,.55,field));
-    float release=max(core,stray);
+    vec2 outward=d/(length(d)+18.);
+    vec2 from=(cell+.5)*pitch-(outward*(.5+seed)+jitter*.62)*reach*.16*field;
+    vec3 fragment=art(from/size).rgb;
+    float lum=max(fragment.r,max(fragment.g,fragment.b));
+    float r=mix(.20,.48,seed2);
+    float grain=.25+.75*seed2;
+    float spot=1.-smoothstep(r*.55,r+.20,length(f-jitter*.17));
+    float dust=spot*grain*release*field*(.55+.45*lum);
+    float glow=(1.-smoothstep(.14,.68,length(f-jitter*.14)))*grain*release*field*lum*.055;
 
-    float side=mix(.30,.42,tone);
-    vec2 q=abs(f)-vec2(mix(side,.5,run),side);
-    float edge=.6/pitch;
-    float grain=1.-smoothstep(-edge,edge,max(q.x,q.y));
+    vec2 blur=vec2(pitch*3.2)/size;
+    vec3 haze=(art(uv+vec2(blur.x,0.)).rgb+art(uv-vec2(blur.x,0.)).rgb
+        +art(uv+vec2(0.,blur.y)).rgb+art(uv-vec2(0.,blur.y)).rgb)*.25;
+    float halo=field*.075*(.25+.75*max(max(haze.r,haze.g),haze.b));
+    vec3 emitted=fragment*(dust*.78+glow)+haze*halo;
+    emitted=mix(vec3(dot(emitted,vec3(.2126,.7152,.0722))),emitted,finish.x);
 
-    vec2 centre=(cell+.5)*pitch;
-    vec2 away=(centre-head)/(length(centre-head)+reach*.25);
-    float sweep=min(1.,kept/reach);
-    float travel=reach*.22*field*(.4+.9*seed);
-    vec4 ink=art((centre-(away*.7+dir*sweep*1.1)*travel)/size);
-    float lum=dot(ink.rgb,vec3(.299,.587,.114));
-    vec3 tint=clamp(mix(vec3(lum),ink.rgb,1.2*wake.z)*(.92+.3*tone+.3*field)+.03*field,0.,1.);
-    tint=mix(tint,vec3(1.),stray*.25);
-
-    float base=art(qt_TexCoord0).a;
-    float lit=grain*release*(.38+.34*field+stray*.3)*ink.a;
-    float gap=(1.-grain)*core*field*.16*base;
-    vec2 blur=vec2(pitch*3.)/size;
-    vec3 haze=(art(qt_TexCoord0+vec2(blur.x,0.)).rgb+art(qt_TexCoord0-vec2(blur.x,0.)).rgb
-        +art(qt_TexCoord0+vec2(0.,blur.y)).rgb+art(qt_TexCoord0-vec2(0.,blur.y)).rgb)*.25;
-    float glow=field*.05*base;
-    float alpha=clamp(lit+gap+glow*.6,0.,.82);
-    vec3 rgb=min(tint*lit+haze*glow,vec3(alpha));
-    fragColor=vec4(rgb,alpha)*qt_Opacity;
+    float corner=min(finish.y,min(size.x,size.y)*.5);
+    float inside=corner>0.?1.-smoothstep(-.5,.5,rounded(px,size,corner)):1.;
+    float alpha=clamp(dust*.78+glow+halo*.64,0.,.42)*original.a*inside;
+    emitted=clamp(emitted*inside,vec3(0.),vec3(alpha));
+    fragColor=vec4(emitted,alpha)*qt_Opacity;
 }

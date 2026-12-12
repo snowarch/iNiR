@@ -64,6 +64,7 @@
     "appearance": {
         "colorInvert": false,
         "softenColors": true,
+        "imageDust": true,
         "fakeScreenRounding": 0,
         "liquid": {
             "blur": 13,

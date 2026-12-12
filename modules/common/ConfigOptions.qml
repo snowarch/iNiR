@@ -157,6 +157,7 @@ JsonAdapter {
             property string nightStart: "18:00"
         }
         property bool softenColors: true
+        property bool imageDust: true
         property JsonObject customTheme: JsonObject {
             property bool darkmode: true
             property string m3background: "#282828"
