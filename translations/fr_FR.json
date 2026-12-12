@@ -4400,5 +4400,6 @@
   "Pictures and covers come apart into glyphs where you point.": "Les images et les pochettes se défont en glyphes là où vous pointez.",
   "How far the glyphs spread from the pointer.": "Jusqu'où les glyphes s'étendent autour du pointeur.",
   "What a picture comes apart into.": "Ce en quoi une image se défait.",
-  "Fonts": "Polices"
+  "Fonts": "Polices",
+  "Glyph effect": "Effet de glyphes"
 }

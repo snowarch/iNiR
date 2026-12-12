@@ -216,11 +216,11 @@ Button {
         bottomRightRadius: bottomLeftRadius
         // Cookie has no rectangular chrome: a pill focus ring fights the organic
         // silhouette. cookieMorphing surfaces still show focus through CookieFace.
-        border.width: Appearance.editorialEverywhere ? (root.visualFocus ? 2 : 1)
+        border.width: Appearance.editorialEverywhere ? (root.focusRingShown ? 2 : 1)
             : Appearance.cookieEverywhere || Appearance.regaliaEverywhere ? 0
             : (Appearance.angelEverywhere ? 1 : 0)
         border.color: Appearance.editorialEverywhere
-            ? (root.visualFocus ? Appearance.editorial.focusRing : root.buttonHovered || root.toggled ? Appearance.editorial.edge : "transparent")
+            ? (root.focusRingShown ? Appearance.editorial.focusRing : root.buttonHovered || root.toggled ? Appearance.editorial.edge : "transparent")
             : Appearance.angelEverywhere
             ? (root.buttonHovered ? Appearance.angel.colBorderHover : "transparent")
             : "transparent"
@@ -277,7 +277,7 @@ Button {
                 fillColor: root.buttonColor
                 radius: root.buttonEffectiveRadius
                 selected: root.toggled
-                focused: root.visualFocus
+                focused: root.focusRingShown
             }
         }
 
@@ -292,8 +292,8 @@ Button {
                 role: "control"
                 selected: root.toggled
                 color: root.buttonColor
-                strokeColor: root.visualFocus ? Appearance.colors.colPrimary : "transparent"
-                strokeWidth: root.visualFocus ? 2 : 0
+                strokeColor: root.focusRingShown ? Appearance.colors.colPrimary : "transparent"
+                strokeWidth: root.focusRingShown ? 2 : 0
             }
         }
 

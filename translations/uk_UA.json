@@ -4400,5 +4400,6 @@
   "Pictures and covers come apart into glyphs where you point.": "Зображення й обкладинки розсипаються на гліфи там, куди ви вказуєте.",
   "How far the glyphs spread from the pointer.": "Як далеко гліфи розходяться від вказівника.",
   "What a picture comes apart into.": "На що розсипається зображення.",
-  "Fonts": "Шрифти"
+  "Fonts": "Шрифти",
+  "Glyph effect": "Ефект гліфів"
 }

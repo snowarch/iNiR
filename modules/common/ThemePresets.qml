@@ -3458,6 +3458,24 @@ Singleton {
         return newColors;
     }
 
+    // A palette's ink as its author drew it, unless it cannot be read on its own ground: then the same hue moves just far
+    // enough (Latte's lilac words on a pale container stood at 2:1).
+    readonly property var inkGrounds: ({
+        m3onPrimary: "m3primary", m3onPrimaryContainer: "m3primaryContainer",
+        m3onSecondary: "m3secondary", m3onSecondaryContainer: "m3secondaryContainer",
+        m3onTertiary: "m3tertiary", m3onTertiaryContainer: "m3tertiaryContainer",
+        m3onSurfaceVariant: "m3surfaceContainer"
+    })
+    function readableInks(colorsObj) {
+        const next = Object.assign({}, colorsObj);
+        for (const ink in root.inkGrounds) {
+            const ground = next[root.inkGrounds[ink]];
+            if (next[ink] && ground && !ColorUtils.meetsWcagAA(next[ink], ground))
+                next[ink] = ColorUtils.ensureReadable(next[ink], ground).toString();
+        }
+        return next;
+    }
+
     function applyPreset(id, applyExternal = true, skipColorsJson = false) {
         _log("[ThemePresets] Applying preset:", id);
         const preset = getPreset(id);
@@ -3471,7 +3489,7 @@ Singleton {
         
         // Soften colors for built-in presets (not custom) if enabled in config
         var shouldSoften = (Config.options?.appearance?.softenColors ?? true) && (id !== "custom");
-        var c = shouldSoften ? softenColors(cSource) : cSource;
+        var c = readableInks(shouldSoften ? softenColors(cSource) : cSource);
 
         const m3 = Appearance.m3colors;
         // The shell's copy, with the accent and the third colour traded when asked; colors.json keeps the preset.
@@ -4091,7 +4109,7 @@ Singleton {
         // Apply preview (no external apps)
         var cSource = preset.colors === "custom" ? Config.options?.appearance?.customTheme : preset.colors;
         var shouldSoften = (Config.options?.appearance?.softenColors ?? true) && (id !== "custom");
-        var c = shouldSoften ? softenColors(cSource) : cSource;
+        var c = readableInks(shouldSoften ? softenColors(cSource) : cSource);
         
         applyColorsToAppearance(c);
     }
