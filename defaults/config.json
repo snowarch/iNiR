@@ -1845,14 +1845,14 @@
             "settingsNav": [
                 "hub",
                 "look",
+                "notifications",
+                "compositor",
                 "islandDock",
                 "desk",
-                "compositor",
-                "tools",
-                "media",
-                "notifications",
                 "devices",
                 "lockLogin",
+                "tools",
+                "media",
                 "foot"
             ],
             "settingsAside": [
