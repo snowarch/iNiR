@@ -316,6 +316,20 @@ Singleton {
         return str;
     }
 
+    // qalc treats arbitrary app names as products of units. Only an explicit
+    // math prefix should opt a query without numbers into calculation.
+    function launcherExpression(text: string, prefixes: var): string {
+        const math = prefixes?.math ?? "="
+        if (math && text.startsWith(math))
+            return text.slice(math.length).trim()
+        if (!/\d/.test(text))
+            return ""
+        const commands = [prefixes?.action ?? "/", prefixes?.app ?? ">",
+            prefixes?.clipboard ?? ";", prefixes?.emojis ?? ":",
+            prefixes?.shellCommand ?? "$", prefixes?.webSearch ?? "?"]
+        return commands.some(p => p && text.startsWith(p)) ? "" : text.trim()
+    }
+
     /**
      * Removes the first matching prefix from the string if present.
      * @param { string } str

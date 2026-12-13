@@ -12,7 +12,7 @@ import Quickshell
 Singleton {
     id: root
     property bool sloppySearch: Config.options?.search?.sloppy ?? false
-    property real scoreThreshold: 0.2
+    property real scoreThreshold: 0.65
     property var substitutions: ({
         // IDEs & Editors
         "code-url-handler": "visual-studio-code",
@@ -203,7 +203,7 @@ Singleton {
         const entries = Array.from(DesktopEntries.applications.values)
             .sort((a, b) => a.name.localeCompare(b.name))
         _cachedList = entries
-        _cachedPreppedNames = entries.map(a => ({ name: Fuzzy.prepare(`${a.name} `), entry: a }))
+        const names = []
         _cachedPreppedIcons = entries.map(a => ({ name: Fuzzy.prepare(`${a.icon} `), entry: a }))
 
         // Build reverse-lookup maps for matching toplevel appIds to desktop entries.
@@ -220,11 +220,13 @@ Singleton {
             }
 
             // Map by executable basename from the parsed command
+            let executable = ""
             const cmd = entry.command;
             if (cmd && cmd.length > 0) {
                 const execPath = cmd[0] ?? "";
                 const basename = execPath.split("/").pop().toLowerCase();
                 if (basename.length > 0 && !["bash", "sh", "env", "python", "python3", "java", "electron", "node"].includes(basename)) {
+                    executable = basename
                     ebMap[basename] = entry;
                     // Also try without common extensions (.appimage, .AppImage, etc.)
                     const noExt = basename.replace(/\.(appimage|app|bin|exe)$/i, "");
@@ -236,8 +238,11 @@ Singleton {
 
             // Map by desktop entry id stem (without .desktop suffix, and last segment of reverse-domain)
             const id = (entry.id ?? "").trim();
+            const stem = id.replace(/\.desktop$/, "").toLowerCase()
+            const fields = [entry.name, entry.unlocalizedName, executable, stem, stem.split(".").pop(),
+                entry.genericName, ...Array.from(entry.keywords ?? [])].map(value => String(value ?? "").trim().toLowerCase())
+            names.push({ entry, name: Fuzzy.prepare(`${entry.name} `), fields })
             if (id.length > 0) {
-                const stem = id.replace(/\.desktop$/, "").toLowerCase();
                 idMap[stem] = entry;
                 // Also index the last segment of reverse-domain IDs
                 // e.g., "it.mijorus.gearlever" → "gearlever"
@@ -250,73 +255,46 @@ Singleton {
                 }
             }
         }
+        _cachedPreppedNames = names
         _startupClassMap = scMap;
         _execBasenameMap = ebMap;
         _desktopIdStemMap = idMap;
     }
 
     function fuzzyQuery(search: string): var {
-        if (_cachedList.length === 0) return []
-        if (!search || search.trim() === "") return []
+        const query = search.trim().toLowerCase()
+        if (!query || !preppedNames.length) return []
 
-        const searchLower = search.toLowerCase().trim()
-
-        if (root.sloppySearch) {
-            // Levenshtein-based scoring
-            const results = _cachedList.map(obj => {
-                const nameLower = obj.name?.toLowerCase() ?? ""
-                let score = Levendist.computeScore(nameLower, searchLower)
-
-                // Boost for prefix match
-                if (nameLower.startsWith(searchLower)) {
-                    score += 0.3
-                }
-                // Boost for word boundary match
-                else if (nameLower.includes(" " + searchLower) || nameLower.includes("-" + searchLower)) {
-                    score += 0.15
-                }
-                // Boost for contains
-                else if (nameLower.includes(searchLower)) {
-                    score += 0.1
-                }
-
-                return { entry: obj, score: Math.min(1.0, score) }
-            }).filter(item => item.score > root.scoreThreshold)
-              .sort((a, b) => b.score - a.score)
-
-            return results.map(item => root._decorateEntry(item.entry))
+        // Match each app once. A literal match always beats an edit-distance guess,
+        // even when the desktop translates the label or appends a description.
+        const matches = []
+        for (const item of preppedNames) {
+            let best = 0
+            for (let i = 0; i < item.fields.length; ++i) {
+                const field = item.fields[i]
+                const at = field.indexOf(query)
+                if (at < 0) continue
+                const tier = field === query ? 4 : at === 0 ? 3 : /[ ._-]/.test(field[at - 1]) ? 2 : 1
+                best = Math.max(best, tier * 10 - Math.min(i, 6))
+            }
+            if (best) matches.push({ entry: item.entry, score: best })
         }
-
-        // Hybrid approach: combine fuzzysort with smart scoring
-        const fuzzyResults = Fuzzy.go(search, preppedNames, {
-            all: true,
-            key: "name",
-            threshold: -10000 // Get all results, we'll filter ourselves
-        })
-
-        // Score and sort results
-        const scoredResults = fuzzyResults.map(r => {
-            const entry = r.obj.entry
-            const nameLower = entry.name?.toLowerCase() ?? ""
-            let score = r.score
-
-            // Significant boost for exact prefix match
-            if (nameLower.startsWith(searchLower)) {
-                score += 50000
+        if (!matches.length && !root.sloppySearch) {
+            return Fuzzy.go(query, preppedNames, { key: "name", threshold: -10000 })
+                .map(result => root._decorateEntry(result.obj.entry))
+        }
+        if (!matches.length && query.length >= 3 && query.length <= 64) {
+            const tolerance = Math.max(1, Math.floor(query.length / 4))
+            for (const item of preppedNames) {
+                let score = 0
+                for (const field of new Set(item.fields.slice(0, 5))) {
+                    if (field && Math.abs(field.length - query.length) <= tolerance)
+                        score = Math.max(score, Levendist.computeScore(field, query))
+                }
+                if (score >= root.scoreThreshold) matches.push({ entry: item.entry, score })
             }
-            // Boost for word start match
-            else if (nameLower.includes(" " + searchLower) || nameLower.includes("-" + searchLower)) {
-                score += 20000
-            }
-            // Small boost for substring match
-            else if (nameLower.includes(searchLower)) {
-                score += 10000
-            }
-
-            return { entry, score }
-        }).sort((a, b) => b.score - a.score)
-
-        return scoredResults.map(item => root._decorateEntry(item.entry))
+        }
+        return matches.sort((a, b) => b.score - a.score).map(item => root._decorateEntry(item.entry))
     }
 
     function _decorateEntry(entry): var {

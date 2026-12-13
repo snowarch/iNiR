@@ -21,10 +21,17 @@ Singleton {
     Timer {
         id: debounceTimer
         interval: 80  // 80ms debounce - fast enough to feel responsive
-        onTriggered: root._debouncedQuery = root.query
+        onTriggered: {
+            root._debouncedQuery = root.query
+            if (StringUtils.launcherExpression(root.query, Config.options?.search?.prefix ?? {}))
+                mathTimer.restart()
+        }
     }
     
     onQueryChanged: {
+        mathTimer.stop()
+        mathProc.running = false
+        mathResult = ""
         // Immediate update for empty query (instant clear)
         if (query === "") {
             _debouncedQuery = ""
@@ -61,29 +68,24 @@ Singleton {
         id: mathTimer
         interval: Config.options?.search?.nonAppResultDelay ?? 150
         onTriggered: {
-            let expr = root._debouncedQuery
-            const mathPrefix = Config.options?.search?.prefix?.math ?? "="
-            if (expr.startsWith(mathPrefix)) {
-                expr = expr.slice(mathPrefix.length)
-            } else if (!/\d/.test(expr)) {
-                root.mathResult = ""
-                return
-            }
-            mathProc.calculateExpression(expr)
+            const expr = StringUtils.launcherExpression(root._debouncedQuery, Config.options?.search?.prefix ?? {})
+            if (expr)
+                mathProc.calculateExpression(expr)
         }
     }
 
     Process {
         id: mathProc
+        property string query: ""
         property list<string> baseCommand: ["qalc", "-t"]
         function calculateExpression(expression: string): void {
-            mathProc.running = false
+            query = root._debouncedQuery
             mathProc.command = baseCommand.concat(expression)
             mathProc.running = true
         }
         stdout: SplitParser {
             onRead: data => {
-                root.mathResult = data
+                if (mathProc.query === root.query) root.mathResult = data
             }
         }
     }
@@ -133,13 +135,10 @@ Singleton {
             }).filter(Boolean)
         }
 
-        // Start math calculation
-        mathTimer.restart()
-
         // Build results
         let result = []
         const startsWithNumber = /^\d/.test(q)
-        const startsWithMath = q.startsWith(mathPrefix)
+        const startsWithMath = mathPrefix.length > 0 && q.startsWith(mathPrefix)
         const startsWithShell = q.startsWith(shellPrefix)
         const startsWithWeb = q.startsWith(webPrefix)
 
@@ -154,7 +153,7 @@ Singleton {
             execute: () => { Quickshell.clipboardText = root.mathResult }
         })
 
-        if (startsWithNumber || startsWithMath) {
+        if (root.mathResult && (startsWithNumber || startsWithMath)) {
             result.push(mathObj)
         }
 

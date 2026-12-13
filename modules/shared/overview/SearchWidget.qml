@@ -301,11 +301,11 @@ Item { // Wrapper
 
         let result = [];
         const startsWithNumber = /^\d/.test(text);
-        const startsWithMathPrefix = text.startsWith(root.prefixMath);
+        const startsWithMathPrefix = root.prefixMath.length > 0 && text.startsWith(root.prefixMath);
         const startsWithShellCommandPrefix = text.startsWith(root.prefixShellCommand);
         const startsWithWebSearchPrefix = text.startsWith(root.prefixWebSearch);
         
-        if (startsWithNumber || startsWithMathPrefix) {
+        if (root.mathResult && (startsWithNumber || startsWithMathPrefix)) {
             result.push(mathResultObject);
         } else if (startsWithShellCommandPrefix) {
             result.push(commandResultObject);
@@ -318,20 +318,11 @@ Item { // Wrapper
 
         if (root.searchPrefixes.showDefaultActionsWithoutPrefix ?? true) {
             if (!startsWithShellCommandPrefix) result.push(commandResultObject);
-            if (!startsWithNumber && !startsWithMathPrefix) result.push(mathResultObject);
+            if (root.mathResult && !startsWithNumber && !startsWithMathPrefix) result.push(mathResultObject);
             if (!startsWithWebSearchPrefix) result.push(webSearchResultObject);
         }
 
         root.cachedResults = result;
-    }
-
-    // The default (non-prefixed) result set is the only one that shows a math row,
-    // so it is the only one worth spawning qalc for.
-    function wantsMathResult(text): bool {
-        return text !== ""
-            && !text.startsWith(root.prefixAction)
-            && !text.startsWith(root.prefixClipboard)
-            && !text.startsWith(root.prefixEmojis);
     }
 
     Timer {
@@ -340,17 +331,15 @@ Item { // Wrapper
         onTriggered: {
             root.debouncedSearchText = root.searchingText;
             root.updateSearchResults();
-            // Scheduled here rather than from updateSearchResults(): qalc's stdout
-            // handler calls updateSearchResults(), so restarting the timer in there
-            // made every qalc result spawn another qalc. qalc -t prints something
-            // for any input ("firefox" -> "0 B"), so the cycle never terminated —
-            // ~33 qalc spawns/second for as long as the box had text in it.
-            if (root.wantsMathResult(root.debouncedSearchText))
+            // Only input schedules a calculation. Its output also updates the results.
+            if (StringUtils.launcherExpression(root.debouncedSearchText, root.searchPrefixes))
                 nonAppResultsTimer.restart();
         }
     }
 
     onSearchingTextChanged: {
+        nonAppResultsTimer.stop()
+        mathProcess.running = false
         root.mathResult = ""
         searchDebounceTimer.restart();
     }
@@ -359,31 +348,24 @@ Item { // Wrapper
         id: nonAppResultsTimer
         interval: (Config.options?.search?.nonAppResultDelay ?? 30)
         onTriggered: {
-            let expr = root.debouncedSearchText;
-            if (expr.startsWith(root.prefixMath)) {
-                expr = expr.slice(root.prefixMath.length);
-            }
-            expr = expr.trim()
-            if (expr.length === 0) {
-                root.mathResult = ""
-                root.updateSearchResults()
-                return
-            }
-            mathProcess.calculateExpression(expr);
+            const expr = StringUtils.launcherExpression(root.debouncedSearchText, root.searchPrefixes)
+            if (expr)
+                mathProcess.calculateExpression(expr)
         }
     }
 
     Process {
         id: mathProcess
+        property string query: ""
         property list<string> baseCommand: ["qalc", "-t"]
         function calculateExpression(expression) {
-            root.mathResult = "";
-            mathProcess.running = false;
+            query = root.debouncedSearchText;
             mathProcess.command = baseCommand.concat(expression);
             mathProcess.running = true;
         }
         stdout: SplitParser {
             onRead: data => {
+                if (mathProcess.query !== root.searchingText) return
                 root.mathResult = data;
                 root.updateSearchResults();
             }
