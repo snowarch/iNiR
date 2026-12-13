@@ -532,7 +532,11 @@ Scope {
                             Loader { id: familyPage2; active: root.customSteps; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.top; anchors.bottom: parent.bottom; sourceComponent: root.familyWelcome?.pages?.[2] ?? null }
                             Edit.ScrollEdgeFade { id: layoutEdge; flick: layoutPage; anchors.fill: layoutPage; blurs: false }
                         }
-                        Item { WelcomeReadyPage { id: readyPage; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.top; anchors.bottom: parent.bottom } }
+                        Item {
+                            WelcomeReadyPage { id: readyPage; visible: !familyReady.active; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.top; anchors.bottom: parent.bottom }
+                            // a family may say the last step in its own voice
+                            Loader { id: familyReady; active: !!root.familyWelcome?.readyPage; anchors.fill: parent; sourceComponent: root.familyWelcome?.readyPage ?? null }
+                        }
                     }
                     }
                 }
