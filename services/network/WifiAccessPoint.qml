@@ -16,4 +16,5 @@ QtObject {
     readonly property bool isSecure: security.length > 0
 
     property bool askingPassword: false
+    property string profileUuid: ""
 }
