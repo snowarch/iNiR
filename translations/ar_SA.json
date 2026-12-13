@@ -4400,5 +4400,6 @@
   "How far the glyphs spread from the pointer.": "مدى انتشار الرموز من المؤشر.",
   "What a picture comes apart into.": "ما تتفكك إليه الصورة.",
   "Fonts": "الخطوط",
-  "Glyph effect": "تأثير الرموز"
+  "Glyph effect": "تأثير الرموز",
+  "Clipboard is empty": "الحافظة فارغة"
 }

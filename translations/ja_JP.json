@@ -4400,5 +4400,6 @@
   "How far the glyphs spread from the pointer.": "グリフがポインターから広がる距離。",
   "What a picture comes apart into.": "画像が何に分かれるか。",
   "Fonts": "フォント",
-  "Glyph effect": "グリフ効果"
+  "Glyph effect": "グリフ効果",
+  "Clipboard is empty": "クリップボードが空です"
 }

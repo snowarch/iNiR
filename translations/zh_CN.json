@@ -4400,5 +4400,6 @@
   "How far the glyphs spread from the pointer.": "字形从指针向外扩散的距离。",
   "What a picture comes apart into.": "图片散成什么。",
   "Fonts": "字体",
-  "Glyph effect": "字形效果"
+  "Glyph effect": "字形效果",
+  "Clipboard is empty": "剪贴板为空"
 }

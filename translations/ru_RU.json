@@ -4400,5 +4400,6 @@
   "How far the glyphs spread from the pointer.": "Как далеко знаки расходятся от указателя.",
   "What a picture comes apart into.": "На что рассыпается изображение.",
   "Fonts": "Шрифты",
-  "Glyph effect": "Эффект глифов"
+  "Glyph effect": "Эффект глифов",
+  "Clipboard is empty": "Буфер обмена пуст"
 }

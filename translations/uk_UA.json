@@ -4400,5 +4400,6 @@
   "How far the glyphs spread from the pointer.": "Як далеко гліфи розходяться від вказівника.",
   "What a picture comes apart into.": "На що розсипається зображення.",
   "Fonts": "Шрифти",
-  "Glyph effect": "Ефект гліфів"
+  "Glyph effect": "Ефект гліфів",
+  "Clipboard is empty": "Буфер обміну порожній"
 }

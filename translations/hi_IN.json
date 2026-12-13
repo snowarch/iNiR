@@ -4400,5 +4400,6 @@
   "How far the glyphs spread from the pointer.": "पॉइंटर से ग्लिफ़ कितनी दूर फैलते हैं।",
   "What a picture comes apart into.": "चित्र किसमें बिखरता है।",
   "Fonts": "फ़ॉन्ट्स",
-  "Glyph effect": "ग्लिफ़ प्रभाव"
+  "Glyph effect": "ग्लिफ़ प्रभाव",
+  "Clipboard is empty": "क्लिपबोर्ड खाली है"
 }

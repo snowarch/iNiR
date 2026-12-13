@@ -4400,5 +4400,6 @@
   "How far the glyphs spread from the pointer.": "Các ký tự lan xa bao nhiêu từ con trỏ.",
   "What a picture comes apart into.": "Hình ảnh tan thành gì.",
   "Fonts": "Phông chữ",
-  "Glyph effect": "Hiệu ứng ký tự"
+  "Glyph effect": "Hiệu ứng ký tự",
+  "Clipboard is empty": "Bảng tạm trống"
 }

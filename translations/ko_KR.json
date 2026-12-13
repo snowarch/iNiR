@@ -4400,5 +4400,6 @@
   "How far the glyphs spread from the pointer.": "글리프가 포인터에서 퍼지는 거리.",
   "What a picture comes apart into.": "이미지가 무엇으로 흩어지는지.",
   "Fonts": "글꼴",
-  "Glyph effect": "글리프 효과"
+  "Glyph effect": "글리프 효과",
+  "Clipboard is empty": "클립보드가 비어 있습니다."
 }

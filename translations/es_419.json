@@ -4400,5 +4400,6 @@
   "How far the glyphs spread from the pointer.": "Hasta dónde se extienden los glifos desde el puntero.",
   "What a picture comes apart into.": "En qué se deshace una imagen.",
   "Fonts": "Fuentes",
-  "Glyph effect": "Efecto de glifos"
+  "Glyph effect": "Efecto de glifos",
+  "Clipboard is empty": "El portapapeles está vacío."
 }

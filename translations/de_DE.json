@@ -4400,5 +4400,6 @@
   "How far the glyphs spread from the pointer.": "Wie weit sich die Zeichen vom Zeiger ausbreiten.",
   "What a picture comes apart into.": "Worin ein Bild zerfällt.",
   "Fonts": "Schriftarten",
-  "Glyph effect": "Glyphen-Effekt"
+  "Glyph effect": "Glyphen-Effekt",
+  "Clipboard is empty": "Die Zwischenablage ist leer"
 }

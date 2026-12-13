@@ -4400,5 +4400,6 @@
   "How far the glyphs spread from the pointer.": "Quanto si estendono i glifi dal puntatore.",
   "What a picture comes apart into.": "In cosa si scompone un'immagine.",
   "Fonts": "Caratteri",
-  "Glyph effect": "Effetto glifi"
+  "Glyph effect": "Effetto glifi",
+  "Clipboard is empty": "Gli appunti sono vuoti"
 }
