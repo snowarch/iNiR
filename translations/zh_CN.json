@@ -157,7 +157,6 @@
   "All apps": "所有应用程序",
   "All day": "全天",
   "All files": "所有文件",
-  "All shortcuts": "所有快捷键",
   "All-rounder | Good quality, decent quantity": "全能型 | 质量好，数量适中",
   "Allow multiple panels open": "允许打开多个面板",
   "Alt+Tab Switcher": "Alt+Tab 切换器",
@@ -1343,7 +1342,6 @@
   "Weekday": "工作日",
   "Weight": "重量",
   "Welcome": "欢迎",
-  "Welcome to inir": "欢迎来到伊尼尔",
   "What's New": "最新消息",
   "When not fullscreen": "非全屏时",
   "Where notifications appear on the lock screen. Auto uses center for Material and right for Waffle.": "通知出现在锁定屏幕上的位置。自动使用居中的材质，右侧的Waffle。",
@@ -4401,5 +4399,8 @@
   "What a picture comes apart into.": "图片散成什么。",
   "Fonts": "字体",
   "Glyph effect": "字形效果",
+  "Apps, files and actions": "应用、文件和操作",
+  "Everything you copied": "你复制过的一切",
+  "Every option, searchable": "所有选项，均可搜索",
   "Clipboard is empty": "剪贴板为空"
 }

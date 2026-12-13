@@ -20,11 +20,11 @@ RippleButton {
     property bool lit: false
     readonly property color ground: "#050507"
     readonly property color words: shade.words
-    readonly property color quiet: "#a3a3ad"
+    readonly property color quiet: "#b9b9c3"
     readonly property bool awake: poster.lit || poster.selected || poster.hovered || poster.activeFocus
     readonly property bool wide: poster.width > poster.height * 1.15
     readonly property bool small: poster.width < 250 || poster.height < 190
-    readonly property int pad: poster.small ? 15 : 20
+    readonly property int pad: poster.width < 155 ? 9 : poster.small ? 15 : 20
     readonly property real wordsBottom: poster.pad + words.implicitHeight
 
     Layout.fillWidth: true
@@ -32,6 +32,11 @@ RippleButton {
     colBackground: poster.ground
     colBackgroundHover: poster.ground
     colRipple: ColorUtils.applyAlpha(poster.words, 0.1)
+    focusRingInward: true
+    Accessible.checkable: true
+    Accessible.checked: poster.selected
+    Keys.onReturnPressed: poster.click()
+    Keys.onEnterPressed: poster.click()
     Accessible.name: poster.title
     Accessible.description: poster.detail
 
@@ -89,7 +94,7 @@ RippleButton {
                     Layout.fillWidth: true
                     text: poster.title
                     font.family: poster.root.welcomeFontTitle
-                    font.pixelSize: poster.small ? 17 : 23
+                    font.pixelSize: poster.width < 155 ? 15 : poster.small ? 17 : 23
                     font.weight: Font.DemiBold
                     font.letterSpacing: poster.small ? -0.2 : -0.4
                     color: poster.words

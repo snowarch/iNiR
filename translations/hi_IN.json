@@ -157,7 +157,6 @@
   "All apps": "सभी ऐप्स",
   "All day": "सारा दिन",
   "All files": "सभी फ़ाइलें",
-  "All shortcuts": "सभी शॉर्टकट",
   "All-rounder | Good quality, decent quantity": "हरफनमौला |अच्छी गुणवत्ता, सभ्य मात्रा",
   "Allow multiple panels open": "एकाधिक पैनलों को खुला रहने दें",
   "Alt+Tab Switcher": "Alt+टैब स्विचर",
@@ -1343,7 +1342,6 @@
   "Weekday": "कार्यदिवस",
   "Weight": "वज़न",
   "Welcome": "स्वागत है",
-  "Welcome to inir": "आईएनआईआर में आपका स्वागत है",
   "What's New": "नया क्या है",
   "When not fullscreen": "जब फ़ुलस्क्रीन न हो",
   "Where notifications appear on the lock screen. Auto uses center for Material and right for Waffle.": "जहां लॉक स्क्रीन पर सूचनाएं दिखाई देती हैं. ऑटो सामग्री के लिए केंद्र का उपयोग करता है और Waffle के लिए दाएँ का उपयोग करता है।",
@@ -4401,5 +4399,8 @@
   "What a picture comes apart into.": "चित्र किसमें बिखरता है।",
   "Fonts": "फ़ॉन्ट्स",
   "Glyph effect": "ग्लिफ़ प्रभाव",
+  "Apps, files and actions": "ऐप्स, फ़ाइलें और क्रियाएँ",
+  "Everything you copied": "आपने जो कुछ कॉपी किया",
+  "Every option, searchable": "हर विकल्प, खोज योग्य",
   "Clipboard is empty": "क्लिपबोर्ड खाली है"
 }

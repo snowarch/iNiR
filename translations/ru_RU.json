@@ -157,7 +157,6 @@
   "All apps": "Все приложения",
   "All day": "Весь день",
   "All files": "Все файлы",
-  "All shortcuts": "Все ярлыки",
   "All-rounder | Good quality, decent quantity": "Универсальный | Хорошее качество, приличное количество",
   "Allow multiple panels open": "Разрешить открытие нескольких панелей",
   "Alt+Tab Switcher": "Alt+переключатель вкладок",
@@ -1343,7 +1342,6 @@
   "Weekday": "Будний день",
   "Weight": "Вес",
   "Welcome": "Добро пожаловать",
-  "Welcome to inir": "Добро пожаловать в Инир",
   "What's New": "Что нового",
   "When not fullscreen": "Когда не в полноэкранном режиме",
   "Where notifications appear on the lock screen. Auto uses center for Material and right for Waffle.": "Место уведомлений на экране блокировки. Авто использует центр для Material и правую сторону для Waffle.",
@@ -4401,5 +4399,8 @@
   "What a picture comes apart into.": "На что рассыпается изображение.",
   "Fonts": "Шрифты",
   "Glyph effect": "Эффект глифов",
+  "Apps, files and actions": "Приложения, файлы и действия",
+  "Everything you copied": "Всё, что вы скопировали",
+  "Every option, searchable": "Все параметры, с поиском",
   "Clipboard is empty": "Буфер обмена пуст"
 }

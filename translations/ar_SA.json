@@ -157,7 +157,6 @@
   "All apps": "جميع التطبيقات",
   "All day": "طوال اليوم",
   "All files": "جميع الملفات",
-  "All shortcuts": "جميع الاختصارات",
   "All-rounder | Good quality, decent quantity": "الشامل |نوعية جيدة، كمية لائقة",
   "Allow multiple panels open": "السماح بفتح لوحات متعددة",
   "Alt+Tab Switcher": "البديل + علامة التبويب الجلاد",
@@ -1343,7 +1342,6 @@
   "Weekday": "أيام الأسبوع",
   "Weight": "الوزن",
   "Welcome": "مرحبًا",
-  "Welcome to inir": "مرحبا بكم في إينير",
   "What's New": "ما هو الجديد",
   "When not fullscreen": "عندما لا يكون ملء الشاشة",
   "Where notifications appear on the lock screen. Auto uses center for Material and right for Waffle.": "موضع ظهور الإشعارات على شاشة القفل. يستخدم الوضع التلقائي الوسط مع Material والجهة اليمنى مع Waffle.",
@@ -4401,5 +4399,8 @@
   "What a picture comes apart into.": "ما تتفكك إليه الصورة.",
   "Fonts": "الخطوط",
   "Glyph effect": "تأثير الرموز",
+  "Apps, files and actions": "التطبيقات والملفات والإجراءات",
+  "Everything you copied": "كل ما نسخته",
+  "Every option, searchable": "كل خيار، قابل للبحث",
   "Clipboard is empty": "الحافظة فارغة"
 }

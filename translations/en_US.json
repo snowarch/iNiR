@@ -157,7 +157,6 @@
   "All apps": "All apps",
   "All day": "All day",
   "All files": "All files",
-  "All shortcuts": "All shortcuts",
   "All-rounder | Good quality, decent quantity": "All-rounder | Good quality, decent quantity",
   "Allow multiple panels open": "Allow multiple panels open",
   "Alt+Tab Switcher": "Alt+Tab Switcher",
@@ -1343,7 +1342,6 @@
   "Weekday": "Weekday",
   "Weight": "Weight",
   "Welcome": "Welcome",
-  "Welcome to inir": "Welcome to inir",
   "What's New": "What's New",
   "When not fullscreen": "When not fullscreen",
   "Where notifications appear on the lock screen. Auto uses center for Material and right for Waffle.": "Where notifications appear on the lock screen. Auto uses center for Material and right for Waffle.",
@@ -4401,5 +4399,8 @@
   "What a picture comes apart into.": "What a picture comes apart into.",
   "Fonts": "Fonts",
   "Glyph effect": "Glyph effect",
+  "Apps, files and actions": "Apps, files and actions",
+  "Everything you copied": "Everything you copied",
+  "Every option, searchable": "Every option, searchable",
   "Clipboard is empty": "Clipboard is empty"
 }

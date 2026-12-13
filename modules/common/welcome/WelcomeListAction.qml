@@ -10,6 +10,12 @@ RippleButton {
     property string materialIcon: ""
     property string title: ""
     property string subtitle: ""
+    property string value: ""
+    property var shortcut: []
+    Accessible.name: [title, value, subtitle, shortcut.join(" + ")].filter(Boolean).join(", ")
+    focusRingInward: true
+    Keys.onReturnPressed: click()
+    Keys.onEnterPressed: click()
 
     implicitHeight: 54
     buttonRadius: root.welcomeControlRadius
@@ -26,6 +32,7 @@ RippleButton {
         spacing: 10
 
         WelcomeIcon {
+            visible: listAction.materialIcon.length > 0
             text: listAction.materialIcon
             iconSize: 18
             color: root.welcomeAccent
@@ -37,6 +44,8 @@ RippleButton {
             WelcomeText {
                 Layout.fillWidth: true
                 text: listAction.title
+                wrapMode: Text.WordWrap
+                maximumLineCount: 2
                 font.family: root.welcomeFontTitle
                 font.pixelSize: root.welcomeFontBody
                 font.weight: Font.DemiBold
@@ -45,14 +54,34 @@ RippleButton {
             }
             WelcomeText {
                 Layout.fillWidth: true
+                visible: listAction.subtitle.length > 0 && (listAction.shortcut.length === 0 || (listAction.height >= 68 && listAction.width > 385))
                 text: listAction.subtitle
-                font.pixelSize: root.welcomeFontCaption
+                font.pixelSize: root.welcomeFontMeta
                 color: root.welcomeSecondaryText
                 elide: Text.ElideRight
             }
         }
 
+        WelcomeText {
+            visible: text.length > 0
+            Layout.maximumWidth: listAction.width * 0.43
+            text: listAction.value
+            font.pixelSize: listAction.root.welcomeFontCaption
+            color: listAction.root.welcomeSecondaryText
+            elide: Text.ElideRight
+        }
+
+        Row {
+            visible: listAction.shortcut.length > 0
+            spacing: 4
+            Repeater {
+                model: listAction.shortcut
+                WelcomeKey { required property string modelData; key: modelData }
+            }
+        }
+
         WelcomeIcon {
+            visible: listAction.shortcut.length === 0
             text: "arrow_forward"
             iconSize: 16
             color: root.welcomeSecondaryText

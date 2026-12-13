@@ -157,7 +157,6 @@
   "All apps": "Toutes les applications",
   "All day": "Toute la journée",
   "All files": "Tous les fichiers",
-  "All shortcuts": "Tous les raccourcis",
   "All-rounder | Good quality, decent quantity": "Polyvalent |Bonne qualité, quantité convenable",
   "Allow multiple panels open": "Autoriser l'ouverture de plusieurs panneaux",
   "Alt+Tab Switcher": "Sélecteur Alt + Tab",
@@ -1343,7 +1342,6 @@
   "Weekday": "Jour de la semaine",
   "Weight": "Poids",
   "Welcome": "Bienvenue",
-  "Welcome to inir": "Bienvenue chez inir",
   "What's New": "Quoi de neuf",
   "When not fullscreen": "Lorsqu'il n'est pas en plein écran",
   "Where notifications appear on the lock screen. Auto uses center for Material and right for Waffle.": "Où les notifications apparaissent sur l'écran de verrouillage. Auto utilise le centre pour le matériau et le droit pour la Waffle.",
@@ -4401,5 +4399,8 @@
   "What a picture comes apart into.": "Ce en quoi une image se défait.",
   "Fonts": "Polices",
   "Glyph effect": "Effet de glyphes",
+  "Apps, files and actions": "Applications, fichiers et actions",
+  "Everything you copied": "Tout ce que vous avez copié",
+  "Every option, searchable": "Chaque option, avec recherche",
   "Clipboard is empty": "Le presse-papiers est vide"
 }

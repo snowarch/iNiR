@@ -157,7 +157,6 @@
   "All apps": "모든 앱",
   "All day": "하루 종일",
   "All files": "모든 파일",
-  "All shortcuts": "모든 단축키",
   "All-rounder | Good quality, decent quantity": "만능 |좋은 품질, 적당한 양",
   "Allow multiple panels open": "여러 패널 열기 허용",
   "Alt+Tab Switcher": "Alt+Tab 전환기",
@@ -1343,7 +1342,6 @@
   "Weekday": "평일",
   "Weight": "무게",
   "Welcome": "환영합니다",
-  "Welcome to inir": "이니르에 오신 것을 환영합니다",
   "What's New": "새로운 소식",
   "When not fullscreen": "전체화면이 아닐 때",
   "Where notifications appear on the lock screen. Auto uses center for Material and right for Waffle.": "잠금 화면에 알림이 표시되는 위치입니다.Auto는 Material에 중앙을 사용하고 Waffle에 오른쪽을 사용합니다.",
@@ -4401,5 +4399,8 @@
   "What a picture comes apart into.": "이미지가 무엇으로 흩어지는지.",
   "Fonts": "글꼴",
   "Glyph effect": "글리프 효과",
+  "Apps, files and actions": "앱, 파일, 동작",
+  "Everything you copied": "복사한 모든 항목",
+  "Every option, searchable": "모든 옵션을 검색할 수 있음",
   "Clipboard is empty": "클립보드가 비어 있습니다."
 }

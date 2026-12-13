@@ -16,7 +16,9 @@ Before anything changes it asks, in one short list you tick, what goes in: where
 
 When it finishes, restart the computer. Logging out is not enough, because the session environment and your new groups only load at login. Then pick the compositor you set up at the login screen.
 
-The first start opens a short welcome: pick a family, then a few choices about how it looks and where things sit, each one landing on the desktop behind it as you click. **Skip setup** keeps the recommended pick for every step you didn't reach, so skipping never leaves you halfway. Everything there can be changed later in Settings.
+On first login, iNiR opens a five-step welcome after the desktop appears. Choose a language and a desktop family, or turn on **Reduce animations** before continuing. The next steps adapt to that family. **Preview** shows the live desktop. Click anywhere or press Escape to return to setup.
+
+The last page lets you revisit choices or open an app launcher, Settings or the shortcut list. **Skip setup** keeps the choices you made and uses the recommended settings for the remaining steps. Run `inir welcome` to revisit setup. Reopening it and skipping leaves your existing settings in place.
 
 Another shell already installed, such as Noctalia, DankMaterialShell or Caelestia, can stay. iNiR runs on its own runtime and config, so the installer only offers to remove it, and `-y` keeps it. Keep the two in different sessions: if that shell lives on Umbriel, answer **Niri only** when the installer asks where iNiR runs (it is the default then), and Umbriel keeps its shell as it is.
 

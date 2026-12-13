@@ -157,7 +157,6 @@
   "All apps": "Усі додатки",
   "All day": "Весь день",
   "All files": "Всі файли",
-  "All shortcuts": "Усі ярлики",
   "All-rounder | Good quality, decent quantity": "Універсальний | Хороша якість, пристойна кількість",
   "Allow multiple panels open": "Дозволити відкривати декілька панелей",
   "Alt+Tab Switcher": "Перемикач клавіш Alt+Tab",
@@ -1343,7 +1342,6 @@
   "Weekday": "Будній день",
   "Weight": "Вага",
   "Welcome": "Ласкаво просимо",
-  "Welcome to inir": "Ласкаво просимо до inir",
   "What's New": "Що нового",
   "When not fullscreen": "Коли не на весь екран",
   "Where notifications appear on the lock screen. Auto uses center for Material and right for Waffle.": "Місце появи сповіщень на екрані блокування. Авто використовує центр для Material і правий бік для Waffle.",
@@ -4401,5 +4399,8 @@
   "What a picture comes apart into.": "На що розсипається зображення.",
   "Fonts": "Шрифти",
   "Glyph effect": "Ефект гліфів",
+  "Apps, files and actions": "Застосунки, файли й дії",
+  "Everything you copied": "Усе, що ви скопіювали",
+  "Every option, searchable": "Усі параметри, з пошуком",
   "Clipboard is empty": "Буфер обміну порожній"
 }

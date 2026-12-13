@@ -1,76 +1,61 @@
 pragma Singleton
 
-import qs.modules.common
-import qs.modules.common.functions
+import QtQuick
 import Quickshell
 import Quickshell.Io
-import QtQuick
+import qs
+import qs.modules.common
+import qs.modules.common.functions
 
 Singleton {
     id: root
-    property string firstRunFilePath: FileUtils.trimFileProtocol(`${Directories.state}/user/first_run.txt`)
-    property string firstRunFileContent: "This file is just here to confirm you've been greeted :>"
-    property string firstRunNotifSummary: "Welcome!"
-    property string firstRunNotifBody: "Hit Super+/ for a list of keybinds"
-    property string defaultWallpaperPath: ""
+    readonly property string firstRunFilePath: Directories.stateUserPath + "/first_run.txt"
     property bool _pendingFirstRun: false
 
-    function load() {
-        if (checkFirstRunProc.running || listWallpapersProc.running)
-            return;
-
-        checkFirstRunProc.running = true
-    }
-
-    function enableNextTime() {
-        Quickshell.execDetached(["rm", "-f", root.firstRunFilePath])
-    }
-    function disableNextTime() {
-        Quickshell.execDetached(["/bin/sh", "-c", `echo "${root.firstRunFileContent}" > "${root.firstRunFilePath}"`])
-    }
-
-    function handleFirstRun(): void {
-        if (root.defaultWallpaperPath.length > 0)
-            Quickshell.execDetached([...Directories.wallpaperSwitchCommand, root.defaultWallpaperPath])
-        ShellExec.inir(["welcome"])
-    }
-
-    Process {
-        id: listWallpapersProc
-        property string wallDir: FileUtils.trimFileProtocol(`${Directories.assetsPath}/wallpapers`)
-        command: ["/bin/sh", "-c", `find "${wallDir}" -maxdepth 1 -type f \\( -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' -o -name '*.webp' \\) 2>/dev/null`]
-        stdout: SplitParser {
-            onRead: (line) => {
-                const trimmed = line.trim()
-                if (trimmed.length > 0)
-                    listWallpapersProc._candidates.push(trimmed)
-            }
-        }
-        property var _candidates: []
-        onExited: (exitCode) => {
-            if (_candidates.length > 0) {
-                const sorted = [..._candidates].sort()
-                root.defaultWallpaperPath = sorted.find(path => path.endsWith("/G5uBmitWkAAyk8s.jpg"))
-                    ?? sorted[0]
-            }
-            if (root._pendingFirstRun) {
-                root.disableNextTime()
-                root.handleFirstRun()
-                root._pendingFirstRun = false
-            }
-        }
+    function load(): void {
+        if (!checkFirstRunProc.running && !root._pendingFirstRun)
+            checkFirstRunProc.running = true
     }
 
     Process {
         id: checkFirstRunProc
         command: ["test", "-f", root.firstRunFilePath]
-        onExited: (exitCode) => {
-            if (exitCode !== 0) {
-                root._pendingFirstRun = true
-                const parentDir = root.firstRunFilePath.substring(0, root.firstRunFilePath.lastIndexOf('/'))
-                Quickshell.execDetached(["/bin/sh", "-c", `mkdir -p "${parentDir}"`])
-                listWallpapersProc.running = true
-            }
+        onExited: code => { root._pendingFirstRun = code === 1 }
+    }
+
+    // Setup may already have installed a picture and generated its palette. Only
+    // a blank profile needs a fallback, before the wizard reads the desktop.
+    readonly property bool _needsSetup: root._pendingFirstRun && Config.ready
+        && !Config.options.welcomeWizard.completed && !Config.options.welcomeWizard.skipped
+    on_NeedsSetupChanged: {
+        if (!root._needsSetup) return
+        prepareState.running = true
+        if (!Config.options.background.wallpaperPath && !Config.options.background.wallpapersByMonitor.length
+                && !WebWallpaper.requested && !Wallpapers.effectiveWallpaperPath)
+            Wallpapers.apply(Directories.assetsPath + "/wallpapers/G5uBmitWkAAyk8s.jpg")
+    }
+    Process {
+        id: prepareState
+        command: ["mkdir", "-p", Directories.stateUserPath]
+        onExited: code => {
+            if (code !== 0) console.warn("[Welcome] Cannot create the first-run directory")
         }
+    }
+
+    // Never compete with the greeting for the exclusive keyboard. The shell's
+    // desktopReady also covers a disabled greeting and slow panel creation.
+    readonly property bool _canOpen: root._needsSetup && GlobalStates.desktopReady
+        && !GlobalStates.bootGreetingOpen && !GlobalStates.screenLocked
+    on_CanOpenChanged: if (root._canOpen) Qt.callLater(root._launch)
+    function _launch(): void {
+        // Defer clearing the pending flag until the ready binding has settled.
+        if (!root._canOpen) return
+        root._pendingFirstRun = false
+        ShellExec.inir(["welcome"])
+    }
+
+    // Keep the legacy marker, but a failed launch must not consume first run.
+    function disableNextTime(): void {
+        Quickshell.execDetached(["touch", root.firstRunFilePath])
     }
 }

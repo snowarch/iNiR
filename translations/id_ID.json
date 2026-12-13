@@ -157,7 +157,6 @@
   "All apps": "Semua aplikasi",
   "All day": "Sepanjang hari",
   "All files": "Semua file",
-  "All shortcuts": "Semua pintasan",
   "All-rounder | Good quality, decent quantity": "Serba bisa | Kualitas bagus, kuantitas layak",
   "Allow multiple panels open": "Izinkan beberapa panel terbuka",
   "Alt+Tab Switcher": "Pengalih Alt+Tab",
@@ -1343,7 +1342,6 @@
   "Weekday": "Hari kerja",
   "Weight": "Ketebalan",
   "Welcome": "Selamat Datang",
-  "Welcome to inir": "Selamat datang di inir",
   "What's New": "Apa yang Baru",
   "When not fullscreen": "Saat tidak layar penuh",
   "Where notifications appear on the lock screen. Auto uses center for Material and right for Waffle.": "Di mana notifikasi muncul di layar kunci. Otomatis menggunakan tengah untuk Material dan kanan untuk Waffle.",
@@ -4401,5 +4399,8 @@
   "What a picture comes apart into.": "Menjadi apa sebuah gambar terurai.",
   "Fonts": "Font",
   "Glyph effect": "Efek glif",
+  "Apps, files and actions": "Aplikasi, berkas, dan tindakan",
+  "Everything you copied": "Semua yang Anda salin",
+  "Every option, searchable": "Setiap opsi, bisa dicari",
   "Clipboard is empty": "Papan klip kosong"
 }

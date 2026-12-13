@@ -157,7 +157,6 @@
   "All apps": "すべてのアプリ",
   "All day": "一日中",
   "All files": "すべてのファイル",
-  "All shortcuts": "すべてのショートカット",
   "All-rounder | Good quality, decent quantity": "万能型 | 高品質・十分な量",
   "Allow multiple panels open": "複数のパネルを開くことを許可する",
   "Alt+Tab Switcher": "Alt+Tab スイッチャー",
@@ -1343,7 +1342,6 @@
   "Weekday": "平日",
   "Weight": "重量",
   "Welcome": "ようこそ",
-  "Welcome to inir": "inirへようこそ",
   "What's New": "新機能",
   "When not fullscreen": "フルスクリーンでない時",
   "Where notifications appear on the lock screen. Auto uses center for Material and right for Waffle.": "ロック画面に通知が表示される場所。自動ではマテリアルに中央が使用され、Waffleに右側が使用されます。",
@@ -4401,5 +4399,8 @@
   "What a picture comes apart into.": "画像が何に分かれるか。",
   "Fonts": "フォント",
   "Glyph effect": "グリフ効果",
+  "Apps, files and actions": "アプリ、ファイル、アクション",
+  "Everything you copied": "コピーしたすべて",
+  "Every option, searchable": "すべての設定を検索できます",
   "Clipboard is empty": "クリップボードが空です"
 }

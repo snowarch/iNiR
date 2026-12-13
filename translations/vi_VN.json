@@ -157,7 +157,6 @@
   "All apps": "Tất cả ứng dụng",
   "All day": "Cả ngày",
   "All files": "Tất cả các tập tin",
-  "All shortcuts": "Tất cả các phím tắt",
   "All-rounder | Good quality, decent quantity": "Tốt đều | Chất lượng tốt, số lượng ổn",
   "Allow multiple panels open": "Cho phép mở nhiều bảng",
   "Alt+Tab Switcher": "Trình chuyển đổi Alt+Tab",
@@ -1343,7 +1342,6 @@
   "Weekday": "Ngày trong tuần",
   "Weight": "Cân nặng",
   "Welcome": "Chào mừng",
-  "Welcome to inir": "Chào mừng đến với inir",
   "What's New": "Có gì mới",
   "When not fullscreen": "Khi không toàn màn hình",
   "Where notifications appear on the lock screen. Auto uses center for Material and right for Waffle.": "Vị trí thông báo trên màn hình khóa. Tự động dùng giữa cho Material và bên phải cho Waffle.",
@@ -4401,5 +4399,8 @@
   "What a picture comes apart into.": "Hình ảnh tan thành gì.",
   "Fonts": "Phông chữ",
   "Glyph effect": "Hiệu ứng ký tự",
+  "Apps, files and actions": "Ứng dụng, tệp và thao tác",
+  "Everything you copied": "Mọi thứ bạn đã sao chép",
+  "Every option, searchable": "Mọi tùy chọn, có thể tìm kiếm",
   "Clipboard is empty": "Bảng tạm trống"
 }
