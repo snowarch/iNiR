@@ -59,6 +59,8 @@ Turning Chrome or Firefox off gives their colours back.
 
 The colour theme itself, **Softer colours** and **A theme for each** (one by day, one at night) are in **iRiS Settings › Style**, in its Colour band. Which apps and terminals follow along is **iRiS Settings › Style › App colours**.
 
+With automatic colours and the dark Black material, apps normally get a softer background. Turn on **Pure black in apps** under **App colours** for exact black. This switch appears when apps follow the material and the active Design leaves the surface colour to iRiS.
+
 ## Waffle
 
 **Waffle Settings › Themes** has the same pieces: **Appearance** (light or dark, the palette type, colour strength, softer or inverted colours), **Theming** (which apps follow) and **Terminal Colors**.
