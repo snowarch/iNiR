@@ -1,61 +1,27 @@
-name: Feature Request
-description: Suggest a new feature or improvement
+name: Feature proposal
+description: Propose a useful improvement to iNiR
 labels: ["enhancement"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        A proposal is not a commitment to implement it. Search existing issues and describe the problem, not just the desired control. Consider whether an existing option or an upstream compositor/application already owns the behavior.
   - type: textarea
     id: problem
     attributes:
-      label: Problem
-      description: What limitation or problem are you facing
-      placeholder: Cannot configure bar to auto-hide on specific workspaces
+      label: Problem and use case
+      description: What cannot be accomplished today, and why does it matter?
     validations:
       required: true
-
   - type: textarea
     id: solution
     attributes:
-      label: Proposed solution
-      description: How this should work
-      placeholder: Add bar.autoHide.workspaces config option that accepts workspace IDs
+      label: Proposed behavior
+      description: What would improve the experience? Include alternatives or an existing implementation if relevant.
     validations:
       required: true
-
-  - type: dropdown
-    id: scope
-    attributes:
-      label: Scope
-      description: Which part of iNiR does this affect
-      options:
-        - Bar
-        - Dock
-        - Sidebar
-        - Settings
-        - iRiS family
-        - Waffle family
-        - Background
-        - Notifications
-        - Overview
-        - Services
-        - Other
-    validations:
-      required: true
-
-  - type: textarea
-    id: alternatives
-    attributes:
-      label: Alternatives considered
-      description: Other approaches you have thought about
-
-  - type: checkboxes
-    id: contribution
-    attributes:
-      label: Contribution
-      options:
-        - label: I can submit a pull request
-        - label: I can help test this feature
-
   - type: textarea
     id: context
     attributes:
-      label: Additional context
-      description: Mockups, references from other projects, or any relevant details
+      label: Relevant context
+      description: Family, compositor, hardware, screenshots, references or willingness to test/contribute (optional).
