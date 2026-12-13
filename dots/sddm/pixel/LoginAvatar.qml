@@ -10,6 +10,7 @@ Item {
     property color fill: Qt.rgba(1, 1, 1, 0.2)
     property color ink: "#ffffff"
 
+    readonly property bool software: GraphicsInfo.api === GraphicsInfo.Software
     property int sourceIndex: 0
     readonly property var sources: [root.icon, String(Qt.resolvedUrl("assets/user-face.png"))].filter(s => s.length > 0)
     onIconChanged: root.sourceIndex = 0
@@ -17,18 +18,18 @@ Item {
     Item {
         id: face
         anchors.fill: parent
-        layer.enabled: true
+        layer.enabled: !root.software
         layer.effect: MultiEffect {
             maskEnabled: true
             maskSource: mask
             maskThresholdMin: 0.5
             maskSpreadAtMin: 1
         }
-        Rectangle { anchors.fill: parent; color: root.fill }
+        Rectangle { anchors.fill: parent; radius: root.software ? width / 2 : 0; color: root.fill }
         Image {
             id: image
             anchors.fill: parent
-            source: root.sources[root.sourceIndex] || ""
+            source: root.software ? "" : (root.sources[root.sourceIndex] || "")
             sourceSize: Qt.size(root.width * 2, root.height * 2)
             fillMode: Image.PreserveAspectCrop
             mipmap: true
@@ -48,7 +49,7 @@ Item {
     Item {
         id: mask
         anchors.fill: parent
-        layer.enabled: true
+        layer.enabled: !root.software
         visible: false
         Rectangle { anchors.fill: parent; radius: width / 2 }
     }

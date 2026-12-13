@@ -38,10 +38,11 @@ LoginSurface {
         sourceSize: Qt.size(root.width, root.height)
         asynchronous: true
         cache: false
-        visible: false
+        visible: root.software
     }
     // Out of focus and dimmed, a little richer than the picture so it never reads grey; signing in brings it back.
     MultiEffect {
+        visible: !root.software
         anchors.fill: parent
         source: picture
         scale: 1.08 - 0.08 * root.release
@@ -60,8 +61,9 @@ LoginSurface {
     Item {
         id: lensMask
         anchors.fill: parent
-        layer.enabled: true
-        visible: false
+        layer.enabled: !root.software
+        visible: root.software
+        opacity: root.software ? root.entrance * (1 - root.release) : 1
         Row {
             id: lensRow
             anchors.horizontalCenter: parent.horizontalCenter
@@ -72,6 +74,7 @@ LoginSurface {
         }
     }
     Item {
+        visible: !root.software
         anchors.fill: parent
         opacity: root.entrance * (1 - root.release)
         scale: 1 - 0.04 * (1 - root.entrance) + 0.06 * root.release

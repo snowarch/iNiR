@@ -48,16 +48,17 @@ LoginSurface {
             sourceSize: Qt.size(root.width, root.height)
             asynchronous: true
             cache: false
-            visible: false
+            visible: root.software
         }
         Item {
             id: frameMask
             anchors.fill: parent
-            layer.enabled: true
+            layer.enabled: !root.software
             visible: false
             Rectangle { anchors.fill: parent; radius: root.px(26) * (1 - root.release) }
         }
         MultiEffect {
+            visible: !root.software
             anchors.fill: parent
             source: picture
             maskEnabled: true

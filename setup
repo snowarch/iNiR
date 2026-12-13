@@ -1748,8 +1748,8 @@ refresh_sddm_theme_on_update() {
         return 0
     fi
 
-    # Always refresh on update — settings like InputMethod may have changed
-    local auto_apply_mode="yes"
+    # Refresh the files without selecting a new theme on unattended updates.
+    local auto_apply_mode="no"
     if [[ "$ask_mode" == "true" ]]; then
         # Interactive: let installer ask if switching from another theme
         auto_apply_mode="ask"

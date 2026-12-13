@@ -7,6 +7,8 @@ Item {
     id: surface
     focus: true
 
+    // The Qt Quick software renderer cannot draw shader effects or their masks.
+    readonly property bool software: GraphicsInfo.api === GraphicsInfo.Software
     readonly property alias core: loginCore
     property Item field: null
     LoginCore { id: loginCore; field: surface.field }

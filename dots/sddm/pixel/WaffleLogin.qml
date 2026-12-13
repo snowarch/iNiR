@@ -66,9 +66,10 @@ LoginSurface {
         sourceSize: Qt.size(root.width, root.height)
         asynchronous: true
         cache: false
-        visible: false
+        visible: root.software
     }
     MultiEffect {
+        visible: !root.software
         anchors.fill: parent
         source: picture
         blurEnabled: root.blurred && root.blurRadius > 0
