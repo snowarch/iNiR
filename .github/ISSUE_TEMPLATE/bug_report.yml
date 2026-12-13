@@ -1,71 +1,35 @@
-name: Bug Report
-description: Report something that is not working correctly
+name: Bug report
+description: Report a reproducible iNiR defect
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        If the shell broke right after a system update or crashes at
-        startup, run `inir doctor` first — it detects and can fix the most
-        common cause (a Qt ABI mismatch).
-
+        Search existing issues and check your version first. Stable (main) receives tested releases; prerelease receives newer fixes and is a testing channel. If your installed CLI supports it, `inir channel prerelease` switches channels; `inir update` updates that channel. You do not need to switch channels to report a bug.
+        If startup broke after a system update, try `inir doctor`. For setup or usage questions, use [Discussions](https://github.com/snowarch/iNiR/discussions) or Discord.
+        Remove secrets and personal information from logs and configuration snippets.
   - type: textarea
-    id: summary
+    id: behavior
     attributes:
-      label: Summary
-      description: One sentence describing what is broken
-      placeholder: Bar crashes when enabling the weather widget
+      label: Actual and expected behavior
+      description: What is broken, and what should happen instead?
     validations:
       required: true
-
   - type: textarea
-    id: steps
+    id: reproduction
     attributes:
       label: Steps to reproduce
-      description: Numbered steps to trigger the issue
-      placeholder: |
-        1. Enable weather widget in settings
-        2. Restart shell with inir restart
-        3. Bar crashes on startup
+      description: Minimal steps, frequency and any relevant workaround. If intermittent, describe what happened immediately beforehand.
     validations:
       required: true
-
-  - type: textarea
-    id: expected
-    attributes:
-      label: Expected behavior
-      description: What should happen instead
-      placeholder: Weather widget should display without errors
-    validations:
-      required: true
-
-  - type: textarea
-    id: logs
-    attributes:
-      label: Logs
-      description: |
-        Output from `inir logs` (last 50 lines or relevant errors).
-        If the shell crashed, also include crash output if available.
-      render: shell
-    validations:
-      required: true
-
   - type: textarea
     id: environment
     attributes:
       label: Environment
-      description: |
-        Paste the output of these three commands:
-        ```
-        inir version
-        qs --version
-        niri msg version   # or: hyprctl version
-        ```
-        Plus your distro name (e.g. Arch Linux, Fedora 42).
+      description: Paste `inir version`; include distro, compositor and its version, and GPU/driver or display scale/refresh when relevant. If a command fails, include its error instead.
       render: shell
     validations:
       required: true
-
   - type: dropdown
     id: family
     attributes:
@@ -74,18 +38,26 @@ body:
         - iRiS
         - ii (Material)
         - Waffle
+        - NiHiL
+        - Not applicable / cannot start
     validations:
       required: true
-
-  - type: textarea
-    id: config
+  - type: dropdown
+    id: setup
     attributes:
-      label: Relevant configuration
-      description: Paste the relevant section from ~/.config/illogical-impulse/config.json if applicable
-      render: json
-
+      label: Installation and configuration
+      description: Other shells or local overrides can affect shared compositor, Qt and service settings; this is diagnostic context, not a restriction.
+      options:
+        - iNiR only, no relevant local changes
+        - iNiR with custom configuration or patches
+        - Multiple shells / previous shell configuration
+        - Other / unsure
+    validations:
+      required: true
   - type: textarea
-    id: notes
+    id: evidence
     attributes:
-      label: Additional notes
-      description: Screenshots, display scale, GPU info, or other context
+      label: Relevant evidence
+      description: Paste relevant `inir logs --issues` or `inir logs --lines 50`, a minimal config excerpt or a screenshot if useful. If no errors appear, say so; logs alone are not required for a visual or behavioral defect.
+    validations:
+      required: true

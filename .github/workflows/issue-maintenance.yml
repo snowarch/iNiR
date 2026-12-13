@@ -1,0 +1,31 @@
+name: Issue maintenance
+on:
+  schedule:
+    - cron: '37 9 * * *'
+  issue_comment:
+    types: [created]
+  issues:
+    types: [edited]
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: issue-maintenance
+  cancel-in-progress: false
+jobs:
+  follow-up:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (!github.event.issue.pull_request && contains(github.event.issue.labels.*.name, 'waiting-for-reporter'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Maintain explicitly waiting reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          python3 .github/scripts/test_issue_maintenance.py
+          python3 .github/scripts/issue_maintenance.py

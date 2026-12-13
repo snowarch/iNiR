@@ -1,8 +1,11 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Setup, configuration and usage questions
+    url: https://github.com/snowarch/iNiR/discussions
+    about: Ask for help or discuss your setup; the issue tracker is for actionable defects and proposals.
+  - name: Documentation and supported setup
+    url: https://inir.space/docs/
+    about: Installation, configuration, limitations and reference guides.
   - name: Discord
     url: https://discord.gg/pAPTfAhZUJ
-    about: Chat with the community or get help
-  - name: Documentation
-    url: https://inir.space/docs/
-    about: Installation, configuration, and reference guides
+    about: Community support and discussion.
