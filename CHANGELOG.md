@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Breeze animates Glyph wallpapers over photos and live video. Pointer glyphs have separate controls for artwork, gallery, lock screen, settings and desktop surfaces.
+- Welcome previews the selected family and desktop, offers installed languages and accessibility preferences, and preserves the installed wallpaper. Choose a personal picture without leaving the wizard.
+- Choose pure black or soft Black app backgrounds independently of the iRiS shell.
 
 ### Changed
 
@@ -23,10 +25,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keep the selected wallpaper preview steady while moving past a video in the iRiS picker.
 - Serialize palette changes to avoid overlapping updates ([#353](https://github.com/snowarch/iNiR/issues/353)).
 - Correct the focus-follows-pointer setting in Umbriel ([#355](https://github.com/snowarch/iNiR/pull/355)).
+- Give iRiS Control Center a distinct default icon without changing custom icons ([#365](https://github.com/snowarch/iNiR/issues/365)).
+- Follow the primary network connection, recover missing native link data and activate saved Wi-Fi profiles by UUID; request passwords only when credentials are needed ([#366](https://github.com/snowarch/iNiR/issues/366), [#367](https://github.com/snowarch/iNiR/issues/367), [#368](https://github.com/snowarch/iNiR/issues/368)).
+- Rank application names, desktop IDs and executable matches ahead of fuzzy results; ordinary app queries no longer generate calculator results ([#371](https://github.com/snowarch/iNiR/issues/371)).
+- Remove stale content snapshots that duplicate Material bar and dock modules and Waffle taskbar content during wallpaper recolouring ([#372](https://github.com/snowarch/iNiR/issues/372)).
+- Include the QS-RS frame-resumption fix; the reported Overview issue on NVIDIA Pascal with the 580xx driver remains unverified on that hardware ([#369](https://github.com/snowarch/iNiR/issues/369)).
 
 ### Issues / PRs
 
-- Parts: [qs-rs v0.1.19](https://github.com/snowarch/qs-rs/releases/tag/v0.1.19), [inir-accel v0.1.8](https://github.com/snowarch/inir-accel/releases/tag/v0.1.8), [inir-cli v0.2.24](https://github.com/snowarch/inir-cli/releases/tag/v0.2.24), [inir-files v0.2.5](https://github.com/snowarch/inir-files/releases/tag/v0.2.5)
+- Parts: [qs-rs v0.1.20](https://github.com/snowarch/qs-rs/releases/tag/v0.1.20), [inir-accel v0.1.9](https://github.com/snowarch/inir-accel/releases/tag/v0.1.9), [inir-cli v0.2.25](https://github.com/snowarch/inir-cli/releases/tag/v0.2.25), [inir-files v0.2.5](https://github.com/snowarch/inir-files/releases/tag/v0.2.5)
 
 ## [3.2.0] - 2026-12-05
 
