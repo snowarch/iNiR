@@ -5,6 +5,29 @@ All notable changes to iNiR will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Breeze animates Glyph wallpapers over photos and live video. Pointer glyphs have separate controls for artwork, gallery, lock screen, settings and desktop surfaces.
+
+### Changed
+
+- iRiS starts with a wallpaper-coloured material. Prism previews and preset cards follow the active light or dark scheme.
+- Pointer glyphs and wallpaper glyphs start off. New profiles use a fade when changing wallpapers.
+- The installer and updater use the native CLI for setup, runtime delivery and rollback.
+
+### Fixed
+
+- Keep the outgoing video visible until the incoming picture is ready, including when wallpaper transitions are disabled.
+- Keep the selected wallpaper preview steady while moving past a video in the iRiS picker.
+- Serialize palette changes to avoid overlapping updates ([#353](https://github.com/snowarch/iNiR/issues/353)).
+- Correct the focus-follows-pointer setting in Umbriel ([#355](https://github.com/snowarch/iNiR/pull/355)).
+
+### Issues / PRs
+
+- Parts: [qs-rs v0.1.18](https://github.com/snowarch/qs-rs/releases/tag/v0.1.18), [inir-accel v0.1.8](https://github.com/snowarch/inir-accel/releases/tag/v0.1.8), [inir-cli v0.2.24](https://github.com/snowarch/inir-cli/releases/tag/v0.2.24), [inir-files v0.2.4](https://github.com/snowarch/inir-files/releases/tag/v0.2.4)
+
 ## [3.2.0] - 2026-12-05
 
 ### Added
