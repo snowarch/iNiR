@@ -62,6 +62,17 @@ inir update
 
 Your config and your edits stay. If the new version doesn't start, the update puts back the one you had.
 
+### Release channels
+
+Stable (`main`) is the default for everyday use. The public `prerelease` channel receives newer fixes and improvements for testing before a stable release. If you want to test it, on a CLI that supports channels:
+
+```bash
+inir channel prerelease
+inir update
+```
+
+Return to stable with `inir channel stable` and `inir update`. Before reporting a bug, include `inir version` and check whether a verified fix is already available in prerelease. Testing prerelease is optional; stable users are welcome to report reproducible defects. See the [reporting guidelines](.github/CONTRIBUTING.md#reporting-issues).
+
 ## How it's built
 
 iNiR is a base and the parts around it, each in its own repository. Nothing compiles on your machine: setup and
