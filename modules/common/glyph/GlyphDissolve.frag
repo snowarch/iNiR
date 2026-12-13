@@ -28,8 +28,11 @@ float gone(vec2 px) {
     // Two whole steps instead of a unit vector: it leaves toward a corner, round both of its sides.
     float along = abs(w.x) + abs(w.y) > 1.5 ? sqrt(length(pow(max(at * w + 0.5, 0.0), vec2(2.0))))
         : dot(at, w) / (abs(w.x) + abs(w.y)) + 0.5;
-    vec2 q = px / 90.0 + u.tune.w * 17.0;
-    float ragged = (noise(q) - 0.5) + 0.5 * (noise(q * 2.7 + 5.3) - 0.5);
+    float ragged = 0.0;
+    if (u.tune.y > 0.0) {
+        vec2 q = px / 90.0 + u.tune.w * 17.0;
+        ragged = (noise(q) - 0.5) + 0.5 * (noise(q * 2.7 + 5.3) - 0.5);
+    }
     return clamp((along + ragged * u.tune.y - u.run.z) / max(u.run.w - u.run.z, 1e-3), 0.0, 1.0);
 }
 vec4 sharp(vec2 px, float lod) { return textureLod(source, clamp(px / u.box.xy, 0.001, 0.999), lod); }
@@ -41,7 +44,7 @@ void main() {
     float whole = 1.0 - smoothstep(0.04, 0.62, g);
     vec4 sum = body * whole;
 
-    if (g > 0.03) {
+    if (g > 0.03 && u.tune.z > 0.0) {
         float pitch = u.box.w;
         for (int i = 0; i < 2; i++) {
             float off = float(i) * 0.5;
@@ -59,7 +62,7 @@ void main() {
             sum = mix(sum, ink, dot_);
         }
     }
-    float n = (hash(floor(px) + 3.1) - 0.5) * 0.05 * u.tune.x * sum.a;
+    float n = u.tune.x > 0.0 ? (hash(floor(px) + 3.1) - 0.5) * 0.05 * u.tune.x * sum.a : 0.0;
     vec2 q = abs(px - u.box.xy * 0.5) - u.box.xy * 0.5 + u.box.z;
     float edge = min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - u.box.z;
     sum.rgb = clamp(sum.rgb + n, 0.0, sum.a);

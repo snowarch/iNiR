@@ -13,6 +13,10 @@ import QtQuick
 Item {
     id: root
     property Item source: null
+    /// Optional grain and particles follow the same per-surface policy as the pointer field.
+    /// The smooth blend remains part of the composition, so turning Glyph off never erases the picture.
+    property string surface: "pictures"
+    readonly property bool decorated: Glyph.allows(root.surface)
     /// The source redraws by itself (a video): read it every frame.
     property bool moving: false
     /// Which way it leaves, in degrees: 0 right, 90 down, 180 left, -90 up.
@@ -44,14 +48,16 @@ Item {
     ShaderEffect {
         anchors.fill: parent
         visible: root.source !== null && width > 1 && height > 1
-        layer.enabled: !root.moving
+        // A hidden source is already rendered by its consumer's texture. A nested layer would never be populated.
+        layer.enabled: !root.moving && root.visible
         readonly property var source: copy
         readonly property real angle: root.way * Math.PI / 180
         readonly property vector4d box: Qt.vector4d(width, height, root.radius, root.pitch)
         readonly property vector4d run: root.corner
             ? Qt.vector4d(Math.cos(angle) < 0 ? -1 : 1, Math.sin(angle) < 0 ? -1 : 1, root.start, root.end)
             : Qt.vector4d(Math.cos(angle), Math.sin(angle), root.start, root.end)
-        readonly property vector4d tune: Qt.vector4d(root.grain, root.ragged, root.points, root.seed)
+        readonly property vector4d tune: Qt.vector4d(root.decorated ? root.grain : 0,
+            root.decorated ? root.ragged : 0, root.decorated ? root.points : 0, root.seed)
         fragmentShader: Qt.resolvedUrl("GlyphDissolve.frag.qsb")
     }
 }

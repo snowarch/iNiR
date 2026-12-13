@@ -108,15 +108,10 @@ Singleton {
         silent = !silent
     }
 
-    Connections {
-        target: Config
-        function onOptionsChanged() {
-            const configSilent = Config.options?.notifications?.silent ?? false
-            if (root.silent !== configSilent) {
-                root.silent = configSilent
-            }
-        }
-    }
+    // Options is a stable QObject: a leaf write does not replace it. Follow the actual property,
+    // so Settings, every family and an external config reload agree with the notification policy.
+    readonly property bool configuredSilent: Config.options?.notifications?.silent ?? false
+    onConfiguredSilentChanged: if (root.silent !== root.configuredSilent) root.silent = root.configuredSilent
 
     onSilentChanged: {
         if (Config.ready) {

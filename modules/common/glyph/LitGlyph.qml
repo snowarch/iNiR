@@ -92,7 +92,9 @@ Item {
         readonly property color fire: ColorUtils.glow(root.warmth)
         readonly property vector4d cool: Qt.vector4d(glow.r, glow.g, glow.b, root.wake)
         readonly property vector4d warm: Qt.vector4d(fire.r, fire.g, fire.b, root.seed)
-        readonly property vector4d pale: Qt.vector4d(root.pale.r, root.pale.g, root.pale.b, root.apart)
+        // Light belongs to the family's material; the broken edge is an optional Glyph effect.
+        readonly property vector4d pale: Qt.vector4d(root.pale.r, root.pale.g, root.pale.b,
+            Glyph.allows(root.surface) ? root.apart : 0)
         readonly property vector4d ground: Qt.vector4d(root.ground.r, root.ground.g, root.ground.b, root.ground.a)
         readonly property real body: Math.min(width, height) * root.reach
         readonly property vector4d pose: Qt.vector4d(root.centre.x, root.centre.y, body, root.turn)
