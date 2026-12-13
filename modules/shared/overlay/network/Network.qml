@@ -147,7 +147,12 @@ StyledOverlayWidget {
         delegate: Process {
             required property string modelData
             running: true
-            command: ["bash", "-c", `export LC_ALL=C
+            // Probe once per open: older supported CLI pins keep the existing monitor.
+            command: ["bash", "-c", `if [[ $("$1" __latency-monitor --probe 2>/dev/null) == inir-latency-v1 ]]; then
+  exec "$1" __latency-monitor "$2" "$3"
+fi
+shift
+export LC_ALL=C
 f="\${XDG_RUNTIME_DIR:-/tmp}/inir-latency.$$"
 trap 'exit 0' TERM INT HUP
 trap 'rm -f "$f"' EXIT
@@ -159,7 +164,7 @@ while :; do
   e=$EPOCHREALTIME
   if (( ok )); then echo $(( 10#\${e//[.,]/} - 10#\${s//[.,]/} )); else echo -1; fi
   read -t 1 -u 9
-done`, "_", modelData, String(root.port)]
+done`, "_", Directories.inir, modelData, String(root.port)]
             stdout: SplitParser { onRead: data => root.sample(data) }
         }
     }
