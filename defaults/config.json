@@ -1827,6 +1827,7 @@
             "darkStyle": "style",
             "followTheme": true,
             "materialForApps": true,
+            "pureBlackApps": false,
             "accentForApps": true,
             "tune": {
                 "dark": {
