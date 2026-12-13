@@ -1,5 +1,6 @@
 singleton WelcomeHost 1.0 WelcomeHost.qml
 WelcomeActionButton 1.0 WelcomeActionButton.qml
+WelcomeChoiceRow 1.0 WelcomeChoiceRow.qml
 WelcomeDesk 1.0 WelcomeDesk.qml
 WelcomeFeaturesPage 1.0 WelcomeFeaturesPage.qml
 WelcomeFill 1.0 WelcomeFill.qml
