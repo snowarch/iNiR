@@ -44,6 +44,11 @@ Item {
                         : ColorUtils.mix(segmented.root.welcomeSurfaceHighest, segmented.root.welcomeOnSurface, 0.92)
                     colRipple: ColorUtils.applyAlpha(segmented.root.welcomeOnSurface, 0.12)
                     Accessible.name: modelData.displayName
+                    Accessible.checked: part.chosen
+                    Accessible.checkable: true
+                    focusRingInward: true
+                    Keys.onReturnPressed: part.click()
+                    Keys.onEnterPressed: part.click()
                     onClicked: segmented.selected(modelData.value)
                     Behavior on buttonRadius { enabled: Appearance.animationsEnabled; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
                     contentItem: Item {

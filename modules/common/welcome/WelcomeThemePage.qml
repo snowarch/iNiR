@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell.Io
 import Quickshell.Widgets
@@ -20,9 +21,35 @@ Flickable {
     contentHeight: column.implicitHeight
     clip: true
     boundsBehavior: Flickable.StopAtBounds
-    interactive: contentHeight > height
+    interactive: contentHeight + topMargin + bottomMargin > height
     topMargin: root.compact ? 8 : 12
     bottomMargin: 8
+
+    Popup {
+        id: picker
+        parent: Overlay.overlay
+        width: parent?.width ?? 0
+        height: parent?.height ?? 0
+        padding: 0
+        modal: true
+        dim: false
+        focus: true
+        background: Item {}
+        contentItem: Loader {
+            active: picker.visible
+            focus: true
+            sourceComponent: FilePickerSheet {
+                title: Translation.tr("Pick a wallpaper")
+                startFolder: Directories.picturesPath
+                nameFilters: [Translation.tr("Wallpapers") + " (" + Wallpapers.extensions.map(ext => "*." + ext).join(" ") + ")"]
+                onChosen: path => {
+                    picker.close()
+                    Wallpapers.applySelectionTarget(path, Wallpapers.familyTarget(), Appearance.m3colors.darkmode, "")
+                }
+                onCancelled: picker.close()
+            }
+        }
+    }
 
     ColumnLayout {
         id: column
@@ -71,9 +98,10 @@ Flickable {
         RowLayout {
             id: header
             Layout.fillWidth: true
-            spacing: 16
+            spacing: 12
             ColumnLayout {
                 Layout.fillWidth: true
+                visible: page.width >= 660
                 spacing: 0
                 WelcomeText {
                     Layout.fillWidth: true
@@ -91,8 +119,13 @@ Flickable {
                     elide: Text.ElideRight
                 }
             }
+            WelcomeActionButton {
+                label: Translation.tr("Choose file")
+                compact: true
+                onClicked: picker.open()
+            }
             WelcomeSegmentedControl {
-                Layout.fillWidth: false
+                Layout.fillWidth: page.width < 660
                 Layout.preferredWidth: 280
                 Layout.maximumWidth: page.width * 0.6
                 currentValue: (root.familyLook?.welcomeDark ?? Appearance.m3colors.darkmode) ? "dark" : "light"
@@ -109,15 +142,21 @@ Flickable {
             property list<string> found: []
             readonly property real cell: Math.round(page.stripHeight * (page.styled ? 1.7 : 0.86))
             readonly property int full: Math.max(1, Math.ceil((strip.width - strip.cell * 0.35) / (strip.cell + page.gap)))
-            readonly property real cardWidth: strip.found.length > strip.full
-                ? Math.floor((strip.width - strip.full * page.gap) / (strip.full + 0.35)) : strip.cell
+            readonly property real cardWidth: count > strip.full
+                ? Math.floor((strip.width - strip.full * page.gap) / (strip.full + 0.35))
+                : (strip.width - (count - 1) * page.gap) / Math.max(1, count)
             Layout.fillWidth: true
             Layout.preferredHeight: page.stripHeight
             orientation: ListView.Horizontal
             spacing: page.gap
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            model: strip.found
+            // The installed or personally selected picture can live outside the gallery.
+            model: {
+                const current = Wallpapers.effectiveWallpaperPath
+                const files = Array.from(strip.found)
+                return current && !files.includes(current) ? [current, ...files] : files
+            }
 
             Process {
                 running: true
@@ -145,6 +184,11 @@ Flickable {
                 width: strip.cardWidth
                 height: page.stripHeight
                 buttonRadius: root.welcomePlateRadius
+                focusRingInward: true
+                Keys.onReturnPressed: click()
+                Keys.onEnterPressed: click()
+                Accessible.checkable: true
+                Accessible.checked: picture.worn
                 colBackground: root.welcomeSurfaceHigh
                 colBackgroundHover: root.welcomeSurfaceHigh
                 Accessible.name: picture.modelData.slice(picture.modelData.lastIndexOf("/") + 1)
@@ -193,7 +237,7 @@ Flickable {
 
             WelcomeText {
                 anchors.centerIn: parent
-                visible: strip.found.length === 0
+                visible: strip.count === 0
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: Translation.tr("No wallpapers found in ~/Pictures/Wallpapers").replace("~/Pictures/Wallpapers", Directories.shortHomePath(Directories.wallpapersPath))

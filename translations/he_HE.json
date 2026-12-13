@@ -157,7 +157,6 @@
   "All apps": "כל האפליקציות",
   "All day": "כל היום",
   "All files": "כל הקבצים",
-  "All shortcuts": "כל קיצורי הדרך",
   "All-rounder | Good quality, decent quantity": "כללי | איכות טובה, כמות אדירה",
   "Allow multiple panels open": "אפשר לפתוח פאנלים מרובים",
   "Alt+Tab Switcher": "מחליף Alt+Tab",
@@ -1343,7 +1342,6 @@
   "Weekday": "יום חול",
   "Weight": "משקל",
   "Welcome": "ברוך הבא",
-  "Welcome to inir": "ברוכים הבאים לאיניר",
   "What's New": "מה חדש",
   "When not fullscreen": "כשלא במסך מלא",
   "Where notifications appear on the lock screen. Auto uses center for Material and right for Waffle.": "מיקום ההתראות במסך הנעילה. מצב אוטומטי משתמש במרכז עבור Material ובצד ימין עבור Waffle.",
@@ -4400,5 +4398,8 @@
   "How far the glyphs spread from the pointer.": "עד כמה הגליפים מתפשטים מהסמן.",
   "What a picture comes apart into.": "למה התמונה מתפרקת.",
   "Fonts": "גופנים",
-  "Glyph effect": "אפקט גליפים"
+  "Glyph effect": "אפקט גליפים",
+  "Apps, files and actions": "אפליקציות, קבצים ופעולות",
+  "Everything you copied": "כל מה שהעתקתם",
+  "Every option, searchable": "כל אפשרות, עם חיפוש"
 }

@@ -10,6 +10,7 @@ Item {
     property string label: ""
     property string materialIcon: ""
     property bool primary: false
+    property bool compact: false
     signal clicked()
 
     implicitWidth: face.item?.implicitWidth ?? 0
@@ -24,8 +25,8 @@ Item {
     Component {
         id: base
         RippleButton {
-            implicitWidth: words.implicitWidth + 44
-            implicitHeight: 48
+            implicitWidth: words.implicitWidth + (keyed.compact ? 24 : 44)
+            implicitHeight: keyed.compact ? 38 : 48
             buttonRadius: height / 2
             buttonRadiusPressed: 14
             colBackground: keyed.primary ? keyed.root.welcomeAccent : keyed.root.welcomeSecondaryContainer
@@ -33,6 +34,8 @@ Item {
                 : ColorUtils.mix(keyed.root.welcomeSecondaryContainer, keyed.root.welcomeOnSurface, 0.92)
             colRipple: ColorUtils.applyAlpha(keyed.primary ? keyed.root.welcomeOnAccent : keyed.root.welcomeOnSurface, 0.16)
             Accessible.name: keyed.label
+            Keys.onReturnPressed: click()
+            Keys.onEnterPressed: click()
             onClicked: keyed.clicked()
             contentItem: Item {
                 WelcomeText {
@@ -40,7 +43,7 @@ Item {
                     anchors.centerIn: parent
                     text: keyed.label
                     font.family: keyed.root.welcomeFontTitle
-                    font.pixelSize: keyed.root.welcomeFontBody
+                    font.pixelSize: keyed.compact ? keyed.root.welcomeFontMeta : keyed.root.welcomeFontBody
                     font.weight: Font.DemiBold
                     color: keyed.primary ? keyed.root.welcomeOnAccent : keyed.root.welcomeOnSecondaryContainer
                 }

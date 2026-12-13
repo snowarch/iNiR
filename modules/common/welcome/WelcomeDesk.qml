@@ -10,15 +10,16 @@ ClippingRectangle {
 
     property var look: ({})
     property real head: 0
+    property real inset: 8
 
     color: "transparent"
 
     // The screen in its poster, clear of the edge on every side.
     ClippingRectangle {
         id: stage
-        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 8 }
-        height: Math.max(0, desk.height - desk.head - 8)
-        radius: Math.max(4, desk.radius - 8)
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: desk.inset }
+        height: Math.max(0, desk.height - desk.head - desk.inset)
+        radius: Math.max(4, desk.radius - desk.inset)
         color: "transparent"
 
         EffectiveWallpaperView {

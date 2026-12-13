@@ -121,7 +121,7 @@ IpcHandler {
 | `EasyEffects` (deferred) | Audio effects toggle, native or Flatpak | |
 | `PolkitService` | PolicyKit agent | |
 | `SessionWarnings` (deferred) | Warns about running package managers before logout | |
-| `FirstRunExperience` | First-run check; applies a bundled wallpaper, runs `inir welcome` | |
+| `FirstRunExperience` | Preserves the installed wallpaper, supplies a fallback for blank profiles and opens `inir welcome` after the greeting. Welcome records completion or dismissal after saving. | |
 | `MascotMood` | Mood for the mascot | `mascotMood` |
 
 ## Applications and content

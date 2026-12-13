@@ -157,7 +157,6 @@
   "All apps": "Apps tamaasa",
   "All day": "Ulloq tamaat",
   "All files": "File-t tamaasa",
-  "All shortcuts": "Shortcut-it tamaasa",
   "All-rounder | Good quality, decent quantity": "All-rounder | Pitsaassuseq pitsaasoq, amerlassuseq naammattoq",
   "Allow multiple panels open": "Panel arlalinnik ammasinnaatigit",
   "Alt+Tab Switcher": "Alt+Tab switcher",
@@ -1343,7 +1342,6 @@
   "Weekday": "Sapaatip ulloq",
   "Weight": "Oqimaassuseq",
   "Welcome": "Tikilluarit",
-  "Welcome to inir": "iNiR-imut tikilluarit",
   "What's New": "Nutaat",
   "When not fullscreen": "Fullscreen-unngikkaangat",
   "Where notifications appear on the lock screen. Auto uses center for Material and right for Waffle.": "Lock screen-imi notification-it sumi saqqummissanersut. Auto Material-imut center, Waffle-mut right atorpaa.",
@@ -4400,5 +4398,8 @@
   "How far the glyphs spread from the pointer.": "How far the glyphs spread from the pointer.",
   "What a picture comes apart into.": "What a picture comes apart into.",
   "Fonts": "Font-it",
-  "Glyph effect": "Glyph effect"
+  "Glyph effect": "Glyph effect",
+  "Apps, files and actions": "Atortussiat, filit iliuutsillu",
+  "Everything you copied": "Assilisatit tamarmik",
+  "Every option, searchable": "Toqqagassat tamarmik, ujarneqarsinnaapput"
 }

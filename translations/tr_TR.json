@@ -157,7 +157,6 @@
   "All apps": "Tüm uygulamalar",
   "All day": "Tüm gün",
   "All files": "Tüm dosyalar",
-  "All shortcuts": "Tüm kısayollar",
   "All-rounder | Good quality, decent quantity": "Çok yönlü | İyi kalite, yeterli miktar",
   "Allow multiple panels open": "Birden fazla panelin açık olmasına izin ver",
   "Alt+Tab Switcher": "Alt+Tab Değiştirici",
@@ -1343,7 +1342,6 @@
   "Weekday": "Hafta içi",
   "Weight": "Ağırlık",
   "Welcome": "Hoş Geldiniz",
-  "Welcome to inir": "inir'e hoş geldiniz",
   "What's New": "Yenilikler",
   "When not fullscreen": "Tam ekran değilken",
   "Where notifications appear on the lock screen. Auto uses center for Material and right for Waffle.": "Bildirimlerin kilit ekranında nerede görüneceği. Otomatik, Material için ortayı, Waffle için sağı kullanır.",
@@ -4400,5 +4398,8 @@
   "How far the glyphs spread from the pointer.": "Gliflerin imleçten ne kadar uzağa yayıldığı.",
   "What a picture comes apart into.": "Bir resmin neye ayrıldığı.",
   "Fonts": "Yazı Tipleri",
-  "Glyph effect": "Glif efekti"
+  "Glyph effect": "Glif efekti",
+  "Apps, files and actions": "Uygulamalar, dosyalar ve eylemler",
+  "Everything you copied": "Kopyaladığınız her şey",
+  "Every option, searchable": "Her seçenek, aranabilir"
 }
