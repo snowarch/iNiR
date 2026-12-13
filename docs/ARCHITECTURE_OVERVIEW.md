@@ -25,7 +25,12 @@ The core native runtime, accelerator and CLI are distributed as pinned prebuilt 
 | [qs-rs](https://github.com/snowarch/qs-rs) | The runtime: Quickshell rewritten in Rust, bundled with its own Qt | A release bundle, pinned by sha256 in `sdata/prebuilt.json` |
 | [inir-accel](https://github.com/snowarch/inir-accel) | What the shell runs in the background: colours, thumbnails, sensors, search | A release binary, pinned the same way |
 | [inir-cli](https://github.com/snowarch/inir-cli) | The `inir` command: IPC, doctor, update, `inir hub` | A release binary, pinned the same way |
+| [iNiR Files](https://github.com/snowarch/inir-files) | Standalone file manager launched with `inir-files [PATH]` | The `inir-files` bundle pinned in `sdata/prebuilt.json` |
 | [inir-site](https://github.com/snowarch/inir-site) | [inir.space](https://inir.space): these docs, the hub catalogue, the release manifest | Built from every repo's `docs/` and the hub's main branch |
+
+### Files and the shell
+
+As of 2026-12-13 the prerelease base pins Files 0.2.4 and qs-rs 0.1.18. Files runs in its own qs-rs process. All its windows share that process and communicate with `inir-files-core` over JSON lines. The shell provides the palette and UI language. Files owns its preferences and file operations. Measure its two processes separately from the shell.
 
 ## The base and the plugins
 
