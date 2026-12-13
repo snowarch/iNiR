@@ -34,9 +34,9 @@
     "inir-files": {
       "repo": "inir-files",
       "dest": "files",
-      "version": "0.2.4",
-      "file": "inir-files-0.2.4-x86_64.tar.gz",
-      "sha256": "0eb6d0198fe4fcfcb2c63ac5be2200d73bc5b94b602ed6348b41732c47d202c5"
+      "version": "0.2.5",
+      "file": "inir-files-0.2.5-x86_64.tar.gz",
+      "sha256": "04a3f35cfc2e164f337fbc69d30288c6d9e394504496ff8522947f8ffdd50004"
     },
     "qs-rs-webengine": {
       "repo": "qs-rs",
