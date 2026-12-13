@@ -155,6 +155,9 @@ Rectangle {
             onRevisionChanged: scheduleUpdate()
             onFrameChanged: scheduleUpdate()
             onAtChanged: scheduleUpdate()
+            onSourceRectChanged: scheduleUpdate()
+            onTextureSizeChanged: scheduleUpdate()
+            onSourceItemChanged: if (sourceItem) scheduleUpdate()
             layer.enabled: true
             layer.textureSize: frosted.textureSize
             layer.effect: MultiEffect {
@@ -229,6 +232,9 @@ Rectangle {
                     onRevisionChanged: scheduleUpdate()
                     onFrameChanged: scheduleUpdate()
                     onAtChanged: scheduleUpdate()
+                    onSourceRectChanged: scheduleUpdate()
+                    onTextureSizeChanged: scheduleUpdate()
+                    onSourceItemChanged: if (sourceItem) scheduleUpdate()
                 }
             }
             LiquidGlass {

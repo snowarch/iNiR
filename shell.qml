@@ -519,12 +519,17 @@ ShellRoot {
     /// Quick settings panel. Toggles, sliders, and system controls without opening full settings.
     IpcHandler {
         target: "controlPanel"
+        function _family(name: string): bool {
+            const verb = GlobalStates.familyVerb("controlPanel", name)
+            if (verb) verb()
+            return verb !== null
+        }
         /// Open/close control panel
-        function toggle(): void { GlobalStates.controlPanelOpen = !GlobalStates.controlPanelOpen }
+        function toggle(): void { if (!_family("toggle")) GlobalStates.controlPanelOpen = !GlobalStates.controlPanelOpen }
         /// Close control panel
-        function close(): void { GlobalStates.controlPanelOpen = false }
+        function close(): void { if (!_family("close")) GlobalStates.controlPanelOpen = false }
         /// Open control panel
-        function open(): void { GlobalStates.controlPanelOpen = true }
+        function open(): void { if (!_family("open")) GlobalStates.controlPanelOpen = true }
     }
 
     /// Centered welcome hub panel (ii family): greeting, clock, notifications, media, weather, calendar, todo, system

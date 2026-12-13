@@ -336,27 +336,46 @@ Scope {
         }
     ]
 
+    // The final page's actions leave onboarding before opening another surface, so its
+    // full-screen input region and exclusive keyboard cannot cover the destination.
+    property var _launchAfterClose: []
+    function finishWith(command: var): void {
+        if (root._closing) return
+        root._launchAfterClose = Array.from(command ?? [])
+        root.finish(false)
+    }
+
     function finish(skipped: bool): void {
         if (root._closing) return
         root._closing = true
         // Write config keys
-        Config.setNestedValue("welcomeWizard.completed", !skipped)
-        Config.setNestedValue("welcomeWizard.skipped", skipped)
+        Config.setNestedValues({ "welcomeWizard.completed": !skipped, "welcomeWizard.skipped": skipped })
         // Reverse the entry animation
         root._contentReady = false
         root._entryReady = false
         _exitTimer.start()
     }
 
+    property bool _exitReady: false
+    function _finishExit(): void {
+        // Reduced motion has no exit delay. The selected setup still needs to reach
+        // disk before the process exits or the destination reads it.
+        if (!root._exitReady || Config.persistencePending) return
+        root._exitReady = false
+        // first_run.txt is already written by FirstRunExperience before launching us
+        Quickshell.execDetached(["notify-send", Translation.tr("Welcome to inir"), Translation.tr("Press Super+/ for all keyboard shortcuts."), "-a", "Shell"])
+        if (root._launchAfterClose.length > 0) ShellExec.inir(root._launchAfterClose)
+        Qt.quit()
+    }
+    Connections {
+        target: Config
+        function onPersistencePendingChanged(): void { Qt.callLater(root._finishExit) }
+    }
     Timer {
         id: _exitTimer
         interval: Appearance.animationsEnabled ? 400 : 0
         repeat: false
-        onTriggered: {
-            // first_run.txt is already written by FirstRunExperience before launching us
-            Quickshell.execDetached(["notify-send", Translation.tr("Welcome to inir"), Translation.tr("Press Super+/ for all keyboard shortcuts."), "-a", "Shell"])
-            Qt.quit()
-        }
+        onTriggered: { root._exitReady = true; root._finishExit() }
     }
 
     Loader {
@@ -500,8 +519,14 @@ Scope {
                         property int prevStep: 0
 
                         onCurrentIndexChanged: {
-                            stepTranslate.x = currentIndex > prevStep ? 18 : -18
-                            stepFade.restart()
+                            if (Appearance.animationsEnabled) {
+                                stepTranslate.x = currentIndex > prevStep ? 18 : -18
+                                stepFade.restart()
+                            } else {
+                                stepFade.stop()
+                                stepStack.opacity = 1
+                                stepTranslate.x = 0
+                            }
                             prevStep = currentIndex
                         }
 

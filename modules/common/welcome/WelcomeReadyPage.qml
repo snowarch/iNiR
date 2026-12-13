@@ -42,7 +42,7 @@ Flickable {
             detail: Translation.tr("You can change any of this later in Settings.")
             form: page.root.familyArt
             lit: true
-            onClicked: ShellExec.inir(["settings"])
+            onClicked: page.root.finishWith(["ipc", "settings", "open"])
         }
 
         ColumnLayout {
@@ -109,7 +109,7 @@ Flickable {
                             model: [
                                 { keys: "Super+Space", words: Translation.tr("App launcher") },
                                 { keys: "Super+/", words: Translation.tr("All shortcuts") },
-                                { keys: "Super+,", words: Translation.tr("Settings") },
+                                { keys: CompositorService.isJay ? "Super+S" : "Super+,", words: Translation.tr("Settings") },
                                 { keys: "Super+V", words: Translation.tr("Clipboard history") }
                             ]
                             Column {
@@ -155,7 +155,7 @@ Flickable {
                             materialIcon: modelData.icon
                             title: modelData.label
                             subtitle: modelData.sub
-                            onClicked: ShellExec.ipc(modelData.target, "toggle")
+                            onClicked: page.root.finishWith(["ipc", modelData.target, "open"])
                         }
                     }
                 }
