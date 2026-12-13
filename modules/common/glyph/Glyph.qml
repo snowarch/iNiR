@@ -15,7 +15,7 @@ Singleton {
 
     readonly property var hands: Glyphs.HANDS
     readonly property bool enabled: Appearance.animationsEnabled && Appearance.effectsEnabled
-        && (Config.options?.appearance?.imageDust ?? true)
+        && (Config.options?.appearance?.imageDust ?? false)
     /// The family on screen; the wizard, which tries families on, sets its own.
     property string family: Config.options?.panelFamily ?? "ii"
     readonly property string familyHand: String(Plugins.manifests[root.family]?.glyph ?? "dust")

@@ -64,7 +64,7 @@
     "appearance": {
         "colorInvert": false,
         "softenColors": true,
-        "imageDust": true,
+        "imageDust": false,
         "glyph": {
             "hand": "auto",
             "reach": 1.0,
@@ -326,7 +326,7 @@
         },
         "transition": {
             "enable": true,
-            "type": "random",
+            "type": "crossfade",
             "direction": "right",
             "duration": 0,
             "factoryLook": 3,
@@ -1913,7 +1913,7 @@
                 "edgeColour": "scene"
             },
             "theme": {
-                "surface": "black",
+                "surface": "wallpaper",
                 "fill": 100,
                 "lines": 100,
                 "contrast": 100,

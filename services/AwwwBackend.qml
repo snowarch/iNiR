@@ -120,12 +120,21 @@ Singleton {
         return result
     }
     onWantedChanged: {
+        // An output taken over by video no longer shows the previous still.
+        // Paint its next still directly under the video, which owns the fade.
+        for (const name in root._shown)
+            if (!root.wanted[name]) delete root._shown[name]
         if (root.internalShaderTransitionActive && root._pending().length > 0)
             root.shaderHandoffPending = true
         if (root.previewActive)
             Qt.callLater(root._sync)
         else
             root.scheduleSync()
+    }
+
+    function isPainted(output: string, path: string): bool {
+        const job = root.wanted[output]
+        return !!job && job.file === Wallpapers.stillPathFor(path) && root.painted[output] === job.key
     }
 
     function _pending(): var {

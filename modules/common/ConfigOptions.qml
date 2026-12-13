@@ -157,7 +157,7 @@ JsonAdapter {
             property string nightStart: "18:00"
         }
         property bool softenColors: true
-        property bool imageDust: true // surfaces come apart into glyphs under the pointer (modules/common/glyph)
+        property bool imageDust: false // surfaces come apart into glyphs under the pointer (modules/common/glyph)
         property JsonObject glyph: JsonObject {
             property string hand: "auto" // auto (each family's own), type, dash, coin, tile, dust
             property real reach: 1.0
@@ -1749,7 +1749,7 @@ JsonAdapter {
             property bool enable: true
             // awww-native names plus shared internal QML/shader transitions.
             // Shader assets are transient overlays; awww remains the final static renderer.
-            property string type: "random"
+            property string type: "crossfade"
             property string direction: "right"
             property int duration: 0
             property int factoryLook: 3

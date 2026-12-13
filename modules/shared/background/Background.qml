@@ -1855,7 +1855,7 @@ Scope {
                     // NEVER use crossfader transitions when awww is active — awww handles all transitions.
                     // When parallax is on, the crossfader fades out to reveal awww's native transition.
                     // A scaling awww does not draw (fit, stretch, tile, center, span) hides its transition: this one runs.
-                    enableTransitions: !handoff.busy && (bgRoot.editStaged || !AwwwBackend.active
+                    enableTransitions: !handoff.busy && !videoWallpaper.presents && (bgRoot.editStaged || !AwwwBackend.active
                             || bgRoot.internalShaderTransitionRequested
                             || bgRoot.textureWallpaperActive
                             || !AwwwBackend.supportsFillMode(bgRoot.fillMode))
@@ -1974,7 +1974,7 @@ Scope {
                     z: handoff.busy && handoff.fromVideo ? 1 : 0
                     opacity: videoWallpaper.presents && !bgRoot.rinLiveVideoLayer ? 1 : 0
                     Behavior on opacity {
-                        enabled: Appearance.animationsEnabled && !handoff.managed && !Wallpapers.glyphs
+                        enabled: Wallpapers.transitionEnabled && !handoff.managed
                         animation: NumberAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                     }
                     // The family loader can keep this whole tree alive after a
@@ -1990,8 +1990,12 @@ Scope {
                     }
                     linger: bgRoot._familyOwnsScreen && !handoff.managed ? (glyphsLoader.active ? 1 : bgRoot.wallpaperTransitionMs + 450) : 0
                     fastPreview: bgRoot.editStaged && !glyphsLoader.item
-                    releaseOnCover: bgRoot.editStaged || glyphsLoader.active
-                    coverReady: !bgRoot.wallpaperIsVideo && (bgRoot.wallpaperIsGif ? gifWallpaper.status === AnimatedImage.Ready : wallpaper.showingRequested)
+                    // Only the visible renderer can confirm that it is safe to lift the video.
+                    releaseOnCover: true
+                    coverReady: !bgRoot.wallpaperIsVideo && (bgRoot.wallpaperIsGif ? gifWallpaper.status === AnimatedImage.Ready
+                        : bgRoot.externalMainWallpaperActive && !bgRoot.editStaged
+                            ? AwwwBackend.isPainted(bgRoot.monitorName, bgRoot.wallpaperPathRaw)
+                            : wallpaper.showingRequested)
                     fillMode: Wallpapers.videoFillFor(bgRoot.fillMode)
                     enableTransitions: Config.options?.background?.transition?.enable ?? true
                     transitionBaseDuration: Wallpapers.studioTransition ? Wallpapers.configuredTransitionDuration : bgRoot.wallpaperTransitionMs
