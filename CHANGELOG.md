@@ -26,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Issues / PRs
 
-- Parts: [qs-rs v0.1.18](https://github.com/snowarch/qs-rs/releases/tag/v0.1.18), [inir-accel v0.1.8](https://github.com/snowarch/inir-accel/releases/tag/v0.1.8), [inir-cli v0.2.24](https://github.com/snowarch/inir-cli/releases/tag/v0.2.24), [inir-files v0.2.4](https://github.com/snowarch/inir-files/releases/tag/v0.2.4)
+- Parts: [qs-rs v0.1.18](https://github.com/snowarch/qs-rs/releases/tag/v0.1.18), [inir-accel v0.1.8](https://github.com/snowarch/inir-accel/releases/tag/v0.1.8), [inir-cli v0.2.24](https://github.com/snowarch/inir-cli/releases/tag/v0.2.24), [inir-files v0.2.5](https://github.com/snowarch/inir-files/releases/tag/v0.2.5)
 
 ## [3.2.0] - 2026-12-05
 
