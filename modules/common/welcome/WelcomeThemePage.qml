@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import Quickshell.Io
 import Quickshell.Widgets
 import qs.services
 import qs.modules.common
@@ -139,7 +138,7 @@ Flickable {
 
         ListView {
             id: strip
-            property list<string> found: []
+            readonly property list<string> found: Wallpapers.wallpapers
             readonly property real cell: Math.round(page.stripHeight * (page.styled ? 1.7 : 0.86))
             readonly property int full: Math.max(1, Math.ceil((strip.width - strip.cell * 0.35) / (strip.cell + page.gap)))
             readonly property real cardWidth: count > strip.full
@@ -158,17 +157,6 @@ Flickable {
                 return current && !files.includes(current) ? [current, ...files] : files
             }
 
-            Process {
-                running: true
-                command: ["/usr/bin/env", "find", Directories.wallpapersPath, "-maxdepth", "1", "-type", "f",
-                    "(", "-iname", "*.jpg", "-o", "-iname", "*.jpeg", "-o", "-iname", "*.png", "-o", "-iname", "*.webp",
-                    "-o", "-iname", "*.avif", ")", "-printf", "%C@\t%p\n"]
-                stdout: StdioCollector {
-                    onStreamFinished: strip.found = text.split("\n").filter(line => line.length > 0)
-                        .sort((a, b) => parseFloat(b) - parseFloat(a)).map(line => line.slice(line.indexOf("\t") + 1))
-                }
-            }
-
             WheelHandler {
                 acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                 onWheel: event => {
@@ -180,7 +168,7 @@ Flickable {
             delegate: RippleButton {
                 id: picture
                 required property string modelData
-                readonly property bool worn: (Config.options?.background?.wallpaperPath ?? "") === picture.modelData
+                readonly property bool worn: Wallpapers.effectiveWallpaperPath === picture.modelData
                 width: strip.cardWidth
                 height: page.stripHeight
                 buttonRadius: root.welcomePlateRadius
@@ -192,7 +180,7 @@ Flickable {
                 colBackground: root.welcomeSurfaceHigh
                 colBackgroundHover: root.welcomeSurfaceHigh
                 Accessible.name: picture.modelData.slice(picture.modelData.lastIndexOf("/") + 1)
-                onClicked: Wallpapers.select(picture.modelData)
+                onClicked: Wallpapers.applySelectionTarget(picture.modelData, Wallpapers.familyTarget(), Appearance.m3colors.darkmode, "")
 
                 contentItem: ClippingRectangle {
                     anchors.fill: parent
@@ -201,7 +189,7 @@ Flickable {
                     Image {
                         id: still
                         anchors.fill: parent
-                        source: `file://${picture.modelData}`
+                        source: Wallpapers.stillUrlFor(picture.modelData)
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
                         cache: false

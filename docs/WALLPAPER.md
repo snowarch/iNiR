@@ -9,6 +9,8 @@ Pick a wallpaper, rotate them, give each monitor its own, and tune videos and th
 - The Wallhaven browser in the left sidebar (Material) searches wallhaven.cc. NSFW results need a Wallhaven API key.
 - iRiS: **iRiS Settings › Wallpaper › Library** sets the **Wallpapers folder**. Waffle: **Waffle Settings › Background › Wallpaper**.
 
+During setup, pick a picture from the wallpaper strip to preview it on the desktop. In iRiS, **More wallpapers** opens the full picker inside Welcome. Choose a wallpaper to return to the theme previews, or press **Esc** to go back without changing it.
+
 ## Rotate wallpapers
 
 Settings › Wallpaper › Source › Shuffle wallpapers:
