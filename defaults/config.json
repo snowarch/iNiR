@@ -1914,6 +1914,7 @@
             },
             "theme": {
                 "surface": "wallpaper",
+                "designSurface": "design",
                 "fill": 100,
                 "lines": 100,
                 "contrast": 100,
