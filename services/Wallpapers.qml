@@ -53,11 +53,11 @@ Singleton {
     // Keep arrow repeats on the cards. A decoder is more expensive to
     // start than an image load, especially when Glyph needs a derivative.
     function pickerDelayFor(path: string): int {
-        if (!path) return 180
+        if (!path) return root.pickerPreviewDelay
         const video = root.isVideoFile(path)
-        return video ? (root.glyphs ? 460 : 330) : /\.(gif|apng)$/i.test(path) ? 260 : 145
+        return video ? (root.glyphs ? 1200 : 1000) : /\.(gif|apng)$/i.test(path) ? 1000 : root.pickerPreviewDelay
     }
-    readonly property int pickerPreviewDelay: 330 // earlier Hub galleries
+    readonly property int pickerPreviewDelay: 800 // earlier Hub galleries
     property double _lastPreviewAt: 0
     property int _previewBudget: 0
     function previewDuration(path: string, normal: int): int {
