@@ -103,6 +103,7 @@ StyledBlurEffect 1.0 StyledBlurEffect.qml
 StyledDropShadow 1.0 StyledDropShadow.qml
 StyledFlickable 1.0 StyledFlickable.qml
 StyledImage 1.0 StyledImage.qml
+CatalogImageSource 1.0 CatalogImageSource.qml
 StyledIndeterminateProgressBar 1.0 StyledIndeterminateProgressBar.qml
 StyledListView 1.0 StyledListView.qml
 StyledProgressBar 1.0 StyledProgressBar.qml

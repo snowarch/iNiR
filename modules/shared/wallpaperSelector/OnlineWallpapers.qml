@@ -399,8 +399,9 @@ PanelWindow {
                                 StyledImage {
                                     id: picture
                                     anchors.fill: parent
-                                    source: tile.modelData.preview_url
-                                    fallbacks: tile.modelData.sample_url ? [tile.modelData.sample_url] : []
+                                    CatalogImageSource { id: catalogThumb; remote: String(tile.modelData.preview_url ?? "") }
+                                    source: catalogThumb.resolved
+                                    fallbacks: tile.modelData.sample_url && !Wallhaven.catalogNeedsAgent(tile.modelData.sample_url) ? [tile.modelData.sample_url] : []
                                     asynchronous: true
                                     fillMode: Image.PreserveAspectCrop
                                     sourceSize.width: 540
@@ -507,7 +508,8 @@ PanelWindow {
                             color: "transparent"
                             Image {
                                 anchors.fill: parent
-                                source: win.selected?.sample_url || win.selected?.preview_url || ""
+                                CatalogImageSource { id: catalogFull; remote: win.selected?.sample_url || win.selected?.preview_url || "" }
+                                source: catalogFull.resolved
                                 fillMode: Image.PreserveAspectFit
                                 sourceSize.width: 1600
                                 asynchronous: true

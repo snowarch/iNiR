@@ -168,8 +168,9 @@ Item {
 
                         StyledImage {
                             anchors.fill: parent
-                            source: String(tile.modelData.preview_url ?? "")
-                            fallbacks: [String(tile.modelData.sample_url ?? "")].filter(url => url.length > 0)
+                            CatalogImageSource { id: catalogThumb; remote: String(tile.modelData.preview_url ?? "") }
+                            source: catalogThumb.resolved
+                            fallbacks: [String(tile.modelData.sample_url ?? "")].filter(url => url.length > 0 && !Wallhaven.catalogNeedsAgent(url))
                             fillMode: Image.PreserveAspectCrop
                             sourceSize.width: Math.round(frame.width * Screen.devicePixelRatio)
                             sourceSize.height: Math.round(frame.height * Screen.devicePixelRatio)

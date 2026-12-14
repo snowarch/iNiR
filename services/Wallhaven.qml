@@ -174,6 +174,64 @@ QtObject {
     readonly property string apiSearchEndpoint: apiBase + "/search"
 
     readonly property string catalogUserAgent: "iNiR/3.2.1 (https://github.com/snowarch/iNiR)"
+    // Donmai requires an identifying agent for its media CDN too. Qt Image
+    // cannot attach that header per request; share a bounded, lazy local
+    // download queue across every picker instead of retrying rejected URLs.
+    signal catalogImageFinished(string remote, string local)
+    property var _catalogImages: ({})
+    property var _catalogQueue: []
+    property int _catalogRunning: 0
+    property var _catalogPending: ({})
+    function catalogNeedsAgent(remote): bool {
+        return /^https:\/\/cdn\.donmai\.us\/[A-Za-z0-9_./-]+$/.test(String(remote ?? ""))
+    }
+    function catalogCachedImage(remote): string {
+        return root._catalogImages[String(remote ?? "")] ?? ""
+    }
+    function requestCatalogImage(remote): void {
+        const url = String(remote ?? "")
+        if (!root.catalogNeedsAgent(url) || root._catalogImages[url] || root._catalogPending[url]) return
+        root._catalogPending[url] = true
+        root._catalogQueue.push(url)
+        root._pumpCatalogImages()
+    }
+    function _pumpCatalogImages(): void {
+        while (root._catalogRunning < 4 && root._catalogQueue.length > 0) {
+            const url = root._catalogQueue.shift()
+            const path = Directories.booruPreviews + "/donmai/" + Qt.md5(url)
+            const worker = root.catalogImageWorker.createObject(root, {remote:url, targetPath:path})
+            if (!worker) {
+                delete root._catalogPending[url]
+                root.catalogImageFinished(url, "")
+                continue
+            }
+            ++root._catalogRunning
+            worker.running = true
+        }
+    }
+    property Component catalogImageWorker: Component {
+        Process {
+            id: worker
+            required property string remote
+            required property string targetPath
+            command: ["sh", "-c",
+                "out=\"$1\"; if [ -s \"$out\" ]; then exit 0; fi; mkdir -p -- \"${out%/*}\" || exit 1; tmp=\"$out.part.$$\"; trap 'rm -f -- \"$tmp\"' EXIT; curl -fsS --proto \"=https\" --connect-timeout 5 --max-time 25 --max-filesize 33554432 -A \"$2\" -o \"$tmp\" \"$3\" && [ -s \"$tmp\" ] && file -b --mime-type \"$tmp\" | grep -q \"^image/\" && mv -f -- \"$tmp\" \"$out\"",
+                "catalog-image", targetPath, root.catalogUserAgent, remote]
+            onExited: code => {
+                const local = code === 0 ? Qt.resolvedUrl(worker.targetPath).toString() : ""
+                if (local) {
+                    root._catalogImages[worker.remote] = local
+                    const keys = Object.keys(root._catalogImages)
+                    if (keys.length > 512) delete root._catalogImages[keys[0]]
+                }
+                delete root._catalogPending[worker.remote]
+                --root._catalogRunning
+                root.catalogImageFinished(worker.remote, local)
+                worker.destroy()
+                Qt.callLater(root._pumpCatalogImages)
+            }
+        }
+    }
     property string defaultUserAgent: Config.options?.networking?.userAgent || "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36"
 
     property string tagSuggestionBase: "https://wallhaven.cc/tag/search"
