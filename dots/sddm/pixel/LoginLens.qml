@@ -9,6 +9,7 @@ LoginSurface {
     field: entry.input
     clockBlock: lensRow
     accountBlock: signIn
+    editableParts: ({date:datePart, password:lozenge, controls:powerPart, session:sessionPart})
 
     readonly property color ink: "#ffffff"
     readonly property color inkSoft: Qt.rgba(1, 1, 1, 0.74)
@@ -31,7 +32,7 @@ LoginSurface {
         ink: root.ink
     }
 
-    Rectangle { anchors.fill: parent; color: root.core.surface }
+    Rectangle { anchors.fill: parent; color: root.design.picture === 1 && root.design.backgroundColor ? root.design.backgroundColor : root.core.surface }
     LoginPicture {
         id: picture
         anchors.fill: parent
@@ -108,6 +109,8 @@ LoginSurface {
         }
     }
     LoginText {
+        id: datePart
+        transform: StudioOffset { part: datePart; canvas: root; design: root.design; key: "date" }
         visible: root.design.date !== 0
         x: Math.max(0,Math.min(root.width-width,lensRow.x+(lensRow.width-width)/2))
         y: Math.min(root.height-height,lensRow.y+Math.round(lensRow.height*0.86))
@@ -167,7 +170,7 @@ LoginSurface {
             anchors.horizontalCenter: parent.horizontalCenter
             width: root.px(460)
             height: root.px(64)
-            transform: Translate { x: root.shakeX }
+            transform: [Translate { x: root.shakeX }, StudioOffset { part: lozenge; canvas: root; design: root.design; key: "password" }]
             Rectangle {
                 anchors.fill: parent
                 radius: height / 2
@@ -246,6 +249,8 @@ LoginSurface {
 
     // ── Corners: session and layout left, power right ──
     Row {
+        id: sessionPart
+        transform: StudioOffset { part: sessionPart; canvas: root; design: root.design; key: "session" }
         visible: root.primary
         anchors.left: parent.left
         anchors.bottom: parent.bottom
@@ -256,6 +261,8 @@ LoginSurface {
         Corner { visible: root.core.manyLayouts; glyph: "keyboard"; label: root.core.layoutName; onActivated: root.core.nextLayout() }
     }
     Row {
+        id: powerPart
+        transform: StudioOffset { part: powerPart; canvas: root; design: root.design; key: "controls" }
         visible: root.primary
         anchors.right: parent.right
         anchors.bottom: parent.bottom

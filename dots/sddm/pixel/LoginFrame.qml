@@ -9,6 +9,7 @@ LoginSurface {
     field: entry.input
     clockBlock: caption
     accountBlock: bar
+    editableParts: ({date:datePart, controls:actions})
 
     readonly property real pad: root.px(20)
     readonly property real band: root.px(148)
@@ -24,7 +25,7 @@ LoginSurface {
     readonly property color well: root.lightMat ? Qt.rgba(0, 0, 0, 0.075) : Qt.rgba(1, 1, 1, 0.08)
     readonly property color wellHover: root.lightMat ? Qt.rgba(0, 0, 0, 0.11) : Qt.rgba(1, 1, 1, 0.13)
 
-    Rectangle { anchors.fill: parent; color: root.mat }
+    Rectangle { anchors.fill: parent; color: root.design.picture === 1 && root.design.backgroundColor ? root.design.backgroundColor : root.mat }
     component Plain: LoginAction {
         d: root.d
         size: root.px(44)
@@ -122,6 +123,8 @@ LoginSurface {
                 color: Qt.rgba(root.ink.r, root.ink.g, root.ink.b, 0.2)
             }
             Column {
+                id: datePart
+                transform: StudioOffset { part: datePart; canvas: root; design: root.design; key: "date" }
                 visible: root.design.date !== 0
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: root.px(2)
@@ -274,6 +277,7 @@ LoginSurface {
 
         Row {
             id: actions
+            transform: StudioOffset { part: actions; canvas: root; design: root.design; key: "controls" }
             visible: root.primary
             anchors.right: parent.right
             anchors.rightMargin: root.pad + root.inset - root.px(10)

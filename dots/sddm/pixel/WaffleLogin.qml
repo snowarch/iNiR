@@ -10,6 +10,7 @@ LoginSurface {
     field: entry.input
     clockBlock: clock
     accountBlock: person
+    editableParts: ({date:datePart, avatar:face, name:namePart, password:passwordPart, controls:powerPart})
     curtain: !root.signing
 
     // ── theme.conf (the palette is the shell's dark one; Waffle's accent is its primary) ──
@@ -59,7 +60,7 @@ LoginSurface {
     }
 
     // ── The picture ──
-    Rectangle { anchors.fill: parent; color: root.base }
+    Rectangle { anchors.fill: parent; color: root.design.picture === 1 && root.design.backgroundColor ? root.design.backgroundColor : root.base }
     LoginPicture {
         id: picture
         anchors.fill: parent
@@ -111,6 +112,8 @@ LoginSurface {
             font.features: ({ "tnum": 1 })
         }
         LoginText {
+            id: datePart
+            transform: StudioOffset { part: datePart; canvas: root; design: root.design; key: "date" }
             anchors.horizontalCenter: clock.centred ? parent.horizontalCenter : undefined
             visible: root.design.date !== 0
             text: root.design.date === 2 ? root.core.date : root.core.sentence(Qt.locale().toString(root.core.now, "dddd, MMMM d"))
@@ -138,6 +141,7 @@ LoginSurface {
 
             Item {
                 id: face
+                transform: StudioOffset { part: face; canvas: root; design: root.design; key: "avatar" }
                 visible: root.design.avatar !== 0
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: root.px(128)
@@ -161,6 +165,8 @@ LoginSurface {
                 }
             }
             LoginText {
+                id: namePart
+                transform: StudioOffset { part: namePart; canvas: root; design: root.design; key: "name" }
                 anchors.horizontalCenter: parent.horizontalCenter
                 topPadding: root.px(8)
                 visible: root.core.manyUsers || root.design.name !== 0
@@ -171,6 +177,8 @@ LoginSurface {
                 font.weight: Font.Medium
             }
             Item {
+                id: passwordPart
+                transform: StudioOffset { part: passwordPart; canvas: root; design: root.design; key: "password" }
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: root.px(280)
                 height: root.px(48)
@@ -333,6 +341,8 @@ LoginSurface {
 
         // ── Bottom right: the session and the layout, then sleep, shut down, restart ──
         Row {
+            id: powerPart
+            transform: StudioOffset { part: powerPart; canvas: root; design: root.design; key: "controls" }
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.margins: root.px(24)

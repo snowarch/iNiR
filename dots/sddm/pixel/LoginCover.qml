@@ -10,6 +10,7 @@ LoginSurface {
     field: entry.input
     clockBlock: clockRow
     accountBlock: signIn
+    editableParts: ({date:datePart, controls:actionPart, host:hostPart})
 
     readonly property real mx: root.px(112)
     readonly property real my: root.px(92)
@@ -18,7 +19,7 @@ LoginSurface {
     readonly property color inkFaint: Qt.rgba(1, 1, 1, 0.52)
 
     // ── The cover ──
-    Rectangle { anchors.fill: parent; color: root.core.surface }
+    Rectangle { anchors.fill: parent; color: root.design.picture === 1 && root.design.backgroundColor ? root.design.backgroundColor : root.core.surface }
     LoginPicture {
         anchors.fill: parent
         design: root.design
@@ -91,6 +92,8 @@ LoginSurface {
         ink: root.ink
     }
     LoginText {
+        id: hostPart
+        transform: StudioOffset { part: hostPart; canvas: root; design: root.design; key: "host" }
         x: root.mx
         y: Math.round(root.my * 0.62)
         visible: root.primary && text.length > 0
@@ -102,6 +105,8 @@ LoginSurface {
         font.weight: Font.DemiBold
     }
     Row {
+        id: actionPart
+        transform: StudioOffset { part: actionPart; canvas: root; design: root.design; key: "controls" }
         anchors.right: parent.right
         anchors.rightMargin: root.mx - root.px(10)
         y: Math.round(root.my * 0.62) - root.px(9)
@@ -130,6 +135,8 @@ LoginSurface {
 
         // Kicker: a short accent bar, then the day.
         Row {
+            id: datePart
+            transform: StudioOffset { part: datePart; canvas: root; design: root.design; key: "date" }
             visible: root.design.date !== 0
             x: clockRow.x + Math.round(clockInk.tightBoundingRect.x)
             y: clockRow.y + hoursText.baselineOffset + Math.round(clockInk.tightBoundingRect.y) - root.px(44) - height

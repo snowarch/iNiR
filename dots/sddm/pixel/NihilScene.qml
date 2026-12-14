@@ -16,6 +16,7 @@ Item {
     property bool primary: true
     readonly property alias panel: account
     readonly property alias face: clockFace
+    readonly property alias datePart: dateLabel
     readonly property real unit: Math.max(0.03, Math.min(width / 1440, height / 900))
     readonly property bool narrow: width < height
     readonly property real scaleUnit: narrow ? Math.min(height / 1080, width / 640) : unit
@@ -33,7 +34,7 @@ Item {
         return Math.max(0,space-size)*n(key,0,100)/100
     }
     clip: true
-    Rectangle { anchors.fill: parent; color: scene.options.picture === 1 ? scene.paper : scene.surface }
+    Rectangle { anchors.fill: parent; color: scene.options.picture === 1 ? scene.options.backgroundColor || scene.paper : scene.surface }
     Image {
         id: photograph
         width: scene.width*scene.n("zoom",100,180)/100
@@ -123,6 +124,8 @@ Item {
                 styleColor: "#48000000"
             }
             Text {
+                id: dateLabel
+                transform: StudioOffset { part: dateLabel; canvas: scene; design: scene.options; key: "date" }
                 visible: scene.options.date>0
                 width: parent.width
                 text: Qt.locale().toString(scene.now,scene.options.date===2 ? "ddd, d MMM" : "dddd d MMMM yyyy")

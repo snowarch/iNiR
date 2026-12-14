@@ -37,6 +37,13 @@ ColumnLayout {
         Action { label: Translation.tr("Choose a file"); onClicked: root.editor.pickPicture() }
     }
     RowLayout {
+        visible: root.editor.group === "Scene" && root.editor.draft.picture === 1
+        Line { text: Translation.tr("Background color") }
+        Rectangle { width: 22; height: width; radius: width/2; color: root.editor.draft.backgroundColor || FamilyStyle.surface }
+        Action { label: Translation.tr("Color"); onClicked: root.editor.pickBackground() }
+        Action { label: Translation.tr("Auto"); onClicked: root.editor.set("backgroundColor","") }
+    }
+    RowLayout {
         visible: root.editor.group === "Scene"
         Line { text: Translation.tr("Accent") }
         Rectangle { width: 22; height: width; radius: width/2; color: root.editor.draft.accent || FamilyStyle.accent }

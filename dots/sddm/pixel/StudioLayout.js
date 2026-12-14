@@ -14,7 +14,7 @@ function read(config) {
     if (parts.shift() !== "v:1") return data
     for (const part of parts) {
         const [key, value] = part.split(":")
-        if (key === "accent" && /^[a-fA-F0-9]{6}$/.test(value)) data.accent = "#" + value
+        if (["accent","backgroundColor"].includes(key) && /^[a-fA-F0-9]{6}$/.test(value)) data[key] = "#" + value
         else if (/^[a-zA-Z]+$/.test(key) && /^\d{1,3}$/.test(value)) data[key] = Number(value)
     }
     return data

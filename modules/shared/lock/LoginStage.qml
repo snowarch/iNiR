@@ -26,8 +26,11 @@ Loader {
         signal informationMessage(string message)
     }
     property var userModel: ({count:0, lastIndex:0, lastUser:SystemInfo.username})
-    property var sessionModel: ({count:0, lastIndex:0})
-    property var keyboard: ({layouts:[], currentLayout:0, capsLock:false})
+    // Expose session/layout controls in the full editor even on a machine
+    // with only one installed session. The stage is non-interactive.
+    property var sessionModel: ({count:stage.miniature ? 0 : 2, lastIndex:0,
+        index:(row,column)=>row, data:(row,role)=>row===0 ? "Desktop" : "Alternative"})
+    property var keyboard: ({layouts:stage.miniature ? [] : [{shortName:"us"},{shortName:"es"}], currentLayout:0, capsLock:false})
     property var config: ({
         rehearsal:true, miniature:stage.miniature, draft:stage.draft, accountView:stage.accountView,
         background:Wallpapers.stillUrlFor(Wallpapers.currentFamilyWallpaperPath(Plugins.active)),

@@ -7,6 +7,7 @@ LoginSurface {
     readonly property var card: scene.panel
     clockBlock: scene.face
     accountBlock: scene.panel
+    editableParts: ({date:scene.datePart, controls:toolbar})
     NihilScene {
         id: scene
         anchors.fill: parent
@@ -95,6 +96,7 @@ LoginSurface {
     }
     Rectangle {
         id: toolbar
+        transform: StudioOffset { part: toolbar; canvas: root; design: root.design; key: "controls" }
         visible: root.primary
         width: controls.implicitWidth+root.px(24)
         height: root.px(50)

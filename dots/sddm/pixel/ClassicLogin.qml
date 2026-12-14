@@ -11,6 +11,7 @@ MouseArea {
     readonly property var design: Design.read(config)
     readonly property alias clockBlock: clockGroup
     readonly property alias accountBlock: loginContent
+    readonly property var editableParts: ({date:dateText, avatar:avatarPart, name:namePart, password:passwordPill, controls:powerPart})
     function clockString() {
         const date = new Date()
         return Qt.formatTime(date, (design.twelve ? "h:mm" : "HH:mm") + (design.seconds ? ":ss" : "") + (design.twelve ? " AP" : ""))
@@ -126,7 +127,7 @@ MouseArea {
     }
 
     // ── BACKGROUND ─────────────────────────────────────────────────────────
-    Rectangle { anchors.fill: parent; color: root.colBackground; z: -1 }
+    Rectangle { anchors.fill: parent; color: root.design.picture === 1 && root.design.backgroundColor ? root.design.backgroundColor : root.colBackground; z: -1 }
 
     LoginPicture {
         id: wallpaper
@@ -203,6 +204,7 @@ MouseArea {
 
             Text {
                 id: dateText
+                transform: StudioOffset { part: dateText; canvas: root; design: root.design; key: "date" }
                 visible: root.design.date !== 0
                 Layout.alignment: Qt.AlignHCenter
                 text: Qt.formatDate(new Date(), root.design.date === 2 ? "ddd d MMM" : "dddd, d MMMM")
@@ -253,6 +255,8 @@ MouseArea {
 
             // Avatar (100×100 + accent ring) — matches LockSurface exactly
             Item {
+                id: avatarPart
+                transform: StudioOffset { part: avatarPart; canvas: root; design: root.design; key: "avatar" }
                 Layout.alignment: Qt.AlignHCenter
                 visible: root.design.avatar !== 0
                 width: 100; height: 100
@@ -339,11 +343,12 @@ MouseArea {
 
             // Username with stagger Y + user switcher (clickable when multi-user)
             Item {
+                id: namePart
                 Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 8
                 visible: root.multiUser || root.design.name !== 0
                 width: userNameRow.implicitWidth + 16; height: userNameRow.implicitHeight + 8
                 opacity: Math.min(1, Math.max(0, loginContent.animProgress * 3 - 0.3))
-                transform: Translate { y: (1 - Math.min(1, Math.max(0, loginContent.animProgress * 3 - 0.3))) * 15 }
+                transform: [Translate { y: (1 - Math.min(1, Math.max(0, loginContent.animProgress * 3 - 0.3))) * 15 }, StudioOffset { part: namePart; canvas: root; design: root.design; key: "name" }]
 
                 MouseArea {
                     anchors.fill: parent
@@ -395,7 +400,7 @@ MouseArea {
                 opacity: Math.min(1, Math.max(0, loginContent.animProgress * 3 - 0.5))
                 property real staggerY: (1 - Math.min(1, Math.max(0, loginContent.animProgress * 3 - 0.5))) * 20
                 property real shakeOffset: 0
-                transform: Translate { x: passwordPill.shakeOffset; y: passwordPill.staggerY }
+                transform: [Translate { x: passwordPill.shakeOffset; y: passwordPill.staggerY }, StudioOffset { part: passwordPill; canvas: root; design: root.design; key: "password" }]
                 layer.enabled: true
                 layer.effect: DropShadow { horizontalOffset: 0; verticalOffset: 4; radius: 12; samples: 25; color: Qt.rgba(0,0,0,0.3) }
 
@@ -485,6 +490,8 @@ MouseArea {
 
     // ── BOTTOM-RIGHT: power buttons (ALWAYS visible, outside loginView) ──────
     Row {
+        id: powerPart
+        transform: StudioOffset { part: powerPart; canvas: root; design: root.design; key: "controls" }
         anchors.bottom: parent.bottom; anchors.right: parent.right
         anchors.bottomMargin: 24; anchors.rightMargin: 24
         spacing: 8; z: 10

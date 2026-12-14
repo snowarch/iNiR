@@ -31,24 +31,44 @@ PanelWindow {
     property string look: looks.includes(activeLook) ? activeLook : "classic"
     property string style: Config.options?.lock?.loginStyle || "lens"
     readonly property var styles: Plugins.loginStyles(look)
-    property var drafts: Object.assign({},Config.options?.lock?.loginDesigns ?? {})
+    function designKey(family, composition) {
+        return family === "iris" ? "iris:" + (["cover","frame","lens"].includes(composition) ? composition : "lens") : family
+    }
+    function initialDrafts() {
+        const saved = Object.assign({}, Config.options?.lock?.loginDesigns ?? {})
+        if (saved.iris) {
+            const key = designKey("iris", Config.options?.lock?.loginStyle ?? "lens")
+            if (!["cover","frame","lens"].some(style => saved["iris:"+style] !== undefined)) saved[key] = saved.iris
+            delete saved.iris
+        }
+        return saved
+    }
+    property var drafts: initialDrafts()
     property var library: Array.from(Config.options?.lock?.loginPresets ?? [])
-    readonly property var presets: library.filter(p => p.look === look)
-    readonly property var draft: drafts[look] || ({})
+    readonly property string designId: designKey(look, style)
+    readonly property var presets: library.filter(p => designKey(p.look,p.style) === designId)
+    readonly property var draft: drafts[designId] || ({})
     property string group: "Scene"
-    readonly property var groups: ["Scene", "Clock", "Account", "Layouts"]
+    property bool useLook: false
+    readonly property var groups: ["Scene", "Clock", "Account", "Details", "Layouts"]
+    readonly property var parts: stage.item?.editableParts ?? ({})
+    readonly property var partKeys: Object.keys(parts).filter(key => !!parts[key])
+    readonly property var partLabels: ({date:"Date", avatar:"Avatar", name:"Name", password:"Password", controls:"Controls", session:"Session", host:"Host"})
+    property string detail: "date"
+    readonly property string chosenDetail: partKeys.includes(detail) ? detail : (partKeys[0] ?? "")
+    readonly property bool accountDetail: ["avatar","name","password","controls"].includes(chosenDetail)
     readonly property bool peeking: inspector.item?.peeking ?? false
     readonly property bool ready: stage.status === Loader.Ready && (draft.picture !== 2 || pictureCheck.status === Image.Ready)
     readonly property string notice: stage.status === Loader.Error ? Translation.tr("Login preview unavailable")
         : draft.picture === 2 && !ready ? Translation.tr("Choose a file")
         : !MaterialThemeLoader.loginScreenInstalled ? Translation.tr("Install ii-pixel-sddm to use this design")
-        : look !== activeLook ? Translation.tr("Saved for this family only")
+        : look !== activeLook && !useLook ? Translation.tr("Saved for this family only")
         : draft.picture === 2 ? Translation.tr("This picture will be visible before sign-in.") : ""
     property var history: []
     property var future: []
     property string lastKey: ""
     property double lastEdit: 0
-    function snapshot() { return {drafts, library, look, style} }
+    function snapshot() { return {drafts, library, look, style, useLook} }
     function remember(key) {
         const now = Date.now()
         if (!key || key !== lastKey || now-lastEdit > 550) history = history.slice(-39).concat([snapshot()])
@@ -67,36 +87,37 @@ PanelWindow {
         drafts = saved.drafts
         library = saved.library
         style = saved.style
+        useLook = saved.useLook ?? false
     }
     function change(values, key = "") {
         remember(key)
-        drafts = Object.assign({}, drafts, {[look]: Object.assign({},draft,values,{enabled:true})})
+        drafts = Object.assign({}, drafts, {[designId]: Object.assign({},draft,values,{enabled:true})})
     }
     function set(key, value) {
         if (value === draft[key]) return
         if (key === "picture" && value === 2 && !draft.path) { pickPicture(); return }
-        change({[key]:value}, look+key)
+        change({[key]:value}, designId+key)
     }
     function restore() {
         remember("")
         const next = Object.assign({}, drafts)
-        delete next[look]
+        delete next[designId]
         drafts = next
     }
     function store(name) {
         if (!name || !ready) return
         remember("")
-        library = library.filter(p => p.look !== look || p.name !== name)
+        library = library.filter(p => designKey(p.look,p.style) !== designId || p.name !== name)
             .concat([{look, name, style, data:draft}])
     }
     function use(preset) {
         remember("")
         if (styles.includes(preset.style)) style = preset.style
-        drafts = Object.assign({},drafts,{[look]:preset.data})
+        drafts = Object.assign({},drafts,{[designKey(look,style)]:preset.data})
     }
     function remove(preset) {
         remember("")
-        library = library.filter(p => p.look !== look || p.name !== preset.name)
+        library = library.filter(p => designKey(p.look,p.style) !== designId || p.name !== preset.name)
     }
     function cancel() {
         if (MaterialThemeLoader.loginEditor !== win) return
@@ -105,15 +126,25 @@ PanelWindow {
     }
     function apply() {
         if (!ready) return
-        const updates = {"lock.loginDesigns":drafts,"lock.loginPresets":library}
-        if (Plugins.loginStyles("iris").includes(style)) updates["lock.loginStyle"] = style
+        const layouts = Object.assign({},drafts)
+        const activeStyle = look === "iris" ? style : Config.options?.lock?.loginStyle || "lens"
+        // Older installed Accel builds read the family key. Keep a mirror of
+        // the selected composition without using it as another style's draft.
+        for (const id of ["cover","frame","lens"])
+            layouts["iris:"+id] = layouts["iris:"+id] ?? ({})
+        layouts.iris = layouts[designKey("iris",activeStyle)] ?? ({})
+        const updates = {"lock.loginDesigns":layouts,"lock.loginPresets":library}
+        if (look === "iris" && Plugins.loginStyles("iris").includes(style)) updates["lock.loginStyle"] = style
+        if (useLook) updates["lock.loginScreen"] = look
         Config.setNestedValues(updates)
         cancel()
     }
     function selectGroup(name) { group = name; lastKey = "" }
     function choose(id) {
         if (!looks.includes(id)) return
+        remember("")
         look = id
+        useLook = false
         selectGroup("Scene")
     }
     function chooseStyle(id) {
@@ -153,7 +184,18 @@ PanelWindow {
     }
     readonly property var rows: {
         if (group === "Layouts") return []
+        if (group === "Details") return [
+            {modelKey:"detail",label:"Element",kind:"choice",choices:partKeys.map(key => ({label:partLabels[key] ?? key,value:key})),
+                state:() => win.chosenDetail,set:key => { win.detail=key; win.lastKey="" }},
+            chosenDetail && row(chosenDetail+"X","Horizontal position","range",position(partHandle,true)),
+            chosenDetail && row(chosenDetail+"Y","Vertical position","range",position(partHandle,false)),
+            chosenDetail && {modelKey:"detailReset",label:"Position",kind:"choice",choices:[{label:"Original",value:"original"},{label:"Custom",value:"custom"}],
+                state:() => win.draft[win.chosenDetail+"X"] === undefined && win.draft[win.chosenDetail+"Y"] === undefined ? "original" : "custom",
+                set:value => { if (value === "original") { win.remember(""); const next=Object.assign({},win.draft); delete next[win.chosenDetail+"X"];delete next[win.chosenDetail+"Y"];win.drafts=Object.assign({},win.drafts,{[win.designId]:next}) }
+                    else win.change({[win.chosenDetail+"X"]:win.position(partHandle,true),[win.chosenDetail+"Y"]:win.position(partHandle,false)}) }}
+        ].filter(Boolean)
         if (group === "Scene") return [familyRow, styles.length > 0 && styleRow,
+            look !== activeLook && {modelKey:"activate",label:"Use this login screen",kind:"switch",state:() => win.useLook,set:v => { win.remember(""); win.useLook=!!v }},
             choice("picture","Background",["Desktop","Solid color","Custom"]),
             row("dim","Dim","range",lens ? 36 : dial ? 27 : 0),
             (lens || dial || look === "waffle" || look === "classic") && row("blur","Blur","range",lens || look === "waffle" ? 100 : dial ? 30 : 0),
@@ -183,7 +225,9 @@ PanelWindow {
         ].filter(Boolean)
     }
     function pickPicture() { chooser.open() }
-    function pickAccent() { picker.open() }
+    property string colourKey: "accent"
+    function pickAccent() { colourKey = "accent"; picker.open() }
+    function pickBackground() { colourKey = "backgroundColor"; picker.open() }
     FileDialog {
         id: chooser
         nameFilters: [Translation.tr("Wallpapers") + " (*.png *.jpg *.jpeg *.webp *.avif *.gif *.bmp *.mp4 *.webm *.mkv *.mov)", "*"]
@@ -191,8 +235,8 @@ PanelWindow {
     }
     ColorDialog {
         id: picker
-        selectedColor: win.draft.accent || FamilyStyle.accent
-        onAccepted: win.set("accent",selectedColor.toString())
+        selectedColor: win.draft[win.colourKey] || (win.colourKey === "accent" ? FamilyStyle.accent : FamilyStyle.surface)
+        onAccepted: win.set(win.colourKey,selectedColor.toString())
     }
     Image {
         id: pictureCheck
@@ -212,7 +256,7 @@ PanelWindow {
         look: win.look
         style: win.style
         draft: win.draft
-        accountView: win.group === "Account"
+        accountView: win.group === "Account" || (win.group === "Details" && win.accountDetail)
     }
     MouseArea {
         id: crop
@@ -236,16 +280,20 @@ PanelWindow {
         required property string key
         required property Item block
         readonly property bool selected: win.group === key
-        readonly property string prefix: key === "Clock" ? "c" : "u"
+        readonly property bool isDetail: key === "Details"
+        readonly property string prefix: isDetail ? win.chosenDetail : key === "Clock" ? "c" : "u"
+        readonly property string xKey: prefix + (isDetail ? "X" : "x")
+        readonly property string yKey: prefix + (isDetail ? "Y" : "y")
         readonly property point origin: {
             if (!block) return Qt.point(0,0)
             // mapToItem does not track an ancestor's translation.
-            block.x; block.y; block.parent.x; block.parent.y
+            block.x; block.y; block.parent.x; block.parent.y; win.draft
             return block.mapToItem(stage,0,0)
         }
         x: origin.x; y: origin.y
         width: block?.width ?? 0; height: block?.height ?? 0
         visible: !!block && width > 0 && height > 0 && !win.peeking
+            && (isDetail ? win.group === "Details" : win.group !== "Details")
             && (block.visible || (key === "Clock" && win.lens))
         hoverEnabled: true
         cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
@@ -255,7 +303,7 @@ PanelWindow {
                 const n = Math.round(100*v/Math.max(1,range))
                 return snap && Math.abs(50-n)<2 ? 50 : Math.min(100,Math.max(0,n))
             }
-            win.change({[prefix+"x"]:percent(x,stage.width-width),[prefix+"y"]:percent(y,stage.height-height)},prefix)
+            win.change({[xKey]:percent(x,stage.width-width),[yKey]:percent(y,stage.height-height)},prefix)
         }
         onPressed: event => { win.selectGroup(key); start = Qt.point(event.x,event.y); forceActiveFocus() }
         onPositionChanged: event => {
@@ -282,7 +330,8 @@ PanelWindow {
     }
     Handle { id: clock; key: "Clock"; block: stage.item?.clockBlock ?? null }
     Handle { id: account; key: "Account"; block: stage.item?.accountBlock ?? null }
-    readonly property var selected: group === "Account" ? account : clock
+    Handle { id: partHandle; key: "Details"; block: win.parts[win.chosenDetail] ?? null }
+    readonly property var selected: group === "Details" ? partHandle : group === "Account" ? account : clock
     readonly property rect avoid: Qt.rect(selected.x, selected.y, selected.width, selected.height)
     Loader {
         id: inspector

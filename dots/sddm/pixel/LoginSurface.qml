@@ -10,6 +10,7 @@ Item {
     readonly property var design: Layout.read(config)
     property Item clockBlock
     property Item accountBlock
+    property var editableParts: ({})
     function place(key, extent, length, original) { return Layout.position(design[key], extent, length, original) }
     function figure(size, maximum) { return Layout.size(design, size, maximum) }
     function face(font) { return Layout.face(design, font) }
