@@ -1781,12 +1781,20 @@
       "source",
       "state"
      ],
-     "description": "Show or hide an online source in the wallpaper gallery: `wallhaven`, `live`, `konachan` or `yandere`, then `on`, `off` or `toggle`; returns the sources shown, in order",
+     "description": "Show or hide an online source in the wallpaper gallery: `wallhaven`, `live`, `moewalls`, `lw4f`, `konachan`, `yandere`, `commons`, `safebooru`, `danbooru`, `desktophut`, `sakuga`, `commonsvideo`, then `on`, `off` or `toggle`; returns the sources shown, in order",
      "values": [
       "wallhaven",
       "live",
+      "moewalls",
+      "lw4f",
       "konachan",
       "yandere",
+      "commons",
+      "safebooru",
+      "danbooru",
+      "desktophut",
+      "sakuga",
+      "commonsvideo",
       "on",
       "off",
       "toggle"
@@ -2417,6 +2425,12 @@
    "notes": "",
    "example": "",
    "functions": [
+    {
+     "name": "edit",
+     "args": [],
+     "description": "Edit the login layout and presets of each family.",
+     "values": []
+    },
     {
      "name": "set",
      "args": [
@@ -4445,19 +4459,35 @@
      "values": []
     },
     {
+     "name": "online",
+     "args": [
+      "source"
+     ],
+     "description": "Open the wider gallery of pictures and live wallpapers. Choose a source or pass `-` for Wallhaven.",
+     "values": []
+    },
+    {
      "name": "browse",
      "args": [
       "source",
       "query"
      ],
-     "description": "Open the picker on a source — `library`, `favorites`, `wallhaven`, `konachan`, `yandere` or `live` (anime live wallpapers) — with a search, a folder to open (`~/Videos`), or `-` for none. Sources are an iRiS feature; other families just open the picker",
+     "description": "Open the picker on `library`, `favorites`, `wallhaven`, `commons`, `konachan`, `yandere`, `live`, `moewalls`, `lw4f`, `safebooru`, `danbooru`, `desktophut`, `sakuga` or `commonsvideo`, with a search or a folder. Pass `-` for no search.",
      "values": [
       "library",
       "favorites",
       "wallhaven",
+      "commons",
       "konachan",
       "yandere",
-      "live"
+      "live",
+      "moewalls",
+      "lw4f",
+      "safebooru",
+      "danbooru",
+      "desktophut",
+      "sakuga",
+      "commonsvideo"
      ]
     },
     {

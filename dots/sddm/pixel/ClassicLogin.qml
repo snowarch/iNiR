@@ -3,12 +3,19 @@
 import QtQuick 2.15
 import QtQuick.Layouts 1.15
 import Qt5Compat.GraphicalEffects 1.0
-import SddmComponents 2.0
 import "."
+import "StudioLayout.js" as Design
 
 MouseArea {
     id: root
-    focus: true; hoverEnabled: true
+    readonly property var design: Design.read(config)
+    readonly property alias clockBlock: clockGroup
+    readonly property alias accountBlock: loginContent
+    function clockString() {
+        const date = new Date()
+        return Qt.formatTime(date, (design.twelve ? "h:mm" : "HH:mm") + (design.seconds ? ":ss" : "") + (design.twelve ? " AP" : ""))
+    }
+    focus: config.rehearsal !== true; hoverEnabled: true
     acceptedButtons: Qt.LeftButton | Qt.RightButton
 
     // ── SDDM state ─────────────────────────────────────────────────────────
@@ -18,7 +25,7 @@ MouseArea {
     property bool loginFailed: false
     property bool keyboardOpen: false
     property bool sessionPopupOpen: false
-    property string currentView: "clock"
+    property string currentView: config.rehearsal === true && config.accountView ? "login" : "clock"
     property bool showLoginView: currentView === "login"
 
     // User/session data — Qt.DisplayRole is undefined in sddm-greeter;
@@ -55,7 +62,7 @@ MouseArea {
     }
 
     // ── Theme (synced from matugen by inir-accel sddm-sync) ──────────────────
-    readonly property color colPrimary:          config.primaryColor          || "#cba6f7"
+    readonly property color colPrimary:          root.design.accent || config.primaryColor          || "#cba6f7"
     readonly property color colOnPrimary:        config.onPrimaryColor        || "#1e1e2e"
     readonly property color colSurface:          config.surfaceColor          || "#1e1e2e"
     readonly property color colSurfaceContainer: config.surfaceContainerColor || "#181825"
@@ -63,7 +70,7 @@ MouseArea {
     readonly property color colOnSurfaceVariant: config.onSurfaceVariantColor || "#9399b2"
     readonly property color colBackground:       config.backgroundColor       || "#1e1e2e"
     readonly property color colError:            config.errorColor            || "#f38ba8"
-    readonly property real  blurRadius:          isNaN(Number(config.blurRadius)) ? 64 : Number(config.blurRadius)
+    readonly property real  blurRadius:          design.blur !== undefined ? design.blur*0.64 : isNaN(Number(config.blurRadius)) ? 64 : Number(config.blurRadius)
     readonly property bool materialShapeChars:   String(config.materialShapeChars || "false").toLowerCase() === "true"
     // What sits under text follows the text: dark washes and shadows under light text, light ones under dark text
     // (a light-mode palette), or the dark text drowns in its own smoke.
@@ -71,10 +78,11 @@ MouseArea {
     function wash(alpha) { return lightText ? Qt.rgba(0, 0, 0, alpha) : Qt.rgba(1, 1, 1, alpha) }
 
     function symFont(): string {
-        return materialSymbolsFont.status === FontLoader.Ready ? materialSymbolsFont.name : ""
+        return config.rehearsal === true ? config.symbolFont : materialSymbolsFont.status === FontLoader.Ready ? materialSymbolsFont.name : ""
     }
 
     function makeFileUrl(p): string {
+        if (config.rehearsal === true) return ""
         if (!p || p.length === 0) return ""
         return p.startsWith("file://") ? p : "file://" + p
     }
@@ -104,8 +112,7 @@ MouseArea {
         sddm.login(root.currentUserLogin, passwordBox.text, root.currentSessionIndex)
     }
 
-    TextConstants { id: textConstants }
-    FontLoader { id: materialSymbolsFont; source: "fonts/MaterialSymbolsRounded.ttf" }
+    FontLoader { id: materialSymbolsFont; source: config.rehearsal === true ? "" : "fonts/MaterialSymbolsRounded.ttf" }
 
     Connections {
         target: sddm
@@ -121,13 +128,13 @@ MouseArea {
     // ── BACKGROUND ─────────────────────────────────────────────────────────
     Rectangle { anchors.fill: parent; color: root.colBackground; z: -1 }
 
-    Image {
+    LoginPicture {
         id: wallpaper
-        anchors.fill: parent; source: config.background || ""
-        fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: true
-        layer.enabled: root.showLoginView
+        anchors.fill: parent
+        design: root.design; source: Design.picture(root.design, config, config.background || "")
+        layer.enabled: root.showLoginView || root.design.blur > 0
         layer.effect: FastBlur {
-            radius: root.showLoginView ? root.blurRadius : 0
+            radius: root.showLoginView || root.design.blur > 0 ? root.blurRadius : 0
             Behavior on radius { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
         }
         transform: Scale {
@@ -142,7 +149,7 @@ MouseArea {
     // Light text over a light picture gets the even veil the sync measured for it (`irisLift`); dark text needs none.
     Rectangle {
         anchors.fill: parent
-        color: Qt.rgba(0, 0, 0, root.lightText ? Math.max(0, Math.min(0.5, Number(config.irisLift) || 0)) : 0)
+        color: Qt.rgba(0, 0, 0, root.design.dim !== undefined ? root.design.dim/100 : root.lightText ? Math.max(0, Math.min(0.5, Number(config.irisLift) || 0)) : 0)
     }
 
     Rectangle {
@@ -177,31 +184,33 @@ MouseArea {
         Behavior on scale   { NumberAnimation { duration: 450; easing.type: Easing.OutBack } }
 
         ColumnLayout {
-            anchors.centerIn: parent
-            anchors.verticalCenterOffset: -80
+            id: clockGroup
+            x: Design.position(root.design.cx,root.width,width,(root.width-width)/2)
+            y: Design.position(root.design.cy,root.height,height,(root.height-height)/2-80)
             spacing: 8
 
             Text {
                 id: clockText
                 Layout.alignment: Qt.AlignHCenter
-                text: Qt.formatTime(new Date(), "hh:mm")
-                font.pixelSize: 108; font.weight: Font.DemiBold; font.family: "Roboto"
+                text: root.clockString()
+                font.pixelSize: Design.size(root.design,108,root.width/6); font.weight: (root.design.weight || 60)*10; font.family: Design.face(root.design,"Roboto")
                 color: root.colOnSurface
                 layer.enabled: true
                 layer.effect: DropShadow { horizontalOffset: 0; verticalOffset: 3; radius: 16; samples: 33; color: root.wash(0.5) }
                 Timer { interval: 1000; running: true; repeat: true
-                    onTriggered: clockText.text = Qt.formatTime(new Date(), "hh:mm") }
+                    onTriggered: clockText.text = root.clockString() }
             }
 
             Text {
                 id: dateText
+                visible: root.design.date !== 0
                 Layout.alignment: Qt.AlignHCenter
-                text: Qt.formatDate(new Date(), "dddd, d MMMM")
+                text: Qt.formatDate(new Date(), root.design.date === 2 ? "ddd d MMM" : "dddd, d MMMM")
                 font.pixelSize: 22; font.weight: Font.Normal; color: root.colOnSurface
                 layer.enabled: true
                 layer.effect: DropShadow { horizontalOffset: 0; verticalOffset: 1; radius: 8; samples: 17; color: root.wash(0.4) }
                 Timer { interval: 60000; running: true; repeat: true
-                    onTriggered: dateText.text = Qt.formatDate(new Date(), "dddd, d MMMM") }
+                    onTriggered: dateText.text = Qt.formatDate(new Date(), root.design.date === 2 ? "ddd d MMM" : "dddd, d MMMM") }
             }
         }
 
@@ -236,7 +245,8 @@ MouseArea {
 
         ColumnLayout {
             id: loginContent
-            anchors.centerIn: parent
+            x: Design.position(root.design.ux,root.width,width,(root.width-width)/2)
+            y: Design.position(root.design.uy,root.height,height,(root.height-height)/2)
             spacing: 16
             property real animProgress: root.showLoginView ? 1 : 0
             Behavior on animProgress { NumberAnimation { duration: 500; easing.type: Easing.OutCubic } }
@@ -244,6 +254,7 @@ MouseArea {
             // Avatar (100×100 + accent ring) — matches LockSurface exactly
             Item {
                 Layout.alignment: Qt.AlignHCenter
+                visible: root.design.avatar !== 0
                 width: 100; height: 100
                 opacity: Math.min(1, loginContent.animProgress * 3)
                 scale: 0.8 + 0.2 * Math.min(1, loginContent.animProgress * 3)
@@ -329,6 +340,7 @@ MouseArea {
             // Username with stagger Y + user switcher (clickable when multi-user)
             Item {
                 Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 8
+                visible: root.multiUser || root.design.name !== 0
                 width: userNameRow.implicitWidth + 16; height: userNameRow.implicitHeight + 8
                 opacity: Math.min(1, Math.max(0, loginContent.animProgress * 3 - 0.3))
                 transform: Translate { y: (1 - Math.min(1, Math.max(0, loginContent.animProgress * 3 - 0.3))) * 15 }
@@ -427,7 +439,7 @@ MouseArea {
                             cursorVisible: false
                             cursorDelegate: Item {}
                             inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoAutoUppercase
-                            enabled: !root.loginInProgress; focus: true
+                            enabled: !root.loginInProgress; focus: config.rehearsal !== true
                             font.pixelSize: 16
                             onTextChanged: root.loginFailed = false
                             onActiveFocusChanged: if (activeFocus && Qt.inputMethod.visible) Qt.inputMethod.hide()
@@ -675,11 +687,12 @@ MouseArea {
     // Suppress Qt's built-in VirtualKeyboard if qtvirtualkeyboard plugin is loaded.
     // We have our own VirtualKeyboard.qml — Qt's must never appear.
     Connections {
-        target: Qt.inputMethod
+        target: config.rehearsal === true ? null : Qt.inputMethod
         function onVisibleChanged() { if (Qt.inputMethod.visible) Qt.inputMethod.hide() }
     }
 
     Component.onCompleted: {
+        if (config.rehearsal === true) return
         root.currentView = "clock"
         Qt.callLater(function() { root.forceActiveFocus() })
     }

@@ -549,6 +549,18 @@ Singleton {
 
     // The login screen (SDDM) copies the lock and follows the family. A palette change reaches it with the other apps;
     // its look, the lock it mirrors and the family re-sync it here. The sync writes only what differs.
+    property var loginEditor: null
+    function editLogin(): void {
+        if (!loginEditor) {
+            const component = Qt.createComponent(Qt.resolvedUrl("../modules/shared/lock/LoginEditor.qml"))
+            if (component.status !== Component.Ready) {
+                console.warn("[Login editor]", component.errorString())
+                return
+            }
+            loginEditor = component.createObject(root)
+            if (!loginEditor) return
+        }
+    }
     readonly property bool loginScreenInstalled: loginThemeView.loaded
     FileView {
         id: loginThemeView
@@ -558,7 +570,7 @@ Singleton {
     readonly property string _loginScreenKey: {
         const o = Config.options
         if (!o) return ""
-        return JSON.stringify([o.lock?.loginScreen, o.lock?.loginStyle, o.panelFamily, o.lock?.materialShapeChars]
+        return JSON.stringify([o.lock?.loginScreen, o.lock?.loginStyle, o.lock?.loginDesigns, o.panelFamily, o.lock?.materialShapeChars]
             .concat(Plugins.loginReads.map(key => Config.getNestedValue(key, null))))
     }
     // What the config held once loaded, like _appliedAppTargetsKey below.
@@ -578,6 +590,8 @@ Singleton {
     /// The login screen you see after starting the computer. It wears your wallpaper and colours.
     IpcHandler {
         target: "loginScreen"
+        /// Edit the login layout and presets of each family.
+        function edit(): void { root.editLogin() }
         /// `auto` (the look of the family you use), `classic`, or a family's own look (`iris`, `waffle`)
         function set(look: string): string {
             const looks = ["auto", "classic"].concat(Plugins.loginScreens)

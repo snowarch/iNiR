@@ -7,6 +7,8 @@ import "."
 LoginSurface {
     id: root
     field: entry.input
+    clockBlock: lensRow
+    accountBlock: signIn
 
     readonly property color ink: "#ffffff"
     readonly property color inkSoft: Qt.rgba(1, 1, 1, 0.74)
@@ -14,9 +16,9 @@ LoginSurface {
 
     component Figure: LoginText {
         color: "#ffffff"
-        font.family: root.core.fontClock
+        font.family: root.face(root.core.fontClock)
         font.pixelSize: root.clockSize
-        font.weight: Font.Bold
+        font.weight: root.weight(Font.Bold)
         font.features: ({ "tnum": 1 })
         font.letterSpacing: -Math.round(root.clockSize * 0.03)
     }
@@ -30,14 +32,11 @@ LoginSurface {
     }
 
     Rectangle { anchors.fill: parent; color: root.core.surface }
-    Image {
+    LoginPicture {
         id: picture
         anchors.fill: parent
-        source: root.core.picture
-        fillMode: Image.PreserveAspectCrop
-        sourceSize: Qt.size(root.width, root.height)
-        asynchronous: true
-        cache: false
+        design: root.design
+        source: root.background
         visible: root.software
     }
     // Out of focus and dimmed, a little richer than the picture so it never reads grey; signing in brings it back.
@@ -45,18 +44,18 @@ LoginSurface {
         visible: !root.software
         anchors.fill: parent
         source: picture
-        scale: 1.08 - 0.08 * root.release
+        scale: 1 + 0.08 - 0.08 * root.release
         blurEnabled: true
-        blur: 1
+        blur: root.design.blur === undefined ? 1 : root.design.blur/100
         blurMax: Math.round(56 * (1 - root.release))
         saturation: 0.12 * (1 - root.release)
         brightness: -0.04 * (1 - root.release)
         opacity: Math.min(1, root.entrance * 2)
     }
-    Rectangle { anchors.fill: parent; color: Qt.rgba(0, 0, 0, (0.36 + root.core.lift) * (1 - root.release)) }
+    Rectangle { anchors.fill: parent; color: Qt.rgba(0, 0, 0, (root.design.dim === undefined ? 0.36 + root.core.lift : root.design.dim/100) * (1 - root.release)) }
 
     // ── The lens ──
-    readonly property real clockSize: root.px(372)
+    readonly property real clockSize: root.figure(root.px(372),root.width/(root.design.seconds ? 5.5 : 3.6))
     readonly property real clockCentreY: Math.round(root.height * (root.primary ? 0.4 : 0.47))
     Item {
         id: lensMask
@@ -66,8 +65,8 @@ LoginSurface {
         opacity: root.software ? root.entrance * (1 - root.release) : 1
         Row {
             id: lensRow
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: root.clockCentreY - Math.round(height / 2)
+            x: root.place("cx",root.width,width,(root.width-width)/2)
+            y: root.place("cy",root.height,height,root.clockCentreY-Math.round(height/2))
             Figure { text: root.core.hours }
             Figure { text: ":" }
             Figure { text: root.core.minutes }
@@ -109,8 +108,9 @@ LoginSurface {
         }
     }
     LoginText {
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: root.clockCentreY + Math.round(lensRow.height * 0.36)
+        visible: root.design.date !== 0
+        x: Math.max(0,Math.min(root.width-width,lensRow.x+(lensRow.width-width)/2))
+        y: Math.min(root.height-height,lensRow.y+Math.round(lensRow.height*0.86))
         opacity: root.entrance * (1 - root.release)
         text: root.core.meridiem.length > 0 ? root.core.date + "  ·  " + root.core.meridiem : root.core.date
         color: root.ink
@@ -123,8 +123,8 @@ LoginSurface {
     Column {
         id: signIn
         visible: root.primary
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.round(root.height * 0.72)
+        x: root.place("ux",root.width,width,(root.width-width)/2)
+        y: root.place("uy",root.height,height,Math.round(root.height*0.72))
         spacing: root.px(18)
         opacity: Math.max(0, Math.min(1, root.entrance * 1.3 - 0.3)) * (1 - root.release)
         transform: Translate { y: Math.round((1 - root.entrance) * 28 * root.d + root.release * 20 * root.d) }

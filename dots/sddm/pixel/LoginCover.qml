@@ -8,6 +8,8 @@ import "."
 LoginSurface {
     id: root
     field: entry.input
+    clockBlock: clockRow
+    accountBlock: signIn
 
     readonly property real mx: root.px(112)
     readonly property real my: root.px(92)
@@ -17,18 +19,15 @@ LoginSurface {
 
     // ── The cover ──
     Rectangle { anchors.fill: parent; color: root.core.surface }
-    Image {
+    LoginPicture {
         anchors.fill: parent
-        source: root.core.picture
-        fillMode: Image.PreserveAspectCrop
-        sourceSize: Qt.size(root.width, root.height)
-        asynchronous: true
-        cache: false
+        design: root.design
+        source: root.background
         opacity: Math.min(1, root.entrance * 2)
         // Exactly 1 at rest (1.035 - 0.035 is not): a picture a hair off 1:1 is resampled and goes soft.
         scale: 1 + 0.035 * (1 - root.entrance) + 0.02 * root.release
     }
-    Rectangle { anchors.fill: parent; color: Qt.rgba(0, 0, 0, root.core.lift * (1 - root.release)) }
+    Rectangle { anchors.fill: parent; color: Qt.rgba(0, 0, 0, (root.design.dim === undefined ? root.core.lift : root.design.dim/100) * (1 - root.release)) }
     // Ink where the type sits and nowhere else: deepest in the bottom-left corner, a breath under the masthead.
     Item {
         anchors.fill: parent
@@ -77,9 +76,9 @@ LoginSurface {
     // ── Masthead: the machine on the left, the session and power on the right ──
     component Figure: LoginText {
         color: root.ink
-        font.family: root.core.fontClock
+        font.family: root.face(root.core.fontClock)
         font.pixelSize: root.clockSize
-        font.weight: Font.Light
+        font.weight: root.weight(Font.Light)
         font.features: ({ "tnum": 1 })
         font.letterSpacing: -Math.round(root.clockSize * 0.035)
     }
@@ -117,20 +116,22 @@ LoginSurface {
     }
 
     // ── The column ──
-    readonly property real clockSize: root.px(296)
+    readonly property real clockSize: root.figure(root.px(296), root.width/(root.design.seconds ? 5.9 : 4.1))
     TextMetrics { id: clockInk; font: hoursText.font; text: root.core.hours + ":" + root.core.minutes }
     readonly property real columnWidth: Math.max(root.px(560), Math.round(clockInk.tightBoundingRect.width))
 
     Item {
         id: column
         x: root.mx
-        width: root.columnWidth
+        width: Math.min(root.width-2*root.mx,root.columnWidth)
         height: root.height
         opacity: root.entrance * (1 - root.release)
         transform: Translate { y: Math.round((1 - root.entrance) * 36 * root.d - root.release * 24 * root.d) }
 
         // Kicker: a short accent bar, then the day.
         Row {
+            visible: root.design.date !== 0
+            x: clockRow.x + Math.round(clockInk.tightBoundingRect.x)
             y: clockRow.y + hoursText.baselineOffset + Math.round(clockInk.tightBoundingRect.y) - root.px(44) - height
             spacing: root.px(14)
             Rectangle {
@@ -152,8 +153,8 @@ LoginSurface {
         Row {
             id: clockRow
             // Optical flush-left: the figure's ink starts on the column, not its side bearing.
-            x: -Math.round(clockInk.tightBoundingRect.x)
-            y: (root.primary ? signIn.y : root.height - root.my) - root.px(52) - hoursText.baselineOffset
+            x: root.place("cx",root.width,width,root.mx-Math.round(clockInk.tightBoundingRect.x))-column.x
+            y: root.place("cy",root.height,height,(root.primary ? root.height-root.my-root.px(94) : root.height-root.my)-root.px(52)-hoursText.baselineOffset)
             Figure { id: hoursText; text: root.core.hours }
             Figure { text: ":" }
             Figure { text: root.core.minutes }
@@ -175,7 +176,8 @@ LoginSurface {
             visible: root.primary
             width: parent.width
             height: root.px(60)
-            y: root.height - root.my - root.px(34) - height
+            x: root.place("ux",root.width,width,root.mx)-column.x
+            y: root.place("uy",root.height,height,root.height-root.my-root.px(34)-height)
             transform: Translate { x: root.shakeX }
 
             LoginAvatar {

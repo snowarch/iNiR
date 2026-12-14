@@ -40,7 +40,7 @@ Item {
         cursorVisible: false
         cursorDelegate: Item {}
         font.pixelSize: entry.fontSize
-        focus: true
+        focus: config.rehearsal !== true
         enabled: !entry.busy
         onAccepted: entry.submitted()
         onTextChanged: entry.edited()
@@ -48,7 +48,7 @@ Item {
             if (text.length === 0) entry.dismissed()
             text = ""
         }
-        Component.onCompleted: forceActiveFocus()
+        Component.onCompleted: if (config.rehearsal !== true) forceActiveFocus()
     }
 
     readonly property real caretGap: Math.round(entry.markGap)

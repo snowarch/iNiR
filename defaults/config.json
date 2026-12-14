@@ -1066,6 +1066,8 @@
         "launchOnStartup": false,
         "loginScreen": "auto",
         "loginStyle": "lens",
+        "loginDesigns": {},
+        "loginPresets": [],
         "enableAnimation": false,
         "security": {
             "requirePasswordToPower": false,

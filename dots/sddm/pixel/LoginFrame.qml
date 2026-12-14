@@ -7,6 +7,8 @@ import "."
 LoginSurface {
     id: root
     field: entry.input
+    clockBlock: caption
+    accountBlock: bar
 
     readonly property real pad: root.px(20)
     readonly property real band: root.px(148)
@@ -15,7 +17,7 @@ LoginSurface {
     readonly property color mat: root.core.cfg("surfaceColor", "#1b1b1f")
     readonly property color ink: root.core.cfg("onSurfaceColor", "#e6e1e5")
     readonly property color inkSoft: root.core.cfg("onSurfaceVariantColor", "#cac4d0")
-    readonly property color act: root.core.cfg("primaryColor", "#a8c7fa")
+    readonly property color act: root.design.accent || root.core.cfg("primaryColor", "#a8c7fa")
     readonly property color inkOnAct: root.core.cfg("onPrimaryColor", "#0b1d36")
     readonly property color wrong: root.core.cfg("errorColor", "#ffb4ab")
     readonly property bool lightMat: root.mat.hslLightness > 0.5
@@ -36,18 +38,16 @@ LoginSurface {
     // ── The work: on signing in the mat recedes and the picture fills the screen, like walking up to it ──
     Item {
         id: frame
+        clip: true
         x: root.pad * (1 - root.release)
         y: root.pad * (1 - root.release)
         width: root.width - 2 * x
         height: (root.height - root.pad - root.band) + (root.pad + root.band) * root.release
-        Image {
+        LoginPicture {
             id: picture
             anchors.fill: parent
-            source: root.core.picture
-            fillMode: Image.PreserveAspectCrop
-            sourceSize: Qt.size(root.width, root.height)
-            asynchronous: true
-            cache: false
+            design: root.design
+            source: root.background
             visible: root.software
         }
         Item {
@@ -69,6 +69,12 @@ LoginSurface {
         }
     }
 
+    Rectangle {
+        x: frame.x; y: frame.y; width: frame.width; height: frame.height
+        radius: root.software ? 0 : root.px(26) * (1-root.release)
+        color: "#000000"; opacity: (root.design.dim || 0)/100
+    }
+
     // ── The placard ──
     Item {
         id: placard
@@ -81,8 +87,9 @@ LoginSurface {
 
         // Time and day, left, set like a caption.
         Row {
-            x: root.pad + root.inset
-            anchors.verticalCenter: parent.verticalCenter
+            id: caption
+            x: root.place("cx",root.width,width,root.pad+root.inset)
+            y: root.place("cy",root.height,height,placard.y+(placard.height-height)/2)-placard.y
             spacing: root.px(22)
             Row {
                 anchors.verticalCenter: parent.verticalCenter
@@ -91,9 +98,9 @@ LoginSurface {
                     id: clock
                     text: root.core.hours + ":" + root.core.minutes
                     color: root.ink
-                    font.family: root.core.fontClock
-                    font.pixelSize: root.px(80)
-                    font.weight: Font.Medium
+                    font.family: root.face(root.core.fontClock)
+                    font.pixelSize: root.figure(root.px(80),root.width/8)
+                    font.weight: root.weight(Font.Medium)
                     font.features: ({ "tnum": 1 })
                     font.letterSpacing: -root.px(2)
                 }
@@ -109,22 +116,24 @@ LoginSurface {
             }
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
+                visible: root.design.date !== 0
                 width: Math.max(1, Math.round(1.5 * root.d))
                 height: root.px(50)
                 color: Qt.rgba(root.ink.r, root.ink.g, root.ink.b, 0.2)
             }
             Column {
+                visible: root.design.date !== 0
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: root.px(2)
                 LoginText {
-                    text: root.core.weekday
+                    text: root.design.date === 2 ? Qt.locale().toString(root.core.now, "ddd") : root.core.weekday
                     color: root.ink
                     font.family: root.core.fontMain
                     font.pixelSize: root.type(19)
                     font.weight: Font.DemiBold
                 }
                 LoginText {
-                    text: root.core.dayMonth
+                    text: root.design.date === 2 ? Qt.locale().toString(root.core.now, "d MMM") : root.core.dayMonth
                     color: root.inkSoft
                     font.family: root.core.fontMain
                     font.pixelSize: root.type(19)
@@ -136,9 +145,8 @@ LoginSurface {
         Item {
             id: bar
             visible: root.primary
-            anchors.right: actions.left
-            anchors.rightMargin: actions.width > 0 ? root.px(20) : 0
-            anchors.verticalCenter: parent.verticalCenter
+            x: root.place("ux",root.width,width,actions.x-width-(actions.width > 0 ? root.px(20) : 0))
+            y: root.place("uy",root.height,height,placard.y+(placard.height-height)/2)-placard.y
             width: root.px(560)
             height: root.px(60)
             transform: Translate { x: root.shakeX }

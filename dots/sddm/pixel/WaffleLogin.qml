@@ -8,10 +8,12 @@ import "."
 LoginSurface {
     id: root
     field: entry.input
+    clockBlock: clock
+    accountBlock: person
     curtain: !root.signing
 
     // ── theme.conf (the palette is the shell's dark one; Waffle's accent is its primary) ──
-    readonly property color accent: root.core.cfg("primaryColor", "#a8c7fa")
+    readonly property color accent: root.design.accent || root.core.cfg("primaryColor", "#a8c7fa")
     readonly property bool accentDark: 0.2126 * root.accent.r + 0.7152 * root.accent.g + 0.0722 * root.accent.b < 0.5
     readonly property color accentFg: root.accentDark ? "#ffffff" : "#000000"
     readonly property color ink: root.core.cfg("onSurfaceColor", "#ffffff")
@@ -21,15 +23,15 @@ LoginSurface {
     readonly property color danger: root.core.cfg("errorColor", "#ff6961")
     readonly property string font: root.core.cfg("waffleFont", "Noto Sans")
     readonly property real fontScale: Math.max(0.8, Math.min(1.5, root.core.num("waffleFontScale", 1)))
-    readonly property bool blurred: root.core.flag("waffleBlur", true)
-    readonly property real blurRadius: Math.max(0, Math.min(64, root.core.num("waffleBlurRadius", 100)))
-    readonly property real dim: Math.max(0, Math.min(1, root.core.num("waffleDim", 0)))
+    readonly property bool blurred: root.design.blur !== undefined || root.core.flag("waffleBlur", true)
+    readonly property real blurRadius: root.design.blur !== undefined ? root.design.blur*0.64 : Math.max(0, Math.min(64, root.core.num("waffleBlurRadius", 100)))
+    readonly property real dim: root.design.dim !== undefined ? root.design.dim/100 : Math.max(0, Math.min(1, root.core.num("waffleDim", 0)))
     readonly property bool minimal: String(root.core.cfg("waffleClockStyle", "default")) === "minimal"
     readonly property string clockPosition: String(root.core.cfg("waffleClockPosition", "center"))
     function t(n) { return Math.round(n * root.d * root.fontScale) }
 
     // ── The curtain and the sign-in ──
-    property bool signing: false
+    property bool signing: config.rehearsal === true && config.accountView
     property real shown: root.signing ? 1 : 0
     Behavior on shown { NumberAnimation { duration: 250; easing.type: Easing.BezierSpline; easing.bezierCurve: [0, 0, 0, 1, 1, 1] } }
     function reveal(text) {
@@ -52,20 +54,17 @@ LoginSurface {
     // Left alone with nothing typed, the sign-in goes back to the clock.
     Timer {
         interval: 30000
-        running: root.signing && entry.count === 0 && !root.core.signingIn
+        running: config.rehearsal !== true && root.signing && entry.count === 0 && !root.core.signingIn
         onTriggered: root.rest()
     }
 
     // ── The picture ──
     Rectangle { anchors.fill: parent; color: root.base }
-    Image {
+    LoginPicture {
         id: picture
         anchors.fill: parent
-        source: root.core.cfg("background", "")
-        fillMode: Image.PreserveAspectCrop
-        sourceSize: Qt.size(root.width, root.height)
-        asynchronous: true
-        cache: false
+        design: root.design
+        source: root.background
         visible: root.software
     }
     MultiEffect {
@@ -99,21 +98,22 @@ LoginSurface {
         visible: opacity > 0
         transform: Translate { y: -root.px(40) * root.shown }
         readonly property bool centred: root.clockPosition !== "topLeft" && root.clockPosition !== "bottomLeft"
-        x: clock.centred ? Math.round((root.width - width) / 2) : root.px(48)
-        y: clock.centred ? Math.round((root.height - height) / 2) - root.px(60)
-            : root.clockPosition === "topLeft" ? root.px(80) : root.height - height - root.px(140)
+        x: root.place("cx",root.width,width,clock.centred ? Math.round((root.width - width)/2) : root.px(48))
+        y: root.place("cy",root.height,height,clock.centred ? Math.round((root.height - height) / 2) - root.px(60)
+            : root.clockPosition === "topLeft" ? root.px(80) : root.height - height - root.px(140))
         LoginText {
             anchors.horizontalCenter: clock.centred ? parent.horizontalCenter : undefined
             text: root.core.hours + ":" + root.core.minutes + (root.core.meridiem.length > 0 ? " " + root.core.meridiem : "")
             color: root.ink
-            font.family: root.font
-            font.pixelSize: root.t(root.minimal ? 72 : 96)
-            font.weight: Font.Normal
+            font.family: root.face(root.font)
+            font.pixelSize: root.figure(root.t(root.minimal ? 72 : 96),root.width/6)
+            font.weight: root.weight(Font.Normal)
             font.features: ({ "tnum": 1 })
         }
         LoginText {
             anchors.horizontalCenter: clock.centred ? parent.horizontalCenter : undefined
-            text: root.core.sentence(Qt.locale().toString(root.core.now, "dddd, MMMM d"))
+            visible: root.design.date !== 0
+            text: root.design.date === 2 ? root.core.date : root.core.sentence(Qt.locale().toString(root.core.now, "dddd, MMMM d"))
             color: root.ink
             font.family: root.font
             font.pixelSize: root.t(root.minimal ? 14 : 20)
@@ -131,11 +131,14 @@ LoginSurface {
         scale: 1.05 - 0.05 * root.shown
 
         Column {
-            anchors.centerIn: parent
+            id: person
+            x: root.place("ux",root.width,width,(root.width-width)/2)
+            y: root.place("uy",root.height,height,(root.height-height)/2)
             spacing: root.px(16)
 
             Item {
                 id: face
+                visible: root.design.avatar !== 0
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: root.px(128)
                 height: width
@@ -160,6 +163,7 @@ LoginSurface {
             LoginText {
                 anchors.horizontalCenter: parent.horizontalCenter
                 topPadding: root.px(8)
+                visible: root.core.manyUsers || root.design.name !== 0
                 text: root.core.userName
                 color: root.ink
                 font.family: root.font

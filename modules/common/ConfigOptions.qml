@@ -1856,6 +1856,8 @@ JsonAdapter {
         }
         property string loginScreen: "auto" // SDDM look: "auto" (the family's own, plugin.json `loginScreen`, else classic), "classic" or a family's look
         property string loginStyle: "lens" // the iRiS login's composition: "cover", "frame" or "lens"
+        property var loginDesigns: ({}) // draft overrides by greeter look
+        property list<var> loginPresets: [] // named login layouts
         property bool enableAnimation: false // Play video/GIF wallpapers on lock screen (default: show first frame)
     }
 

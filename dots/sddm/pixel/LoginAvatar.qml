@@ -12,7 +12,7 @@ Item {
 
     readonly property bool software: GraphicsInfo.api === GraphicsInfo.Software
     property int sourceIndex: 0
-    readonly property var sources: [root.icon, String(Qt.resolvedUrl("assets/user-face.png"))].filter(s => s.length > 0)
+    readonly property var sources: config.rehearsal === true ? [] : [root.icon, String(Qt.resolvedUrl("assets/user-face.png"))].filter(s => s.length > 0)
     onIconChanged: root.sourceIndex = 0
 
     Item {

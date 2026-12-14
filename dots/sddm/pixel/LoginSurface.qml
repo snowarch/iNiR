@@ -2,16 +2,25 @@
 // typing anywhere reaching the password. A style sets `field` to its LoginEntry's input and draws the rest.
 import QtQuick 2.15
 import "."
+import "StudioLayout.js" as Layout
 
 Item {
     id: surface
-    focus: true
+    focus: config.rehearsal !== true
+    readonly property var design: Layout.read(config)
+    property Item clockBlock
+    property Item accountBlock
+    function place(key, extent, length, original) { return Layout.position(design[key], extent, length, original) }
+    function figure(size, maximum) { return Layout.size(design, size, maximum) }
+    function face(font) { return Layout.face(design, font) }
+    function weight(original) { return design.weight ? design.weight*10 : original }
+    readonly property string background: Layout.picture(design,config,loginCore.picture)
 
     // The Qt Quick software renderer cannot draw shader effects or their masks.
     readonly property bool software: GraphicsInfo.api === GraphicsInfo.Software
     readonly property alias core: loginCore
     property Item field: null
-    LoginCore { id: loginCore; field: surface.field }
+    LoginCore { id: loginCore; field: surface.field; design: surface.design }
 
     // 1 at 1920x1080; narrow and portrait screens scale by width so nothing overflows.
     readonly property real d: Math.max(0.75, Math.min(2.5, Math.min(surface.height / 1080, surface.width / 1600)))
@@ -24,7 +33,7 @@ Item {
     property real entrance: 0
     property real release: 0
     property real shakeX: 0
-    Component.onCompleted: arrive.start()
+    Component.onCompleted: { if (config.miniature === true) entrance = 1; else arrive.start() }
     NumberAnimation {
         id: arrive
         target: surface; property: "entrance"; from: 0; to: 1
