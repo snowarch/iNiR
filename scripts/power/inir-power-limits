@@ -1,0 +1,66 @@
+#!/bin/sh
+# Cap the integrated GPU's top clock and switch CPU turbo, for the shell's battery saver. Setup installs a root-owned
+# copy that polkit lets an active session run without a password (org.inir.power.set-limits). The files it writes
+# are found here, never passed in; "max" and "on" give back what the hardware allows.
+set -eu
+
+usage() { echo "usage: inir-power-limits gpu <MHz|max> | turbo <on|off> | status" >&2; exit 2; }
+
+# One "max rp0 rpn min" line of files per GPU: i915 names them under the card, xe under each tile's GT.
+gpu_files() {
+  for c in /sys/class/drm/card[0-9]*; do
+    [ -f "$c/gt_max_freq_mhz" ] && echo "$c/gt_max_freq_mhz $c/gt_RP0_freq_mhz $c/gt_RPn_freq_mhz $c/gt_min_freq_mhz"
+    for f in "$c"/device/tile[0-9]*/gt[0-9]*/freq0; do
+      [ -f "$f/max_freq" ] && echo "$f/max_freq $f/rp0_freq $f/rpn_freq $f/min_freq"
+    done
+  done | sort -u
+}
+
+turbo_get() {
+  if [ -f /sys/devices/system/cpu/intel_pstate/no_turbo ]; then
+    [ "$(cat /sys/devices/system/cpu/intel_pstate/no_turbo)" = 1 ] && echo off || echo on
+  elif [ -f /sys/devices/system/cpu/cpufreq/boost ]; then
+    [ "$(cat /sys/devices/system/cpu/cpufreq/boost)" = 0 ] && echo off || echo on
+  fi
+}
+
+status() {
+  gpu=$(gpu_files | head -n 1)
+  if [ -n "$gpu" ]; then set -- $gpu; printf 'gpu=%s/%s' "$(cat "$1")" "$(cat "$2")"; fi
+  turbo=$(turbo_get)
+  [ -n "$turbo" ] && printf '%sturbo=%s' "${gpu:+ }" "$turbo"
+  echo
+}
+
+[ "$#" -ge 1 ] || usage
+case "$1" in
+  status)
+    [ "$#" -eq 1 ] || usage ;;
+  gpu)
+    [ "$#" -eq 2 ] || usage
+    case "$2" in max) ;; ''|*[!0-9]*) usage ;; *) [ "${#2}" -le 5 ] || usage ;; esac
+    files=$(gpu_files)
+    [ -n "$files" ] || { echo "no GPU with a clock limit" >&2; exit 1; }
+    echo "$files" | while read -r max rp0 rpn min; do
+      want=$2
+      [ "$want" = max ] && want=$(cat "$rp0")
+      [ "$want" -gt "$(cat "$rp0")" ] && want=$(cat "$rp0")
+      [ "$want" -lt "$(cat "$rpn")" ] && want=$(cat "$rpn")
+      [ "$want" -lt "$(cat "$min")" ] && want=$(cat "$min")
+      printf '%s' "$want" > "$max"
+    done ;;
+  turbo)
+    [ "$#" -eq 2 ] || usage
+    case "$2" in on|off) ;; *) usage ;; esac
+    if [ -f /sys/devices/system/cpu/intel_pstate/no_turbo ]; then
+      [ "$2" = off ] && v=1 || v=0
+      printf '%s' "$v" > /sys/devices/system/cpu/intel_pstate/no_turbo
+    elif [ -f /sys/devices/system/cpu/cpufreq/boost ]; then
+      [ "$2" = off ] && v=0 || v=1
+      printf '%s' "$v" > /sys/devices/system/cpu/cpufreq/boost
+    else
+      echo "no CPU turbo switch" >&2; exit 1
+    fi ;;
+  *) usage ;;
+esac
+status

@@ -1005,6 +1005,14 @@
             "enable": false,
             "threshold": 80,
             "startThreshold": 0
+        },
+        "saver": {
+            "enable": false,
+            "profile": "power-saver",
+            "brightness": 40,
+            "lightShell": true,
+            "gpuMaxMhz": 0,
+            "cpuTurbo": true
         }
     },
     "calendar": {

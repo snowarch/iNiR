@@ -3385,6 +3385,33 @@
    ]
   },
   {
+   "name": "powerSaver",
+   "family": "shared",
+   "description": "Battery saver: what changes while the laptop runs on battery, set in `battery.saver`.",
+   "notes": "",
+   "example": "",
+   "functions": [
+    {
+     "name": "status",
+     "args": [],
+     "description": "Print whether it is on, whether it is applied now, and the GPU and turbo limits",
+     "values": []
+    },
+    {
+     "name": "set",
+     "args": [
+      "state"
+     ],
+     "description": "Turn it on or off: `on`, `off` or `toggle`",
+     "values": [
+      "on",
+      "off",
+      "toggle"
+     ]
+    }
+   ]
+  },
+  {
    "name": "privacy",
    "family": "shared",
    "description": "Who is using the microphone, the camera or the screen (PipeWire links, V4L2, niri screencasts). `simulate` lets you see the marks without one.",
@@ -4885,6 +4912,7 @@
   "osd-volume": "osdVolume",
   "package-search": "packageSearch",
   "panel-family": "panelFamily",
+  "power-saver": "powerSaver",
   "recording-osd": "recordingOsd",
   "settings-nav": "settingsNav",
   "shell-layout": "shellLayout",

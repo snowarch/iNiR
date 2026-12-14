@@ -576,6 +576,10 @@ uninstall_show_manual_steps() {
         echo -e "  ${STY_YELLOW}•${STY_RST} Battery threshold helper: /usr/local/libexec/inir-battery-thresholds"
         echo -e "    ${STY_FAINT}Used by: changing the charge thresholds without a password (org.inir.battery.policy)${STY_RST}"
     fi
+    if [[ -f /usr/local/libexec/inir-power-limits ]]; then
+        echo -e "  ${STY_YELLOW}•${STY_RST} Power limits helper: /usr/local/libexec/inir-power-limits"
+        echo -e "    ${STY_FAINT}Used by: the battery saver's GPU clock and CPU turbo (org.inir.power.policy)${STY_RST}"
+    fi
     echo ""
 
     if $ask && tui_confirm "Show commands to revert these changes?" "no"; then
@@ -609,6 +613,11 @@ uninstall_show_manual_steps() {
         if [[ -f /usr/local/libexec/inir-battery-thresholds ]]; then
             echo -e "  ${STY_CYAN}# Remove the battery threshold helper${STY_RST}"
             echo -e "  sudo rm -f /usr/local/libexec/inir-battery-thresholds /usr/share/polkit-1/actions/org.inir.battery.policy"
+        fi
+        if [[ -f /usr/local/libexec/inir-power-limits ]]; then
+            echo -e "  ${STY_CYAN}# Remove the power limits helper (puts the GPU clock and turbo back first)${STY_RST}"
+            echo -e "  sudo /usr/local/libexec/inir-power-limits gpu max; sudo /usr/local/libexec/inir-power-limits turbo on"
+            echo -e "  sudo rm -f /usr/local/libexec/inir-power-limits /usr/share/polkit-1/actions/org.inir.power.policy"
         fi
         echo ""
     fi

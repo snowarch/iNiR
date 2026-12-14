@@ -50,6 +50,8 @@ Singleton {
             return
 
         root._initialized = true
+        // On battery the saver owns the profile; the remembered one comes back when it is plugged in.
+        if (PowerSaver.active) return
 
         const restore = Config.options?.powerProfiles?.restoreOnStart ?? true
         const preferred = Config.options?.powerProfiles?.preferredProfile ?? ""
@@ -99,7 +101,7 @@ Singleton {
         }
     }
     function _remember(profile: int): void {
-        if (!root.available || !root._initialized || !Config.ready) return
+        if (!root.available || !root._initialized || !Config.ready || PowerSaver.active) return
         const s = root._profileToString(profile)
         if (s.length > 0 && Config.options?.powerProfiles?.preferredProfile !== s)
             Config.setNestedValue("powerProfiles.preferredProfile", s)

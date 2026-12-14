@@ -168,29 +168,46 @@ setup_desktop_settings() {
 }
 
 #####################################################################################
-# Battery charge thresholds without a password
+# Battery and power helpers without a password
 #####################################################################################
-# A root-owned copy of the threshold helper and a polkit action that lets the active session run it. Only on a pack
-# with a sysfs charge threshold; without it, changing them keeps asking for a password.
-function setup_battery_thresholds(){
-  local dir found=false
+# Root-owned helpers, each with a polkit action that lets the active session run it: one sets the charge thresholds,
+# the other the GPU clock and CPU turbo for the battery saver. Laptops only, and each only where its files exist;
+# without them the thresholds ask for a password and the saver leaves the GPU and turbo alone.
+function setup_power_helpers(){
+  local dir bat=false thresholds=false limits=false
   for dir in /sys/class/power_supply/*; do
-    [[ -f "$dir/charge_control_end_threshold" || -f "$dir/charge_stop_threshold" ]] && { found=true; break; }
+    [[ "$(cat "$dir/type" 2>/dev/null)" == Battery ]] || continue
+    bat=true
+    [[ -f "$dir/charge_control_end_threshold" || -f "$dir/charge_stop_threshold" ]] && thresholds=true
   done
-  [[ "$found" == true ]] || return 0
-  [[ -f /usr/local/libexec/inir-battery-thresholds ]] \
-    && cmp -s "${REPO_ROOT}/scripts/battery/inir-battery-thresholds" /usr/local/libexec/inir-battery-thresholds \
-    && cmp -s "${REPO_ROOT}/sdata/system/battery/org.inir.battery.policy" /usr/share/polkit-1/actions/org.inir.battery.policy \
-    && return 0
+  [[ "$bat" == true ]] || return 0
+  compgen -G "/sys/class/drm/card[0-9]*/gt_max_freq_mhz" >/dev/null \
+    || compgen -G "/sys/class/drm/card[0-9]*/device/tile[0-9]*/gt[0-9]*/freq0/max_freq" >/dev/null \
+    || [[ -f /sys/devices/system/cpu/intel_pstate/no_turbo || -f /sys/devices/system/cpu/cpufreq/boost ]] \
+    && limits=true
+
+  local -a pairs=()
+  [[ "$thresholds" == true ]] && pairs+=("scripts/battery/inir-battery-thresholds:sdata/system/battery/org.inir.battery.policy")
+  [[ "$limits" == true ]] && pairs+=("scripts/power/inir-power-limits:sdata/system/power/org.inir.power.policy")
+  local pair helper policy current=true
+  for pair in "${pairs[@]}"; do
+    helper="${pair%%:*}" policy="${pair#*:}"
+    cmp -s "${REPO_ROOT}/$helper" "/usr/local/libexec/${helper##*/}" \
+      && cmp -s "${REPO_ROOT}/$policy" "/usr/share/polkit-1/actions/${policy##*/}" || current=false
+  done
+  [[ "${#pairs[@]}" -gt 0 && "$current" == false ]] || return 0
 
   if [[ "${assume_yes:-false}" != true ]] \
-      && ! { [[ "${ask:-true}" == true ]] && tui_confirm "Let iNiR change the battery charge thresholds without a password?" "yes"; }; then
-    log_info "Charge thresholds will ask for a password; run ./setup install again to change that"
+      && ! { [[ "${ask:-true}" == true ]] && tui_confirm "Let iNiR set the charge limit, GPU clock and CPU turbo without a password?" "yes"; }; then
+    log_info "These will ask for a password, or stay as they are; run ./setup install again to change that"
     return 0
   fi
-  pkg_sudo install -D -m 0755 "${REPO_ROOT}/scripts/battery/inir-battery-thresholds" /usr/local/libexec/inir-battery-thresholds || return 1
-  pkg_sudo install -D -m 0644 "${REPO_ROOT}/sdata/system/battery/org.inir.battery.policy" /usr/share/polkit-1/actions/org.inir.battery.policy || return 1
-  log_success "Battery charge thresholds can change without a password"
+  for pair in "${pairs[@]}"; do
+    helper="${pair%%:*}" policy="${pair#*:}"
+    pkg_sudo install -D -m 0755 "${REPO_ROOT}/$helper" "/usr/local/libexec/${helper##*/}" || return 1
+    pkg_sudo install -D -m 0644 "${REPO_ROOT}/$policy" "/usr/share/polkit-1/actions/${policy##*/}" || return 1
+  done
+  log_success "Battery and power settings can change without a password"
 }
 
 #####################################################################################
@@ -204,8 +221,8 @@ if ! is_packaged_setup; then
   showfun setup_systemd_services
   v setup_systemd_services
 
-  showfun setup_battery_thresholds
-  v setup_battery_thresholds
+  showfun setup_power_helpers
+  v setup_power_helpers
 fi
 
 showfun setup_desktop_settings

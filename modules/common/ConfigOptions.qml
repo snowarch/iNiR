@@ -1774,6 +1774,15 @@ JsonAdapter {
             // Where charging starts again; 0 leaves it to the firmware. Only packs with a start threshold use it.
             property int startThreshold: 0
         }
+        // While on battery; plugging in puts back what it changed.
+        property JsonObject saver: JsonObject {
+            property bool enable: false
+            property string profile: "power-saver" // "" leaves the power profile alone
+            property int brightness: 40 // percent the built-in screen dims to, never brightens to; 0 leaves it
+            property bool lightShell: true // effects off, as performance.lowPower does
+            property int gpuMaxMhz: 0 // the GPU's top clock; 0 leaves it. Needs the power helper setup installs
+            property bool cpuTurbo: true // false turns turbo off. Needs the power helper
+        }
     }
 
     // External calendar integration (ICS/iCal URL sync)

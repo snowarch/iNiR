@@ -128,6 +128,16 @@ Singleton {
                 property int restoreStop: -1
             }
 
+            // Battery saver: whether it is applied, and what to put back when the charger is in.
+            property JsonObject powerSaver: JsonObject {
+                property bool active: false
+                property string profile: ""
+                property string screen: ""
+                property real brightness: -1
+                property real dimmedTo: -1
+                property bool gpu: false
+                property bool turbo: false
+            }
 
             property JsonObject orbit: JsonObject {
                 property list<string> stashEntries: []

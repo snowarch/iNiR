@@ -127,7 +127,7 @@ Singleton {
     property bool _gameModeMinimalMode: _gameModeActive && (GameMode?.minimalMode ?? true)
 
     // Master switches for effects and animations
-    property bool effectsEnabled: !Config.options?.performance?.lowPower && !_gameModeDisablesEffects
+    property bool effectsEnabled: !Config.options?.performance?.lowPower && !_gameModeDisablesEffects && !(PowerSaver?.lightShell ?? false)
     property bool animationsEnabled: !_gameModeDisablesAnimations && !(Config.options?.performance?.reduceAnimations ?? false)
     property bool _niriBlurSupported: false
     property bool _niriBlurEnabled: false
