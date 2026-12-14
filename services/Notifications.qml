@@ -465,16 +465,18 @@ Singleton {
             persistenceSupported: true
 
             onNotification: (notification) => {
-                // Niri's screenshot-window IPC always emits a desktop notification, even
-                // when iNiR only asked it for an internal preview cache frame. Match the
-                // stable message signature rather than appName (which differs across
-                // packaging/desktop integration), and suppress it only during an internal
-                // preview capture so real user screenshots keep their notification.
+                // Niri's screenshot-window IPC always emits a desktop notification and can
+                // deliver it after capture exits; match the preview cache path alongside
+                // the active flag so late internal frames are suppressed while real user
+                // screenshots keep their notification.
                 const summaryLower = String(notification.summary ?? "").toLowerCase()
                 const bodyLower = String(notification.body ?? "").toLowerCase()
                 const niriScreenshotNotice = summaryLower.includes("screenshot captured")
                     && bodyLower.includes("paste the image from the clipboard")
-                if (GlobalStates.windowPreviewCaptureActive && niriScreenshotNotice)
+                const previewDir = FileUtils.trimFileProtocol(Directories.genericCache) + "/inir/window-previews/"
+                const isInternalPreview = FileUtils.trimFileProtocol(String(notification.appIcon ?? "")).startsWith(previewDir)
+                    || FileUtils.trimFileProtocol(String(notification.image ?? "")).startsWith(previewDir)
+                if (niriScreenshotNotice && (GlobalStates.windowPreviewCaptureActive || isInternalPreview))
                     return
 
                 // User app filters are an ingress policy: blocked notifications never
