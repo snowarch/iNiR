@@ -173,6 +173,7 @@ QtObject {
     readonly property string apiBase: "https://wallhaven.cc/api/v1"
     readonly property string apiSearchEndpoint: apiBase + "/search"
 
+    readonly property string catalogUserAgent: "iNiR/3.2.1 (https://github.com/snowarch/iNiR)"
     property string defaultUserAgent: Config.options?.networking?.userAgent || "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36"
 
     property string tagSuggestionBase: "https://wallhaven.cc/tag/search"
@@ -914,7 +915,7 @@ QtObject {
         else
             command.push("-L", "-w", "\n__HTTP__%{http_code}")
         if (["safebooru", "danbooru", "sakuga", "commonsvideo"].includes(requestedProvider))
-            command.push("-H", "User-Agent: iNiR/3.2.1 (https://github.com/snowarch/iNiR)")
+            command.push("-H", "User-Agent: " + root.catalogUserAgent)
         else if (requestedProvider === "wallhaven" || root.isLive(requestedProvider))
             command.push("-H", "User-Agent: " + defaultUserAgent)
         else if (requestedProvider === "waifu.im")
@@ -1294,7 +1295,7 @@ QtObject {
         }
     }
     function _fetchStart(url: string, referer: string): void {
-        const command = ["curl", "-fL", "-#", "--proto", "=https", "--max-filesize", "209715200", "--create-dirs", "-A", root.defaultUserAgent]
+        const command = ["curl", "-fL", "-#", "--proto", "=https", "--max-filesize", "209715200", "--create-dirs", "-A", url.startsWith("https://cdn.donmai.us/") ? root.catalogUserAgent : root.defaultUserAgent]
         if (referer.length > 0)
             command.push("-e", referer)
         command.push("-o", root.fetchCheck.path + ".part", url)
