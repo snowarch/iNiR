@@ -170,7 +170,7 @@ PanelWindow {
         return row(key,label,"choice",fallback,0,labels.length-1,labels.map((label,value) => ({label,value})))
     }
     readonly property bool twelveDefault: {
-        const format = Config.options?.iris?.lock?.type?.clockFormat ?? "auto"
+        const format = Plugins.setting("iris","loginType",({})).clockFormat ?? "auto"
         return format === "12h" || (format === "auto" && /a/i.test(Qt.locale().timeFormat(Locale.ShortFormat)))
     }
     readonly property bool dial: look === "nihil"

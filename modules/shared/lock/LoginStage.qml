@@ -31,6 +31,12 @@ Loader {
     property var sessionModel: ({count:stage.miniature ? 0 : 2, lastIndex:0,
         index:(row,column)=>row, data:(row,role)=>row===0 ? "Desktop" : "Alternative"})
     property var keyboard: ({layouts:stage.miniature ? [] : [{shortName:"us"},{shortName:"es"}], currentLayout:0, capsLock:false})
+    readonly property var irisType: Plugins.setting("iris","loginType",({}))
+    readonly property var irisScene: Plugins.setting("iris","loginScene",({}))
+    readonly property var irisSession: Plugins.setting("iris","loginSession",({}))
+    readonly property var waffleClock: Plugins.setting("waffle","loginClock",({}))
+    readonly property var waffleBlur: Plugins.setting("waffle","loginBlur",({}))
+    readonly property var waffleDim: Plugins.setting("waffle","loginDim",({}))
     property var config: ({
         rehearsal:true, miniature:stage.miniature, draft:stage.draft, accountView:stage.accountView,
         background:Wallpapers.stillUrlFor(Wallpapers.currentFamilyWallpaperPath(Plugins.active)),
@@ -38,20 +44,20 @@ Loader {
         primaryColor:FamilyStyle.accent, onPrimaryColor:FamilyStyle.inkOnAccent,
         surfaceColor:FamilyStyle.surface, surfaceContainerColor:FamilyStyle.surfaceHigh,
         backgroundColor:FamilyStyle.surface, onSurfaceColor:FamilyStyle.text, onSurfaceVariantColor:FamilyStyle.textSecondary,
-        irisAccent:FamilyStyle.accent, irisSurface:FamilyStyle.surface, irisFontMain:Config.options?.iris?.appearance?.fontFamily,
-        irisFontClock:Config.options?.iris?.lock?.type?.clockFont === "main" ? Config.options.iris.appearance.fontFamily
-            : Config.options?.iris?.lock?.type?.clockFont === "title" ? Config.options.iris.appearance.titleFontFamily
-            : Config.options?.iris?.appearance?.numbersFontFamily,
-        irisClockFormat:Config.options?.iris?.lock?.type?.clockFormat,
-        irisDateFormat:Config.options?.iris?.lock?.type?.dateFormat, irisTypeScale:Config.options?.iris?.lock?.type?.scale,
-        irisSceneSource:Config.options?.iris?.lock?.scene?.source,
-        irisPicture:Config.options?.iris?.lock?.scene?.source === "custom" ? Wallpapers.stillUrlFor(Config.options.iris.lock.scene.path || "") : "",
-        irisName:Config.options?.iris?.lock?.blocks?.session?.name, irisAvatar:Config.options?.iris?.lock?.blocks?.session?.avatar,
-        waffleFont:Config.options?.waffles?.theming?.font?.family, waffleFontScale:Config.options?.waffles?.theming?.font?.scale,
-        waffleClockStyle:Config.options?.waffles?.lock?.clock?.style, waffleClockPosition:Config.options?.waffles?.lock?.clock?.position,
-        waffleBlur:Config.options?.waffles?.lock?.blur?.enable, waffleBlurRadius:Config.options?.waffles?.lock?.blur?.radius,
-        waffleDim:Config.options?.waffles?.lock?.dim?.enable ? Config.options.waffles.lock.dim.opacity : 0,
-        irisHint:Config.options?.iris?.lock?.blocks?.session?.hint,
+        irisAccent:FamilyStyle.accent, irisSurface:FamilyStyle.surface, irisFontMain:Plugins.setting("iris","font",undefined),
+        irisFontClock:stage.irisType.clockFont === "main" ? Plugins.setting("iris","font",undefined)
+            : stage.irisType.clockFont === "title" ? Plugins.setting("iris","loginTitleFont",undefined)
+            : Plugins.setting("iris","loginNumbersFont",undefined),
+        irisClockFormat:stage.irisType.clockFormat,
+        irisDateFormat:stage.irisType.dateFormat, irisTypeScale:stage.irisType.scale,
+        irisSceneSource:stage.irisScene.source,
+        irisPicture:stage.irisScene.source === "custom" ? Wallpapers.stillUrlFor(stage.irisScene.path || "") : "",
+        irisName:stage.irisSession.name, irisAvatar:stage.irisSession.avatar,
+        waffleFont:Plugins.setting("waffle","font",undefined), waffleFontScale:Plugins.setting("waffle","loginFontScale",undefined),
+        waffleClockStyle:stage.waffleClock.style, waffleClockPosition:stage.waffleClock.position,
+        waffleBlur:stage.waffleBlur.enable, waffleBlurRadius:stage.waffleBlur.radius,
+        waffleDim:stage.waffleDim.enable ? stage.waffleDim.opacity : 0,
+        irisHint:stage.irisSession.hint,
         materialShapeChars:Config.options?.lock?.materialShapeChars
     })
     source: Qt.resolvedUrl("../../../dots/sddm/pixel/"+Layout.file(stage.look,stage.style))
