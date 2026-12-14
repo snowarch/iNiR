@@ -56,6 +56,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pointer glyphs and Glyph wallpapers start off. New profiles fade between wallpapers.
 - Settings in every family show widgets, themes and choices as small previews of the result.
 - iRiS Prism Settings follow the wallpaper and the light or dark scheme. The sidebar is grouped into chapters and lists daily pages first.
+- Prism’s Applications button uses a luminous constellation that follows the palette and responds to pointer movement when Glyph is enabled.
 - iRiS starts with a material coloured by the wallpaper. Prism previews and preset cards follow the active scheme.
 - Waffle's Settings use lighter grouped surfaces with live colours. Its Start menu and Task View are rebuilt on the same controls.
 - New Waffle installs dock the taskbar and use the sail and upper clock. Existing settings are kept.
@@ -117,7 +118,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Issues / PRs
 
 - Fixed [#339](https://github.com/snowarch/iNiR/issues/339), [#340](https://github.com/snowarch/iNiR/issues/340), [#349](https://github.com/snowarch/iNiR/issues/349), [#351](https://github.com/snowarch/iNiR/issues/351), [#352](https://github.com/snowarch/iNiR/issues/352), [#353](https://github.com/snowarch/iNiR/issues/353), [#355](https://github.com/snowarch/iNiR/issues/355) and [#357](https://github.com/snowarch/iNiR/issues/357). [#365](https://github.com/snowarch/iNiR/issues/365) to [#368](https://github.com/snowarch/iNiR/issues/368), [#371](https://github.com/snowarch/iNiR/issues/371) and [#372](https://github.com/snowarch/iNiR/issues/372) are fixed on prerelease. [#369](https://github.com/snowarch/iNiR/issues/369) is not yet verified on the reported hardware.
-- Parts: [qs-rs v0.1.20](https://github.com/snowarch/qs-rs/releases/tag/v0.1.20), [inir-accel v0.1.10](https://github.com/snowarch/inir-accel/releases/tag/v0.1.10), [inir-cli v0.2.26](https://github.com/snowarch/inir-cli/releases/tag/v0.2.26) and [inir-files v0.2.5](https://github.com/snowarch/inir-files/releases/tag/v0.2.5). Family changes require the corresponding [Hub](https://inir.space/hub) updates: Material 2.36.36, iRiS 2.33.177, Waffle 2.34.52 and NiHiL 1.4.4.
+- Parts: [qs-rs v0.1.20](https://github.com/snowarch/qs-rs/releases/tag/v0.1.20), [inir-accel v0.1.10](https://github.com/snowarch/inir-accel/releases/tag/v0.1.10), [inir-cli v0.2.26](https://github.com/snowarch/inir-cli/releases/tag/v0.2.26) and [inir-files v0.2.5](https://github.com/snowarch/inir-files/releases/tag/v0.2.5). Family changes require the corresponding [Hub](https://inir.space/hub) updates: Material 2.36.36, iRiS 2.33.177, Waffle 2.34.52, NiHiL 1.4.4 and Prism 1.1.3.
 
 ### Contributors
 
