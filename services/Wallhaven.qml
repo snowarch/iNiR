@@ -75,6 +75,28 @@ QtObject {
         return root.liveProviderIds.includes(String(providerId))
     }
 
+    // The wider gallery (OnlineWallpapers.qml): every source, a larger grid and a preview. Made when first asked for,
+    // destroyed when it closes; one at a time.
+    property var browser: null
+    function openBrowser(id = "wallhaven", query = "", monitor = "", destination = ""): void {
+        if (!(Config.options?.wallhaven?.enable ?? true)) return
+        if (!browser) {
+            const component = Qt.createComponent(Qt.resolvedUrl("../modules/shared/wallpaperSelector/OnlineWallpapers.qml"))
+            if (component.status !== Component.Ready) {
+                console.warn("[Wallhaven]", component.errorString())
+                return
+            }
+            browser = component.createObject(root)
+            if (!browser) return
+        }
+        const target = destination || Wallpapers.currentSelectionTarget()
+        GlobalStates.wallpaperSelectorOpen = false
+        GlobalStates.wallpaperLauncherOpen = false
+        GlobalStates.coverflowSelectorOpen = false
+        Wallpapers.cancelWallpaperPreview()
+        browser.openSource(id === "live" ? "motionbgs" : id, query, monitor, target)
+    }
+
     function _normalizedProvider(providerId): string {
         return root.wallpaperProviderIds.includes(providerId) ? providerId : "wallhaven"
     }

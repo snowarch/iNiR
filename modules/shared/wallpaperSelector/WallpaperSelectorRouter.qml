@@ -93,6 +93,7 @@ Scope {
     }
 
     function toggle(): void {
+        if (Wallhaven.browser) { Wallhaven.browser.dismiss(); return }
         if (GlobalStates.wallpaperLauncherOpen) {
             GlobalStates.wallpaperLauncherOpen = false
             return
@@ -191,6 +192,7 @@ Scope {
         }
         /// Close wallpaper selector
         function close(): void {
+            Wallhaven.browser?.dismiss()
             GlobalStates.wallpaperSelectorOpen = false
             GlobalStates.wallpaperLauncherOpen = false
             GlobalStates.coverflowSelectorOpen = false
@@ -236,6 +238,8 @@ Scope {
         function cancelPreview(): void { Wallpapers.cancelWallpaperPreview() }
         /// Open the picker on a source — `library`, `favorites`, `wallhaven`, `commons`, `konachan`, `yandere`, `live`
         /// (MotionBGs), `moewalls` or `lw4f` (LiveWallpapers4Free) — with a search, a folder to open (`~/Videos`), or `-`
+        /// Open the wider gallery of online pictures and live wallpapers, on a source (`wallhaven`, `live`, `lw4f`…) or `-`.
+        function online(source: string): void { Wallhaven.openBrowser(source === "-" || !source ? "wallhaven" : source, "", root.focusedMonitorName) }
         /// for none. The iRiS gallery, the grid picker and NiHiL's web open on the source; the other styles open as they are
         function browse(source: string, query: string): void {
             // The search first: an open picker takes the request the moment the source changes.

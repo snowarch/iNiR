@@ -224,6 +224,14 @@ Item {
 
         WallpaperPickerChip {
             slanted: root.slanted
+            icon: "travel_explore"
+            visible: Config.options?.wallhaven?.enable ?? true
+            onClicked: Wallhaven.openBrowser()
+            StyledToolTip { text: Translation.tr("Online wallpapers") }
+        }
+
+        WallpaperPickerChip {
+            slanted: root.slanted
             icon: "grid_on"
             active: Wallpapers.glyphs
             onClicked: Config.setNestedValue("background.effects.glyphs.enable", !Wallpapers.glyphs)

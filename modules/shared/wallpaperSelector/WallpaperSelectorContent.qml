@@ -705,6 +705,14 @@ MouseArea {
 
                         IconToolbarButton {
                             implicitWidth: height
+                            text: "travel_explore"
+                            visible: Config.options?.wallhaven?.enable ?? true
+                            onClicked: Wallhaven.openBrowser(Wallhaven.wallpaperProviderIds.includes(root.source) ? root.source : "wallhaven",
+                                "", root.selectedMonitor, root.currentSelectionTarget)
+                            StyledToolTip { text: Translation.tr("Online wallpapers") }
+                        }
+                        IconToolbarButton {
+                            implicitWidth: height
                             onClicked: root.openWallpaperLauncher("")
                             altAction: () => root.openWallpaperLauncher("animated")
                             text: "wallpaper_slideshow"

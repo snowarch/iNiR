@@ -364,6 +364,14 @@ FocusScope {
                 IconToolbarButton {
                     implicitWidth: Appearance.sizes.baseBarHeight
                     implicitHeight: Appearance.sizes.baseBarHeight
+                    text: "travel_explore"
+                    visible: Config.options?.wallhaven?.enable ?? true
+                    onClicked: Wallhaven.openBrowser("wallhaven", "", root.selectionMonitorName, root.selectionTarget)
+                    StyledToolTip { text: Translation.tr("Online wallpapers") }
+                }
+                IconToolbarButton {
+                    implicitWidth: Appearance.sizes.baseBarHeight
+                    implicitHeight: Appearance.sizes.baseBarHeight
                     text: "grid_view"
                     onClicked: root.openGrid()
                     StyledToolTip { text: Translation.tr("Switch to grid view") }
