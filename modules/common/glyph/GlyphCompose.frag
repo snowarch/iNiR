@@ -199,8 +199,13 @@ void main() {
             light *= mix(1.0, smoothstep(0.0, 0.18, max(me.r, max(me.g, me.b))), fidelity * 0.85);
 
         if (u.tone.x > 0.5) {
-            vec3 n = me.rgb / max(max(me.r, max(me.g, me.b)), 0.02);
-            colour = clamp(mix(vec3(luma(n)), n, u.tone.z), 0.0, 1.0);
+            float high = max(me.r, max(me.g, me.b));
+            float sourceChroma = high - min(me.r, min(me.g, me.b));
+            // Suppress only near-neutral source noise, before normalizing
+            // dark cells. Keep genuine colour and the requested vividness.
+            float confidence = smoothstep(6.0 / 255.0, 18.0 / 255.0, sourceChroma);
+            vec3 n = me.rgb / max(high, 0.02);
+            colour = clamp(mix(vec3(luma(n)), n, u.tone.z * confidence), 0.0, 1.0);
             // Bright saturated colours should not all become white after exposure normalization.
             float chroma = max(n.r, max(n.g, n.b)) - min(n.r, min(n.g, n.b));
             colour = mix(colour, vec3(1.0), smoothstep(0.78, 1.0, l) * (1.0 - chroma) * 0.45 * (1.0 - fidelity));

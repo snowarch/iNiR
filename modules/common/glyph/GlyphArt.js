@@ -252,10 +252,16 @@ function wallpaperInk(colour, options, fromSource) {
     var rgb = [colour.r, colour.g, colour.b]
     var clamp = function(v) { return Math.max(0, Math.min(1, v)) }
     if (fromSource) {
-        var max = Math.max(0.02, rgb[0], rgb[1], rgb[2])
+        // Compression and quantization leave a few RGB levels of chroma in
+        // neutral video. Judge this before dividing by the brightest channel.
+        var high = Math.max(rgb[0], rgb[1], rgb[2])
+        var chroma = high - Math.min(rgb[0], rgb[1], rgb[2])
+        var confidence = clamp((chroma - 6 / 255) / (12 / 255))
+        confidence = confidence * confidence * (3 - 2 * confidence)
+        var max = Math.max(0.02, high)
         rgb = rgb.map(function(v) { return v / max })
         var grey = rgb[0] * 0.299 + rgb[1] * 0.587 + rgb[2] * 0.114
-        var sat = Number(options.sat ?? 150) / 100
+        var sat = Number(options.sat ?? 150) / 100 * confidence
         rgb = rgb.map(function(v) { return clamp(grey + (v - grey) * sat) })
     }
     var angle = Number(options.hue ?? 0) * Math.PI / 180
