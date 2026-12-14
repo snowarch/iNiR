@@ -59,6 +59,7 @@ PanelWindow {
     readonly property bool accountDetail: ["avatar","name","password","controls"].includes(chosenDetail)
     readonly property bool peeking: inspector.item?.peeking ?? false
     readonly property bool ready: stage.status === Loader.Ready && (draft.picture !== 2 || pictureCheck.status === Image.Ready)
+    readonly property string experimentalNotice: Translation.tr("Early experimental feature. Changes may affect sign-in. Keep your working SDDM theme and a recovery method; not recommended for everyday use.")
     readonly property string notice: stage.status === Loader.Error ? Translation.tr("Login preview unavailable")
         : draft.picture === 2 && !ready ? Translation.tr("Choose a file")
         : !MaterialThemeLoader.loginScreenInstalled ? Translation.tr("Install ii-pixel-sddm to use this design")

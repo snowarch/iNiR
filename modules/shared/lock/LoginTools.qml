@@ -85,6 +85,7 @@ ColumnLayout {
         }
         Action { label: Translation.tr("Restore original"); onClicked: root.editor.restore() }
     }
+    Line { text: root.editor.experimentalNotice }
     Line { text: root.editor.notice; visible: !!text }
     RowLayout {
         Action { glyph: "undo"; tip: Translation.tr("Undo"); enabled: root.editor.history.length > 0; onClicked: root.editor.undo(false) }

@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### Families
 
+- Early experimental SDDM layout editor for Material, iRiS, Waffle and NiHiL. Preview and personalize the login drawing; the feature is not recommended for daily use and has not completed real-greeter acceptance. Keep a working SDDM theme and recovery method.
 - The welcome wizard shows a live preview of the family and desktop you pick, offers installed languages and reduced motion, and keeps the wallpaper from installation. You can pick your own picture without leaving it. Each family can draw its own last step.
 - Material's dashboard has adaptive layouts.
 - Added a compact Island dashboard to iRiS, with segmented navigation, a stable width and respect for location privacy.

@@ -1,4 +1,6 @@
 {
+  "Edit login screen (experimental)": "Edit login screen (experimental)",
+  "Early experimental feature. Changes may affect sign-in. Keep your working SDDM theme and a recovery method; not recommended for everyday use.": "Early experimental feature. Changes may affect sign-in. Keep your working SDDM theme and a recovery method; not recommended for everyday use.",
   "Jay uses native tiling and separators, not true window gaps or rounded corners. Compositor blur is unavailable; iNiR's own glass and solid materials still work.": "Jay uses native tiling and separators, not true window gaps or rounded corners. Compositor blur is unavailable; iNiR's own glass and solid materials still work.",
   "Jay configuration": "Jay configuration",
   "Jay configuration needs a newer iNiR accelerator. Monitor settings still work for this session.": "Jay configuration needs a newer iNiR accelerator. Monitor settings still work for this session.",
