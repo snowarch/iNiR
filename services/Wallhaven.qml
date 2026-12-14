@@ -60,6 +60,17 @@ QtObject {
     // Sources whose results are video loops, in the order pickers offer them.
     readonly property var liveProviderIds: ["motionbgs", "moewalls", "lw4f"]
     readonly property var pictureProviderIds: ["wallhaven", "commons", "konachan", "yandere"]
+    // What `wallhaven.sources` picks, as provider ids in catalog order; `browse` still opens any source.
+    readonly property var pickedProviderIds: {
+        const asked = Array.from(Config.options?.wallhaven?.sources ?? ["wallhaven", "live"]).map(id => String(id) === "live" ? "motionbgs" : String(id))
+        return root.wallpaperProviderIds.filter(id => asked.includes(id))
+    }
+    // Settings write the picked ids back: MotionBGs as "live", the others as themselves.
+    function setPicked(providerId, picked): void {
+        const id = String(providerId) === "motionbgs" ? "live" : String(providerId)
+        const now = root.pickedProviderIds.map(each => each === "motionbgs" ? "live" : each).filter(each => each !== id)
+        Config.setNestedValue("wallhaven.sources", picked ? now.concat([id]) : now)
+    }
     function isLive(providerId): bool {
         return root.liveProviderIds.includes(String(providerId))
     }

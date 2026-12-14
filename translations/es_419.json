@@ -4408,5 +4408,13 @@
   "The shell's material": "El material del shell",
   "Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.": "Aún no está instalado: ejecuta la configuración de iNiR y elige Extras, Install ii-pixel-sddm.",
   "Require password to power off/restart": "Requerir contraseña para apagar/reiniciar",
-  "Play live wallpapers on the lock screen": "Reproducir fondos animados en la pantalla de bloqueo"
+  "Play live wallpapers on the lock screen": "Reproducir fondos animados en la pantalla de bloqueo",
+  "Online sources": "Fuentes online",
+  "The picker lists only these. Live ones are videos.": "El selector muestra solo estas. Las live son videos.",
+  "Wallpapers from the web": "Fondos desde la web",
+  "Search online in the wallpaper picker": "Buscar online en el selector de fondos",
+  "Pictures and live wallpapers beside your folders": "Imágenes y fondos animados junto a tus carpetas",
+  "Live wallpapers": "Fondos animados",
+  "From the web": "Desde la web",
+  "The catalogs beside your wallpapers. Live ones are videos.": "Los catálogos junto a tus fondos. Los live son videos."
 }

@@ -236,11 +236,12 @@ Scope {
         function cancelPreview(): void { Wallpapers.cancelWallpaperPreview() }
         /// Open the picker on a source — `library`, `favorites`, `wallhaven`, `commons`, `konachan`, `yandere`, `live`
         /// (MotionBGs), `moewalls` or `lw4f` (LiveWallpapers4Free) — with a search, a folder to open (`~/Videos`), or `-`
-        /// for none. The iRiS gallery and the grid picker open on the source; the other styles open as they are
+        /// for none. The iRiS gallery, the grid picker and NiHiL's web open on the source; the other styles open as they are
         function browse(source: string, query: string): void {
+            // The search first: an open picker takes the request the moment the source changes.
+            GlobalStates.wallpaperSelectorQuery = query === "-" ? "" : query
             GlobalStates.wallpaperSelectorSource = ["library", "favorites", "wallhaven", "commons", "konachan", "yandere", "live",
                 "moewalls", "lw4f"].includes(source) ? source : "library"
-            GlobalStates.wallpaperSelectorQuery = query === "-" ? "" : query
             if (GlobalStates.wallpaperSelectorOpen) return
             if (!GlobalStates.wallpaperLauncherOpen && !GlobalStates.coverflowSelectorOpen)
                 root.toggle()

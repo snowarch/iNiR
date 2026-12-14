@@ -37,17 +37,20 @@ MouseArea {
     property string source: ""
     readonly property bool online: root.source.length > 0
     readonly property bool onlineEnabled: Config.options?.wallhaven?.enable ?? true
-    readonly property var onlineSources: !root.onlineEnabled ? [] : [
-        { icon: "", name: Translation.tr("Online") },
-        { icon: "travel_explore", name: "Wallhaven", provider: "wallhaven" },
-        { icon: "photo_library", name: "Commons", provider: "commons" },
-        { icon: "brush", name: "Konachan", provider: "konachan" },
-        { icon: "brush", name: "yande.re", provider: "yandere" },
-        { icon: "", name: Translation.tr("Live") },
-        { icon: "motion_photos_on", name: "MotionBGs", provider: "motionbgs" },
-        { icon: "motion_photos_on", name: "MoeWalls", provider: "moewalls" },
-        { icon: "motion_photos_on", name: "LiveWallpapers4Free", provider: "lw4f" }
-    ]
+    readonly property var sourceIcons: ({ "wallhaven": "travel_explore", "commons": "photo_library", "konachan": "brush", "yandere": "brush" })
+    // The sources picked in Settings (`wallhaven.sources`), plus one that `browse` opened outside them.
+    readonly property var listedSources: Wallhaven.wallpaperProviderIds.filter(id => Wallhaven.pickedProviderIds.includes(id) || id === root.source)
+    function sourceRows(ids: var, heading: string): var {
+        if (ids.length === 0)
+            return []
+        return [{ icon: "", name: heading }].concat(ids.map(id => ({
+            icon: Wallhaven.isLive(id) ? "motion_photos_on" : (root.sourceIcons[id] ?? "image"),
+            name: Wallhaven.providerName(id), provider: id
+        })))
+    }
+    readonly property var onlineSources: !root.onlineEnabled ? []
+        : root.sourceRows(root.listedSources.filter(id => !Wallhaven.isLive(id)), Translation.tr("Online"))
+            .concat(root.sourceRows(root.listedSources.filter(id => Wallhaven.isLive(id)), Translation.tr("Live")))
     // `inir wallpaperSelector browse <source>` opens the grid on that source.
     function takeRequestedSource(): void {
         const asked = GlobalStates.wallpaperSelectorSource

@@ -2517,6 +2517,8 @@ JsonAdapter {
     property JsonObject wallhaven: JsonObject {
         // Enable/disable the Wallpapers tab in the left sidebar
         property bool enable: true
+        // The online sources the Material, Waffle and NiHiL pickers list ("live" is MotionBGs, as in iRiS)
+        property list<string> sources: ["wallhaven", "live"]
         // Default page size for API search
         property int limit: 24
         property string fitMode: "auto" // "auto" | "native" | "aspect" | "any"

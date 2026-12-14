@@ -3038,6 +3038,10 @@
     },
     "wallhaven": {
         "enable": true,
+        "sources": [
+            "wallhaven",
+            "live"
+        ],
         "limit": 24,
         "fitMode": "auto",
         "apiKey": ""
