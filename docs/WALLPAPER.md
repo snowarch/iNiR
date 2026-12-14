@@ -13,6 +13,7 @@ Pick a wallpaper, rotate them, give each monitor its own, and tune videos and th
 
 Each family's picker also searches online catalogs. Pictures come from Wallhaven, Wikimedia Commons, Konachan and yande.re. Live wallpapers (video loops) come from MotionBGs, MoeWalls and LiveWallpapers4Free. A chosen wallpaper downloads to your booru downloads folder and applies like any file there. Pictures rated adult are left out. MoeWalls has no ratings, so some of its anime loops show fan service.
 
+- Pickers list only the sources you choose (config key `wallhaven.sources`, Wallhaven and MotionBGs by default). Choose them in Material **Settings › Wallpaper › Source › Online sources**, Waffle **Settings › Personalization › Background › Wallpapers from the web** or NiHiL **Settings › Wallpaper and themes › From the web**. iRiS keeps its own list.
 - Material and Waffle grid picker: pick a source under **Online** or **Live** in the left column, then type to search.
 - iRiS gallery: choose which sources show in **iRiS Settings › Desktop › Wallpaper gallery › Online sources**. Wallhaven and Live are on by default.
 - NiHiL: open the web beside the wallpapers page, pick **Pictures** or **Live**, then the catalog. **Tab** and **Shift+Tab** move between catalogs.
