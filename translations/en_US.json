@@ -4426,5 +4426,11 @@
   "Ocean": "Ocean",
   "Scenery": "Scenery",
   "Sky": "Sky",
-  "Lofi": "Lofi"
+  "Lofi": "Lofi",
+  "Avatar": "Avatar",
+  "Layouts": "Layouts",
+  "Press any key or click to login": "Press any key or click to login",
+  "12-hour clock": "12-hour clock",
+  "Horizontal position": "Horizontal position",
+  "Vertical position": "Vertical position"
 }
