@@ -72,6 +72,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fixed the bar, dock and Waffle taskbar briefly showing twice when the wallpaper changed ([#372](https://github.com/snowarch/iNiR/issues/372)).
 - Fixed overlapping palette changes when the wallpaper or theme changed quickly ([#353](https://github.com/snowarch/iNiR/issues/353)).
+- Fixed neutral live wallpapers taking on a false colour with Glyph at high vividness.
 - Fixed the outgoing video disappearing before the next picture was ready, including with transitions off.
 - Fixed the selected wallpaper preview jumping while moving past a video in the iRiS picker.
 - Fixed the iRiS wallpaper picker cutting off its toolbar on narrow screens ([#339](https://github.com/snowarch/iNiR/issues/339)).
