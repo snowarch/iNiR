@@ -8,6 +8,12 @@ Control volume, choose what drives the visualisers, and see what is playing.
 - The on-screen display shows volume and brightness changes.
 - **Per-app volume**: the right sidebar (Material) has a volume mixer. Waffle's volume control has a **Volume mixer** button and a list of the apps making sound. iRiS lists them in **iRiS Settings › Sound & Feedback › Apps playing**.
 
+## Sounds
+
+Notification and session sounds start off. Turn them on and pick a pack in Material's **Settings › General › Sounds**
+or the sound settings of iRiS and NiHiL. **Orbit** is the default pack; five more ship with iNiR, and you can choose a
+sound per event. Install your own packs in `~/.local/share/inir/sounds`.
+
 ## Visualiser sources
 
 **Settings › Home › Filters › Visualizer sources** lists the apps playing audio right now. Turn a filter on to keep that app out of the visualisers. With no filter on, the visualiser follows the player you are using.

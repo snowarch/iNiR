@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  A complete desktop shell for <a href="https://github.com/YaLTeR/niri">Niri</a>, <a href="https://github.com/noctalia-dev/umbriel">Umbriel</a>, with experimental <a href="https://hypr.land">Hyprland</a> support.<br>
-  Pick a family, make it yours, keep it current with one command.
+  A desktop shell for <a href="https://github.com/YaLTeR/niri">Niri</a> and <a href="https://github.com/noctalia-dev/umbriel">Umbriel</a>, with experimental <a href="https://hypr.land">Hyprland</a> and <a href="https://github.com/mahkoh/jay">Jay</a> support.<br>
+  Four families, one Settings window, and updates with automatic rollback.
 </p>
 
 <p align="center">
@@ -30,7 +30,7 @@
 <tr>
 <td width="33%" valign="top"><img src="docs/shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · A bar on any edge, sidebars, overview, global styles</sub></td>
 <td width="33%" valign="top"><img src="docs/shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · A Windows 11 taskbar, Start and panels, in Fluent or Liquid glass</sub></td>
-<td width="33%" valign="top"><img src="docs/shots/readme-nihil.webp" alt="NiHiL" width="100%"><br><sub><b>NiHiL</b> · A floating glass bar on any edge and one dashboard for every page</sub></td>
+<td width="33%" valign="top"><img src="docs/shots/readme-nihil.webp" alt="NiHiL" width="100%"><br><sub><b>NiHiL</b> · A glass bar on any edge and one dashboard beside it</sub></td>
 </tr>
 </table>
 
@@ -38,9 +38,9 @@
 
 <table>
 <tr>
-<td width="33%" valign="top"><img src="docs/shots/readme-settings.webp" alt="Settings" width="100%"><br><sub><b>Settings</b> · Each option drawn as what it changes</sub></td>
+<td width="33%" valign="top"><img src="docs/shots/readme-settings.webp" alt="Settings" width="100%"><br><sub><b>Settings</b> · Each option previews what it changes</sub></td>
 <td width="33%" valign="top"><img src="docs/shots/readme-edit.webp" alt="Desktop" width="100%"><br><sub><b>Desktop</b> · Widgets you place, size and stack</sub></td>
-<td width="33%" valign="top"><img src="docs/shots/readme-lock.webp" alt="Lock" width="100%"><br><sub><b>Lock</b> · Calm, with your music and the time</sub></td>
+<td width="33%" valign="top"><img src="docs/shots/readme-lock.webp" alt="Lock" width="100%"><br><sub><b>Lock</b> · The time and your music</sub></td>
 </tr>
 </table>
 
