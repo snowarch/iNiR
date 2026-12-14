@@ -1,0 +1,40 @@
+#!/bin/sh
+# Set the battery's charge start and stop thresholds. Setup installs a root-owned copy that polkit lets an active
+# session run without a password (org.inir.battery.set-thresholds). It takes two numbers and nothing else: the files
+# it writes are found here, never passed in.
+set -eu
+
+usage() { echo "usage: inir-battery-thresholds START STOP   (0 <= START < STOP <= 100)" >&2; exit 2; }
+is_int() { case "$1" in ''|*[!0-9]*) return 1 ;; esac; [ "${#1}" -le 3 ]; }
+
+[ "$#" -eq 2 ] || usage
+is_int "$1" && is_int "$2" || usage
+start=$1 stop=$2
+[ "$stop" -le 100 ] && [ "$start" -lt "$stop" ] || usage
+
+stop_file="" start_file=""
+for dir in /sys/class/power_supply/*; do
+    [ "$(cat "$dir/type" 2>/dev/null)" = Battery ] || continue
+    [ "$(cat "$dir/present" 2>/dev/null || echo 1)" = 1 ] || continue
+    for name in charge_control_end_threshold charge_stop_threshold; do
+        [ -f "$dir/$name" ] && { stop_file="$dir/$name"; break; }
+    done
+    [ -n "$stop_file" ] || continue
+    for name in charge_control_start_threshold charge_start_threshold; do
+        [ -f "$dir/$name" ] && { start_file="$dir/$name"; break; }
+    done
+    break
+done
+[ -n "$stop_file" ] || { echo "no battery with a charge threshold" >&2; exit 1; }
+
+# Firmware refuses a start at or above the stop, so the order keeps start < stop after every write.
+if [ -z "$start_file" ]; then
+    printf '%s' "$stop" > "$stop_file"
+elif [ "$start" -lt "$(cat "$stop_file")" ]; then
+    printf '%s' "$start" > "$start_file"
+    printf '%s' "$stop" > "$stop_file"
+else
+    printf '%s' "$stop" > "$stop_file"
+    printf '%s' "$start" > "$start_file"
+fi
+echo "${start_file:+$(cat "$start_file") }$(cat "$stop_file")"

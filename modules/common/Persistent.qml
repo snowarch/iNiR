@@ -121,6 +121,14 @@ Singleton {
                 property bool manualActive: false
             }
 
+            // Charging to 100 % once: the thresholds to put back when it is full or unplugged.
+            property JsonObject battery: JsonObject {
+                property bool fullOnce: false
+                property int restoreStart: -1
+                property int restoreStop: -1
+            }
+
+
             property JsonObject orbit: JsonObject {
                 property list<string> stashEntries: []
             }

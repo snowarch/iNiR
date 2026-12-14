@@ -96,6 +96,35 @@ Singleton {
             root.simulatedState = state
             return status()
         }
+
+        /// Print the pack's health: its full capacity against its design capacity, and the charge cycles
+        function health(): string { return BatteryCare.healthText() }
+
+        /// Print one line a day of the pack's health, oldest first
+        function history(): string { return BatteryCare.historyText() }
+
+        /// Print the charge thresholds: where charging starts again and where it stops
+        function thresholds(): string { return BatteryCare.thresholdsText() }
+
+        /// Set where charging starts again and where it stops, in percent: `75 80`. Kept as the charge limit setting
+        function setThresholds(start: int, stop: int): string {
+            if (!BatteryCare.thresholdsSupported) return BatteryCare.thresholdsText()
+            const t = BatteryCare.setAndRemember(start, stop)
+            return `setting ${t.start}–${t.stop}%`
+        }
+
+        /// Set a preset: `lifespan` (50–60 %), `balanced` (75–80 %) or `full` (95–100 %)
+        function preset(name: string): string {
+            if (!BatteryCare.thresholdsSupported) return BatteryCare.thresholdsText()
+            const t = BatteryCare.applyPreset(String(name ?? "").trim().toLowerCase())
+            return t ? `setting ${t.start}–${t.stop}%` : "presets: lifespan, balanced, full"
+        }
+
+        /// Charge to 100 % this time, then put the thresholds back when it is full or the charger comes out
+        function fullOnce(): string { return BatteryCare.startFullOnce() }
+
+        /// Stop charging to 100 % once and put the thresholds back now
+        function fullOnceCancel(): string { return BatteryCare.cancelFullOnce() }
     }
 
     // ─── Charge limit ───
@@ -310,8 +339,12 @@ Singleton {
         onTriggered: root._readChargeLimit()
     }
 
+    // A pack with sysfs thresholds is BatteryCare's: one path writes them, and charging to 100 % once is not undone.
+    readonly property bool _careDrivesLimit: _chargeLimitBackend === "threshold" && BatteryCare.thresholdsSupported
+
     function _applyChargeLimit(): void {
         if (!chargeLimitSupported) return
+        if (_careDrivesLimit) { BatteryCare.applyChargeLimit(true, _normalizedChargeLimitThreshold()); return }
         if (chargeLimitWriter.running || chargeLimitResetter.running) {
             _pendingChargeLimitAction = 1
             return
@@ -335,6 +368,7 @@ Singleton {
 
     function _resetChargeLimit(): void {
         if (!chargeLimitSupported) return
+        if (_careDrivesLimit) { BatteryCare.applyChargeLimit(false, 100); return }
         if (chargeLimitWriter.running || chargeLimitResetter.running) {
             _pendingChargeLimitAction = 0
             return

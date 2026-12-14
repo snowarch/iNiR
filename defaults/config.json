@@ -1000,9 +1000,11 @@
         "low": 20,
         "notifyFull": true,
         "suspend": 3,
+        "healthHistory": true,
         "chargeLimit": {
             "enable": false,
-            "threshold": 80
+            "threshold": 80,
+            "startThreshold": 0
         }
     },
     "calendar": {

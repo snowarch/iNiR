@@ -593,6 +593,57 @@
       "full",
       "off"
      ]
+    },
+    {
+     "name": "health",
+     "args": [],
+     "description": "Print the pack's health: its full capacity against its design capacity, and the charge cycles",
+     "values": []
+    },
+    {
+     "name": "history",
+     "args": [],
+     "description": "Print one line a day of the pack's health, oldest first",
+     "values": []
+    },
+    {
+     "name": "thresholds",
+     "args": [],
+     "description": "Print the charge thresholds: where charging starts again and where it stops",
+     "values": []
+    },
+    {
+     "name": "setThresholds",
+     "args": [
+      "start",
+      "stop"
+     ],
+     "description": "Set where charging starts again and where it stops, in percent: `75 80`. Kept as the charge limit setting",
+     "values": []
+    },
+    {
+     "name": "preset",
+     "args": [
+      "name"
+     ],
+     "description": "Set a preset: `lifespan` (50–60 %), `balanced` (75–80 %) or `full` (95–100 %)",
+     "values": [
+      "lifespan",
+      "balanced",
+      "full"
+     ]
+    },
+    {
+     "name": "fullOnce",
+     "args": [],
+     "description": "Charge to 100 % this time, then put the thresholds back when it is full or the charger comes out",
+     "values": []
+    },
+    {
+     "name": "fullOnceCancel",
+     "args": [],
+     "description": "Stop charging to 100 % once and put the thresholds back now",
+     "values": []
     }
    ]
   },

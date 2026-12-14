@@ -168,6 +168,32 @@ setup_desktop_settings() {
 }
 
 #####################################################################################
+# Battery charge thresholds without a password
+#####################################################################################
+# A root-owned copy of the threshold helper and a polkit action that lets the active session run it. Only on a pack
+# with a sysfs charge threshold; without it, changing them keeps asking for a password.
+function setup_battery_thresholds(){
+  local dir found=false
+  for dir in /sys/class/power_supply/*; do
+    [[ -f "$dir/charge_control_end_threshold" || -f "$dir/charge_stop_threshold" ]] && { found=true; break; }
+  done
+  [[ "$found" == true ]] || return 0
+  [[ -f /usr/local/libexec/inir-battery-thresholds ]] \
+    && cmp -s "${REPO_ROOT}/scripts/battery/inir-battery-thresholds" /usr/local/libexec/inir-battery-thresholds \
+    && cmp -s "${REPO_ROOT}/sdata/system/battery/org.inir.battery.policy" /usr/share/polkit-1/actions/org.inir.battery.policy \
+    && return 0
+
+  if [[ "${assume_yes:-false}" != true ]] \
+      && ! { [[ "${ask:-true}" == true ]] && tui_confirm "Let iNiR change the battery charge thresholds without a password?" "yes"; }; then
+    log_info "Charge thresholds will ask for a password; run ./setup install again to change that"
+    return 0
+  fi
+  pkg_sudo install -D -m 0755 "${REPO_ROOT}/scripts/battery/inir-battery-thresholds" /usr/local/libexec/inir-battery-thresholds || return 1
+  pkg_sudo install -D -m 0644 "${REPO_ROOT}/sdata/system/battery/org.inir.battery.policy" /usr/share/polkit-1/actions/org.inir.battery.policy || return 1
+  log_success "Battery charge thresholds can change without a password"
+}
+
+#####################################################################################
 # Run setups
 #####################################################################################
 # a package's groups and system services belong to it (Nix: the NixOS module)
@@ -177,6 +203,9 @@ if ! is_packaged_setup; then
 
   showfun setup_systemd_services
   v setup_systemd_services
+
+  showfun setup_battery_thresholds
+  v setup_battery_thresholds
 fi
 
 showfun setup_desktop_settings

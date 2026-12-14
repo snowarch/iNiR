@@ -1766,9 +1766,13 @@ JsonAdapter {
         property bool automaticSuspend: false
         property int suspend: 3
         property bool notifyFull: true
+        // One line a day of the pack's capacity and cycles, in battery-history.jsonl.
+        property bool healthHistory: true
         property JsonObject chargeLimit: JsonObject {
             property bool enable: false
             property int threshold: 80
+            // Where charging starts again; 0 leaves it to the firmware. Only packs with a start threshold use it.
+            property int startThreshold: 0
         }
     }
 

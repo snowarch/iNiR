@@ -572,6 +572,10 @@ uninstall_show_manual_steps() {
         echo -e "  ${STY_YELLOW}•${STY_RST} SDDM greeter drop-in: /etc/sddm.conf.d/98-inir-greeter.conf"
         echo -e "    ${STY_FAINT}Used by: login screen on Wayland with Niri (/usr/share/inir/sddm/niri-greeter.kdl)${STY_RST}"
     fi
+    if [[ -f /usr/local/libexec/inir-battery-thresholds ]]; then
+        echo -e "  ${STY_YELLOW}•${STY_RST} Battery threshold helper: /usr/local/libexec/inir-battery-thresholds"
+        echo -e "    ${STY_FAINT}Used by: changing the charge thresholds without a password (org.inir.battery.policy)${STY_RST}"
+    fi
     echo ""
 
     if $ask && tui_confirm "Show commands to revert these changes?" "no"; then
@@ -601,6 +605,10 @@ uninstall_show_manual_steps() {
         if [[ -f /etc/sddm.conf.d/98-inir-greeter.conf ]]; then
             echo -e "  ${STY_CYAN}# Put the login screen back on the distribution's display server${STY_RST}"
             echo -e "  sudo rm -f /etc/sddm.conf.d/98-inir-greeter.conf && sudo rm -rf /usr/share/inir/sddm"
+        fi
+        if [[ -f /usr/local/libexec/inir-battery-thresholds ]]; then
+            echo -e "  ${STY_CYAN}# Remove the battery threshold helper${STY_RST}"
+            echo -e "  sudo rm -f /usr/local/libexec/inir-battery-thresholds /usr/share/polkit-1/actions/org.inir.battery.policy"
         fi
         echo ""
     fi
