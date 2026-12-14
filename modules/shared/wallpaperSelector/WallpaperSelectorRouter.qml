@@ -236,16 +236,13 @@ Scope {
         function preview(path: string): void { Wallpapers.previewWallpaper(path, "") }
         /// Drop the preview and go back to the applied wallpaper
         function cancelPreview(): void { Wallpapers.cancelWallpaperPreview() }
-        /// Open the picker on a source — `library`, `favorites`, `wallhaven`, `commons`, `konachan`, `yandere`, `live`
-        /// (MotionBGs), `moewalls` or `lw4f` (LiveWallpapers4Free) — with a search, a folder to open (`~/Videos`), or `-`
-        /// Open the wider gallery of online pictures and live wallpapers, on a source (`wallhaven`, `live`, `lw4f`…) or `-`.
+        /// Open the wider gallery of pictures and live wallpapers. Choose a source or pass `-` for Wallhaven.
         function online(source: string): void { Wallhaven.openBrowser(source === "-" || !source ? "wallhaven" : source, "", root.focusedMonitorName) }
-        /// for none. The iRiS gallery, the grid picker and NiHiL's web open on the source; the other styles open as they are
+        /// Open the picker on `library`, `favorites`, `wallhaven`, `commons`, `konachan`, `yandere`, `live`, `moewalls`, `lw4f`, `safebooru`, `danbooru`, `desktophut`, `sakuga` or `commonsvideo`, with a search or a folder. Pass `-` for no search.
         function browse(source: string, query: string): void {
             // The search first: an open picker takes the request the moment the source changes.
             GlobalStates.wallpaperSelectorQuery = query === "-" ? "" : query
-            GlobalStates.wallpaperSelectorSource = ["library", "favorites", "wallhaven", "commons", "konachan", "yandere", "live",
-                "moewalls", "lw4f"].includes(source) ? source : "library"
+            GlobalStates.wallpaperSelectorSource = ["library", "favorites", "live", ...Wallhaven.wallpaperProviderIds].includes(source) ? source : "library"
             if (GlobalStates.wallpaperSelectorOpen) return
             if (!GlobalStates.wallpaperLauncherOpen && !GlobalStates.coverflowSelectorOpen)
                 root.toggle()

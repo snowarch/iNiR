@@ -4,7 +4,7 @@
 // LiveWallpapers4Free through its WordPress API, MoeWalls through its search and tag pages (it closes its API).
 // Only links on the catalog's own host are kept, so a post can't point a download anywhere else.
 
-const names = { moewalls: "MoeWalls", lw4f: "LiveWallpapers4Free" }
+const names = { moewalls: "MoeWalls", lw4f: "LiveWallpapers4Free", safebooru: "Safebooru", danbooru: "Danbooru", desktophut: "DesktopHut", sakuga: "Sakugabooru", commonsvideo: "Commons Video" }
 const hosts = { moewalls: "https://moewalls.com", lw4f: "https://livewallpapers4free.com" }
 
 function supports(id) { return Object.prototype.hasOwnProperty.call(names, id) }
@@ -29,6 +29,24 @@ function uri(id, tags, page, limit) {
         // Its tag pages don't cover every name (series are categories there): a tag searches instead.
         const paged = pageNumber > 1 ? "page/" + pageNumber + "/" : ""
         return hosts.moewalls + "/" + paged + (query.length > 0 ? "?s=" + encodeURIComponent(query) : "")
+    }
+    const q = query, n = Math.max(1, Math.min(50, Math.floor(limit || 24))), p = pageNumber
+    if (id === "desktophut")
+        return "https://www.desktophut.com/search/" + encodeURIComponent(q.replace(/^tag:/,"").replace(/-/g," ") || "anime") + "?page=" + p
+    if (id === "commonsvideo")
+        return "https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearch="
+            + encodeURIComponent((q || "aurora") + " filetype:video") + "&gsrnamespace=6&gsrlimit=" + n
+            + "&gsroffset=" + ((p-1)*n) + "&prop=imageinfo&iiprop=url%7Csize%7Cmime&iiurlwidth=600"
+    if (id === "safebooru")
+        return "https://safebooru.org/index.php?page=dapi&s=post&q=index&json=1&tags="
+            + encodeURIComponent(q || "scenery landscape") + "&limit=" + n + "&pid=" + (p-1)
+    // Public Danbooru queries allow two tags, one reserved for rating.
+    if (id === "danbooru" || id === "sakuga") {
+        const animation = id === "sakuga"
+        const endpoint = animation ? "https://www.sakugabooru.com/post.json" : "https://danbooru.donmai.us/posts.json"
+        const term = q.toLowerCase().replace(/\s+/g, "_") || (animation ? "background_animation" : "scenery")
+        return endpoint + "?tags=" + encodeURIComponent(term + (animation ? " rating:s" : " rating:g"))
+            + "&limit=" + n + "&page=" + p
     }
     return ""
 }
@@ -118,11 +136,81 @@ function _parseLw4f(body) {
 function parse(id, body) {
     if (id === "moewalls") return _parseMoeWalls(body)
     if (id === "lw4f") return _parseLw4f(body)
-    return []
+    return supports(id) ? _parseRecovered(id, body) : []
 }
 
 // The signed download link on a MoeWalls wallpaper page, or "" when the page has none.
 function moeWallsDownload(html) {
     const token = /id="moe-download"[^>]*\bdata-url="([A-Za-z0-9%._~-]+)"/.exec(html || "")?.[1] ?? ""
     return token.length > 0 ? "https://go.moewalls.com/download.php?video=" + token : ""
+}
+
+function desktopMovie(html) {
+    const href = /<a\b[^>]*\bhref="(https:\/\/media\.desktophut\.com\/files\/[^"<>?#]+\.mp4)"[^>]*\bid="primaryDownloadBtn"/i.exec(html)?.[1]
+    return href || ""
+}
+function _parseRecovered(id, body) {
+    const output = []
+    function add(key, title, preview, file, page, extras) {
+        if (!key || !preview || !file || !page) return
+        const extension = (id === "desktophut") ? "mp4" : String(file).split("?")[0].split(".").pop().toLowerCase()
+        if (!(["desktophut", "sakuga", "commonsvideo"].includes(id) ? ["webm","mp4"] : ["png","jpg","jpeg","webp","gif"]).includes(extension)) return
+        const image = Object.assign({
+            id: String(key), title: String(title || ""), tags: "", rating: "s", is_nsfw: false,
+            preview_url: preview, sample_url: preview, file_url: file, file_ext: extension,
+            source: page, page_url: page, md5: id + ":" + key, is_video: ["desktophut", "sakuga", "commonsvideo"].includes(id), width: 0, height: 0
+        }, extras)
+        if (image.height) image.aspect_ratio = image.width / image.height
+        output.push(image)
+    }
+    if (id === "desktophut") {
+        const cards = /<a\b([^>]*\bclass="wallpaper-card"[^>]*)>([\s\S]*?)<\/a>/gi
+        let card
+        while ((card = cards.exec(body)) !== null) {
+            const slug = /\bhref="\/([\w-]+)"/.exec(card[1])?.[1]
+            const title = /\btitle="([^"]+)"/.exec(card[1])?.[1]?.split(" — ")[0] || slug
+            const preview = /https:\/\/www\.desktophut\.com\/images\/[\w-]+\.(?:webp|jpe?g|png)/i.exec(card[2])?.[0]
+            const motion = /https:\/\/media\.desktophut\.com\/previews\/[\w-]+\.mp4/.exec(card[2])?.[0]
+            if (!slug || !preview) continue
+            const host = "https://www.desktophut.com/"
+            add(slug, title, preview, host + slug, host + slug, {slug: slug, motion_url: motion || ""})
+        }
+        return output
+    }
+    const json = JSON.parse(body)
+    if (id === "commonsvideo") {
+        const pages = json?.query?.pages ?? {}
+        Object.keys(pages).sort((a,b) => pages[a].index - pages[b].index).forEach(key => {
+            const item = pages[key], info = item.imageinfo?.[0]
+            if (!info || !["video/webm","video/mp4"].includes(info.mime) || info.size > 200*1024*1024) return
+            if (![info.url,info.thumburl].every(url => /^https:\/\/(?:upload|thumb)\.wikimedia\.org\//.test(url))
+                || !/^https:\/\/commons\.wikimedia\.org\//.test(info.descriptionurl)) return
+            add(key, item.title.replace(/^File:/,""), info.thumburl, info.url, info.descriptionurl,
+                {width: info.width, height: info.height, file_size: info.size})
+        })
+    } else if (id === "danbooru" || id === "sakuga") {
+        const animation = id === "sakuga"
+        const origin = animation ? "https://www.sakugabooru.com/data/" : "https://cdn.donmai.us/"
+        const page = animation ? "https://www.sakugabooru.com/post/show/" : "https://danbooru.donmai.us/posts/"
+        for (const post of Array.isArray(json) ? json : []) {
+            if (post.rating !== (animation ? "s" : "g") || !/^\d+$/.test(post.id)
+                || post.is_deleted || post.is_banned || post.is_pending || post.status === "deleted"
+                || post.file_size > 200 * 1024 * 1024) continue
+            const thumb = animation ? post.preview_url : post.preview_file_url
+            const sample = animation ? thumb : post.large_file_url || thumb
+            if (![post.file_url, thumb, sample].every(url => String(url).startsWith(origin))) continue
+            const tags = post.tag_string || post.tags || ""
+            add(post.id, (post.tag_string_copyright || "").replace(/_/g, " "), thumb, post.file_url, page + post.id,
+                { width: post.image_width || post.width, height: post.image_height || post.height,
+                  sample_url: sample, tags: tags, author: post.tag_string_artist || "", file_size: post.file_size })
+        }
+    } else if (id === "safebooru") {
+        for (const post of Array.isArray(json) ? json : []) {
+            if (!["general","s"].includes(post.rating) || !/^\d+$/.test(post.id)) continue
+            if (![post.file_url,post.preview_url,post.sample_url || post.file_url].every(h => /^https:\/\/(?:[\w-]+\.)?safebooru\.org\//.test(h))) continue
+            add(post.id, "", post.preview_url, post.file_url, "https://safebooru.org/index.php?page=post&s=view&id=" + post.id,
+                {width: post.width, height: post.height, sample_url: post.sample_url || post.preview_url, tags: post.tags || ""})
+        }
+    }
+    return output
 }

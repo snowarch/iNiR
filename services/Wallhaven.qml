@@ -56,10 +56,10 @@ QtObject {
     property string _lastTagSuggestionProvider: "wallhaven"
     property var _lastTagSuggestions: ([])
 
-    readonly property var wallpaperProviderIds: ["wallhaven", "commons", "konachan", "yandere", "motionbgs", "moewalls", "lw4f"]
+    readonly property var wallpaperProviderIds: ["wallhaven", "commons", "konachan", "yandere", "safebooru", "danbooru", "motionbgs", "moewalls", "lw4f", "desktophut", "sakuga", "commonsvideo"]
     // Sources whose results are video loops, in the order pickers offer them.
-    readonly property var liveProviderIds: ["motionbgs", "moewalls", "lw4f"]
-    readonly property var pictureProviderIds: ["wallhaven", "commons", "konachan", "yandere"]
+    readonly property var liveProviderIds: ["motionbgs", "moewalls", "lw4f", "desktophut", "sakuga", "commonsvideo"]
+    readonly property var pictureProviderIds: ["wallhaven", "commons", "konachan", "yandere", "safebooru", "danbooru"]
     // What `wallhaven.sources` picks, as provider ids in catalog order; `browse` still opens any source.
     readonly property var pickedProviderIds: {
         const asked = Array.from(Config.options?.wallhaven?.sources ?? ["wallhaven", "live"]).map(id => String(id) === "live" ? "motionbgs" : String(id))
@@ -912,8 +912,10 @@ QtObject {
         if (requestedProvider === "motionbgs")
             command.push("-L", "-w", "\n__URL__%{url_effective}\n__HTTP__%{http_code}")
         else
-            command.push("-w", "\n__HTTP__%{http_code}")
-        if (requestedProvider === "wallhaven" || root.isLive(requestedProvider))
+            command.push("-L", "-w", "\n__HTTP__%{http_code}")
+        if (["safebooru", "danbooru", "sakuga", "commonsvideo"].includes(requestedProvider))
+            command.push("-H", "User-Agent: iNiR/3.2.1 (https://github.com/snowarch/iNiR)")
+        else if (requestedProvider === "wallhaven" || root.isLive(requestedProvider))
             command.push("-H", "User-Agent: " + defaultUserAgent)
         else if (requestedProvider === "waifu.im")
             command.push("-H", "Accept-Version: v7")
@@ -985,7 +987,7 @@ QtObject {
                 httpStatus = parseInt(text.substring(altIdx + 8), 10) || 0
             }
         }
-        if (root._currentSearchProvider === "moewalls") {
+        if (["moewalls", "desktophut"].includes(root._currentSearchProvider)) {
             // HTML pages; nothing to cut out.
         } else if (root._currentSearchProvider !== "motionbgs") {
             body = root._extractJsonPayload(body)
@@ -1001,8 +1003,8 @@ QtObject {
         }
 
         if (httpStatus === 429) {
-            root.rateLimitedUntilMs = Date.now() + 30000
-            newResponse.message = Translation.tr("Wallhaven rate limit reached. Wait a moment and try again.")
+            if (root._currentSearchProvider === "wallhaven") root.rateLimitedUntilMs = Date.now() + 30000
+            newResponse.message = Translation.tr("%1 rate limit reached. Wait a moment and try again.").arg(root.providerName(root._currentSearchProvider))
             newResponse.failed = true
             root._appendResponse(newResponse)
             root.responseFinished()
@@ -1024,7 +1026,7 @@ QtObject {
         if (httpStatus > 0 && httpStatus !== 200) {
             _log("[Wallhaven] HTTP", httpStatus)
             newResponse.failed = true
-            if (httpStatus === 401)
+            if (httpStatus === 401 && root._currentSearchProvider === "wallhaven")
                 newResponse.message = Translation.tr("Wallhaven rejected your API key. Check the key in settings and that your account allows NSFW.")
             else if ([502, 503, 504].includes(httpStatus))
                 newResponse.message = Translation.tr("%1 is temporarily unavailable (HTTP %2).")
@@ -1262,7 +1264,7 @@ QtObject {
         const ext = clean(String(entry.ext || String(entry.file ?? "").split("?")[0].split(".").pop() || "jpg").toLowerCase()) || "jpg"
         // Loops keep MotionBGs' old names, so a download from before is still found.
         const name = entry.video === true
-            ? clean(root.isLive(entry.provider) ? entry.provider : "motionbgs") + "-" + clean(entry.slug || entry.id) + (sharp ? "-4k" : "") + ".mp4"
+            ? clean(root.isLive(entry.provider) ? entry.provider : "motionbgs") + "-" + clean(entry.slug || entry.id) + (sharp ? "-4k" : "") + (ext === "webm" ? ".webm" : ".mp4")
             : clean(entry.provider + "-" + entry.id) + "." + ext
         return String(Directories.booruDownloads).replace(/\/+$/, "") + "/" + name
     }
@@ -1276,7 +1278,8 @@ QtObject {
         root.fetchCheck.url = useSharp ? String(entry.file4k) : String(entry.file)
         // MoeWalls signs each download on the wallpaper's page: that page is read first, then sent as the referrer.
         root.fetchCheck.video = entry.video === true
-        root.fetchCheck.page = entry.provider === "moewalls" && /^https:\/\/moewalls\.com\//.test(String(entry.file)) ? String(entry.file) : ""
+        root.fetchCheck.page = (entry.provider === "moewalls" && /^https:\/\/moewalls\.com\//.test(String(entry.file)))
+            || (entry.provider === "desktophut" && /^https:\/\/www\.desktophut\.com\/[\w-]+$/.test(String(entry.file))) ? String(entry.file) : ""
         root.fetchCheck.running = true
     }
     function _fetchDone(path: string): void {
@@ -1291,7 +1294,7 @@ QtObject {
         }
     }
     function _fetchStart(url: string, referer: string): void {
-        const command = ["curl", "-fL", "-#", "--proto", "=https", "--create-dirs", "-A", root.defaultUserAgent]
+        const command = ["curl", "-fL", "-#", "--proto", "=https", "--max-filesize", "209715200", "--create-dirs", "-A", root.defaultUserAgent]
         if (referer.length > 0)
             command.push("-e", referer)
         command.push("-o", root.fetchCheck.path + ".part", url)
@@ -1323,7 +1326,7 @@ QtObject {
     property Process fetchPage: Process {
         stdout: StdioCollector {
             onStreamFinished: {
-                const link = Sources.moeWallsDownload(text)
+                const link = root.fetchCheck.page.startsWith("https://www.desktophut.com/") ? Sources.desktopMovie(text) : Sources.moeWallsDownload(text)
                 if (link.length === 0) {
                     console.warn("[Wallhaven] No download link on", root.fetchCheck.page)
                     root._fetchDone("")

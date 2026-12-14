@@ -51,7 +51,12 @@ PanelWindow {
         yandere: ["scenery", "sky", "night", "sunset"],
         motionbgs: ["rain", "city", "nature", "anime"],
         moewalls: ["rain", "night", "lofi", "pixel"],
-        lw4f: ["ocean", "forest", "space", "rain"]
+        lw4f: ["ocean", "forest", "space", "rain"],
+        danbooru: ["scenery", "landscape", "sky"],
+        safebooru: ["scenery", "landscape", "sky"],
+        desktophut: ["nature", "city", "anime"],
+        sakuga: ["background_animation", "effects", "scenery"],
+        commonsvideo: ["aurora", "ocean", "forest"]
     })[provider] ?? []
     readonly property var words: ({
         landscape: Translation.tr("Landscape"),
