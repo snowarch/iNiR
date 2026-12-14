@@ -46,7 +46,8 @@ Item {
         sourceSize.width: Math.ceil(scene.width * scene.n("zoom",100,180)/100)
         asynchronous: true
         cache: false
-        retainWhileLoading: true
+        // retainWhileLoading is Qt 6.10+; a static binding fails the whole theme on older Qt (Debian 13 ships 6.8).
+        Component.onCompleted: if ("retainWhileLoading" in photograph) photograph.retainWhileLoading = true
         layer.enabled: !scene.soft && scene.options.blur>0
         layer.effect: MultiEffect {
             blurEnabled: true

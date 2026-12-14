@@ -18,6 +18,7 @@ Item {
         sourceSize: Qt.size(frame.width,frame.height)
         asynchronous: true
         cache: false
-        retainWhileLoading: true
+        // retainWhileLoading is Qt 6.10+; a static binding fails the whole theme on older Qt (Debian 13 ships 6.8).
+        Component.onCompleted: if ("retainWhileLoading" in image) image.retainWhileLoading = true
     }
 }
