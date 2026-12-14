@@ -4210,7 +4210,6 @@
   "Search in %1, or type a path": "%1 内を検索、またはパスを入力",
   "Press Enter to open %1": "Enter で %1 を開く",
   "Places": "場所",
-  "Search live wallpapers": "ライブ壁紙を検索",
   "Looking for wallpapers…": "壁紙を探しています…",
   "Downloading… %1%": "ダウンロード中… %1%",
   "Search %1": "%1 を検索",
@@ -4408,5 +4407,11 @@
   "The shell's material": "シェルの素材",
   "Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.": "まだインストールされていません。iNiR のセットアップを実行し、Extras、Install ii-pixel-sddm を選んでください。",
   "Require password to power off/restart": "電源を切る/再起動するにはパスワードが必要です",
-  "Play live wallpapers on the lock screen": "ロック画面でライブ壁紙を再生"
+  "Play live wallpapers on the lock screen": "ロック画面でライブ壁紙を再生",
+  "Online sources": "オンラインのソース",
+  "Live wallpapers": "ライブ壁紙",
+  "From the web": "ウェブから",
+  "Ocean": "オーシャン",
+  "Sky": "空",
+  "Lofi": "Lofi"
 }

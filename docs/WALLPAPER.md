@@ -17,6 +17,7 @@ Each family's picker also searches online catalogs. Pictures come from Wallhaven
 - Material and Waffle grid picker: pick a source under **Online** or **Live** in the left column, then type to search.
 - iRiS gallery: choose which sources show in **iRiS Settings › Desktop › Wallpaper gallery › Online sources**. Wallhaven and Live are on by default.
 - NiHiL: open the web beside the wallpapers page, pick **Pictures** or **Live**, then the catalog. **Tab** and **Shift+Tab** move between catalogs.
+- **Online wallpapers** (the globe-search button in every family's picker, or `inir wallpaperSelector online`) opens a wider gallery with every source, a larger grid and a preview, in the family's own colours.
 - From a keybind or a script: `inir wallpaperSelector browse moewalls "rain"` opens the picker on a source with a search. Sources are `wallhaven`, `commons`, `konachan`, `yandere`, `live` (MotionBGs), `moewalls` and `lw4f`.
 - The **Wallhaven** switch in Material **Settings › Sidebars** (config key `wallhaven.enable`) turns the online sources off in every picker.
 

@@ -4210,7 +4210,6 @@
   "Search in %1, or type a path": "%1-mi ujarlerit, imaluunniit aqqut allaguk",
   "Press Enter to open %1": "%1 ammarniarlugu Enter tooruk",
   "Places": "Sumiiffiit",
-  "Search live wallpapers": "Tunuliaqutini uumasuni ujarlerit",
   "Looking for wallpapers…": "Tunuliaqutit ujarlerneqarput…",
   "Downloading… %1%": "Aallerneqarpoq… %1%",
   "Search %1": "%1 ujarlerit",
@@ -4408,5 +4407,11 @@
   "The shell's material": "Shell-ip atortussiaa",
   "Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.": "Ikkunneqarsimanngilaq: iNiR-ip setup-ia aallartiguk Extras, Install ii-pixel-sddm toqqaruk.",
   "Require password to power off/restart": "Power off/restart-imut password piumasariguk",
-  "Play live wallpapers on the lock screen": "Parnaarfimmi tunuliaqutat aalasut aallartikkit"
+  "Play live wallpapers on the lock screen": "Parnaarfimmi tunuliaqutat aalasut aallartikkit",
+  "Online sources": "Internet-imi aallaaviit",
+  "Live wallpapers": "Tunuliaqutit uumasut",
+  "From the web": "Internet-imit",
+  "Ocean": "Ocean",
+  "Sky": "Qilak",
+  "Lofi": "Lofi"
 }

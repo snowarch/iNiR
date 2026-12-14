@@ -4210,7 +4210,6 @@
   "Search in %1, or type a path": "Cerca in %1, o scrivi un percorso",
   "Press Enter to open %1": "Premi Invio per aprire %1",
   "Places": "Posizioni",
-  "Search live wallpapers": "Cerca sfondi animati",
   "Looking for wallpapers…": "Cerco sfondi…",
   "Downloading… %1%": "Download… %1%",
   "Search %1": "Cerca %1",
@@ -4408,5 +4407,11 @@
   "The shell's material": "Il materiale della shell",
   "Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.": "Non ancora installato: esegui il setup di iNiR e scegli Extras, Install ii-pixel-sddm.",
   "Require password to power off/restart": "Richiedi password per spegnere/riavviare",
-  "Play live wallpapers on the lock screen": "Riproduci gli sfondi animati nella schermata di blocco"
+  "Play live wallpapers on the lock screen": "Riproduci gli sfondi animati nella schermata di blocco",
+  "Online sources": "Fonti online",
+  "Live wallpapers": "Sfondi animati",
+  "From the web": "Dal web",
+  "Ocean": "Oceano",
+  "Sky": "Cielo",
+  "Lofi": "Lofi"
 }

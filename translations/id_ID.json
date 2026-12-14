@@ -4210,7 +4210,6 @@
   "Search in %1, or type a path": "Cari di %1, atau ketik jalur",
   "Press Enter to open %1": "Tekan Enter untuk membuka %1",
   "Places": "Tempat",
-  "Search live wallpapers": "Cari wallpaper animasi",
   "Looking for wallpapers…": "Mencari wallpaper…",
   "Downloading… %1%": "Mengunduh… %1%",
   "Search %1": "Cari %1",
@@ -4408,5 +4407,11 @@
   "The shell's material": "Material shell",
   "Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.": "Belum terpasang: jalankan setup iNiR lalu pilih Extras, Install ii-pixel-sddm.",
   "Require password to power off/restart": "Perlukan kata sandi untuk mematikan/memulai ulang",
-  "Play live wallpapers on the lock screen": "Putar wallpaper hidup di layar kunci"
+  "Play live wallpapers on the lock screen": "Putar wallpaper hidup di layar kunci",
+  "Online sources": "Sumber online",
+  "Live wallpapers": "Wallpaper animasi",
+  "From the web": "Dari web",
+  "Ocean": "Samudra",
+  "Sky": "Langit",
+  "Lofi": "Lofi"
 }

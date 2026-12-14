@@ -4210,7 +4210,6 @@
   "Search in %1, or type a path": "Tìm trong %1, hoặc nhập đường dẫn",
   "Press Enter to open %1": "Nhấn Enter để mở %1",
   "Places": "Vị trí",
-  "Search live wallpapers": "Tìm hình nền động",
   "Looking for wallpapers…": "Đang tìm hình nền…",
   "Downloading… %1%": "Đang tải… %1%",
   "Search %1": "Tìm %1",
@@ -4408,5 +4407,11 @@
   "The shell's material": "Chất liệu của shell",
   "Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.": "Chưa cài đặt: chạy trình cài đặt iNiR và chọn Extras, Install ii-pixel-sddm.",
   "Require password to power off/restart": "Yêu cầu mật khẩu để tắt/khởi động lại",
-  "Play live wallpapers on the lock screen": "Phát hình nền động trên màn hình khóa"
+  "Play live wallpapers on the lock screen": "Phát hình nền động trên màn hình khóa",
+  "Online sources": "Nguồn trực tuyến",
+  "Live wallpapers": "Hình nền động",
+  "From the web": "Từ web",
+  "Ocean": "Đại dương",
+  "Sky": "Bầu trời",
+  "Lofi": "Lofi"
 }

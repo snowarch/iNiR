@@ -4210,7 +4210,6 @@
   "Search in %1, or type a path": "在 %1 中搜索，或输入路径",
   "Press Enter to open %1": "按 Enter 打开 %1",
   "Places": "位置",
-  "Search live wallpapers": "搜索动态壁纸",
   "Looking for wallpapers…": "正在寻找壁纸…",
   "Downloading… %1%": "正在下载… %1%",
   "Search %1": "搜索 %1",
@@ -4408,5 +4407,11 @@
   "The shell's material": "Shell 的材质",
   "Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.": "尚未安装：运行 iNiR 设置并选择 Extras、Install ii-pixel-sddm。",
   "Require password to power off/restart": "需要密码来关机或重启",
-  "Play live wallpapers on the lock screen": "在锁屏上播放动态壁纸"
+  "Play live wallpapers on the lock screen": "在锁屏上播放动态壁纸",
+  "Online sources": "在线来源",
+  "Live wallpapers": "动态壁纸",
+  "From the web": "来自网络",
+  "Ocean": "海洋",
+  "Sky": "天空",
+  "Lofi": "Lofi"
 }

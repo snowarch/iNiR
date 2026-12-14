@@ -4210,7 +4210,6 @@
   "Search in %1, or type a path": "Поиск в %1 или введите путь",
   "Press Enter to open %1": "Нажмите Enter, чтобы открыть %1",
   "Places": "Разделы",
-  "Search live wallpapers": "Поиск живых обоев",
   "Looking for wallpapers…": "Ищем обои…",
   "Downloading… %1%": "Загрузка… %1%",
   "Search %1": "Искать %1",
@@ -4408,5 +4407,11 @@
   "The shell's material": "Материал оболочки",
   "Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.": "Еще не установлено: запустите настройку iNiR и выберите Extras, Install ii-pixel-sddm.",
   "Require password to power off/restart": "Требовать пароль для выключения/перезагрузки",
-  "Play live wallpapers on the lock screen": "Живые обои на экране блокировки"
+  "Play live wallpapers on the lock screen": "Живые обои на экране блокировки",
+  "Online sources": "Онлайн-источники",
+  "Live wallpapers": "Живые обои",
+  "From the web": "Из интернета",
+  "Ocean": "Океан",
+  "Sky": "Небо",
+  "Lofi": "Lofi"
 }

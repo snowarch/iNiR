@@ -4210,7 +4210,6 @@
   "Search in %1, or type a path": "%1 içinde ara ya da bir yol yazın",
   "Press Enter to open %1": "%1 açmak için Enter'a basın",
   "Places": "Yerler",
-  "Search live wallpapers": "Canlı duvar kağıtlarında ara",
   "Looking for wallpapers…": "Duvar kağıtları aranıyor…",
   "Downloading… %1%": "İndiriliyor… %%1",
   "Search %1": "%1 ara",
@@ -4408,5 +4407,11 @@
   "The shell's material": "Kabuğun malzemesi",
   "Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.": "Henüz kurulmadı: iNiR kurulumunu çalıştırın ve Extras, Install ii-pixel-sddm seçeneğini seçin.",
   "Require password to power off/restart": "Kapatma/yeniden başlatma için şifre iste",
-  "Play live wallpapers on the lock screen": "Kilit ekranında canlı duvar kâğıdı oynat"
+  "Play live wallpapers on the lock screen": "Kilit ekranında canlı duvar kâğıdı oynat",
+  "Online sources": "Çevrimiçi kaynaklar",
+  "Live wallpapers": "Canlı duvar kağıtları",
+  "From the web": "Webden",
+  "Ocean": "Okyanus",
+  "Sky": "Gökyüzü",
+  "Lofi": "Lofi"
 }

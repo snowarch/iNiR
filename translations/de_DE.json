@@ -4210,7 +4210,6 @@
   "Search in %1, or type a path": "In %1 suchen oder einen Pfad eingeben",
   "Press Enter to open %1": "Enter drücken, um %1 zu öffnen",
   "Places": "Orte",
-  "Search live wallpapers": "Live-Hintergrundbilder durchsuchen",
   "Looking for wallpapers…": "Hintergrundbilder werden gesucht…",
   "Downloading… %1%": "Wird heruntergeladen… %1%",
   "Search %1": "%1 durchsuchen",
@@ -4408,5 +4407,11 @@
   "The shell's material": "Das Material der Shell",
   "Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.": "Noch nicht installiert: Führe das iNiR-Setup aus und wähle Extras, Install ii-pixel-sddm.",
   "Require password to power off/restart": "Zum Ausschalten/Neustart ist ein Passwort erforderlich",
-  "Play live wallpapers on the lock screen": "Live-Hintergründe auf dem Sperrbildschirm abspielen"
+  "Play live wallpapers on the lock screen": "Live-Hintergründe auf dem Sperrbildschirm abspielen",
+  "Online sources": "Online-Quellen",
+  "Live wallpapers": "Live-Hintergrundbilder",
+  "From the web": "Aus dem Web",
+  "Ocean": "Ozean",
+  "Sky": "Himmel",
+  "Lofi": "Lofi"
 }
