@@ -11,14 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### Compositors and installation
 
-- Added experimental support for Jay 1.15.1. Setup can install it with `./setup install --compositor=jay`, or add it to an existing install with `inir compositor add jay`. Your Jay configuration is kept. Every family shows Jay's capabilities and settings for tearing, VRR, resolution, refresh rate, scale and rotation. Display changes revert after 15 seconds unless you keep them. Jay has no native gaps, rounded corners or compositor blur, and window and workspace integration is not yet at parity with Niri ([setup and limitations](https://inir.space/docs/compositors/#jay-experimental)).
-- On Jay, docks, taskbars and Task View act on native windows and workspaces of each display, Alt+Tab cycles open windows, and dock and taskbar previews show a still of visible windows. Live window previews and live pins are not yet available on Jay.
-- The installer, updater, rollback and repair now run through the native `inir` command. Commands and options stay the same.
+- Added experimental Jay 1.15.1 support for new and existing installations. Existing configurations are kept. Native gaps, rounded corners and compositor blur are not supported ([setup and limitations](https://inir.space/docs/compositors/#jay-experimental)).
+- All families expose Jay display settings: tearing, VRR, resolution, refresh rate, scale and rotation. Unconfirmed display changes revert after 15 seconds.
+- Jay supports native windows and per-display workspaces in docks, taskbars and Task View, Alt+Tab and still window previews. Live previews and pins are not supported; integration is experimental.
+- Moved installation, update, rollback and repair to native `inir` commands. Existing commands and options stay the same.
 
 #### Desktop and wallpaper
 
 - Added seven wallpaper transitions in every family: Photo Cutout, Crop Relay, Soft Warp, Film Gate, Silk Fold, Glass Tide and Orbit Print. Shader transitions now work with videos and with changes between a picture and a video.
-- Every family can browse online wallpapers from its picker, or open a wider gallery. Choose which sources appear: Wallhaven, Wikimedia Commons, Konachan, yande.re, Safebooru, Danbooru, MotionBGs, MoeWalls, LiveWallpapers4Free, DesktopHut, Sakugabooru and Commons Video. Pictures and video loops download to your library.
+- Browse and download online pictures and video loops in every family's wallpaper picker or the wider gallery. Enable or disable each source individually: Wallhaven, Wikimedia Commons, Konachan, yande.re, Safebooru, Danbooru, MotionBGs, MoeWalls, LiveWallpapers4Free, DesktopHut, Sakugabooru and Commons Video.
 - Wallpaper transitions have an Automatic duration that fits each style. The old 800 ms default moves to Automatic; durations you set yourself are kept.
 - Added Breeze, which animates Glyph wallpapers over pictures and live video.
 - Pointer glyphs have separate switches for artwork, galleries, the lock screen, Settings and the desktop.
@@ -27,8 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### Families
 
-- Early experimental SDDM layout editor for Material, iRiS, Waffle and NiHiL. Preview and save drafts without changing the active login screen; applying a custom layout is opt-in. The feature is not recommended for daily use and has not completed real-greeter acceptance. Keep a working SDDM theme and recovery method.
-- The welcome wizard shows a live preview of the family and desktop you pick, offers installed languages and reduced motion, and keeps the wallpaper from installation. You can pick your own picture without leaving it. Each family can draw its own last step.
+- Early experimental SDDM layout editor for all four families. Drafts leave the active login screen unchanged; applying layouts is opt-in. Not recommended for daily use: real-greeter validation is incomplete. Keep a working theme and recovery method.
+- The welcome wizard previews families and desktop layouts, offers installed languages and reduced motion, and keeps the installation wallpaper or lets you choose another. Families can provide their own final step.
 - Material's dashboard has adaptive layouts.
 - Added a compact Island dashboard to iRiS, with segmented navigation, a stable width and respect for location privacy.
 - Added selectable glass finishes to iRiS.
@@ -44,29 +45,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Before updating Hub items, you can review new permissions and network destinations. Other updates continue without waiting.
 - Hub item pages link to the author's profile and the item's own support page, from Settings and from `inir hub`.
 - Added iNiRPrint, for CUPS printers and SANE scanners, with live status, ink levels and print queues ([inir-hub#64](https://github.com/snowarch/inir-hub/pull/64), [inir-hub#71](https://github.com/snowarch/inir-hub/pull/71)).
-- Added iNiR Calendar, a calendar and tasks app with Year, Month, Week, Day, Agenda and Tasks views ([inir-hub#68](https://github.com/snowarch/inir-hub/pull/68), [inir-hub#69](https://github.com/snowarch/inir-hub/pull/69), [inir-hub#72](https://github.com/snowarch/inir-hub/pull/72), [inir-hub#73](https://github.com/snowarch/inir-hub/pull/73)).
+- Added iNiR Calendar with year, month, week, day, agenda and task views ([inir-hub#68](https://github.com/snowarch/inir-hub/pull/68), [inir-hub#69](https://github.com/snowarch/inir-hub/pull/69), [inir-hub#72](https://github.com/snowarch/inir-hub/pull/72), [inir-hub#73](https://github.com/snowarch/inir-hub/pull/73)).
 - Added the Bluetooth widget, which shows the headset you wear and its battery first ([inir-hub#65](https://github.com/snowarch/inir-hub/pull/65)).
 - InirConnect 2.0 adds a NiHiL view, an embedded screen mirror and full KDE Connect support ([inir-hub#56](https://github.com/snowarch/inir-hub/pull/56), [inir-hub#57](https://github.com/snowarch/inir-hub/pull/57), [inir-hub#58](https://github.com/snowarch/inir-hub/pull/58), [inir-hub#70](https://github.com/snowarch/inir-hub/pull/70)).
 - rmpc 1.6 can follow the colours of the playing cover and adds layouts and style options ([inir-hub#61](https://github.com/snowarch/inir-hub/pull/61)).
 
 ### Changed
 
-- Screen recording uses GPU Screen Recorder instead of wf-recorder. It needs GPU Screen Recorder 5.13.8 or newer and a physical display, and setup installs it. Recording settings in every family use its options.
+#### Desktop and system
+
+- Replaced wf-recorder with GPU Screen Recorder in all families. Setup installs it; recording requires version 5.13.8 or newer and a physical display.
 - Notification and session sounds start off, and Orbit is the default sound pack. Existing settings move to this once; a pack you chose yourself, other than Classic, is kept.
 - Pointer glyphs and Glyph wallpapers start off. New profiles fade between wallpapers.
+- Launcher search ranks app names, desktop IDs and commands ahead of fuzzy matches. Ordinary app searches no longer show calculator results ([#371](https://github.com/snowarch/iNiR/issues/371)).
+
+#### Families
+
 - Settings in every family show widgets, themes and choices as small previews of the result.
 - iRiS Prism Settings follow the wallpaper and the light or dark scheme. The sidebar is grouped into chapters and lists daily pages first.
 - Prism’s Applications button uses a luminous constellation that follows the palette and responds to pointer movement when Glyph is enabled.
 - iRiS starts with a material coloured by the wallpaper. Prism previews and preset cards follow the active scheme.
 - Waffle's Settings use lighter grouped surfaces with live colours. Its Start menu and Task View are rebuilt on the same controls.
 - New Waffle installs dock the taskbar and use the sail and upper clock. Existing settings are kept.
-- Material's dashboard opens with welcome, calendar and GitHub on the left, notifications, media and To Do in the centre, and clock, weather and system on the right. Only dashboards still on the previous default change.
+- Material's default dashboard groups calendar and GitHub, media and tasks, and system information into three columns. Custom layouts are kept.
 - Material and Waffle release closed panels when memory runs low and keep them ready otherwise.
+- NiHiL restarts its version numbers at 1.4.0. Installed copies update normally.
+
+#### Wallpaper and defaults
+
 - Wallpaper previews wait until you stop on a picture before changing the desktop. Videos wait longer than stills. Cinematic shaders and manual durations keep their full timing.
 - Fresh installations use a new illustration from iNiR-Walls. Existing wallpapers are kept.
 - Decorative empty states in Material, Waffle and NiHiL are optional.
-- Launcher search ranks app names, desktop IDs and commands ahead of fuzzy matches. Ordinary app searches no longer show calculator results ([#371](https://github.com/snowarch/iNiR/issues/371)).
-- NiHiL restarts its version numbers at 1.4.0. Installed copies update normally.
 
 ### Fixed
 
@@ -98,7 +107,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updates stop when local changes cannot be saved, instead of overwriting them.
 - Rollback restores complete snapshots, and updates check runit activation.
 - Fixed updates removing inactive components and designs you installed yourself.
-- Includes the QS-RS fix for frames that resume after a layer is shown again. The reported Overview issue on NVIDIA Pascal with the 580xx driver is not yet verified on that hardware ([#369](https://github.com/snowarch/iNiR/issues/369)).
+- Fixed frame resumption when layers reappear in QS-RS. NVIDIA Pascal Overview with driver 580xx remains unverified on that hardware ([#369](https://github.com/snowarch/iNiR/issues/369)).
 
 #### Families
 
@@ -124,7 +133,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Contributors
 
-Thanks to [@Thethys84](https://github.com/Thethys84) for keyboard focus in custom widgets; to [@LATAR-web](https://github.com/LATAR-web), [@lothesito](https://github.com/lothesito), [@Imperiumjervi](https://github.com/Imperiumjervi) and [@kaz-py](https://github.com/kaz-py) for Hub contributions; and to everyone who reported issues, including [@Rawnak0001](https://github.com/Rawnak0001), [@n0xght](https://github.com/n0xght), [@WynnCr](https://github.com/WynnCr), [@emuwar-alt](https://github.com/emuwar-alt), [@TildeEthDoUsPart](https://github.com/TildeEthDoUsPart), [@kichcloud](https://github.com/kichcloud), [@Qiiks](https://github.com/Qiiks), [@tflori](https://github.com/tflori), [@everchosen616](https://github.com/everchosen616), [@Chibisueru](https://github.com/Chibisueru).
+- Thanks to [@Thethys84](https://github.com/Thethys84) for keyboard focus in custom widgets.
+- Thanks to [@LATAR-web](https://github.com/LATAR-web), [@lothesito](https://github.com/lothesito), [@Imperiumjervi](https://github.com/Imperiumjervi) and [@kaz-py](https://github.com/kaz-py) for Hub contributions.
+- Thanks to the issue reporters: [@Rawnak0001](https://github.com/Rawnak0001), [@n0xght](https://github.com/n0xght), [@WynnCr](https://github.com/WynnCr), [@emuwar-alt](https://github.com/emuwar-alt), [@TildeEthDoUsPart](https://github.com/TildeEthDoUsPart), [@kichcloud](https://github.com/kichcloud), [@Qiiks](https://github.com/Qiiks), [@tflori](https://github.com/tflori), [@everchosen616](https://github.com/everchosen616), [@Chibisueru](https://github.com/Chibisueru).
 
 ## [3.2.0] - 2026-12-05
 
