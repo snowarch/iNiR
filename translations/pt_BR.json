@@ -4402,5 +4402,11 @@
   "Apps, files and actions": "Apps, arquivos e ações",
   "Everything you copied": "Tudo o que você copiou",
   "Every option, searchable": "Cada opção, com busca",
-  "Clipboard is empty": "A área de transferência está vazia"
+  "Clipboard is empty": "A área de transferência está vazia",
+  "Illustrated empty states": "Ilustrações nos painéis vazios",
+  "Preview on the desktop": "Prévia na área de trabalho",
+  "The shell's material": "O material do shell",
+  "Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.": "Ainda não instalado: execute a configuração do iNiR e escolha Extras, Install ii-pixel-sddm.",
+  "Require password to power off/restart": "Exigir senha para desligar/reiniciar",
+  "Play live wallpapers on the lock screen": "Reproduzir papéis de parede animados na tela de bloqueio"
 }

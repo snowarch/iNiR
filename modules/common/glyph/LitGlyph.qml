@@ -18,6 +18,8 @@ Item {
     property color ground: "#050507"
     /// Ink on paper instead of light over the night.
     property bool paper: false
+    /// Compact identity marks retain coloured relief instead of the editorial black heart.
+    property bool compact: false
     property string surface: "lights"
     property bool interactive: !root.paper
     /// Pulse only when a stroke crosses the drawing, never over a neighbouring title.
@@ -43,7 +45,7 @@ Item {
     property string hand: ""
     property bool motion: Appearance.animationsEnabled
 
-    readonly property int side: root.width * root.reach > 260 ? 512 : 256
+    readonly property int side: root.compact && root.width * root.reach <= 64 ? 128 : root.width * root.reach > 260 ? 512 : 256
     property real wake: root.awake ? 1 : root.stirred ? 0.85 : 0
     Behavior on wake { enabled: root.motion; NumberAnimation { duration: root.stirred ? 220 : root.awake ? 320 : 460; easing.type: Easing.OutCubic } }
 
@@ -99,7 +101,8 @@ Item {
         readonly property real body: Math.min(width, height) * root.reach
         readonly property vector4d pose: Qt.vector4d(root.centre.x, root.centre.y, body, root.turn)
         readonly property real away: root.way * Math.PI / 180 - root.turn
-        readonly property vector4d lens: Qt.vector4d(root.side, Math.max(2.6, Math.min(6.5, body / 46)), Math.cos(away), Math.sin(away))
+        readonly property vector4d lens: Qt.vector4d(root.side, root.compact ? Math.max(1.45, Math.min(2.2, body / 22)) : Math.max(2.6, Math.min(6.5, body / 46)), Math.cos(away), Math.sin(away))
+        readonly property real compact: root.compact ? 1 : 0
         readonly property vector4d calm: Qt.vector4d(root.calmLeft, root.calmTop, root.calmFoot, body < 90 ? 0.6 : 1)
         fragmentShader: Qt.resolvedUrl("LitGlyph.frag.qsb")
     }

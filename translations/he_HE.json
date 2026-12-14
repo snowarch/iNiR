@@ -4402,5 +4402,11 @@
   "Apps, files and actions": "אפליקציות, קבצים ופעולות",
   "Everything you copied": "כל מה שהעתקתם",
   "Every option, searchable": "כל אפשרות, עם חיפוש",
-  "Clipboard is empty": "הלוח ריק"
+  "Clipboard is empty": "הלוח ריק",
+  "Illustrated empty states": "איורים בתצוגות ריקות",
+  "Preview on the desktop": "תצוגה מקדימה על שולחן העבודה",
+  "The shell's material": "החומר של המעטפת",
+  "Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.": "עדיין לא מותקן: הפעל את ההתקנה של iNiR ובחר Extras, Install ii-pixel-sddm.",
+  "Require password to power off/restart": "דרוש סיסמה לכיבוי/הפעלה מחדש",
+  "Play live wallpapers on the lock screen": "הפעלת טפטים חיים במסך הנעילה"
 }

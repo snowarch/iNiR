@@ -4402,5 +4402,11 @@
   "Apps, files and actions": "Застосунки, файли й дії",
   "Everything you copied": "Усе, що ви скопіювали",
   "Every option, searchable": "Усі параметри, з пошуком",
-  "Clipboard is empty": "Буфер обміну порожній"
+  "Clipboard is empty": "Буфер обміну порожній",
+  "Illustrated empty states": "Ілюстрації в порожніх панелях",
+  "Preview on the desktop": "Прев'ю на робочому столі",
+  "The shell's material": "Матеріал оболонки",
+  "Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.": "Ще не встановлено: запустіть налаштування iNiR і виберіть Extras, Install ii-pixel-sddm.",
+  "Require password to power off/restart": "Вимагати пароль для вимкнення/перезапуску",
+  "Play live wallpapers on the lock screen": "Живі шпалери на екрані блокування"
 }

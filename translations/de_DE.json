@@ -4402,5 +4402,11 @@
   "Apps, files and actions": "Apps, Dateien und Aktionen",
   "Everything you copied": "Alles, was du kopiert hast",
   "Every option, searchable": "Jede Option, durchsuchbar",
-  "Clipboard is empty": "Die Zwischenablage ist leer"
+  "Clipboard is empty": "Die Zwischenablage ist leer",
+  "Illustrated empty states": "Illustrationen bei leeren Ansichten",
+  "Preview on the desktop": "Vorschau auf dem Desktop",
+  "The shell's material": "Das Material der Shell",
+  "Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.": "Noch nicht installiert: Führe das iNiR-Setup aus und wähle Extras, Install ii-pixel-sddm.",
+  "Require password to power off/restart": "Zum Ausschalten/Neustart ist ein Passwort erforderlich",
+  "Play live wallpapers on the lock screen": "Live-Hintergründe auf dem Sperrbildschirm abspielen"
 }

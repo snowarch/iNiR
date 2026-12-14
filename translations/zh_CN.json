@@ -4402,5 +4402,11 @@
   "Apps, files and actions": "应用、文件和操作",
   "Everything you copied": "你复制过的一切",
   "Every option, searchable": "所有选项，均可搜索",
-  "Clipboard is empty": "剪贴板为空"
+  "Clipboard is empty": "剪贴板为空",
+  "Illustrated empty states": "空白面板显示插图",
+  "Preview on the desktop": "在桌面上预览",
+  "The shell's material": "Shell 的材质",
+  "Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.": "尚未安装：运行 iNiR 设置并选择 Extras、Install ii-pixel-sddm。",
+  "Require password to power off/restart": "需要密码来关机或重启",
+  "Play live wallpapers on the lock screen": "在锁屏上播放动态壁纸"
 }

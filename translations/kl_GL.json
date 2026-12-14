@@ -4402,5 +4402,11 @@
   "Apps, files and actions": "Atortussiat, filit iliuutsillu",
   "Everything you copied": "Assilisatit tamarmik",
   "Every option, searchable": "Toqqagassat tamarmik, ujarneqarsinnaapput",
-  "Clipboard is empty": "Clipboard imaqanngilaq"
+  "Clipboard is empty": "Clipboard imaqanngilaq",
+  "Illustrated empty states": "Panelini imaqanngitsuni assiliartat",
+  "Preview on the desktop": "Desktop-imi takutiguk",
+  "The shell's material": "Shell-ip atortussiaa",
+  "Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.": "Ikkunneqarsimanngilaq: iNiR-ip setup-ia aallartiguk Extras, Install ii-pixel-sddm toqqaruk.",
+  "Require password to power off/restart": "Power off/restart-imut password piumasariguk",
+  "Play live wallpapers on the lock screen": "Parnaarfimmi tunuliaqutat aalasut aallartikkit"
 }

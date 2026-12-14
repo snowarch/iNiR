@@ -423,6 +423,13 @@ Singleton {
         return ColorUtils.mix(c, backdrop, c.a)
     }
 
+    // Family switches and accent changes also affect apps when the Material
+    // palette stays unchanged. Use the same debounce as the generator.
+    readonly property var _familyAppPalette: root.isAutoTheme ? FamilyStyle.appPalette : null
+    on_FamilyAppPaletteChanged: {
+        if (Config.ready && root.defaultApplyExternal) root.requestExternalApply()
+    }
+
     // The effective surface ramp of the active global style, in the shape
     // build_app_palette() emits. Same derivations as the generator — only the
     // input ramp differs, because Regalia, ZZZ, and Cookie replace the Material
@@ -432,7 +439,7 @@ Singleton {
         // A family that hands its own surface to the generator (flag `appsPalette`, iRiS's IrisAppsSync): the Material
         // style's layers are another family's, and overwrote the apps' ramp with them (#242122 over iRiS's #221f20).
         if (Plugins.flag(Plugins.active, "appsPalette")) return null
-        const c = Appearance.colors
+        const c = root._familyAppPalette ?? Appearance.colors
         if (!c) return null
 
         const l0 = _solid(c.colLayer0Base, Appearance.m3colors.m3background)

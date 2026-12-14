@@ -4402,5 +4402,11 @@
   "Apps, files and actions": "アプリ、ファイル、アクション",
   "Everything you copied": "コピーしたすべて",
   "Every option, searchable": "すべての設定を検索できます",
-  "Clipboard is empty": "クリップボードが空です"
+  "Clipboard is empty": "クリップボードが空です",
+  "Illustrated empty states": "空のパネルにイラストを表示",
+  "Preview on the desktop": "デスクトップでプレビュー",
+  "The shell's material": "シェルの素材",
+  "Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.": "まだインストールされていません。iNiR のセットアップを実行し、Extras、Install ii-pixel-sddm を選んでください。",
+  "Require password to power off/restart": "電源を切る/再起動するにはパスワードが必要です",
+  "Play live wallpapers on the lock screen": "ロック画面でライブ壁紙を再生"
 }

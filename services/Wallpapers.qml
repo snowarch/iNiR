@@ -51,7 +51,7 @@ Singleton {
     // suppresses externalMainWallpaperEligible, so the engine that renders
     // while browsing is the same one that renders after applying.
     // Desktop preview dwell, shared by the interactive picker surfaces.
-    readonly property int pickerPreviewDelay: 900
+    readonly property int pickerPreviewDelay: 380
     property string internalPreviewPath: ""
     property string internalPreviewMonitor: ""
     readonly property bool internalPreviewActive: internalPreviewPath.length > 0

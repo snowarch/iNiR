@@ -4402,5 +4402,11 @@
   "Apps, files and actions": "Apps, files and actions",
   "Everything you copied": "Everything you copied",
   "Every option, searchable": "Every option, searchable",
-  "Clipboard is empty": "Clipboard is empty"
+  "Clipboard is empty": "Clipboard is empty",
+  "Illustrated empty states": "Illustrated empty states",
+  "Preview on the desktop": "Preview on the desktop",
+  "The shell's material": "The shell's material",
+  "Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.": "Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.",
+  "Require password to power off/restart": "Require password to power off/restart",
+  "Play live wallpapers on the lock screen": "Play live wallpapers on the lock screen"
 }

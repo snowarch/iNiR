@@ -4402,5 +4402,11 @@
   "Apps, files and actions": "Aplikasi, berkas, dan tindakan",
   "Everything you copied": "Semua yang Anda salin",
   "Every option, searchable": "Setiap opsi, bisa dicari",
-  "Clipboard is empty": "Papan klip kosong"
+  "Clipboard is empty": "Papan klip kosong",
+  "Illustrated empty states": "Ilustrasi pada panel kosong",
+  "Preview on the desktop": "Pratinjau di desktop",
+  "The shell's material": "Material shell",
+  "Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.": "Belum terpasang: jalankan setup iNiR lalu pilih Extras, Install ii-pixel-sddm.",
+  "Require password to power off/restart": "Perlukan kata sandi untuk mematikan/memulai ulang",
+  "Play live wallpapers on the lock screen": "Putar wallpaper hidup di layar kunci"
 }

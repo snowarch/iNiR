@@ -4402,5 +4402,11 @@
   "Apps, files and actions": "Uygulamalar, dosyalar ve eylemler",
   "Everything you copied": "Kopyaladığınız her şey",
   "Every option, searchable": "Her seçenek, aranabilir",
-  "Clipboard is empty": "Pano boş"
+  "Clipboard is empty": "Pano boş",
+  "Illustrated empty states": "Boş panellerde çizimler",
+  "Preview on the desktop": "Masaüstünde önizle",
+  "The shell's material": "Kabuğun malzemesi",
+  "Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.": "Henüz kurulmadı: iNiR kurulumunu çalıştırın ve Extras, Install ii-pixel-sddm seçeneğini seçin.",
+  "Require password to power off/restart": "Kapatma/yeniden başlatma için şifre iste",
+  "Play live wallpapers on the lock screen": "Kilit ekranında canlı duvar kâğıdı oynat"
 }

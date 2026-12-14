@@ -4402,5 +4402,11 @@
   "Apps, files and actions": "ऐप्स, फ़ाइलें और क्रियाएँ",
   "Everything you copied": "आपने जो कुछ कॉपी किया",
   "Every option, searchable": "हर विकल्प, खोज योग्य",
-  "Clipboard is empty": "क्लिपबोर्ड खाली है"
+  "Clipboard is empty": "क्लिपबोर्ड खाली है",
+  "Illustrated empty states": "खाली पैनलों में चित्र",
+  "Preview on the desktop": "डेस्कटॉप पर प्रीव्यू",
+  "The shell's material": "शेल की सामग्री",
+  "Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.": "अभी इंस्टॉल नहीं है: iNiR का सेटअप चलाएँ और Extras, Install ii-pixel-sddm चुनें।",
+  "Require password to power off/restart": "बिजली बंद/पुनः आरंभ करने के लिए पासवर्ड की आवश्यकता है",
+  "Play live wallpapers on the lock screen": "लॉक स्क्रीन पर लाइव वॉलपेपर चलाएँ"
 }

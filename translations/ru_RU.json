@@ -4402,5 +4402,11 @@
   "Apps, files and actions": "Приложения, файлы и действия",
   "Everything you copied": "Всё, что вы скопировали",
   "Every option, searchable": "Все параметры, с поиском",
-  "Clipboard is empty": "Буфер обмена пуст"
+  "Clipboard is empty": "Буфер обмена пуст",
+  "Illustrated empty states": "Иллюстрации в пустых панелях",
+  "Preview on the desktop": "Превью на рабочем столе",
+  "The shell's material": "Материал оболочки",
+  "Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.": "Еще не установлено: запустите настройку iNiR и выберите Extras, Install ii-pixel-sddm.",
+  "Require password to power off/restart": "Требовать пароль для выключения/перезагрузки",
+  "Play live wallpapers on the lock screen": "Живые обои на экране блокировки"
 }

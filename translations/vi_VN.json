@@ -4402,5 +4402,11 @@
   "Apps, files and actions": "Ứng dụng, tệp và thao tác",
   "Everything you copied": "Mọi thứ bạn đã sao chép",
   "Every option, searchable": "Mọi tùy chọn, có thể tìm kiếm",
-  "Clipboard is empty": "Bảng tạm trống"
+  "Clipboard is empty": "Bảng tạm trống",
+  "Illustrated empty states": "Minh họa trong bảng trống",
+  "Preview on the desktop": "Xem trước trên màn hình nền",
+  "The shell's material": "Chất liệu của shell",
+  "Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.": "Chưa cài đặt: chạy trình cài đặt iNiR và chọn Extras, Install ii-pixel-sddm.",
+  "Require password to power off/restart": "Yêu cầu mật khẩu để tắt/khởi động lại",
+  "Play live wallpapers on the lock screen": "Phát hình nền động trên màn hình khóa"
 }

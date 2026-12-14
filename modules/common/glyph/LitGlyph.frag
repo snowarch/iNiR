@@ -16,6 +16,7 @@ layout(std140, binding = 0) uniform buf {
     vec4 pose;     // centre (0..1), body size in px, turn
     vec4 lens;     // the mask's side in px, the points' pitch in px, the way they leave (unit vector)
     vec4 calm;     // fade from the left edge and from the top, from the foot, 0..1 of the box; w: softness of the edge
+    float compact; // small identity marks retain their body and use finer light particles
 } u;
 layout(binding = 1) uniform sampler2D mask;
 
@@ -64,7 +65,9 @@ vec3 ramp(float d) {
     c = mix(c, mix(pale, cool, 0.35) * 0.95, smoothstep(0.22, 0.42, d));
     c = mix(c, cool * 0.92, smoothstep(0.38, 0.6, d));
     c = mix(c, deep * 0.75, smoothstep(0.56, 0.82, d));
-    return mix(c, deep * 0.12, smoothstep(0.78, 1.12, d));
+    // Keep the original rim and shaded relief; compact marks keep a coloured
+    // core instead of descending into the near-black of an editorial glyph.
+    return mix(c, deep * mix(0.12, 0.55, u.compact), smoothstep(0.78, 1.12, d));
 }
 
 // Depth of the surface at a point of the drawing, with its near coverage.
@@ -96,7 +99,7 @@ void main() {
         vec2 d = depth(p, m);
         float body = smoothstep(0.24, 0.8, d.y);
         // The thinning body is airbrushed: its own density falls, never a cut.
-        solid = body * (1.0 - smoothstep(0.15, 0.85, gone));
+        solid = body * (1.0 - smoothstep(0.15, 0.85, gone) * mix(1.0, 0.45, u.compact));
         lit = ramp(d.x) * solid;
         vec3 cool = vivid(u.cool.rgb, 1.5), fire = vivid(u.warm.rgb, 1.3);
         float low = clamp(0.5 + p.y * 0.9, 0.0, 1.0);
@@ -107,7 +110,7 @@ void main() {
 
     // The points: the body's own light drawn out along its way.
     if (apart > 0.01) {
-        float pitch = max(u.lens.y, 2.0);
+        float pitch = max(u.lens.y, mix(2.0, 1.4, u.compact));
         for (int i = 0; i < 2; i++) {
             vec2 cell = floor(px / pitch + float(i) * 0.5), at = (cell + 0.5 - float(i) * 0.5) * pitch;
             vec2 q = toDrawing(at);

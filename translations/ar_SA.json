@@ -4402,5 +4402,11 @@
   "Apps, files and actions": "التطبيقات والملفات والإجراءات",
   "Everything you copied": "كل ما نسخته",
   "Every option, searchable": "كل خيار، قابل للبحث",
-  "Clipboard is empty": "الحافظة فارغة"
+  "Clipboard is empty": "الحافظة فارغة",
+  "Illustrated empty states": "رسوم توضيحية عند عدم وجود محتوى",
+  "Preview on the desktop": "المعاينة على سطح المكتب",
+  "The shell's material": "مادة الواجهة",
+  "Not installed yet: run iNiR's setup and choose Extras, Install ii-pixel-sddm.": "غير مثبّت بعد: شغّل إعداد iNiR واختر Extras، Install ii-pixel-sddm.",
+  "Require password to power off/restart": "تتطلب كلمة المرور لإيقاف/إعادة التشغيل",
+  "Play live wallpapers on the lock screen": "تشغيل الخلفيات الحية على شاشة القفل"
 }

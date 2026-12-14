@@ -14,6 +14,7 @@ Singleton {
 
     FamilyPartLoader { id: provider; part: "style" }
     readonly property QtObject p: provider.item?.style ?? null
+    readonly property var appPalette: root.p?.appPalette ?? null
     // Which desktop widgets the family's worn Design prints its own face for.
     readonly property var facePrints: provider.item?.prints ?? ({})
     // The glyph set the family draws every glyph from (a Material Symbols cut); empty keeps Appearance's.
