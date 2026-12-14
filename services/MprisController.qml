@@ -600,13 +600,9 @@ Singleton {
 		const lowerUrl = rawUrl.toLowerCase();
 		const lowerTitle = (player?.trackTitle ?? "").toLowerCase();
 		const lowerAlbum = (player?.trackAlbum ?? "").toLowerCase();
-		// YouTube hover previews inherit the browser MPRIS service, but their
-		// page URL has no playable video id. Reject them before the streaming
-		// branches below can accept isPlaying/length as sufficient evidence.
-		if (root._isBrowserPlayer(player) && root._isYoutubeUrl(rawUrl)
-				&& root._extractYoutubeVideoId(rawUrl).length === 0) {
-			return false;
-		}
+		// A YouTube browse page has no playable video id. YouTube Music is the
+		// exception: a playlist page can be playing a song and carries no `v=`.
+		if (root._onYoutubeBrowsePage(player)) return false;
 		if (lowerUrl.includes("x.com") || lowerUrl.includes("twitter.com") ||
 			lowerTitle.includes("x.com") || lowerTitle.includes("twitter.com") ||
 			lowerAlbum.includes("x.com") || lowerAlbum.includes("twitter.com")) {
@@ -740,13 +736,11 @@ Singleton {
 		if (isBrowserPlayer && trackLength > 0 && trackLength < 15 && !trackUrl.includes("youtube.com") && !trackUrl.includes("youtu.be")) {
 			return false;
 		}
-		// Ignore YouTube hover cards with zero progress (no playback yet)
-		if (isBrowserPlayer && root._isYoutubeUrl(trackUrl)) {
-			if (root._extractYoutubeVideoId(trackUrl).length === 0) return false;
-			if (!player.isPlaying) {
-				const hasProgress = (player.position ?? 0) > 0 || (player.length ?? 0) > 0;
-				if (!hasProgress) return false;
-			}
+		// Ignore YouTube hover cards with zero progress (no playback yet). A
+		// YouTube Music playlist page has no video id but can be playing.
+		if (isBrowserPlayer && root._isYoutubeUrl(trackUrl) && !player.isPlaying) {
+			const hasProgress = (player.position ?? 0) > 0 || (player.length ?? 0) > 0;
+			if (!hasProgress) return false;
 		}
 		
 		return true;
