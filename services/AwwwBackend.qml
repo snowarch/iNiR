@@ -256,19 +256,24 @@ Singleton {
         return normalizedAwwwTransitionType(transitionType, transitionDirection)
     }
 
+    function _durationMs(): int {
+        return previewActive ? Wallpapers.previewDuration(_override.path, transitionDurationMs) : transitionDurationMs
+    }
+
     function _mappedTransitionStep(): int {
         if (!transitionsEnabled)
             return 255
         const mappedType = _mappedTransitionType()
         if (mappedType === "none")
             return 255
-        return mappedType === "simple" || mappedType === "fade"
-            ? Math.max(1, simpleStep)
-            : Math.max(1, spatialStep)
+        if (mappedType !== "simple" && mappedType !== "fade") return Math.max(1, spatialStep)
+        // awww fades by a colour step per frame, ignoring --transition-duration.
+        const frames = Math.max(1, Math.max(1, transitionFps) * _durationMs() / 1000)
+        return Math.max(1, simpleStep, previewActive ? Math.ceil(255 / frames) : 0)
     }
 
     function _mappedTransitionDuration(): real {
-        return Math.max(0, transitionDurationMs) / 1000
+        return Math.max(0, _durationMs()) / 1000
     }
 
     function _mappedTransitionBezier(): string {

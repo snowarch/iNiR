@@ -25,11 +25,19 @@ Loader {
     property bool framed: false
     property bool pictureTransitioning: false
     // Keep the outgoing art settled during decoding; reveal only the requested media.
+    // Blend the media without wiping the glyph field on every arrow repeat.
+    // Keep the applied subject so cancellation never replays its intro.
+    property bool browsing: false
+    onBrowsingChanged: {
+        if (browsing) root.item?.settle()
+        else revealCheck.restart()
+    }
     property bool requestedReady: pictureReady
     property string revealedSubject: ""
     function revealIfReady(): void {
         if (!root.item || !root.pictureReady || (!root.ownSubject && !root.requestedReady)) return
         const subject = root.item.subject
+        if (root.browsing && !root.ownSubject) { root.item.invalidatePicture(); return }
         if (root.revealedSubject === subject) return
         root.revealedSubject = subject
         root.item.invalidatePicture()

@@ -24,6 +24,7 @@ Item {
     property string source: ""
     // Left for a picture, its last frame stays on top this long, for the picture to arrive underneath, then fades.
     property int linger: 0
+    property bool previewBlend: false
     property bool fastPreview: false
     property bool releaseOnCover: false
     property bool coverReady: false
@@ -151,7 +152,7 @@ Item {
     property bool enableTransitions: true
     property int transitionBaseDuration: Wallpapers.configuredTransitionDuration
 
-    readonly property int effectiveDuration: (root.enableTransitions && !root.glyphPlayback && Appearance.animationsEnabled && root.transitionType !== "none")
+    readonly property int effectiveDuration: (root.enableTransitions && (!root.glyphPlayback || root.previewBlend) && Appearance.animationsEnabled && root.transitionType !== "none")
         ? Appearance.calcEffectiveDuration(TransitionPolicy.duration(root.frameShader || root.transitionType, root.transitionBaseDuration)) : 0
 
     // A loop never cuts: a little before the end the same file starts again in the other slot and the two blend.
@@ -394,7 +395,7 @@ Item {
         root.frameShader = ""
         // A same-video derivative or seamless loop stays a normal blend.
         if (!root._relapping && root.effectiveDuration > 0 && root._activePlayer().mediaPath !== root._inactivePlayer().mediaPath) {
-            root.frameShader = TransitionPolicy.resolve(root.transitionType)
+            root.frameShader = root.glyphPlayback ? "" : TransitionPolicy.resolve(root.transitionType)
         }
         blendAnimation.stop()
         cleanupTimer.stop()

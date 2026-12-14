@@ -2,7 +2,8 @@
 
 // Editorial timings are authored against a linear timeline. All other
 // styles keep their configured easing; automatic timing is per style.
-const studio = { photoCutout: 3400, cropRelay: 3000, softWarp: 1800 };
+const studio = { photoCutout: 3400, cropRelay: 3000, softWarp: 1800,
+    filmGate: 2240, silkFold: 2050, glassTide: 1850, orbitPrint: 2300 };
 const timings = { none: 0, simple: 1000, fade: 1400, crossfade: 1400,
     fadeThrough: 1600, blurFade: 1800, zoom: 1800, slide: 1600, push: 1600,
     left: 1600, right: 1600, top: 1600, bottom: 1600, wipe: 1600, wave: 1900,

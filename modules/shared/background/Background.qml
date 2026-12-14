@@ -566,22 +566,15 @@ Scope {
             function onSettingsChanged(): void { bgRoot.wallpaperLayerRevision++ }
         }
         onWallpaperTextureChanged: bgRoot.wallpaperLayerRevision++
-        onWallpaperPathRawChanged: {
-            bgRoot.wallpaperLayerRevision++
-            const now = Date.now()
-            bgRoot.previewBrisk = Wallpapers.internalPreviewActive && now - bgRoot._lastWallpaperSwitch < 1200
-            bgRoot._lastWallpaperSwitch = now
-        }
-        // Browsing previews quickly: a transition finishes before the next picture may start, so the configured length
-        // (800 ms) left the desktop a second behind the gallery. While the previews come fast they keep its pace.
-        property real _lastWallpaperSwitch: 0
-        property bool previewBrisk: false
-        readonly property int wallpaperTransitionMs: {
-            const base = Wallpapers.transitionBaseMs
-            if (Wallpapers.studioTransition) return base
-            return bgRoot.editStaged && Wallpapers.internalPreviewActive ? Math.min(base, 260)
-                : bgRoot.previewBrisk && Wallpapers.internalPreviewActive ? Math.min(base, 340) : base
-        }
+        onWallpaperPathRawChanged: bgRoot.wallpaperLayerRevision++
+        readonly property bool previewing: Wallpapers.internalPreviewActive
+            && (!Wallpapers.internalPreviewMonitor || Wallpapers.internalPreviewMonitor === bgRoot.monitorName)
+        readonly property int wallpaperTransitionMs: Wallpapers.previewDuration(bgRoot.wallpaperPathRaw, Wallpapers.transitionBaseMs)
+        // Zero is automatic. Resolve a random shader's own duration only after
+        // it is chosen. Preview budgets never change the saved duration.
+        readonly property bool blendMedia: Wallpapers.transitionEnabled || (previewing && glyphsLoader.active
+            && Appearance.animationsEnabled && (Config.options?.background?.transition?.enable ?? true) && Wallpapers.transitionType !== "none")
+        readonly property int mediaDuration: bgRoot.previewing ? Wallpapers.previewConfiguredDuration(bgRoot.wallpaperPathRaw) : Wallpapers.configuredTransitionDuration
 
         // Under a fullscreen window the desktop keeps its last frame and draws nothing (GameMode.desktopRestsOn). It is
         // never unmapped for it: mapped again as the window left, its blur and its widgets came in after the wallpaper.
@@ -811,7 +804,7 @@ Scope {
         // has to ask, not assume.
         readonly property bool _familyOwnsScreen: Plugins.flag(Plugins.active, "sharedDesktop")
         property bool wallpaperIsVideo: Wallpapers.isVideoFile(wallpaperPathRaw)
-        property bool wallpaperIsGif: wallpaperPathRaw.toLowerCase().endsWith(".gif")
+        property bool wallpaperIsGif: /\.(gif|apng)$/i.test(bgRoot.wallpaperPathRaw)
         property string wallpaperPath: bgRoot.wallpaperPathRaw
         property bool wallpaperSafetyTriggered: {
             const enabled = bgRoot.workSafetyEnableOptions.wallpaper ?? false;
@@ -1278,7 +1271,7 @@ Scope {
                     enableTransitions: Config.options?.background?.transition?.enable ?? true
                     transitionType: Config.options?.background?.transition?.type ?? "crossfade"
                     transitionDirection: Config.options?.background?.transition?.direction ?? "right"
-                    transitionBaseDuration: Wallpapers.studioTransition ? Wallpapers.configuredTransitionDuration : bgRoot.wallpaperTransitionMs
+                    transitionBaseDuration: bgRoot.mediaDuration
                     fillMode: Wallpapers.imageFillFor(bgRoot.fillMode)
                     sourceSize: bgRoot.fillMode === "tile" || bgRoot.fillMode === "center" ? Qt.size(0, 0)
                         : Qt.size(Math.ceil((bgRoot.screen?.width ?? 0) * bgRoot.devicePixelRatio),
@@ -1828,6 +1821,7 @@ Scope {
                 // renderer and uses the user's transition settings.
                 WallpaperCrossfader {
                     id: wallpaper
+                    previewBlend: bgRoot.previewing
                     onShowingRequestedChanged: glyphsLoader.pictureInvalidated()
                     readonly property bool shaderOverlayHeld: bgRoot.internalShaderTransitionRequested
                         && (wallpaper.shaderTransitionBusy
@@ -1862,7 +1856,7 @@ Scope {
                         && (Config.options?.background?.transition?.enable ?? true)
                     transitionType: Config.options?.background?.transition?.type ?? "crossfade"
                     transitionDirection: Config.options?.background?.transition?.direction ?? "right"
-                    transitionBaseDuration: Wallpapers.studioTransition ? Wallpapers.configuredTransitionDuration : bgRoot.wallpaperTransitionMs
+                    transitionBaseDuration: bgRoot.mediaDuration
                     fillMode: Wallpapers.imageFillFor(bgRoot.fillMode)
                     // Decoded at the size it is drawn, not the file's: a 6000 px wallpaper was held twice at full size
                     // (~70 MB each) for a 1080p output. Crop and fit are then decoded at their optimal size (Qt's
@@ -1889,7 +1883,12 @@ Scope {
                 // Always loaded for GIFs: plays when animation enabled, frozen (first frame) when disabled
                 AnimatedImage {
                     id: gifWallpaper
-                    onStatusChanged: glyphsLoader.pictureInvalidated()
+                    property bool readyFrame: false
+                    onStatusChanged: {
+                        if (status === AnimatedImage.Ready) readyFrame = true
+                        else if (status === AnimatedImage.Null || status === AnimatedImage.Error) readyFrame = false
+                        glyphsLoader.pictureInvalidated()
+                    }
                     anchors.fill: parent
                     readonly property string requested: (bgRoot.webWallpaperActive || bgRoot.wallpaperSafetyTriggered || !bgRoot.wallpaperIsGif || bgRoot.backdropActive || (glyphsLoader.active && glyphsLoader.ownSubject)) ? "" : Wallpapers.stillUrlFor(bgRoot.wallpaperPathRaw)
                     property string heldSource: ""
@@ -1900,9 +1899,9 @@ Scope {
                             gifTimeout.stop()
                             leaving = false
                             heldSource = requested
-                        } else if (bgRoot.editStaged && heldSource.length > 0 && status === AnimatedImage.Ready) {
+                        } else if (heldSource.length > 0 && readyFrame && bgRoot._familyOwnsScreen && !bgRoot.backdropActive && !bgRoot.webWallpaperActive && !bgRoot.wallpaperSafetyTriggered && !(glyphsLoader.active && glyphsLoader.ownSubject)) {
                             gifTimeout.restart()
-                            if (wallpaper.showingRequested) fadeOut()
+                            if (bgRoot.wallpaperIsVideo ? videoWallpaper.currentFrame : wallpaper.showingRequested) fadeOut()
                         } else {
                             heldSource = ""
                             leaving = false
@@ -1914,40 +1913,52 @@ Scope {
                         leaving = true
                         gifRelease.restart()
                     }
-                    onRequestedChanged: follow()
-                    Component.onCompleted: follow()
+                    onRequestedChanged: Qt.callLater(follow)
+                    Component.onCompleted: Qt.callLater(follow)
                     Connections {
                         target: wallpaper
                         function onShowingRequestedChanged(): void {
-                            if (wallpaper.showingRequested && !gifWallpaper.requested.length && gifWallpaper.heldSource.length) gifWallpaper.fadeOut()
+                            if (!bgRoot.wallpaperIsVideo && wallpaper.showingRequested && !gifWallpaper.requested.length && gifWallpaper.heldSource.length) gifWallpaper.fadeOut()
+                        }
+                    }
+                    Connections {
+                        target: videoWallpaper
+                        function onCurrentFrameChanged(): void {
+                            if (bgRoot.wallpaperIsVideo && videoWallpaper.currentFrame && !gifWallpaper.requested.length && gifWallpaper.heldSource.length) gifWallpaper.fadeOut()
                         }
                     }
                     Timer { id: gifTimeout; interval: 1800; onTriggered: gifWallpaper.fadeOut() }
                     Timer {
                         id: gifRelease
-                        interval: bgRoot.wallpaperTransitionMs + 60
+                        interval: gifWallpaper.fadeMs + 60
                         onTriggered: if (!gifWallpaper.requested.length) gifWallpaper.heldSource = ""
                     }
                     visible: opacity > 0 && !blurLoader.active && !bgRoot.backdropActive
                         && (!bgRoot.externalMainWallpaperActive || bgRoot.editStaged) && !bgRoot.rinBackgroundLayerActive
-                    opacity: status === AnimatedImage.Ready && heldSource.length > 0 && !leaving ? 1 : 0
+                    readonly property int fadeMs: bgRoot.blendMedia
+                        ? Appearance.calcEffectiveDuration(Math.min(bgRoot.wallpaperTransitionMs, glyphsLoader.active ? 320 : 520)) : 0
+                    opacity: readyFrame && heldSource.length > 0 && !leaving ? 1 : 0
                     Behavior on opacity {
                         enabled: Appearance.animationsEnabled
-                        NumberAnimation { duration: bgRoot.editStaged ? bgRoot.wallpaperTransitionMs : Appearance.animation.elementMoveFast.duration; easing.type: Easing.OutCubic }
+                        NumberAnimation { duration: gifWallpaper.fadeMs; easing.type: Easing.InOutCubic }
                     }
                     cache: false
                     onCurrentFrameChanged: {
                         if (glyphsLoader.item && textureLoader.item === null) glyphsLoader.item.pictureFrame()
                         else if (!glyphsLoader.item) bgRoot.layerMoved()
                     }
-                    playing: visible && requested.length > 0 && bgRoot.enableAnimation && !GlobalStates.screenLocked && !Appearance._gameModeActive && !Wallpapers.batteryPauseActive
-                        && Wallpapers.videoMotionAllowedOn(bgRoot.screenName)
+                    // Toggling playing from the opacity binding can re-enter QMovie::start
+                    // during source installation. Keep the decoder alive and pause its clock.
+                    playing: true
+                    paused: !requested.length || !bgRoot.enableAnimation || GlobalStates.screenLocked
+                        || Appearance._gameModeActive || Wallpapers.batteryPauseActive
+                        || !Wallpapers.videoMotionAllowedOn(bgRoot.screenName)
                     asynchronous: true
                     retainWhileLoading: true
                     source: heldSource
                     fillMode: Wallpapers.imageFillFor(bgRoot.fillMode)
                     sourceSize: glyphsLoader.item && bgRoot.fillMode !== "tile" && bgRoot.fillMode !== "center"
-                        ? glyphsLoader.item.readSize : Qt.size(0, 0)
+                        ? glyphsLoader.item.readSize : Qt.size(-1, -1)
 
                     layer.enabled: visible && Appearance.effectsEnabled
                         && (bgRoot.effectsOptions.enableAnimatedBlur ?? false)
@@ -1968,14 +1979,15 @@ Scope {
                 // one has decoded a frame.
                 VideoCrossfader {
                     id: videoWallpaper
+                    previewBlend: bgRoot.previewing
                     anchors.fill: parent
                     publishOutput: bgRoot.screenName
                     visible: (opacity > 0 || handoff.busy) && !blurLoader.active && !bgRoot.backdropActive && !bgRoot.rinLiveVideoLayer
                     z: handoff.busy && handoff.fromVideo ? 1 : 0
                     opacity: videoWallpaper.presents && !bgRoot.rinLiveVideoLayer ? 1 : 0
                     Behavior on opacity {
-                        enabled: Wallpapers.transitionEnabled && !handoff.managed
-                        animation: NumberAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
+                        enabled: bgRoot.blendMedia && !handoff.managed
+                        animation: NumberAnimation { duration: bgRoot.previewing ? bgRoot.wallpaperTransitionMs : Appearance.animation.elementMoveFast.duration; easing.type: Easing.InOutCubic }
                     }
                     // The family loader can keep this whole tree alive after a
                     // switch, and nothing else in these gates knows which family
@@ -1989,7 +2001,7 @@ Scope {
                         return handoff.videoPath;
                     }
                     linger: bgRoot._familyOwnsScreen && !handoff.managed ? (glyphsLoader.active ? 1 : bgRoot.wallpaperTransitionMs + 450) : 0
-                    fastPreview: bgRoot.editStaged && !glyphsLoader.item
+                    fastPreview: (bgRoot.editStaged || bgRoot.previewing) && !glyphsLoader.active
                     // Only the visible renderer can confirm that it is safe to lift the video.
                     releaseOnCover: true
                     coverReady: !bgRoot.wallpaperIsVideo && (bgRoot.wallpaperIsGif ? gifWallpaper.status === AnimatedImage.Ready
@@ -1998,7 +2010,7 @@ Scope {
                             : wallpaper.showingRequested)
                     fillMode: Wallpapers.videoFillFor(bgRoot.fillMode)
                     enableTransitions: Config.options?.background?.transition?.enable ?? true
-                    transitionBaseDuration: Wallpapers.studioTransition ? Wallpapers.configuredTransitionDuration : bgRoot.wallpaperTransitionMs
+                    transitionBaseDuration: bgRoot.mediaDuration
                     // Under the glyphs the video is only read, at the glyph grid's size and pace.
                     decodeHeight: glyphsLoader.item?.videoReadHeight ?? -1
                     decodeFps: glyphsLoader.item ? glyphsLoader.item.readFps : 0
@@ -2069,6 +2081,7 @@ Scope {
 
             WallpaperGlyphs {
                 id: glyphsLoader
+                browsing: bgRoot.previewing
                 requestedReady: bgRoot.wallpaperIsVideo ? (videoWallpaper.currentFrame || videoWallpaper.replaceWithPoster) : (!videoWallpaper.presents && (bgRoot.wallpaperIsGif ? gifWallpaper.status === AnimatedImage.Ready : wallpaper.showingRequested))
                 cacheMipmaps: true
                 publishPhase: bgRoot._familyOwnsScreen && !bgRoot.backdropActive
@@ -2078,10 +2091,11 @@ Scope {
                 picture: bgRoot.glyphsActive ? (textureLoader.item ?? wallpaperContainer) : null
                 path: bgRoot.wallpaperPathRaw
                 output: bgRoot.monitorName
-                pictureTransitioning: handoff.visualTransition || wallpaper.visualTransition || videoWallpaper.visualTransition
+                pictureTransitioning: (videoWallpaper.opacity > 0 && videoWallpaper.opacity < 1)
+                    || handoff.visualTransition || wallpaper.visualTransition || videoWallpaper.visualTransition
                     || (gifWallpaper.opacity > 0 && gifWallpaper.opacity < 1)
                 framed: textureLoader.item === null && ((bgRoot.wallpaperIsVideo && videoWallpaper.shouldPlay)
-                    || (bgRoot.wallpaperIsGif && gifWallpaper.playing))
+                    || (bgRoot.wallpaperIsGif && gifWallpaper.playing && !gifWallpaper.paused))
                 onItemChanged: bgRoot.wallpaperLayerRevision++
             }
 

@@ -64,7 +64,7 @@ Item {
     property bool _transitioning: false
     readonly property bool visualTransition: root._transitioning
     readonly property var shaderTransitionTypes: TransitionPolicy.shaders
-    readonly property bool shaderTransitionRequested: isShaderTransitionType(transitionType)
+    readonly property bool shaderTransitionRequested: !glyphPlayback && isShaderTransitionType(transitionType)
         || String(transitionType ?? "") === "shaderRandom"
     readonly property bool transitionBusy: _transitioning
         || internal.pendingSource !== "" || internal.loadingSource !== ""
@@ -77,9 +77,10 @@ Item {
     readonly property bool _shaderRequestedActive: _transitioning && _activeShader !== ""
     readonly property bool _shaderRenderActive: _shaderRequestedActive
         && shaderTransition.shaderReady && shaderTransition.shaderPresented
+    property bool previewBlend: false
     property bool glyphPlayback: Wallpapers.glyphs
-    readonly property bool _canTransition: enableTransitions && !glyphPlayback && Appearance.animationsEnabled && _normalizedTransitionType(transitionType) !== "none"
-    readonly property string _effectiveType: _canTransition ? _normalizedTransitionType(transitionType) : "none"
+    readonly property bool _canTransition: enableTransitions && (!glyphPlayback || previewBlend) && Appearance.animationsEnabled && _normalizedTransitionType(transitionType) !== "none"
+    readonly property string _effectiveType: !_canTransition ? "none" : glyphPlayback ? "crossfade" : _normalizedTransitionType(transitionType)
     readonly property real _zoomEnterFrom: 1.12
     readonly property real _wipeIncomingParallax: 0.08
     readonly property real _wipeOutgoingParallax: 0.045

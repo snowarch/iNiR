@@ -120,7 +120,7 @@ PathView {
         id: previewDebounce
         // Keep the carousel responsive; do not animate the desktop until
         // the highlight has settled.
-        interval: Wallpapers.pickerPreviewDelay
+        interval: Wallpapers.pickerDelayFor(String(scriptModel.values[root.currentIndex]?.path ?? ""))
         onTriggered: root.previewCurrent()
     }
 

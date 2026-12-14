@@ -50,8 +50,33 @@ Singleton {
     // the other is a no-op. Crucially this only supplies a path; it never
     // suppresses externalMainWallpaperEligible, so the engine that renders
     // while browsing is the same one that renders after applying.
-    // Desktop preview dwell, shared by the interactive picker surfaces.
-    readonly property int pickerPreviewDelay: 380
+    // Keep arrow repeats on the cards. A decoder is more expensive to
+    // start than an image load, especially when Glyph needs a derivative.
+    function pickerDelayFor(path: string): int {
+        if (!path) return 180
+        const video = root.isVideoFile(path)
+        return video ? (root.glyphs ? 460 : 330) : /\.(gif|apng)$/i.test(path) ? 260 : 145
+    }
+    readonly property int pickerPreviewDelay: 330 // earlier Hub galleries
+    property double _lastPreviewAt: 0
+    property int _previewBudget: 0
+    function previewDuration(path: string, normal: int): int {
+        // Cinematic shaders and manual timing keep their full duration.
+        // Glyph owns its reveal; only its underlying media blend and rapid
+        // navigation through ordinary effects may be shortened.
+        if (!root.internalPreviewActive || !root._previewMatchesPath(path)
+                || root.configuredTransitionDuration > 0 || root._previewBudget <= 0
+                || (!root.glyphs && TransitionPolicy.isShader(root.transitionType))) return normal
+        return Math.min(normal, root._previewBudget)
+    }
+    function previewConfiguredDuration(path: string): int {
+        const preview = root.previewDuration(path, root.transitionBaseMs)
+        // Preserve automatic timing until the actual random shader is chosen.
+        return preview === root.transitionBaseMs ? root.configuredTransitionDuration : preview
+    }
+    function _previewMatchesPath(path: string): bool {
+        return root.internalPreviewPath === FileUtils.trimFileProtocol(path)
+    }
     property string internalPreviewPath: ""
     property string internalPreviewMonitor: ""
     readonly property bool internalPreviewActive: internalPreviewPath.length > 0
@@ -67,6 +92,14 @@ Singleton {
             return
         }
 
+        if (root._previewMatches(normalizedPath, monitorName)) return
+        const now = Date.now()
+        const moving = root.isVideoFile(normalizedPath) || /\.(gif|apng)$/i.test(normalizedPath)
+        const spacing = root._lastPreviewAt > 0 ? now - root._lastPreviewAt : 2000
+        const cap = root.glyphs ? 360 : moving ? 560 : 620
+        root._previewBudget = root.glyphs || (root._lastPreviewAt > 0 && spacing < 1200)
+            ? Math.round(Math.min(cap, Math.max(moving ? 300 : 220, spacing * 0.76))) : 0
+        root._lastPreviewAt = now
         root.internalPreviewMonitor = String(monitorName ?? "")
         root.internalPreviewPath = normalizedPath
         // Internal shader previews are owned completely by the in-shell
@@ -105,6 +138,8 @@ Singleton {
     }
 
     function _clearInternalPreview(): void {
+        root._lastPreviewAt = 0
+        root._previewBudget = 0
         root.internalPreviewPath = ""
         root.internalPreviewMonitor = ""
     }

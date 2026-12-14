@@ -54,7 +54,7 @@ Item {
             return
         }
         const shader = TransitionPolicy.resolve(Wallpapers.transitionType)
-        const duration = Appearance.calcEffectiveDuration(TransitionPolicy.duration(shader, Wallpapers.configuredTransitionDuration))
+        const duration = Appearance.calcEffectiveDuration(Wallpapers.previewDuration(next, TransitionPolicy.duration(shader, Wallpapers.configuredTransitionDuration)))
         if (!shader || duration <= 0) {
             target = next
             return
