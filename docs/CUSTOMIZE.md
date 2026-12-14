@@ -43,7 +43,7 @@ Shortcuts to apps, files and links live on the desktop too: [Desktop items](DESK
 
 ## The whole look
 
-- **Super+Shift+W** switches the family: Material, Waffle or iRiS. See [Panel families](PANEL_FAMILIES.md).
+- **Super+Shift+W** switches the family: Material, Waffle, iRiS or NiHiL. See [Panel families](PANEL_FAMILIES.md).
 - Material: **Settings › Themes › Global Style** has ten styles: Material, Cards, Aurora, Liquid, Inir, Angel, Regalia,
   ZZZ, Cookie and [Editorial](EDITORIAL_STYLE.md).
 - Waffle: **Waffle Settings › Themes › Global Style** takes the same styles' colours and type and keeps Waffle's
@@ -61,6 +61,12 @@ build your own, and choose which apps follow: terminals, browsers, Discord, Spot
 
 **Ctrl+Alt+T** opens the wallpaper picker. Rotation, one wallpaper per monitor, videos and the overview backdrop are on
 [Wallpaper](WALLPAPER.md).
+
+**Glyph** draws the wallpaper, a word or a built-in subject as characters. It starts off; turn it on in the wallpaper
+picker or the family's wallpaper settings. **Breeze** animates it over pictures and live video. Pointer glyphs, which
+follow the pointer over artwork, galleries, the lock screen, Settings and the desktop, also start off and have a switch
+for each of those surfaces. **Dust** makes album covers and pictures break apart under the pointer; it is off by
+default.
 
 ## More from the Hub
 
