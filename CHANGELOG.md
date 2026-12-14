@@ -110,6 +110,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed the open iRiS Island covering the dock, and the Island and wallpaper picker overlapping.
 - Fixed Material menus closing before the pointer left them, and the right sidebar not scrolling when it did not fit.
 - Fixed Material tray menus not closing on Niri.
+- Fixed the add and edit buttons covering task actions in Material's dashboard.
 - Fixed Waffle's Notification Center not fitting small screens and tray menus not taking keyboard focus.
 - Fixed custom themes being lost when saving or migrating them was interrupted.
 - Fixed keyboard focus leaving the focused item in Settings and Edit Mode.
