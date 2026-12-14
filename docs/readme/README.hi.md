@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../images/readme/header.webp" alt="iNiR: काम करता iRiS डेस्कटॉप: डैशबोर्ड विजेट्स के ऊपर Island में संगीत" width="100%">
+  <img src="../images/readme/header.webp" alt="iNiR: Glyph वॉलपेपर और डेस्कटॉप विजेट" width="100%">
 </p>
 
 <p align="center">

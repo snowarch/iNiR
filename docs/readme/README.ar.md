@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../images/readme/header.webp" alt="iNiR: سطح مكتب iRiS أثناء العمل: الـ Island تشغّل الموسيقى فوق أدوات لوحة المعلومات" width="100%">
+  <img src="../images/readme/header.webp" alt="iNiR: خلفية Glyph وأدوات سطح المكتب" width="100%">
 </p>
 
 <p align="center">

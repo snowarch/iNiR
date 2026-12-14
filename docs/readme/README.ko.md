@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../images/readme/header.webp" alt="iNiR: 사용 중인 iRiS 데스크톱: 대시보드 위젯 위에서 Island가 음악을 재생" width="100%">
+  <img src="../images/readme/header.webp" alt="iNiR: Glyph 배경 화면과 데스크톱 위젯" width="100%">
 </p>
 
 <p align="center">

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../images/readme/header.webp" alt="iNiR: Рабочий стол iRiS в деле: Island играет музыку над виджетами" width="100%">
+  <img src="../images/readme/header.webp" alt="iNiR: обои Glyph и виджеты рабочего стола" width="100%">
 </p>
 
 <p align="center">

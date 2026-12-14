@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../images/readme/header.webp" alt="iNiR: 使用中の iRiS デスクトップ：ダッシュボードのウィジェットの上で Island が音楽を再生" width="100%">
+  <img src="../images/readme/header.webp" alt="iNiR：Glyph 壁紙とデスクトップウィジェット" width="100%">
 </p>
 
 <p align="center">

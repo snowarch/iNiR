@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../images/readme/header.webp" alt="iNiR: Il desktop iRiS al lavoro: l'Island suona musica sopra i widget della dashboard" width="100%">
+  <img src="../images/readme/header.webp" alt="iNiR: sfondo Glyph e widget del desktop" width="100%">
 </p>
 
 <p align="center">

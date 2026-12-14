@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../images/readme/header.webp" alt="iNiR: 使用中的 iRiS 桌面：Island 在仪表盘小组件上方播放音乐" width="100%">
+  <img src="../images/readme/header.webp" alt="iNiR：Glyph 壁纸和桌面小组件" width="100%">
 </p>
 
 <p align="center">
