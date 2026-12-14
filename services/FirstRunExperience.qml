@@ -32,7 +32,7 @@ Singleton {
         prepareState.running = true
         if (!Config.options.background.wallpaperPath && !Config.options.background.wallpapersByMonitor.length
                 && !WebWallpaper.requested && !Wallpapers.effectiveWallpaperPath)
-            Wallpapers.apply(Directories.assetsPath + "/wallpapers/G5uBmitWkAAyk8s.jpg")
+            Wallpapers.apply(Directories.assetsPath + "/wallpapers/120523661_p0.jpg")
     }
     Process {
         id: prepareState
