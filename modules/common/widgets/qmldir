@@ -173,6 +173,7 @@ FilePickerDialog 1.0 FilePickerDialog.qml
 FilePickerSheet 1.0 FilePickerSheet.qml
 ShellSheet 1.0 ShellSheet.qml
 SheetButton 1.0 SheetButton.qml
+SheetField 1.0 SheetField.qml
 ColorPickerDialog 1.0 ColorPickerDialog.qml
 ColorPickerSheet 1.0 ColorPickerSheet.qml
 ScreenColorPicker 1.0 ScreenColorPicker.qml
