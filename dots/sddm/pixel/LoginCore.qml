@@ -112,6 +112,7 @@ QtObject {
         if (core.signingIn || !core.field) return
         core.signingIn = true
         core.failed = false
+        core.notice = ""
         sddm.login(core.userLogin, core.field.text, core.sessionIndex)
     }
     function typed() {
@@ -128,8 +129,9 @@ QtObject {
         }
         function onInformationMessage(message) { core.notice = String(message || "") }
     }
-    readonly property string hint: core.signingIn ? ""
-        : core.notice.length > 0 ? core.notice
+    // A notice shows while signing in too: pam_fprintd asks for the finger mid-attempt, before any yes or no.
+    readonly property string hint: core.notice.length > 0 ? core.notice
+        : core.signingIn ? ""
         : core.failed ? core.text.loginFailed
         : keyboard.capsLock ? core.text.capslockWarning : ""
     readonly property bool hintIsWarning: !core.signingIn && (core.failed || core.notice.length > 0)
