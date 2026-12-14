@@ -9,6 +9,16 @@ Pick a wallpaper, rotate them, give each monitor its own, and tune videos and th
 - The Wallhaven browser in the left sidebar (Material) searches wallhaven.cc. NSFW results need a Wallhaven API key.
 - iRiS: **iRiS Settings › Wallpaper › Library** sets the **Wallpapers folder**. Waffle: **Waffle Settings › Background › Wallpaper**.
 
+## Wallpapers from the web
+
+Each family's picker also searches online catalogs. Pictures come from Wallhaven, Wikimedia Commons, Konachan and yande.re. Live wallpapers (video loops) come from MotionBGs, MoeWalls and LiveWallpapers4Free. A chosen wallpaper downloads to your booru downloads folder and applies like any file there. Pictures rated adult are left out. MoeWalls has no ratings, so some of its anime loops show fan service.
+
+- Material and Waffle grid picker: pick a source under **Online** or **Live** in the left column, then type to search.
+- iRiS gallery: choose which sources show in **iRiS Settings › Desktop › Wallpaper gallery › Online sources**. Wallhaven and Live are on by default.
+- NiHiL: open the web beside the wallpapers page, pick **Pictures** or **Live**, then the catalog. **Tab** and **Shift+Tab** move between catalogs.
+- From a keybind or a script: `inir wallpaperSelector browse moewalls "rain"` opens the picker on a source with a search. Sources are `wallhaven`, `commons`, `konachan`, `yandere`, `live` (MotionBGs), `moewalls` and `lw4f`.
+- The **Wallhaven** switch in Material **Settings › Sidebars** (config key `wallhaven.enable`) turns the online sources off in every picker.
+
 During setup, pick a picture from the wallpaper strip to preview it on the desktop. In iRiS, **More wallpapers** opens the full picker inside Welcome. Choose a wallpaper to return to the theme previews, or press **Esc** to go back without changing it.
 
 ## Rotate wallpapers
