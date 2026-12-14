@@ -35,7 +35,8 @@ PanelWindow {
         return family === "iris" ? "iris:" + (["cover","frame","lens"].includes(composition) ? composition : "lens") : family
     }
     function initialDrafts() {
-        const saved = Object.assign({}, Config.options?.lock?.loginDesigns ?? {})
+        const privateDrafts = Config.options?.lock?.loginDrafts ?? ({})
+        const saved = Object.assign({}, Object.keys(privateDrafts).length ? privateDrafts : Config.options?.lock?.loginDesigns ?? {})
         if (saved.iris) {
             const key = designKey("iris", Config.options?.lock?.loginStyle ?? "lens")
             if (!["cover","frame","lens"].some(style => saved["iris:"+style] !== undefined)) saved[key] = saved.iris
@@ -50,6 +51,7 @@ PanelWindow {
     readonly property var draft: drafts[designId] || ({})
     property string group: "Scene"
     property bool useLook: false
+    property bool applyToGreeter: false
     readonly property var groups: ["Scene", "Clock", "Account", "Details", "Layouts"]
     readonly property var parts: stage.item?.editableParts ?? ({})
     readonly property var partKeys: Object.keys(parts).filter(key => !!parts[key])
@@ -63,13 +65,14 @@ PanelWindow {
     readonly property string notice: stage.status === Loader.Error ? Translation.tr("Login preview unavailable")
         : draft.picture === 2 && !ready ? Translation.tr("Choose a file")
         : !MaterialThemeLoader.loginScreenInstalled ? Translation.tr("Install ii-pixel-sddm to use this design")
+        : !applyToGreeter ? Translation.tr("Saved as a draft. Your login screen stays unchanged.")
         : look !== activeLook && !useLook ? Translation.tr("Saved for this family only")
         : draft.picture === 2 ? Translation.tr("This picture will be visible before sign-in.") : ""
     property var history: []
     property var future: []
     property string lastKey: ""
     property double lastEdit: 0
-    function snapshot() { return {drafts, library, look, style, useLook} }
+    function snapshot() { return {drafts, library, look, style, useLook, applyToGreeter} }
     function remember(key) {
         const now = Date.now()
         if (!key || key !== lastKey || now-lastEdit > 550) history = history.slice(-39).concat([snapshot()])
@@ -89,6 +92,7 @@ PanelWindow {
         library = saved.library
         style = saved.style
         useLook = saved.useLook ?? false
+        applyToGreeter = saved.applyToGreeter ?? false
     }
     function change(values, key = "") {
         remember(key)
@@ -134,9 +138,12 @@ PanelWindow {
         for (const id of ["cover","frame","lens"])
             layouts["iris:"+id] = layouts["iris:"+id] ?? ({})
         layouts.iris = layouts[designKey("iris",activeStyle)] ?? ({})
-        const updates = {"lock.loginDesigns":layouts,"lock.loginPresets":library}
-        if (look === "iris" && Plugins.loginStyles("iris").includes(style)) updates["lock.loginStyle"] = style
-        if (useLook) updates["lock.loginScreen"] = look
+        const updates = {"lock.loginDrafts":layouts,"lock.loginPresets":library}
+        if (applyToGreeter) {
+            updates["lock.loginDesigns"] = layouts
+            if (look === "iris" && Plugins.loginStyles("iris").includes(style)) updates["lock.loginStyle"] = style
+            if (useLook) updates["lock.loginScreen"] = look
+        }
         Config.setNestedValues(updates)
         cancel()
     }
@@ -196,7 +203,8 @@ PanelWindow {
                     else win.change({[win.chosenDetail+"X"]:win.position(partHandle,true),[win.chosenDetail+"Y"]:win.position(partHandle,false)}) }}
         ].filter(Boolean)
         if (group === "Scene") return [familyRow, styles.length > 0 && styleRow,
-            look !== activeLook && {modelKey:"activate",label:"Use this login screen",kind:"switch",state:() => win.useLook,set:v => { win.remember(""); win.useLook=!!v }},
+            {modelKey:"applyExperimental",label:"Apply experimental layout to SDDM",kind:"switch",state:() => win.applyToGreeter,set:v => { win.remember(""); win.applyToGreeter=!!v }},
+            applyToGreeter && look !== activeLook && {modelKey:"activate",label:"Use this login screen",kind:"switch",state:() => win.useLook,set:v => { win.remember(""); win.useLook=!!v }},
             choice("picture","Background",["Desktop","Solid color","Custom"]),
             row("dim","Dim","range",lens ? 36 : dial ? 27 : 0),
             (lens || dial || look === "waffle" || look === "classic") && row("blur","Blur","range",lens || look === "waffle" ? 100 : dial ? 30 : 0),

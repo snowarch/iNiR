@@ -1,4 +1,6 @@
 {
+  "Apply experimental layout to SDDM": "Aplicar diseño experimental a SDDM",
+  "Saved as a draft. Your login screen stays unchanged.": "Guardado como borrador. La pantalla de inicio de sesión no cambia.",
   "Edit login screen (experimental)": "Editar pantalla de inicio de sesión (experimental)",
   "Early experimental feature. Changes may affect sign-in. Keep your working SDDM theme and a recovery method; not recommended for everyday use.": "Función experimental en fase temprana. Los cambios pueden afectar el inicio de sesión. Conserva un tema SDDM funcional y un método de recuperación; no se recomienda para el uso diario.",
   "Jay uses native tiling and separators, not true window gaps or rounded corners. Compositor blur is unavailable; iNiR's own glass and solid materials still work.": "Jay utiliza mosaicos y separadores nativos, no espacios reales entre ventanas ni esquinas redondeadas. El desenfoque del compositor no está disponible; el cristal y los materiales sólidos de iNiR siguen funcionando.",

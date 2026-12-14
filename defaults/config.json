@@ -1067,6 +1067,7 @@
         "loginScreen": "auto",
         "loginStyle": "lens",
         "loginDesigns": {},
+        "loginDrafts": {},
         "loginPresets": [],
         "enableAnimation": false,
         "security": {
