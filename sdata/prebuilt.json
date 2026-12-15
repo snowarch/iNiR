@@ -19,17 +19,17 @@
     "inir-accel": {
       "repo": "inir-accel",
       "dest": "accel",
-      "version": "0.1.11",
-      "file": "inir-accel-0.1.11-x86_64.tar.gz",
-      "sha256": "079179ac4cdc4dd5ba2cbcd9c1cc7af5b82c10d11ec0914673b7165c76e4b93e"
+      "version": "0.1.12",
+      "file": "inir-accel-0.1.12-x86_64.tar.gz",
+      "sha256": "5a831f5cb599f52f9c10109797825f27063892826a892c5697673f6eff16c631"
     },
     "inir-accel-aarch64": {
       "repo": "inir-accel",
       "dest": "accel",
       "arch": "aarch64",
-      "version": "0.1.11",
-      "file": "inir-accel-0.1.11-aarch64.tar.gz",
-      "sha256": "4f3408998534d4e822e59fa3dd6ecc46d2ff83d38ab97bfe847e5fc4f4672c91"
+      "version": "0.1.12",
+      "file": "inir-accel-0.1.12-aarch64.tar.gz",
+      "sha256": "7b221a0f55c525ecaf59db9e8dfe0db0d1acdff6c5af7de3526646a4ff7ee16c"
     },
     "inir-files": {
       "repo": "inir-files",
