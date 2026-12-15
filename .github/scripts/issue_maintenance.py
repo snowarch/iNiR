@@ -95,7 +95,7 @@ def main():
             if again != 'close' or latest['updated_at'] != issue['updated_at']:
                 continue
             api(path, '--method', 'PATCH', '-f', 'state=closed', '-f', 'state_reason=not_planned')
-            api(path + '/comments', '--method', 'POST', '-f', 'body=Closing because the requested diagnostic information has not been provided after 14 days. This is not a determination that the bug does not exist. If you can reproduce it with the requested evidence, please comment here so we can reconsider it.')
+            api(path + '/comments', '--method', 'POST', '-f', 'body=Closing because the requested diagnostic information has not been provided after 14 days. This is not a determination that the bug does not exist. If you can reproduce it with the requested evidence, please comment here so we can reconsider it.\n\n— Hikari (AI assistant)')
             api(path + '/labels/' + WAIT, '--method', 'DELETE')
             print(f'#{number}: closed for missing information')
 

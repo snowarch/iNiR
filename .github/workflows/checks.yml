@@ -1,0 +1,43 @@
+name: Checks
+on:
+  push:
+    branches: [prerelease, main]
+  pull_request:
+    branches: [prerelease, main]
+
+permissions:
+  contents: read
+
+jobs:
+  base:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    container: debian:trixie-slim
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Install distribution Qt for the login screen
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            python3 qt6-declarative-dev-tools qml6-module-qttest fonts-dejavu-core \
+            qml6-module-qtquick qml6-module-qtqml qml6-module-qtqml-workerscript qt6-svg-plugins \
+            qml6-module-qt5compat-graphicaleffects qml6-module-qtquick-effects \
+            qml6-module-qtquick-layouts qml6-module-qtquick-window qml6-module-qtquick-shapes
+      - name: Check setup, manifests and maintenance
+        run: |
+          bash -n setup
+          find sdata scripts -name '*.sh' -type f -print0 | xargs -0 -n1 bash -n
+          python3 - <<'PY'
+          import json, pathlib, tomllib
+          for name in ("defaults/config.json", "scripts/lib/ipc.json", "sdata/prebuilt.json", "assets/sounds/sources.json"):
+              json.loads(pathlib.Path(name).read_bytes())
+          tomllib.loads(pathlib.Path("sdata/deps.toml").read_text())
+          PY
+          python3 .github/scripts/test_issue_maintenance.py
+      - name: Load six login layouts and exercise PAM messages
+        env:
+          QT_QPA_PLATFORM: offscreen
+          QT_QUICK_BACKEND: software
+        run: /usr/lib/qt6/bin/qmltestrunner -input .github/scripts/tst_greeter.qml
