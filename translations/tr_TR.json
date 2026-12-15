@@ -4368,7 +4368,7 @@
   "H.265 / HEVC": "H.265 / HEVC",
   "AV1": "AV1",
   "Daily": "Günlük",
-  "Export": "Dışa Aktar",
+  "Export": "Dışa aktar",
   "Import": "İçe aktar",
   "Monthly": "Aylık",
   "Priority": "Öncelik",
@@ -4438,5 +4438,14 @@
   "Horizontal position": "Yatay konum",
   "Vertical position": "Dikey konum",
   "Free placement": "Serbest yerleşim",
-  "Roaming": "Dolaşıyor"
+  "Roaming": "Dolaşıyor",
+  "Wallpapers from the web": "Web’den duvar kâğıtları",
+  "Mountains": "Dağlar",
+  "Scenery": "Manzaralar",
+  "Download and apply": "İndir ve uygula",
+  "Live wallpaper": "Canlı duvar kâğıdı",
+  "Any size": "Her boyut",
+  "Every catalog. A dot marks the ones your picker lists.": "Tüm kataloglar. Nokta, seçicide listelenenleri gösterir.",
+  "Online wallpapers": "Çevrimiçi duvar kâğıtları",
+  "Download failed": "İndirme başarısız"
 }

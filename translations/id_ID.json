@@ -1401,7 +1401,7 @@
   "e.g. dd/MM": "contoh: dd/MM",
   "e.g. dddd, MMMM dd": "contoh: dddd, MMMM dd",
   "file(s) differ from the installed version": "file berbeda dari versi yang terinstal",
-  "free": "bebas",
+  "free": "gratis",
   "gowall is not installed. Install it from github.com/Achno/gowall to use this feature.": "gowall tidak terinstal. Instal dari github.com/Achno/gowall untuk menggunakan fitur ini.",
   "iNiR Shell": "iNiR Shell",
   "items": "item",
@@ -4438,5 +4438,14 @@
   "Horizontal position": "Posisi horizontal",
   "Vertical position": "Posisi vertikal",
   "Free placement": "Penempatan bebas",
-  "Roaming": "Berkeliaran"
+  "Roaming": "Berkeliaran",
+  "Wallpapers from the web": "Wallpaper dari web",
+  "Mountains": "Pegunungan",
+  "Scenery": "Pemandangan",
+  "Download and apply": "Unduh dan terapkan",
+  "Live wallpaper": "Wallpaper animasi",
+  "Any size": "Ukuran apa pun",
+  "Every catalog. A dot marks the ones your picker lists.": "Semua katalog. Titik menandai katalog yang ditampilkan pemilih.",
+  "Online wallpapers": "Wallpaper daring",
+  "Download failed": "Unduhan gagal"
 }

@@ -1028,7 +1028,7 @@
   "Search wallpapers from wallhaven.cc\nUse #tag for tag autocomplete and multi-word searches\nExample: #xenoblade chronicles\nTip: Tab/Enter accepts the selected suggestion\nUse %1safe or %2lewd to toggle NSFW (requires API key)\nUse %1top, %1topw, %1latest, %1random for listing modes": "Hintergrundbilder auf wallhaven.cc suchen\nVerwende #tag für Tag-Vervollständigung und mehrteilige Suchbegriffe\nBeispiel: #xenoblade chronicles\nTipp: Tab/Enter übernimmt den ausgewählten Vorschlag\nVerwende %1safe oder %2lewd, um NSFW umzuschalten (API-Schlüssel erforderlich)\nVerwende %1top, %1topw, %1latest oder %1random für die Listenmodi",
   "Search, calculate or run": "Suchen, berechnen oder ausführen",
   "Searching packages...": "Pakete werden gesucht...",
-  "Second hand": "Aus zweiter Hand",
+  "Second hand": "Sekundenzeiger",
   "Secondary": "Sekundär",
   "Seconds": "Sekunden",
   "Security": "Sicherheit",
@@ -4438,5 +4438,14 @@
   "Horizontal position": "Horizontale Position",
   "Vertical position": "Vertikale Position",
   "Free placement": "Freie Platzierung",
-  "Roaming": "Umherlaufend"
+  "Roaming": "Umherlaufend",
+  "Wallpapers from the web": "Hintergrundbilder aus dem Web",
+  "Mountains": "Berge",
+  "Scenery": "Landschaften",
+  "Download and apply": "Herunterladen und anwenden",
+  "Live wallpaper": "Animiertes Hintergrundbild",
+  "Any size": "Beliebige Größe",
+  "Every catalog. A dot marks the ones your picker lists.": "Alle Kataloge. Ein Punkt markiert die in der Auswahl angezeigten.",
+  "Online wallpapers": "Online-Hintergrundbilder",
+  "Download failed": "Download fehlgeschlagen"
 }

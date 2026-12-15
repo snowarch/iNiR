@@ -4368,7 +4368,7 @@
   "H.265 / HEVC": "H.265 / HEVC",
   "AV1": "AV1",
   "Daily": "매일",
-  "Export": "수출",
+  "Export": "내보내기",
   "Import": "가져오기",
   "Monthly": "월간",
   "Priority": "우선순위",
@@ -4438,5 +4438,14 @@
   "Horizontal position": "가로 위치",
   "Vertical position": "세로 위치",
   "Free placement": "자유 배치",
-  "Roaming": "이동 중"
+  "Roaming": "이동 중",
+  "Wallpapers from the web": "웹 배경 화면",
+  "Mountains": "산",
+  "Scenery": "풍경",
+  "Download and apply": "다운로드 및 적용",
+  "Live wallpaper": "라이브 배경 화면",
+  "Any size": "모든 크기",
+  "Every catalog. A dot marks the ones your picker lists.": "모든 카탈로그입니다. 선택기에 표시되는 항목에는 점이 붙습니다.",
+  "Online wallpapers": "온라인 배경 화면",
+  "Download failed": "다운로드 실패"
 }

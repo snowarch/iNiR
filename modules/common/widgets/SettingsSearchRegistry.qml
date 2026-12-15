@@ -147,6 +147,7 @@ Singleton {
 
     function normalizeSearchText(value): string {
         return String(value || "")
+            .normalize("NFKC")
             .toLowerCase()
             .replace(/[áàäâã]/g, "a")
             .replace(/[éèëê]/g, "e")

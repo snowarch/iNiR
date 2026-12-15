@@ -1028,7 +1028,7 @@
   "Search wallpapers from wallhaven.cc\nUse #tag for tag autocomplete and multi-word searches\nExample: #xenoblade chronicles\nTip: Tab/Enter accepts the selected suggestion\nUse %1safe or %2lewd to toggle NSFW (requires API key)\nUse %1top, %1topw, %1latest, %1random for listing modes": "Wallhaven.cc から壁紙を検索\nタグのオートコンプリートと複数単語の検索には #tag を使用します\n例: #ゼノブレイドクロニクルズ\nヒント: Tab/Enter で選択した提案を受け入れます\n%1safe または %2lewd を使用して NSFW を切り替えます (API キーが必要です)\nリストモードには %1top、%1topw、%1latest、%1random を使用してください",
   "Search, calculate or run": "検索・計算・実行",
   "Searching packages...": "パッケージを検索しています...",
-  "Second hand": "中古品",
+  "Second hand": "秒針",
   "Secondary": "二次",
   "Seconds": "秒",
   "Security": "セキュリティ",
@@ -1729,7 +1729,7 @@
   "Perched on": "とまっている場所",
   "Personal commentary": "個人的な感想",
   "Pick one already.": "いいかげん決めて。",
-  "Player": "プレイヤー",
+  "Player": "プレーヤー",
   "Playful companion": "遊び心のある相棒",
   "Playing": "再生中",
   "Pomodoro ends": "ポモドーロが終わる",
@@ -4438,5 +4438,14 @@
   "Horizontal position": "水平位置",
   "Vertical position": "垂直位置",
   "Free placement": "自由配置",
-  "Roaming": "移動中"
+  "Roaming": "移動中",
+  "Wallpapers from the web": "Web の壁紙",
+  "Mountains": "山",
+  "Scenery": "風景",
+  "Download and apply": "ダウンロードして適用",
+  "Live wallpaper": "ライブ壁紙",
+  "Any size": "すべてのサイズ",
+  "Every catalog. A dot marks the ones your picker lists.": "すべてのカタログ。点は選択画面に表示されるものを示します。",
+  "Online wallpapers": "オンライン壁紙",
+  "Download failed": "ダウンロードに失敗しました"
 }

@@ -1401,7 +1401,7 @@
   "e.g. dd/MM": "es. dd/MM",
   "e.g. dddd, MMMM dd": "es. dddd, MMMM dd",
   "file(s) differ from the installed version": "file diversi dalla versione installata",
-  "free": "libero",
+  "free": "gratis",
   "gowall is not installed. Install it from github.com/Achno/gowall to use this feature.": "gowall non è installato. Installalo da github.com/Achno/gowall per usare questa funzione.",
   "iNiR Shell": "iNiR Shell",
   "items": "elementi",
@@ -1599,7 +1599,7 @@
   "Footer label": "Etichetta piè di pagina",
   "Footer weight": "Spessore piè di pagina",
   "Framed": "Incorniciato",
-  "Free": "Libero",
+  "Free": "Gratuito",
   "Free-floating": "Fluttuante",
   "French": "Francese",
   "From": "Da",
@@ -4438,5 +4438,14 @@
   "Horizontal position": "Posizione orizzontale",
   "Vertical position": "Posizione verticale",
   "Free placement": "Posizionamento libero",
-  "Roaming": "In movimento"
+  "Roaming": "In movimento",
+  "Wallpapers from the web": "Sfondi dal Web",
+  "Mountains": "Montagne",
+  "Scenery": "Paesaggi",
+  "Download and apply": "Scarica e applica",
+  "Live wallpaper": "Sfondo animato",
+  "Any size": "Qualsiasi dimensione",
+  "Every catalog. A dot marks the ones your picker lists.": "Tutti i cataloghi. Un punto indica quelli mostrati nel selettore.",
+  "Online wallpapers": "Sfondi online",
+  "Download failed": "Download non riuscito"
 }

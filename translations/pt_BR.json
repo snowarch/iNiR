@@ -1729,7 +1729,7 @@
   "Perched on": "Empoleirada em",
   "Personal commentary": "Comentários pessoais",
   "Pick one already.": "Escolhe logo.",
-  "Player": "Player",
+  "Player": "Reprodutor",
   "Playful companion": "Companheira brincalhona",
   "Playing": "Tocando",
   "Pomodoro ends": "O pomodoro termina",
@@ -4438,5 +4438,14 @@
   "Horizontal position": "Posição horizontal",
   "Vertical position": "Posição vertical",
   "Free placement": "Posicionamento livre",
-  "Roaming": "Vagando"
+  "Roaming": "Vagando",
+  "Wallpapers from the web": "Papéis de parede da web",
+  "Mountains": "Montanhas",
+  "Scenery": "Paisagens",
+  "Download and apply": "Baixar e aplicar",
+  "Live wallpaper": "Papel de parede animado",
+  "Any size": "Qualquer tamanho",
+  "Every catalog. A dot marks the ones your picker lists.": "Todos os catálogos. Um ponto indica os exibidos no seletor.",
+  "Online wallpapers": "Papéis de parede online",
+  "Download failed": "Falha no download"
 }
