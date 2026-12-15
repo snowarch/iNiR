@@ -1266,6 +1266,8 @@
   "Unnamed": "Senza nome",
   "Unpin from dock": "Sgancia dal dock",
   "Up": "Su",
+  "Upload": "Caricamento",
+  "Go up": "Cartella superiore",
   "Up %1": "Acceso da %1",
   "Up Next": "Prossimo",
   "Up to date": "Aggiornato",
@@ -4434,5 +4436,7 @@
   "Press any key or click to login": "Premi un tasto o fai clic per accedere",
   "12-hour clock": "Orologio a 12 ore",
   "Horizontal position": "Posizione orizzontale",
-  "Vertical position": "Posizione verticale"
+  "Vertical position": "Posizione verticale",
+  "Free placement": "Posizionamento libero",
+  "Roaming": "In movimento"
 }

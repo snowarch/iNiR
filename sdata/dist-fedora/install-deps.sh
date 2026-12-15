@@ -302,6 +302,7 @@ FEDORA_TOOLKIT_PKGS=(
   qalculate
   blueman
   fprintd
+  fprintd-pam
   kf6-kconfig
   tesseract
   tesseract-langpack-eng

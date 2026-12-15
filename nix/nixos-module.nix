@@ -57,6 +57,7 @@ in
       hardware.i2c.enable = lib.mkDefault true;
       security.polkit.enable = true;
       security.pam.services.swaylock = { };
+      security.pam.services.inir-fprintd.text = "auth required ${pkgs.fprintd}/lib/security/pam_fprintd.so";
       services.upower.enable = lib.mkDefault true;
       services.power-profiles-daemon.enable = lib.mkDefault true;
       services.geoclue2.enable = lib.mkDefault true;

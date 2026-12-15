@@ -377,6 +377,7 @@ DEBIAN_TOOLKIT_PKGS=(
   imagemagick
   blueman
   fprintd
+  libpam-fprintd
   tesseract-ocr
   tesseract-ocr-eng
   tesseract-ocr-spa

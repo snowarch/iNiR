@@ -1266,6 +1266,8 @@
   "Unnamed": "अनाम",
   "Unpin from dock": "Dock से अनपिन करें",
   "Up": "ऊपर",
+  "Upload": "अपलोड",
+  "Go up": "ऊपरी फ़ोल्डर पर जाएँ",
   "Up %1": "चालू %1",
   "Up Next": "अगला",
   "Up to date": "अप टू डेट",
@@ -4434,5 +4436,7 @@
   "Press any key or click to login": "लॉगिन के लिए कोई भी कुंजी दबाएँ या क्लिक करें",
   "12-hour clock": "12-घंटे की घड़ी",
   "Horizontal position": "क्षैतिज स्थिति",
-  "Vertical position": "ऊर्ध्वाधर स्थिति"
+  "Vertical position": "ऊर्ध्वाधर स्थिति",
+  "Free placement": "मुक्त स्थान-निर्धारण",
+  "Roaming": "घूम रहा है"
 }

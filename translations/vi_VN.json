@@ -1266,6 +1266,8 @@
   "Unnamed": "Chưa đặt tên",
   "Unpin from dock": "Bỏ ghim khỏi dock",
   "Up": "Lên",
+  "Upload": "Tải lên",
+  "Go up": "Đến thư mục cha",
   "Up %1": "Đã chạy %1",
   "Up Next": "Tiếp theo",
   "Up to date": "Cập nhật",
@@ -4434,5 +4436,7 @@
   "Press any key or click to login": "Nhấn phím bất kỳ hoặc bấm chuột để đăng nhập",
   "12-hour clock": "Đồng hồ 12 giờ",
   "Horizontal position": "Vị trí ngang",
-  "Vertical position": "Vị trí dọc"
+  "Vertical position": "Vị trí dọc",
+  "Free placement": "Bố trí tự do",
+  "Roaming": "Đang đi lại"
 }

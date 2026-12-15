@@ -177,6 +177,7 @@ if ! is_packaged_setup; then
 
   showfun setup_systemd_services
   v setup_systemd_services
+  v setup_fingerprint_pam
 fi
 
 showfun setup_desktop_settings

@@ -1266,6 +1266,8 @@
   "Unnamed": "Unnamed",
   "Unpin from dock": "Unpin from dock",
   "Up": "Up",
+  "Upload": "Upload",
+  "Go up": "Go up",
   "Up %1": "Up %1",
   "Up Next": "Up Next",
   "Up to date": "Up to date",
@@ -4443,5 +4445,7 @@
   "Press any key or click to login": "Press any key or click to login",
   "12-hour clock": "12-hour clock",
   "Horizontal position": "Horizontal position",
-  "Vertical position": "Vertical position"
+  "Vertical position": "Vertical position",
+  "Free placement": "Free placement",
+  "Roaming": "Roaming"
 }

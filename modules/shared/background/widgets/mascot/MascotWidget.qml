@@ -535,7 +535,7 @@ AbstractBackgroundWidget {
                     isSelected: entry => entry.value === "seat" && root.perched
                     model: [
                         { value: "previous", icon: "chevron_left", tooltip: Translation.tr("Previous seat"), visible: root.perched },
-                        { value: "seat", icon: "chair", label: root.perched ? Translation.tr("Seated") : Translation.tr("Free") },
+                        { value: "seat", icon: "chair", label: root.perched ? Translation.tr("Seated") : Translation.tr("Roaming") },
                         { value: "next", icon: "chevron_right", tooltip: Translation.tr("Next seat"), visible: root.perched }
                     ]
                     onPicked: value => value === "seat" ? root._toggleSeat() : root._cycleAnchor(value === "next" ? 1 : -1)

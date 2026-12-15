@@ -1266,6 +1266,8 @@
   "Unnamed": "Unbenannt",
   "Unpin from dock": "Vom Dock lösen",
   "Up": "Auf",
+  "Upload": "Upload",
+  "Go up": "Übergeordneter Ordner",
   "Up %1": "Läuft seit %1",
   "Up Next": "Als nächstes",
   "Up to date": "Auf dem neuesten Stand",
@@ -4434,5 +4436,7 @@
   "Press any key or click to login": "Beliebige Taste drücken oder klicken zum Anmelden",
   "12-hour clock": "12-Stunden-Uhr",
   "Horizontal position": "Horizontale Position",
-  "Vertical position": "Vertikale Position"
+  "Vertical position": "Vertikale Position",
+  "Free placement": "Freie Platzierung",
+  "Roaming": "Umherlaufend"
 }

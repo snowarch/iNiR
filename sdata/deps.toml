@@ -360,8 +360,8 @@ aerynos = { build = "songrec", group = "audio" }
 name = "input"
 group = "toolkit"
 arch = ["upower", "wtype", "ydotool", "fprintd"]
-fedora = ["upower", "wtype", "ydotool", "fprintd"]
-debian = ["upower", "wtype", "ydotool", "fprintd"]
+fedora = ["upower", "wtype", "ydotool", "fprintd", "fprintd-pam"]
+debian = ["upower", "wtype", "ydotool", "fprintd", "libpam-fprintd"]
 void = ["upower", "wtype", "fprintd", "cmake"]
 aerynos = ["upower", "wtype", "ydotool", "fprintd"]
 

@@ -484,6 +484,18 @@ function elevate() {
   fi
 }
 
+# A fingerprint-only PAM stack must be installed in the system trust boundary.
+# Existing administrator policy is never overwritten, and missing optional
+# biometric support must not prevent password unlock or unattended updates.
+function setup_fingerprint_pam() {
+  command -v fprintd-list >/dev/null 2>&1 || return 0
+  [[ -f /etc/pam.d/inir-fprintd ]] && return 0
+  if ! can_elevate || ! elevate install -o root -g root -m 0644 "$REPO_ROOT/sdata/pam/inir-fprintd" /etc/pam.d/inir-fprintd; then
+    log_warning "Fingerprint PAM service not installed; password unlock remains available. Run setup again with system authorization."
+  fi
+  return 0
+}
+
 # Check if we can elevate privileges (either via terminal sudo or pkexec)
 # Returns: 0 if elevation is possible, 1 otherwise
 function can_elevate() {

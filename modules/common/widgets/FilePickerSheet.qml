@@ -270,7 +270,7 @@ Item {
                 }
                 SheetButton {
                     glyph: "arrow_upward"
-                    tip: Translation.tr("Up")
+                    tip: Translation.tr("Go up")
                     enabled: root.folder !== "/"
                     onClicked: root.up()
                 }

@@ -1266,6 +1266,8 @@
   "Unnamed": "이름 없음",
   "Unpin from dock": "도크에서 고정 해제",
   "Up": "위로",
+  "Upload": "업로드",
+  "Go up": "상위 폴더로 이동",
   "Up %1": "가동 %1",
   "Up Next": "다음",
   "Up to date": "최신",
@@ -4434,5 +4436,7 @@
   "Press any key or click to login": "아무 키나 누르거나 클릭해서 로그인",
   "12-hour clock": "12시간제",
   "Horizontal position": "가로 위치",
-  "Vertical position": "세로 위치"
+  "Vertical position": "세로 위치",
+  "Free placement": "자유 배치",
+  "Roaming": "이동 중"
 }

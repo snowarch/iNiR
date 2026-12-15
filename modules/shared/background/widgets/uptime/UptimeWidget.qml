@@ -19,13 +19,7 @@ AbstractBackgroundWidget {
     readonly property bool showBreakdown: Boolean(root._readConfigKey("showBreakdown") ?? true)
     readonly property bool showInstrumentDetails: root.showSince || root.showBreakdown
 
-    readonly property int sessionSeconds: {
-        const m = String(DateTime.uptime).match(/(\d+)d/)
-        const h = String(DateTime.uptime).match(/(\d+)h/)
-        const min = String(DateTime.uptime).match(/(\d+)m/)
-        return (Number(m?.[1] ?? 0)) * 86400
-            + (Number(h?.[1] ?? 0)) * 3600 + (Number(min?.[1] ?? 0)) * 60
-    }
+    readonly property real sessionSeconds: Math.floor(DateTime.uptimeSeconds / 60) * 60
     // Session day is an ordinal; elapsed duration remains the primary value.
     readonly property int sessionDay: Math.max(1, Math.floor(root.sessionSeconds / 86400) + 1)
     familyOptions: [
@@ -199,7 +193,7 @@ AbstractBackgroundWidget {
                     }
                     StyledText {
                         Layout.fillWidth: true
-                        text: DateTime.uptime || "--"
+                        text: DateTime.uptimeDisplay || "--"
                         color: root.surfaceInk
                         elide: Text.ElideRight
                         wrapMode: Text.NoWrap
@@ -266,7 +260,7 @@ AbstractBackgroundWidget {
                         StyledText {
                             Layout.fillWidth: true
                             verticalAlignment: Text.AlignVCenter
-                            text: root.isSmall ? root.materialParts.map(part => part.value + part.unit).join(" ") : DateTime.uptime || "--"
+                            text: root.isSmall ? root.materialParts.map(part => part.value + part.unit).join(" ") : DateTime.uptimeDisplay || "--"
                             color: root.widgetInk
                             elide: Text.ElideRight
                             fontSizeMode: Text.Fit

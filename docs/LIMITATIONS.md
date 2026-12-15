@@ -49,7 +49,7 @@ Clipboard history needs `cliphist`. It keeps the latest 400 entries. Image entri
 ## Lock screen
 
 - The lock screen uses your system's PAM setup. Test it before you rely on it.
-- Fingerprint unlock is tried when `fprintd` is installed.
+- Fingerprint unlock requires enrolled prints, `fprintd`, its PAM module and the root-owned `/etc/pam.d/inir-fprintd` service installed by setup or the NixOS module. Password unlock remains available if the fingerprint service fails.
 - Unlocking the keyring at login is optional.
 
 ## Language

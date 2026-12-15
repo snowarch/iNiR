@@ -2232,6 +2232,7 @@ run_update() {
             repair_update_owned_state true
             # a past update whose packages failed is finished here, not only by doctor
             _update_dependencies
+            if ! $packaged; then setup_fingerprint_pam; fi
             # The binary has its own releases: an up-to-date shell still gets a newer one.
             if ! require_inir_cli_binary; then
                 _report_update_failure 25 "Could not get the inir command iNiR runs on$(_net_cause github.com). inir update tries again"
@@ -2488,6 +2489,7 @@ run_update() {
     # Refresh ii-pixel SDDM theme on update (keeps shipped theme in sync with fixes)
     # Interactive mode can prompt before switching Current theme; non-interactive
     # mode only refreshes the installed theme files.
+    if ! $packaged; then setup_fingerprint_pam; fi
     refresh_sddm_theme_on_update "$ask"
     extras_refresh_yamis_icons_on_update
     extras_refresh_mascot_pack_on_update

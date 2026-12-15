@@ -180,7 +180,7 @@ AbstractBackgroundWidget {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: Translation.tr("Up %1").arg(DateTime.uptime || "--")
+                    text: Translation.tr("Up %1").arg(DateTime.uptimeDisplay || "--")
                     elide: Text.ElideRight
                     color: root.widgetInkMuted
                     font.pixelSize: Math.round(Appearance.font.pixelSize.smaller * root.scaleFactor)
@@ -448,7 +448,7 @@ AbstractBackgroundWidget {
                             scaleFactor: root.scaleFactor
                             label: Translation.tr("Session")
                             // small reads the two largest units, as the uptime widget does
-                            value: root.isSmall ? String(DateTime.uptime).split(", ").slice(0, 2).join(" ") : DateTime.uptime
+                            value: root.isSmall ? DateTime.uptimeDisplayParts.slice(0, 2).join(" ") : DateTime.uptimeDisplay
                             ink: root.widgetInk
                             muted: root.widgetInkMuted
                             family: root.widgetNumbersFamily
@@ -567,7 +567,7 @@ AbstractBackgroundWidget {
                             { k: "os", v: SystemInfo.distroName || "Linux" },
                             { k: "wm", v: String(SystemInfo.desktopEnvironment || "Wayland").split(":")[0] },
                             { k: "sh", v: String(Quickshell.env("SHELL") ?? "").split("/").pop() || "sh" },
-                            { k: "up", v: DateTime.uptime || "--" }
+                            { k: "up", v: DateTime.uptimeDisplay || "--" }
                         ].concat(root.isLarge ? [
                             { k: "host", v: root.hostname || "localhost" },
                             { k: "mem", v: ResourceUsage.memoryTotal > 0 ? `${Math.round(ResourceUsage.memoryUsedPercentage * 100)}% (${ResourceUsage.maxAvailableMemoryString})` : "--" }

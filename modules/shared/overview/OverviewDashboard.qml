@@ -1218,14 +1218,14 @@ Item {
                         Rectangle {
                             Layout.preferredWidth: 1
                             Layout.preferredHeight: 12
-                            visible: (ResourceUsage.diskTotal > 1 || Battery.available) && (DateTime.uptime ?? "").length > 0
+                            visible: (ResourceUsage.diskTotal > 1 || Battery.available) && (DateTime.uptimeDisplay ?? "").length > 0
                             color: root.colBorder
                             opacity: 0.4
                         }
 
                         RowLayout {
                             Layout.fillWidth: true
-                            visible: (DateTime.uptime ?? "").length > 0
+                            visible: (DateTime.uptimeDisplay ?? "").length > 0
                             spacing: 5
 
                             MaterialSymbol {
@@ -1240,7 +1240,7 @@ Item {
                             }
                             Item { Layout.fillWidth: true }
                             StyledText {
-                                text: DateTime.uptime
+                                text: DateTime.uptimeDisplay
                                 font { pixelSize: Appearance.font.pixelSize.smallest; family: Appearance.font.family.numbers; weight: Font.Medium }
                                 color: root.colSubtext
                             }

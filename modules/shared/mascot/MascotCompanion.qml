@@ -431,7 +431,7 @@ Scope {
         const notifCount = Notifications.list?.length ?? 0
         if (commentaryOn && notifCount >= 10)
             out.push({ key: "notif-pileup", pose: "package-lifter", edge: "right", arg: notifCount })
-        const upDays = parseInt((DateTime.uptime.match(/(\d+)\s*d/) ?? [])[1] ?? "0")
+        const upDays = DateTime.uptimeDays
         if (commentaryOn && upDays >= 2)
             out.push({ key: "uptime-days", pose: "yawn-stretch", edge: "left", arg: upDays })
         if (day === 1 && hour >= 6 && hour < 12)

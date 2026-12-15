@@ -1266,6 +1266,8 @@
   "Unnamed": "لم يذكر اسمه",
   "Unpin from dock": "قم بإلغاء التثبيت من Dock",
   "Up": "لأعلى",
+  "Upload": "رفع",
+  "Go up": "إلى المجلد الأعلى",
   "Up %1": "يعمل منذ %1",
   "Up Next": "التالي",
   "Up to date": "حتى الآن",
@@ -4434,5 +4436,7 @@
   "Press any key or click to login": "اضغط أي مفتاح أو انقر لتسجيل الدخول",
   "12-hour clock": "ساعة 12 ساعة",
   "Horizontal position": "الموضع الأفقي",
-  "Vertical position": "الموضع العمودي"
+  "Vertical position": "الموضع العمودي",
+  "Free placement": "وضع حر",
+  "Roaming": "يتجول"
 }

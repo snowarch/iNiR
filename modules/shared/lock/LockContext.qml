@@ -22,6 +22,26 @@ Scope {
     property bool authenticationAccepted: false
     property bool showFailure: false
     property bool fingerprintsConfigured: false
+    property int fingerprintProbeAttempts: 0
+    property int fingerprintFailures: 0
+    property bool fingerprintUnavailable: false
+
+    function startFingerprintSession() {
+        fingerprintProbeTimer.stop();
+        fingerprintRetryTimer.stop();
+        fingerprintProbeAttempts = 0;
+        fingerprintFailures = 0;
+        fingerprintUnavailable = false;
+        fingerprintsConfigured = false;
+        fingerprintCheckProc.running = true;
+    }
+
+    function disableFingerprint(reason) {
+        fingerprintUnavailable = true;
+        fingerprintsConfigured = false;
+        stopFingerPam();
+        console.warn("[LockContext] Fingerprint unavailable:", reason);
+    }
     property var targetAction: LockContext.ActionEnum.Unlock
     property bool alsoInhibitIdle: false
 
@@ -44,6 +64,10 @@ Scope {
         if (pam.active)
             pam.abort();
         stopFingerPam();
+        if (!GlobalStates.screenLocked) {
+            fingerprintProbeTimer.stop();
+            fingerprintCheckProc.running = false;
+        }
         root.unlockInProgress = false;
         root.authenticationAccepted = false;
         root.alsoInhibitIdle = false;
@@ -51,7 +75,7 @@ Scope {
         root.clearText();
         root.showFailure = false;
         GlobalStates.screenUnlockFailed = false;
-        if (GlobalStates.screenLocked)
+        if (GlobalStates.screenLocked && root.fingerprintsConfigured)
             fingerprintRetryTimer.restart();
     }
 
@@ -100,7 +124,7 @@ Scope {
         root.showFailure = true;
         GlobalStates.screenUnlockFailed = true;
         root.shouldReFocus();
-        if (GlobalStates.screenLocked)
+        if (GlobalStates.screenLocked && root.fingerprintsConfigured)
             fingerprintRetryTimer.restart();
     }
 
@@ -122,7 +146,7 @@ Scope {
             return;
         fingerprintRetryTimer.stop();
         if (!fingerPam.start())
-            fingerprintRetryTimer.restart();
+            root.disableFingerprint("PAM service inir-fprintd could not start; check /etc/pam.d/inir-fprintd");
     }
 
     function stopFingerPam() {
@@ -138,31 +162,30 @@ Scope {
         onTriggered: root.tryFingerUnlock()
     }
 
-    Process {
-        running: true
-        command: [Directories.inir, "__has-command", "fprintd-list"]
-        onExited: code => { if (code === 0) fingerprintCheckProc.running = true }
+    Timer {
+        id: fingerprintProbeTimer
+        interval: 1500
+        onTriggered: {
+            if (GlobalStates.screenLocked && !root.fingerprintUnavailable)
+                fingerprintCheckProc.running = true;
+        }
     }
 
     Process {
         id: fingerprintCheckProc
         running: false
         command: ["fprintd-list", SystemInfo.username]
-        stdout: StdioCollector {
-            id: fingerprintOutputCollector
-            onStreamFinished: {
-                // fprintd's enrolled-print rows are stable machine-readable finger
-                // identifiers; do not depend on the localized heading text.
-                root.fingerprintsConfigured = /(^|\n)\s*-\s+#\d+:/.test(fingerprintOutputCollector.text);
-                if (root.fingerprintsConfigured && GlobalStates.screenLocked)
-                    Qt.callLater(root.tryFingerUnlock);
-            }
-        }
+        stdout: StdioCollector { id: fingerprintOutputCollector }
         onExited: (exitCode, exitStatus) => {
-            if (exitCode !== 0) {
-                // fprintd not installed or no fingerprints configured
-                root.fingerprintsConfigured = false;
-            }
+            if (!GlobalStates.screenLocked || root.fingerprintUnavailable)
+                return;
+            // Stable enrolled-print identifiers, independent of localized headings.
+            root.fingerprintsConfigured = exitCode === 0
+                && /(^|\n)\s*-\s+#\d+:/.test(fingerprintOutputCollector.text);
+            if (root.fingerprintsConfigured)
+                Qt.callLater(root.tryFingerUnlock);
+            else if (exitCode !== 0 && ++root.fingerprintProbeAttempts < 4)
+                fingerprintProbeTimer.restart();
         }
     }
     
@@ -197,8 +220,8 @@ Scope {
     PamContext {
         id: fingerPam
 
-        configDirectory: "pam"
-        config: "fprintd.conf"
+        configDirectory: "/etc/pam.d"
+        config: "inir-fprintd"
 
         onCompleted: result => {
             if (!GlobalStates.screenLocked || root.authenticationAccepted || root.unlockInProgress)
@@ -208,10 +231,9 @@ Scope {
                 passwordClearTimer.stop();
                 root.authenticationAccepted = root.targetAction === LockContext.ActionEnum.Unlock;
                 root.unlocked(root.targetAction);
-            } else if (GlobalStates.screenLocked && root.fingerprintsConfigured) {
-                // Failed scans, PAM errors and max-tries completions are all
-                // recoverable while the lock remains active. Retry through a
-                // timer so a broken device/PAM stack cannot create a tight loop.
+            } else if (result === PamResult.Error || result === PamResult.MaxTries || ++root.fingerprintFailures >= 3) {
+                root.disableFingerprint("PAM result " + result + "; use your password");
+            } else if (root.fingerprintsConfigured) {
                 fingerprintRetryTimer.restart();
             }
         }

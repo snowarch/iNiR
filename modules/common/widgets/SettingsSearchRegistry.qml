@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.modules.common
+import qs.services
 
 Singleton {
     id: root
@@ -32,12 +33,15 @@ Singleton {
     function activatePageSection(pageItem, section): bool {
         if (!pageItem || !section)
             return false
+        const localizedSection = Translation.tr(section)
         if (typeof pageItem.activateSettingsSearchSection === "function"
-                && pageItem.activateSettingsSearchSection(section))
+                && (pageItem.activateSettingsSearchSection(section)
+                    || (localizedSection !== section && pageItem.activateSettingsSearchSection(localizedSection))))
             return true
         const navigator = pageItem.settingsTaskNavigator ?? null
         return navigator && typeof navigator.activateSearchSection === "function"
-            ? navigator.activateSearchSection(section)
+            ? (navigator.activateSearchSection(section)
+                || (localizedSection !== section && navigator.activateSearchSection(localizedSection)))
             : false
     }
     
@@ -150,7 +154,7 @@ Singleton {
             .replace(/[óòöôõ]/g, "o")
             .replace(/[úùüû]/g, "u")
             .replace(/ñ/g, "n")
-            .replace(/[^a-z0-9+#.]+/g, " ")
+            .replace(/[\s\u0000-\u0022\u0024-\u002A\u002C-\u002D\u002F\u003A-\u0040\u005B-\u0060\u007B-\u007F\u2000-\u206F\u3000-\u303F]+/g, " ")
             .trim()
     }
 
@@ -223,13 +227,19 @@ Singleton {
 
         for (let i = 0; i < entriesToSearch.length; ++i) {
             const entry = entriesToSearch[i] ?? ({})
-            const label = normalizeSearchText(entry.label)
-            const description = normalizeSearchText(entry.description)
-            const page = normalizeSearchText(entry.pageName)
-            const section = normalizeSearchText(entry.section)
-            const task = normalizeSearchText(entry.task)
-            const keywords = normalizeSearchText((entry.keywords || []).join(" "))
-            const fields = [label, description, page, section, task, keywords]
+            const localizedLabel = Translation.tr(entry.label)
+            const localizedSection = Translation.tr(entry.section)
+            const localizedDescription = Translation.tr(entry.description)
+            const localizedPage = Translation.tr(entry.pageName)
+            const label = normalizeSearchText(localizedLabel)
+            const sourceLabel = normalizeSearchText(entry.label)
+            const section = normalizeSearchText(localizedSection)
+            const sourceSection = normalizeSearchText(entry.section)
+            const description = normalizeSearchText(localizedDescription + " " + (entry.description || ""))
+            const page = normalizeSearchText(localizedPage + " " + (entry.pageName || ""))
+            const task = normalizeSearchText([entry.task, entry.taskTitle, Translation.tr(entry.taskTitle)].join(" "))
+            const keys = entry.keywords || []
+            const keywords = normalizeSearchText(keys.concat(keys.map(k => Translation.tr(k.charAt(0).toUpperCase() + k.slice(1)))).join(" "))
             let score = 0
             let matched = true
 
@@ -239,17 +249,17 @@ Singleton {
                 let best = 0
                 for (let a = 0; a < alternatives.length; ++a) {
                     const alt = normalizeSearchText(alternatives[a])
-                    const labelIndex = label.indexOf(alt)
-                    const sectionIndex = section.indexOf(alt)
+                    const labelIndex = label.includes(alt) ? label.indexOf(alt) : sourceLabel.indexOf(alt)
+                    const sectionIndex = section.includes(alt) ? section.indexOf(alt) : sourceSection.indexOf(alt)
                     const keywordIndex = keywords.indexOf(alt)
                     const descriptionIndex = description.indexOf(alt)
                     const pageIndex = page.indexOf(alt)
                     const taskIndex = task.indexOf(alt)
                     let local = 0
-                    if (label === alt) local += 1800
+                    if (label === alt || sourceLabel === alt) local += 1800
                     else if (labelIndex === 0) local += 1200
                     else if (labelIndex > 0) local += 750 - Math.min(labelIndex, 120)
-                    if (section === alt) local += 700
+                    if (section === alt || sourceSection === alt) local += 700
                     else if (sectionIndex >= 0) local += 450
                     if (keywordIndex >= 0) local += 350
                     if (descriptionIndex >= 0) local += 220
@@ -267,24 +277,24 @@ Singleton {
             if (!matched)
                 continue
 
-            if (label === q)
+            if (label === q || sourceLabel === q)
                 score += 2600
-            else if (label.indexOf(q) === 0)
+            else if (label.startsWith(q) || sourceLabel.startsWith(q))
                 score += 1100
 
             const isSection = normalizeSearchText(entry.label) === normalizeSearchText(entry.section)
             out.push({
                 pageIndex: entry.pageIndex,
-                pageName: entry.pageName,
+                pageName: localizedPage,
                 panelFamily: entry.panelFamily || "",
                 task: entry.task || "",
                 // the tab's title, so a row of one name in two tabs reads apart
-                taskTitle: entry.taskTitle || "",
+                taskTitle: Translation.tr(entry.taskTitle),
                 section: entry.section || "",
-                label: entry.label || "",
-                labelHighlighted: highlightTerms(entry.label || "", terms),
-                description: entry.description || "",
-                descriptionHighlighted: highlightTerms(entry.description || "", terms),
+                label: localizedLabel,
+                labelHighlighted: highlightTerms(localizedLabel, terms),
+                description: localizedDescription,
+                descriptionHighlighted: highlightTerms(localizedDescription, terms),
                 score: score + (entry.generated ? 0 : 120),
                 isSection: isSection,
                 generated: entry.generated === true
@@ -298,8 +308,12 @@ Singleton {
     function findLoadedTarget(pageItem, label, section, isSection): var {
         if (!pageItem)
             return null
-        const wanted = normalizeSearchText(label)
-        const wantedSection = normalizeSearchText(section)
+        const wanted = normalizeSearchText(Translation.tr(label))
+        const wantedSection = normalizeSearchText(Translation.tr(section))
+        const sourceWanted = normalizeSearchText(label)
+        const sourceSection = normalizeSearchText(section)
+        const labelMatches = value => !!value && (value === wanted || value === sourceWanted)
+        const sectionMatches = value => !!value && (value === wantedSection || value === sourceSection)
         if (!wanted.length && !wantedSection.length)
             return null
 
@@ -311,7 +325,7 @@ Singleton {
             let p = item
             while (p && p !== pageItem) {
                 if (p.hasOwnProperty("title")
-                        && normalizeSearchText(p.title) === wantedSection)
+                        && sectionMatches(normalizeSearchText(p.title)))
                     return 80
                 p = p.parent
             }
@@ -327,15 +341,15 @@ Singleton {
             const mainText = item.hasOwnProperty("mainText") ? normalizeSearchText(item.mainText) : ""
             const placeholder = item.hasOwnProperty("placeholderText") ? normalizeSearchText(item.placeholderText) : ""
 
-            if (isSection && wantedSection.length && title === wantedSection)
+            if (isSection && sectionMatches(title))
                 score = 150
-            if (wanted.length && title === wanted)
+            if (labelMatches(title))
                 score = Math.max(score, 140)
-            if (wanted.length && text === wanted)
+            if (labelMatches(text))
                 score = Math.max(score, 130)
-            if (wanted.length && mainText === wanted)
+            if (labelMatches(mainText))
                 score = Math.max(score, 130)
-            if (wanted.length && placeholder === wanted)
+            if (labelMatches(placeholder))
                 score = Math.max(score, 110)
             // A row often names itself shorter than its search entry ("Screenshots" for "Screenshots folder").
             const own = title || text || mainText
@@ -510,7 +524,8 @@ Singleton {
             var desc = normalizeSearchText(e.description);
             var page = normalizeSearchText(e.pageName);
             var sect = normalizeSearchText(e.section);
-            var kw = normalizeSearchText((e.keywords || []).join(" "));
+            var keys = e.keywords || [];
+            var kw = normalizeSearchText(keys.concat(keys.map(k => Translation.tr(k.charAt(0).toUpperCase() + k.slice(1)))).join(" "));
 
             var score = 0;
             var matchCount = 0;

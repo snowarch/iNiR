@@ -49,7 +49,7 @@ ColumnLayout {
                 maxColumns: 1
                 current: root.widget.placementStrategy
                 model: [
-                    { value: "free", icon: "open_with", label: Translation.tr("Free") },
+                    { value: "free", icon: "open_with", label: Translation.tr("Free placement") },
                     { value: "leastBusy", icon: "auto_awesome", label: Translation.tr("Quietest spot") },
                     { value: "mostBusy", icon: "texture", label: Translation.tr("Busiest spot") }
                 ]

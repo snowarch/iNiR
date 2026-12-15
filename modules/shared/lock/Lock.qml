@@ -121,7 +121,7 @@ Scope {
                 if (GlobalStates.screenLocked) {
                     SystemInfo.refreshIdentity();
                     lockContext.reset();
-                    lockContext.tryFingerUnlock();
+                    lockContext.startFingerprintSession();
                 } else {
                     lockContext.reset();
                 }

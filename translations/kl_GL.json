@@ -1262,6 +1262,8 @@
   "Unnamed": "Ateqanngitsoq",
   "Unpin from dock": "Dock-imit unpin",
   "Up": "Qummut",
+  "Upload": "Nassiussineq",
+  "Go up": "Mappimut qulaaniittumut",
   "Up %1": "Ingerlavoq %1",
   "Up Next": "Tulliuttoq",
   "Up to date": "Nutarterneqarsimasoq",
@@ -4430,5 +4432,7 @@
   "Press any key or click to login": "Key tamarmik nipitsissaq imaluunniit klikkeruk login-ngorniarlugu",
   "12-hour clock": "Nalunaaquttap akunneri 12",
   "Horizontal position": "Sanimut inissisimaneq",
-  "Vertical position": "Portussusaatigut inissisimaneq"
+  "Vertical position": "Portussusaatigut inissisimaneq",
+  "Free placement": "Nammineq inissiineq",
+  "Roaming": "Angalaartoq"
 }

@@ -276,7 +276,7 @@ done`, "_", Directories.inir, modelData, String(root.port)]
                 Repeater {
                     model: [
                         { glyph: "arrow_downward", label: Translation.tr("Down"), value: root.downRate },
-                        { glyph: "arrow_upward", label: Translation.tr("Up"), value: root.upRate }
+                        { glyph: "arrow_upward", label: Translation.tr("Upload"), value: root.upRate }
                     ]
                     Rectangle {
                         id: flow

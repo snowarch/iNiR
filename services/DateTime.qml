@@ -33,7 +33,20 @@ Singleton {
     property string shortDate: Translation.locale.toString(clock.date, Config.options?.time.shortDateFormat ?? "dd/MM")
     property string date: Translation.locale.toString(clock.date, Config.options?.time.dateFormat ?? "dddd, dd/MM")
     property string collapsedCalendarFormat: Translation.locale.toString(clock.date, "dd MMMM yyyy")
+    // Preserve the legacy machine-readable string for external widgets.
     property string uptime: "0h, 0m"
+    property real uptimeSeconds: 0
+    readonly property int uptimeDays: Math.floor(uptimeSeconds / 86400)
+    readonly property int uptimeHours: Math.floor(uptimeSeconds % 86400 / 3600)
+    readonly property int uptimeMinutes: Math.floor(uptimeSeconds % 3600 / 60)
+    readonly property var uptimeDisplayParts: {
+        const parts = []
+        if (uptimeDays > 0) parts.push(uptimeDays.toLocaleString(Translation.locale, "f", 0) + Translation.tr("d"))
+        if (uptimeHours > 0) parts.push(uptimeHours.toLocaleString(Translation.locale, "f", 0) + Translation.tr("h"))
+        if (uptimeMinutes > 0 || !parts.length) parts.push(uptimeMinutes.toLocaleString(Translation.locale, "f", 0) + Translation.tr("min"))
+        return parts
+    }
+    readonly property string uptimeDisplay: uptimeDisplayParts.join(", ")
 
     Timer {
         triggeredOnStart: true
@@ -51,6 +64,8 @@ Singleton {
         // reload() reads in the background: parsing right after it read nothing, so every start said 0 m for a minute.
         onLoaded: {
             const uptimeSeconds = Number(fileUptime.text().split(" ")[0] ?? 0);
+            if (!Number.isFinite(uptimeSeconds) || uptimeSeconds < 0) return;
+            root.uptimeSeconds = uptimeSeconds;
 
             // Convert seconds to days, hours, and minutes
             const days = Math.floor(uptimeSeconds / 86400);
