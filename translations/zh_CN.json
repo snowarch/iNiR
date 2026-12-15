@@ -4434,5 +4434,21 @@
   "Press any key or click to login": "按任意键或点击以登录",
   "12-hour clock": "12 小时制",
   "Horizontal position": "水平位置",
-  "Vertical position": "垂直位置"
+  "Vertical position": "垂直位置",
+  "Hide location": "隐藏位置",
+  "Percentage": "百分比",
+  "Nothing scheduled for this day.": "这一天没有安排。",
+  "Moon": "月亮",
+  "Centre left": "中间偏左",
+  "Centre right": "中间偏右",
+  "Upper centre": "中间偏上",
+  "Lower centre": "中间偏下",
+  "Distribution logo": "发行版标志",
+  "Flexible space": "弹性间距",
+  "Transparent shell": "透明 Shell",
+  "Screen vignette": "屏幕暗角",
+  "Bar click": "点击面板",
+  "Both sides": "两侧",
+  "Unread indicator": "未读通知指示器",
+  "Module icons": "模块图标"
 }

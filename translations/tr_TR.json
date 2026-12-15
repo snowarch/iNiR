@@ -4434,5 +4434,21 @@
   "Press any key or click to login": "Oturum açmak için bir tuşa basın veya tıklayın",
   "12-hour clock": "12 saatlik saat",
   "Horizontal position": "Yatay konum",
-  "Vertical position": "Dikey konum"
+  "Vertical position": "Dikey konum",
+  "Hide location": "Konumu gizle",
+  "Percentage": "Yüzde",
+  "Nothing scheduled for this day.": "Bu gün için planlanmış bir şey yok.",
+  "Moon": "Ay",
+  "Centre left": "Orta sol",
+  "Centre right": "Orta sağ",
+  "Upper centre": "Üst orta",
+  "Lower centre": "Alt orta",
+  "Distribution logo": "Dağıtım logosu",
+  "Flexible space": "Esnek boşluk",
+  "Transparent shell": "Şeffaf kabuk",
+  "Screen vignette": "Ekran kenarlarını karart",
+  "Bar click": "Çubuğa tıklama",
+  "Both sides": "Her iki taraf",
+  "Unread indicator": "Okunmamış bildirim göstergesi",
+  "Module icons": "Modül simgeleri"
 }

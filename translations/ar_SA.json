@@ -4434,5 +4434,21 @@
   "Press any key or click to login": "اضغط أي مفتاح أو انقر لتسجيل الدخول",
   "12-hour clock": "ساعة 12 ساعة",
   "Horizontal position": "الموضع الأفقي",
-  "Vertical position": "الموضع العمودي"
+  "Vertical position": "الموضع العمودي",
+  "Hide location": "إخفاء الموقع",
+  "Percentage": "النسبة المئوية",
+  "Nothing scheduled for this day.": "لا شيء مجدول لهذا اليوم.",
+  "Moon": "القمر",
+  "Centre left": "وسط اليسار",
+  "Centre right": "وسط اليمين",
+  "Upper centre": "أعلى الوسط",
+  "Lower centre": "أسفل الوسط",
+  "Distribution logo": "شعار التوزيعة",
+  "Flexible space": "مساحة مرنة",
+  "Transparent shell": "واجهة شفافة",
+  "Screen vignette": "تعتيم حواف الشاشة",
+  "Bar click": "النقر على الشريط",
+  "Both sides": "الجانبان",
+  "Unread indicator": "مؤشر الإشعارات غير المقروءة",
+  "Module icons": "أيقونات الوحدات"
 }

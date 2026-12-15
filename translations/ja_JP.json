@@ -4434,5 +4434,21 @@
   "Press any key or click to login": "キーを押すかクリックしてログイン",
   "12-hour clock": "12時間表示",
   "Horizontal position": "水平位置",
-  "Vertical position": "垂直位置"
+  "Vertical position": "垂直位置",
+  "Hide location": "場所を隠す",
+  "Percentage": "パーセント",
+  "Nothing scheduled for this day.": "この日の予定はありません。",
+  "Moon": "月",
+  "Centre left": "中央左",
+  "Centre right": "中央右",
+  "Upper centre": "中央上",
+  "Lower centre": "中央下",
+  "Distribution logo": "ディストリビューションのロゴ",
+  "Flexible space": "伸縮スペース",
+  "Transparent shell": "シェルを透明にする",
+  "Screen vignette": "画面の周辺減光",
+  "Bar click": "バーのクリック",
+  "Both sides": "両側",
+  "Unread indicator": "未読通知の印",
+  "Module icons": "モジュールのアイコン"
 }

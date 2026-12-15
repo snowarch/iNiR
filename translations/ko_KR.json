@@ -4434,5 +4434,21 @@
   "Press any key or click to login": "아무 키나 누르거나 클릭해서 로그인",
   "12-hour clock": "12시간제",
   "Horizontal position": "가로 위치",
-  "Vertical position": "세로 위치"
+  "Vertical position": "세로 위치",
+  "Hide location": "위치 숨기기",
+  "Percentage": "백분율",
+  "Nothing scheduled for this day.": "이날은 일정이 없습니다.",
+  "Moon": "달",
+  "Centre left": "중앙 왼쪽",
+  "Centre right": "중앙 오른쪽",
+  "Upper centre": "중앙 위쪽",
+  "Lower centre": "중앙 아래쪽",
+  "Distribution logo": "배포판 로고",
+  "Flexible space": "유동 간격",
+  "Transparent shell": "투명한 셸",
+  "Screen vignette": "화면 가장자리 음영",
+  "Bar click": "막대 클릭",
+  "Both sides": "양쪽",
+  "Unread indicator": "읽지 않은 알림 표시",
+  "Module icons": "모듈 아이콘"
 }

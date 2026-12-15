@@ -4434,5 +4434,21 @@
   "Press any key or click to login": "Appuyez sur une touche ou cliquez pour vous connecter",
   "12-hour clock": "Horloge 12 heures",
   "Horizontal position": "Position horizontale",
-  "Vertical position": "Position verticale"
+  "Vertical position": "Position verticale",
+  "Hide location": "Masquer l'emplacement",
+  "Percentage": "Pourcentage",
+  "Nothing scheduled for this day.": "Rien de prévu ce jour-là.",
+  "Moon": "Lune",
+  "Centre left": "Centre gauche",
+  "Centre right": "Centre droit",
+  "Upper centre": "Centre haut",
+  "Lower centre": "Centre bas",
+  "Distribution logo": "Logo de la distribution",
+  "Flexible space": "Espace flexible",
+  "Transparent shell": "Interface transparente",
+  "Screen vignette": "Vignettage de l’écran",
+  "Bar click": "Clic sur la barre",
+  "Both sides": "Les deux côtés",
+  "Unread indicator": "Indicateur de notifications non lues",
+  "Module icons": "Icônes des modules"
 }
