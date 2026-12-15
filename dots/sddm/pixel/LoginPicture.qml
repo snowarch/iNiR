@@ -1,4 +1,4 @@
-import QtQuick 2.15
+import QtQuick
 
 // A clipped source for the family's effects. Moving the crop never asks the
 // decoder for another image and leaves the clock and control masks in place.
@@ -18,6 +18,7 @@ Item {
         sourceSize: Qt.size(frame.width,frame.height)
         asynchronous: true
         cache: false
-        retainWhileLoading: true
+        // SDDM uses the system Qt. Keep older greeters loadable before Qt 6.8.
+        Component.onCompleted: if ("retainWhileLoading" in image) image.retainWhileLoading = true
     }
 }

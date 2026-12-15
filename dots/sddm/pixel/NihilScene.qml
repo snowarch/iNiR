@@ -46,7 +46,8 @@ Item {
         sourceSize.width: Math.ceil(scene.width * scene.n("zoom",100,180)/100)
         asynchronous: true
         cache: false
-        retainWhileLoading: true
+        // SDDM uses the system Qt. Keep older greeters loadable before Qt 6.8.
+        Component.onCompleted: if ("retainWhileLoading" in photograph) photograph.retainWhileLoading = true
         layer.enabled: !scene.soft && scene.options.blur>0
         layer.effect: MultiEffect {
             blurEnabled: true
