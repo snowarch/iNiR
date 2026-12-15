@@ -270,7 +270,7 @@ StyledOverlayWidget {
         readonly property bool muted: app.node?.audio?.muted ?? false
         readonly property real level: app.node?.audio?.volume ?? 0
         function setLevel(v: real): void {
-            if (app.node?.audio) app.node.audio.volume = Math.max(0, Math.min(1, v))
+            MprisController.setStreamVolume(app.node, v)
         }
         implicitHeight: Math.round(44 * root.d)
         PwObjectTracker { objects: [app.node] }

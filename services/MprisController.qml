@@ -1306,6 +1306,16 @@ Singleton {
 		return order.map(key => byKey[key]);
 	}
 
+	// The mixer row controls every stream behind its node: a game often plays through
+	// several nodes with the same app key, and one of them eating the change looks like a dead slider.
+	function setStreamVolume(node, v: real): void {
+		const clamped = Math.max(0, Math.min(1, v))
+		const key = node ? root._streamAppKey(node) : ""
+		if (!node?.audio) return
+		const targets = key ? (Audio.outputAppNodes ?? []).filter(n => n?.audio && root._streamAppKey(n) === key) : [node]
+		for (const t of targets) t.audio.volume = clamped
+	}
+
 	function playerForStreamNode(node): MprisPlayer {
 		if (!node) return null;
 		let best = null;
