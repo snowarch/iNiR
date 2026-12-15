@@ -18,17 +18,24 @@ Item {
     function details(value: var): string {
         if (!value) return ""
         const start = new Date(value.dateTime ?? value.startDate)
-        const end = new Date(value.endDate ?? NaN)
+        const end = new Date(value.allDay ? CalendarSync.lastInstant(value) : (value.endDate ?? NaN))
         const format = Config.options?.time?.format || "hh:mm"
+        const dateFormat = "ddd d MMM yyyy"
         let when = ""
         if (Number.isFinite(start.getTime())) {
-            when = start.toLocaleDateString(Translation.locale, "ddd d MMM yyyy") + "  ·  "
-                + (value.allDay ? Translation.tr("All day") : Qt.formatTime(start, format))
-            if (end > start && (!value.allDay || end.toDateString() !== start.toDateString())) {
-                when += " – "
-                if (end.toDateString() !== start.toDateString())
-                    when += end.toLocaleDateString(Translation.locale, "ddd d MMM yyyy") + (value.allDay ? "" : " ")
-                if (!value.allDay) when += Qt.formatTime(end, format)
+            when = start.toLocaleDateString(Translation.locale, dateFormat)
+            if (value.allDay) {
+                if (end > start && end.toDateString() !== start.toDateString())
+                    when += " – " + end.toLocaleDateString(Translation.locale, dateFormat)
+                when += "  ·  " + Translation.tr("All day")
+            } else {
+                when += "  ·  " + Qt.formatTime(start, format)
+                if (end > start) {
+                    when += " – "
+                    if (end.toDateString() !== start.toDateString())
+                        when += end.toLocaleDateString(Translation.locale, dateFormat) + " "
+                    when += Qt.formatTime(end, format)
+                }
             }
         }
         return [value.title || value.summary || Translation.tr("Event"), when, value.location, value.description]
