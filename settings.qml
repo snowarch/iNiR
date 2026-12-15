@@ -49,5 +49,5 @@ ShellRoot {
         }
     }
 
-    FamilyPartLoader { id: app; family: Plugins.settingsFamily; part: "settingsApp"; when: Config.ready }
+    FamilyPartLoader { id: app; family: Plugins.settingsFamily; part: "settingsApp"; when: Config.ready && Translation.ready }
 }

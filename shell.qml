@@ -1064,7 +1064,7 @@ ShellRoot {
             // The welcome at startup comes first: built at once, before the family's own parts, which start under it
             // once its entrance has played (bootGreetingStill, see _greetingEntering). A family draws its own (its
             // plugin.json part `greeting`), else the base's; it is let go as it closes.
-            readonly property bool greeting: family.chosen && GlobalStates.bootGreetingOpen
+            readonly property bool greeting: family.chosen && GlobalStates.bootGreetingOpen && Translation.ready
             readonly property bool greetingDue: GlobalStates.bootGreetingOpen
                 || (!GlobalStates.bootGreetingDone && (Config.options?.bootGreeting?.enable ?? true))
             // Wanted once this session, the parts stay wanted: a welcome played again later holds nothing back.
