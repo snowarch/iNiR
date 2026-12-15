@@ -20,6 +20,20 @@ import qs.services
 Singleton {
 	id: root
 
+    readonly property string _previewDir: FileUtils.trimFileProtocol(Directories.genericCache) + "/inir/window-previews/"
+
+    function _isPreviewNotice(notification): bool {
+        // Niri may deliver a localized notice after the capture process exits.
+        const icon = String(notification.appIcon ?? "")
+        const image = String(notification.image ?? "")
+        if (FileUtils.trimFileProtocol(icon).startsWith(_previewDir)
+                || FileUtils.trimFileProtocol(image).startsWith(_previewDir)) return true
+        // Older senders omit the path. Never hide a real screenshot with its own file.
+        if (!GlobalStates.windowPreviewCaptureActive || /^(file:|\/)/.test(icon) || /^(file:|\/)/.test(image)) return false
+        return String(notification.summary ?? "").toLowerCase().includes("screenshot captured")
+            && String(notification.body ?? "").toLowerCase().includes("paste the image from the clipboard")
+    }
+
     function _log(...args): void {
         if (Quickshell.env("QS_DEBUG") === "1") console.log(...args);
     }
@@ -465,17 +479,7 @@ Singleton {
             persistenceSupported: true
 
             onNotification: (notification) => {
-                // Niri's screenshot-window IPC always emits a desktop notification, even
-                // when iNiR only asked it for an internal preview cache frame. Match the
-                // stable message signature rather than appName (which differs across
-                // packaging/desktop integration), and suppress it only during an internal
-                // preview capture so real user screenshots keep their notification.
-                const summaryLower = String(notification.summary ?? "").toLowerCase()
-                const bodyLower = String(notification.body ?? "").toLowerCase()
-                const niriScreenshotNotice = summaryLower.includes("screenshot captured")
-                    && bodyLower.includes("paste the image from the clipboard")
-                if (GlobalStates.windowPreviewCaptureActive && niriScreenshotNotice)
-                    return
+                if (root._isPreviewNotice(notification)) return
 
                 // User app filters are an ingress policy: blocked notifications never
                 // enter history, unread state, sound playback or popup presentation.
