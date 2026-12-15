@@ -312,7 +312,7 @@ else
   apt_pkg_available pkexec && DEBIAN_CORE_PKGS+=(pkexec)
 fi
 
-# Qt6 packages - ONLY dev packages, runtime libs are auto-installed as dependencies
+# Qt development libraries pull in their runtime libraries, but not SDDM's QML modules.
 # This avoids conflicts with t64 transition packages (libqt6core6t64 vs libqt6core6)
 DEBIAN_QT6_PKGS=(
   # Core Qt6 development (runtime libs installed as deps)
@@ -323,6 +323,12 @@ DEBIAN_QT6_PKGS=(
   qt6-5compat-dev
   qt6-multimedia-dev
   qt6-image-formats-plugins
+  qml6-module-qt5compat-graphicaleffects
+  qml6-module-qtquick-effects
+  qml6-module-qtquick-layouts
+  qml6-module-qtquick-window
+  qml6-module-qtquick-shapes
+  qt6-svg-plugins
   
   # System libs
   libjemalloc-dev

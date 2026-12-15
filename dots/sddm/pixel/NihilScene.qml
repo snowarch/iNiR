@@ -22,7 +22,7 @@ Item {
     readonly property real scaleUnit: narrow ? Math.min(height / 1080, width / 640) : unit
     readonly property real u: Math.max(0.7, Math.min(2.6,scaleUnit))
     readonly property color hue: /^#[0-9a-fA-F]{6}$/.test(options.accent || "") ? options.accent : accent
-    readonly property color onHue: 0.213*hue.r + 0.715*hue.g + 0.072*hue.b > 0.57 ? "#111217" : "#ffffff"
+    readonly property color inkOnHue: 0.213*hue.r + 0.715*hue.g + 0.072*hue.b > 0.57 ? "#111217" : "#ffffff"
     readonly property color ink: options.tint===2 ? "#191a1e" : "#fafafd"
     readonly property color paper: options.tint===2 ? "#f6f6fa" : options.tint===1 ? "#101116" : Qt.darker(surface,Math.max(surface.r,surface.g,surface.b)>0.62 ? 3 : 1.1)
     readonly property bool soft: GraphicsInfo.api===GraphicsInfo.Software

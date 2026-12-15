@@ -80,7 +80,7 @@ LoginSurface {
                 shown: entry.count > 0
                 busy: root.core.signingIn
                 fill: scene.hue
-                ink: scene.onHue
+                ink: scene.inkOnHue
                 symbolFont: root.core.symbolFont
                 onActivated: root.core.signIn()
             }

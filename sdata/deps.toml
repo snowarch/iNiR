@@ -49,7 +49,8 @@ arch = ["qt6-base", "qt6-declarative", "qt6-svg", "qt6-wayland", "qt6-5compat", 
 fedora = ["qt6-qtbase", "qt6-qtdeclarative", "qt6-qtsvg", "qt6-qtwayland", "qt6-qt5compat",
           "qt6-qtmultimedia", "qt6-qtimageformats", "qt6-qttools"]
 debian = ["qt6-base-dev", "qt6-declarative-dev", "qt6-svg-dev", "qt6-wayland-dev", "qt6-5compat-dev",
-          "qt6-multimedia-dev", "qt6-image-formats-plugins"]
+          "qt6-multimedia-dev", "qt6-image-formats-plugins", "qml6-module-qt5compat-graphicaleffects",
+          "qml6-module-qtquick-effects", "qml6-module-qtquick-layouts", "qml6-module-qtquick-window", "qml6-module-qtquick-shapes", "qt6-svg-plugins"]
 void = ["qt6-base", "qt6-declarative", "qt6-svg", "qt6-wayland", "qt6-qt5compat", "qt6-multimedia",
         "qt6-webengine", "layer-shell-qt", "qt6-imageformats", "qt6-virtualkeyboard"]
 aerynos = ["qt6-base", "qt6-declarative", "qt6-svg", "qt6-wayland", "qt6-5compat", "qt6-imageformats",
