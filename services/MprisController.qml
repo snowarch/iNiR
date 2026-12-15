@@ -1290,6 +1290,14 @@ Singleton {
 		return !meta || (root._nativeStreamMetadata && !meta.state) || meta.state === "running";
 	}
 
+	// Memoized by node identity: a metadata refresh must not produce a new array, or the mixer's
+	// ScriptModel rebuilds its rows mid-drag and the active slider dies.
+	property var _mixerAppNodesCache: []
+	function _sameNodeList(a, b): bool {
+		if (a.length !== b.length) return false
+		for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false
+		return true
+	}
 	readonly property var mixerAppNodes: {
 		const nodes = (Audio.outputAppNodes ?? []).filter(node => root._streamIsBound(node));
 		const byKey = ({});
@@ -1303,7 +1311,8 @@ Singleton {
 				byKey[key] = node;
 			}
 		}
-		return order.map(key => byKey[key]);
+		const arr = order.map(key => byKey[key]);
+		return root._sameNodeList(arr, root._mixerAppNodesCache) ? root._mixerAppNodesCache : (root._mixerAppNodesCache = arr);
 	}
 
 	// The mixer row controls every stream behind its node: a game often plays through
