@@ -16,8 +16,9 @@ PanelWindow {
     color: "transparent"
     WlrLayershell.namespace: "quickshell:regionSelector"
     WlrLayershell.layer: WlrLayer.Overlay
-    // Focus only once the screen is captured: taking it first dims the shot window through focus-based window rules.
-    WlrLayershell.keyboardFocus: PolkitService.active || !root.captured ? WlrKeyboardFocus.None : WlrKeyboardFocus.Exclusive
+    // Focus only once every screen is captured: taking it earlier dims the shot window through focus-based window rules.
+    WlrLayershell.keyboardFocus: PolkitService.active || !root.captured || GlobalStates.regionSelectorCapturing > 0
+        ? WlrKeyboardFocus.None : WlrKeyboardFocus.Exclusive
     exclusionMode: ExclusionMode.Ignore
     anchors {
         left: true
@@ -245,6 +246,7 @@ PanelWindow {
 
     Component.onCompleted: {
         root.screenshotReady = false
+        GlobalStates.regionSelectorCapturing++
         screenshotProc.running = true
     }
     // Nothing is drawn until grim has the screen: drawn at once, the veil was sometimes in the capture, so the frozen
@@ -257,6 +259,7 @@ PanelWindow {
         command: ["bash", "-c", `mkdir -p '${StringUtils.shellSingleQuoteEscape(root.screenshotDir)}' && grim ${root.shotWindow ? "-T '" + StringUtils.shellSingleQuoteEscape(root.shotWindow.key) + "'" : "-o '" + StringUtils.shellSingleQuoteEscape(root.screen.name) + "'"} '${StringUtils.shellSingleQuoteEscape(root.screenshotPath)}'`]
         onExited: (exitCode, exitStatus) => {
             root.captured = true
+            GlobalStates.regionSelectorCapturing--
             if (exitCode !== 0) {
                 root.screenshotReady = false
                 Quickshell.execDetached(["notify-send", "Region search failed", "grim failed to capture the screen" , "-a", "Region Selector", "-t", "4000"])
