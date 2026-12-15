@@ -472,8 +472,10 @@ Singleton {
         }
 
         // 5. Token overlap scoring as last resort — extract meaningful tokens from the appId
-        //    and score against all desktop entries' names, ids, and exec basenames
-        const tokens = stripped.replace(/[^a-z0-9]+/g, " ").trim().split(/\s+/).filter(t => t.length > 2);
+        //    and score against all desktop entries' names, ids, and exec basenames.
+        //    Extension tokens (exe etc.) must not take part: "ZenlessZoneZero.exe" would otherwise
+        //    match any entry whose name carries ".exe" and mislabel game streams.
+        const tokens = stripped.replace(/[^a-z0-9]+/g, " ").trim().split(/\s+/).filter(t => t.length > 2 && !["exe", "bin", "so", "msi", "dll"].includes(t));
         if (tokens.length > 0) {
             let bestEntry = null;
             let bestScore = 0;
