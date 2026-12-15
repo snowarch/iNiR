@@ -59,9 +59,14 @@ StyledOverlayWidget {
         readonly property var devices: page.output ? Audio.outputDevices : Audio.inputDevices
         readonly property bool muted: page.output ? (Audio.sink?.audio?.muted ?? false) : Audio.micMuted
         readonly property real level: page.output ? Audio.value : Audio.micVolume
-        // By name, so a row keeps its place: PipeWire lists streams in the order they last reshuffled.
-        readonly property var apps: (page.output ? MprisController.mixerAppNodes : Audio.inputAppNodes).slice()
-            .sort((a, b) => MprisController.streamDisplayName(a).localeCompare(MprisController.streamDisplayName(b)))
+        // Memoized by node identity: a metadata refresh may re-sort the same rows but must not hand
+        // the ListView a new array, or the active slider is destroyed mid-drag and drags stop registering.
+        property var _appsCache: []
+        readonly property var apps: {
+            const arr = (page.output ? MprisController.mixerAppNodes : Audio.inputAppNodes).slice()
+                .sort((a, b) => MprisController.streamDisplayName(a).localeCompare(MprisController.streamDisplayName(b)))
+            return MprisController._sameNodeList(arr, page._appsCache) ? page._appsCache : (page._appsCache = arr)
+        }
         // PipeWire empties the list for a moment when a stream comes or goes: the empty note waits for it to stay empty.
         property bool emptyShown: page.apps.length === 0
         onAppsChanged: {
@@ -270,7 +275,7 @@ StyledOverlayWidget {
         readonly property bool muted: app.node?.audio?.muted ?? false
         readonly property real level: app.node?.audio?.volume ?? 0
         function setLevel(v: real): void {
-            if (app.node?.audio) app.node.audio.volume = Math.max(0, Math.min(1, v))
+            MprisController.setStreamVolume(app.node, v)
         }
         implicitHeight: Math.round(44 * root.d)
         PwObjectTracker { objects: [app.node] }
