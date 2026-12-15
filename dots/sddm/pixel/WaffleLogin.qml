@@ -265,7 +265,7 @@ LoginSurface {
             // What PAM says besides a wrong password, or Caps Lock; a wrong password speaks in the field.
             LoginText {
                 anchors.horizontalCenter: parent.horizontalCenter
-                visible: !root.core.signingIn
+                visible: !root.core.signingIn || root.core.notice.length > 0
                 width: Math.min(implicitWidth, root.px(360))
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap

@@ -2,7 +2,7 @@
 // States: "clock" (initial) ↔ "login" (password entry), same layout + transitions.
 import QtQuick 2.15
 import QtQuick.Layouts 1.15
-import Qt5Compat.GraphicalEffects 1.0
+import Qt5Compat.GraphicalEffects
 import "."
 import "StudioLayout.js" as Design
 
@@ -23,6 +23,7 @@ MouseArea {
     property int currentSessionIndex: sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
     property int currentUserIndex: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
     property bool loginInProgress: false
+    property string notice: ""
     property bool loginFailed: false
     property bool keyboardOpen: false
     property bool sessionPopupOpen: false
@@ -107,7 +108,8 @@ MouseArea {
     }
 
     function attemptLogin() {
-        if (root.loginInProgress || passwordBox.text.length === 0) return
+        if (root.loginInProgress) return
+        root.notice = ""
         root.loginInProgress = true
         root.loginFailed = false
         sddm.login(root.currentUserLogin, passwordBox.text, root.currentSessionIndex)
@@ -118,10 +120,14 @@ MouseArea {
     Connections {
         target: sddm
         function onLoginSucceeded() { unlockFadeAnim.start() }
+        function onInformationMessage(message) {
+            if (root.loginInProgress) root.notice = String(message || "")
+        }
         function onLoginFailed() {
             root.loginInProgress = false
-            root.loginFailed = true
+            root.notice = ""
             passwordBox.text = ""
+            root.loginFailed = true
             shakeAnim.restart()
         }
     }
@@ -421,24 +427,29 @@ MouseArea {
 
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: root.loginFailed ? "Incorrect password" : "Password"
-                            font.pixelSize: 16
+                            width: parent.width
+                            text: root.notice || (root.loginFailed ? greeterStrings.loginFailed : greeterStrings.password)
+                            textFormat: Text.PlainText
+                            wrapMode: Text.Wrap
+                            maximumLineCount: 2
+                            elide: Text.ElideRight
+                            font.pixelSize: root.notice ? 14 : 16
                             color: root.loginFailed ? root.colError : root.colOnSurfaceVariant
-                            visible: passwordBox.text.length === 0
+                            visible: passwordBox.text.length === 0 || root.notice.length > 0
                         }
 
                         PixelDots {
                             anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
                             dotCount: passwordBox.text.length
                             dotColor: root.colOnSurface; animColor: root.colPrimary
-                            visible: root.materialShapeChars && passwordBox.text.length > 0
+                            visible: root.materialShapeChars && passwordBox.text.length > 0 && !root.notice
                         }
 
                         TextInput {
                             id: passwordBox
                             anchors.fill: parent; verticalAlignment: Text.AlignVCenter
                             echoMode: TextInput.Password
-                            color: root.materialShapeChars ? "transparent" : root.colOnSurface
+                            color: root.materialShapeChars || root.notice ? "transparent" : root.colOnSurface
                             selectionColor: root.colPrimary
                             selectedTextColor: root.colOnPrimary
                             cursorVisible: false
@@ -684,7 +695,7 @@ MouseArea {
             return
         }
         if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-            if (passwordBox.text.length > 0) root.attemptLogin()
+            root.attemptLogin()
             event.accepted = true
             return
         }
