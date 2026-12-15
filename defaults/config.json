@@ -2086,9 +2086,17 @@
                 "workspaces",
                 "window"
             ],
+            "fullCenterLeft": [],
             "fullCenter": [
                 "island"
             ],
+            "fullCenterRight": [],
+            "transparent": false,
+            "vignette": 0,
+            "clickAction": "default",
+            "unread": true,
+            "batteryStyle": "detail",
+            "batteryMenus": "off",
             "fullEnd": [
                 "tray",
                 "notifications",
@@ -2097,7 +2105,9 @@
             ],
             "custom": {
                 "start": [],
+                "centerLeft": [],
                 "center": [],
+                "centerRight": [],
                 "end": []
             },
             "plates": "zones",

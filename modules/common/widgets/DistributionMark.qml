@@ -15,13 +15,20 @@ Item {
         anchors.fill: parent
         sourceSize: Qt.size(root.size * 2, root.size * 2)
         fillMode: Image.PreserveAspectFit
+        layer.enabled: true
         source: Quickshell.shellPath("assets/icons/" + (SystemInfo.distroIcon || "linux-symbolic") + ".svg")
+        visible: false
+    }
+    Rectangle {
+        id: paint
+        anchors.fill: parent
+        color: root.ink
         visible: false
     }
     MultiEffect {
         anchors.fill: parent
-        source: mark
-        colorization: 1
-        colorizationColor: root.ink
+        source: paint
+        maskEnabled: true
+        maskSource: mark
     }
 }
