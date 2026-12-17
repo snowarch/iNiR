@@ -458,7 +458,7 @@ Scope {
         PanelWindow {
             id: wizardPanel
             screen: root.focusedScreen
-            visible: Config.ready && Plugins.ready
+            visible: Config.ready && Plugins.ready && Translation.ready
             color: "transparent"
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.namespace: "quickshell:welcome"
