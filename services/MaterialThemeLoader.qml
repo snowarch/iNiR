@@ -668,6 +668,17 @@ Singleton {
         onFileChanged: reload()
     }
 
+    // iRiS can finish its terminal palette after colors.json, or without a
+    // Material palette change. Coalesce both events through the same timer.
+    FileView {
+        path: root.defaultApplyExternal && Config.options?.appearance?.wallpaperTheming?.enableTerminal
+            ? `${Directories.stateUserPath}/generated/terminal.json` : ""
+        watchChanges: true
+        preload: false
+        printErrors: false
+        onFileChanged: root.requestExternalApply()
+    }
+
     function _applyExternalTheming(surfaceWaitOver = false): void {
         if (!root.defaultApplyExternal) return;
         if (ThemePresets.publicationPending) {
