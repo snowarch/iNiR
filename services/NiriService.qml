@@ -793,10 +793,14 @@ Singleton {
             next[wsId] = win.id
             root._autoMaximizedWs = next
         } else if (isAutoMaxed && tilingWins.length > 1) {
-            // More than one window now -- un-maximize by focusing the tracked one and toggling
+            // Umbriel restores the tiled window when another window joins Dwindle/Master.
+            // Avoid toggling it back to maximized using an asynchronous snapshot.
             const trackedId = root._autoMaximizedWs[wsId]
-            root.focusWindow(trackedId)
-            root.maximizeColumn()
+            const trackedWin = tilingWins.find(w => w.id === trackedId)
+            if (!root.umbriel || (trackedWin && trackedWin.is_maximized)) {
+                root.focusWindow(trackedId)
+                root.maximizeColumn()
+            }
 
             const next = Object.assign({}, root._autoMaximizedWs)
             delete next[wsId]
