@@ -388,7 +388,8 @@ function _humanize(action, names) {
         text = pair.replace(/([a-z])([A-Z])/g, "$1 $2")
     } else {
         const [verb, arg = ""] = text.split(/\s+(.*)/)
-        if (_numbered[verb] && /^\d+$/.test(arg)) return _numbered[verb].replace("%1", arg)
+        const index = arg.match(/^(?:--index\s+)?(\d+)$/)
+        if (_numbered[verb] && index) return _numbered[verb].replace("%1", index[1])
         const step = _sized[verb] ? arg.match(/^([+-]?)(\d*\.?\d+)(%?)$/) : null
         if (step) {
             // Umbriel's extent is a fraction of the output; Niri's and Rin's bare number is logical pixels.
