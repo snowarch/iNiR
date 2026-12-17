@@ -408,6 +408,15 @@ Singleton {
 
     function setDefaultNode(node, isSink: bool): void {
         if (!node || !Pipewire.nodes.values.includes(node) || node.isStream || node.isSink !== isSink || !node.audio) return
+
+        // wpctl set-default only writes default.configured.*; WirePlumber's live
+        // selection is the default.audio.sink / default.audio.source metadata key.
+        const nodeName = String(node.properties?.["node.name"] ?? node.name ?? "")
+        if (nodeName.length > 0)
+            Quickshell.execDetached(["pw-metadata", "-n", "default", "0",
+                isSink ? "default.audio.sink" : "default.audio.source",
+                JSON.stringify({ name: nodeName })])
+
         const nodeId = Number(node.id ?? 0)
         if (!Number.isFinite(nodeId) || nodeId <= 0) return
         if (isSink) {
