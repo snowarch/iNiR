@@ -68,6 +68,7 @@ Singleton {
     }
 
     function toggle(): void {
+        if (!root.available) return;
         if (root.simulated.length > 0) {
             root.simulated = root.enabled ? "off" : "on";
             return;
