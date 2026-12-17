@@ -231,9 +231,14 @@ Singleton {
     // The focused window whole (`region window`, Alt+Print): { key, size } of a window grim captures by its
     // foreign-toplevel identifier, so the shot holds its own pixels and nothing over it.
     property var regionSelectorWindow: null
-    onRegionSelectorOpenChanged: if (!regionSelectorOpen) {
-        regionSelectorWholeScreen = false
-        regionSelectorWindow = null
+    // Selectors still waiting on their grim: none takes keyboard focus until all of them have the screen.
+    property int regionSelectorCapturing: 0
+    onRegionSelectorOpenChanged: {
+        regionSelectorCapturing = 0
+        if (!regionSelectorOpen) {
+            regionSelectorWholeScreen = false
+            regionSelectorWindow = null
+        }
     }
     function openScreenScreenshot(): void {
         regionSelectorAction = 0
