@@ -197,6 +197,17 @@ Singleton {
     function _finishDefaultDevice(ok: bool): void {
         defaultStartGuard.stop()
         root._defaultBusy = false
+        // Some policies update the preference but leave the live default unchanged.
+        // Only follow a successful selection that has not already been superseded.
+        const node = root._defaultInFlight
+        root._defaultInFlight = null
+        if (ok && node && Pipewire.nodes.values.includes(node)
+                && !(node.isSink ? root._queuedDefaultSink : root._queuedDefaultSource)
+                && node !== (node.isSink ? root.rawSink : root.source)) {
+            const name = String(node.properties?.["node.name"] || node.name || "")
+            if (name) Quickshell.execDetached(["pw-metadata", "-n", "default", "0",
+                node.isSink ? "default.audio.sink" : "default.audio.source", JSON.stringify({ name })])
+        }
         if (!ok && root._pendingSink?.id === root._defaultInFlightId && !root._queuedDefaultSink) {
             root._pendingSink = null
             pendingSinkTimeout.stop()
@@ -208,6 +219,7 @@ Singleton {
     // before launching, so same-turn selections cannot replace its command.
     property bool _defaultBusy: false
     property int _defaultInFlightId: -1
+    property PwNode _defaultInFlight: null
     property PwNode _queuedDefaultSink: null
     property PwNode _queuedDefaultSource: null
     Timer {
@@ -227,6 +239,7 @@ Singleton {
         }
         root._defaultBusy = true
         root._defaultInFlightId = node.id
+        root._defaultInFlight = node
         wpctlSetDefaultDevice.command = ["wpctl", "set-default", String(node.id)]
         defaultStartGuard.restart()
         wpctlSetDefaultDevice.running = true
@@ -408,14 +421,6 @@ Singleton {
 
     function setDefaultNode(node, isSink: bool): void {
         if (!node || !Pipewire.nodes.values.includes(node) || node.isStream || node.isSink !== isSink || !node.audio) return
-
-        // wpctl set-default only writes default.configured.*; WirePlumber's live
-        // selection is the default.audio.sink / default.audio.source metadata key.
-        const nodeName = String(node.properties?.["node.name"] ?? node.name ?? "")
-        if (nodeName.length > 0)
-            Quickshell.execDetached(["pw-metadata", "-n", "default", "0",
-                isSink ? "default.audio.sink" : "default.audio.source",
-                JSON.stringify({ name: nodeName })])
 
         const nodeId = Number(node.id ?? 0)
         if (!Number.isFinite(nodeId) || nodeId <= 0) return
