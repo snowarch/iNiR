@@ -1,7 +1,4 @@
 import qs.modules.common
-import qs.modules.common.widgets
-import qs.services
-import qs.modules.common.functions
 import Qt5Compat.GraphicalEffects
 import QtQuick
 import Quickshell.Io
@@ -15,31 +12,46 @@ IconImage {
     property real size: 32
     property string downloadUserAgent: Config.options?.networking.userAgent ?? ""
     property string faviconDownloadPath: Directories.favicons
-    property string domainName: url.includes("vertexaisearch") ? displayText : StringUtils.getDomain(url)
-    property string faviconUrl: `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domainName)}&sz=32`
-    property string fileName: `${domainName}.ico`
-    property string faviconFilePath: `${faviconDownloadPath}/${fileName}`
+    // Only a DNS name belongs in a cache key or a remote lookup. Never send
+    // credentials, query strings or arbitrary citation text to the icon service.
+    readonly property string domainName: {
+        const match = /^(?:https?:\/\/)?(?:www\.)?([^\s\/?#:]+)(?::\d{1,5})?(?:[\/?#]|$)/i.exec(url);
+        if (!match) return "";
+        const host = match[1].toLowerCase();
+        const name = host.startsWith("vertexaisearch.") && displayText ? displayText.toLowerCase() : host;
+        if (name.length > 251 || !/\.[a-z][a-z0-9-]*$/.test(name)) return "";
+        return name.split(".").every(part => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(part)) ? name : "";
+    }
+    readonly property string faviconUrl: `https://www.google.com/s2/favicons?domain=${domainName}&sz=32`
+    readonly property string fileName: domainName ? `${domainName}.ico` : ""
+    readonly property string faviconFilePath: fileName ? `${faviconDownloadPath}/${fileName}` : ""
     property string urlToLoad
 
-    Process {
-        id: faviconDownloadProcess
-        running: false
-        // -f + --remove-on-error: Google answers 404 with an HTML body for any
-        // domain it cannot resolve (a localhost player, an intranet host), and
-        // without this the error page is cached as an .ico that the image
-        // loader then fails to decode on every startup, forever, because the
-        // [ -f ] guard never re-fetches it.
-        command: ["bash", "-c", '[ -f "$1" ] || curl -sfL --remove-on-error "$2" -o "$1" -H "User-Agent: $3"', "favicon", root.faviconFilePath, root.faviconUrl, root.downloadUserAgent]
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode === 0) root.urlToLoad = root.faviconFilePath
+    // A new delegate owns each lookup, so a late result cannot replace a newer icon.
+    Instantiator {
+        model: root.faviconFilePath ? [root.faviconFilePath] : []
+        delegate: Process {
+            id: lookup
+            required property string modelData
+            property bool downloading: false
+            command: ["test", "-s", modelData]
+            Component.onCompleted: running = true
+            onExited: (code, status) => {
+                if (modelData !== root.faviconFilePath) return;
+                if (code === 0) {
+                    root.urlToLoad = modelData;
+                } else if (code === 1 && !downloading) {
+                    downloading = true;
+                    // Don't leave HTTP error pages in the cache.
+                    command = ["curl", "-q", "-fsL", "--proto", "=https", "--max-time", "10",
+                               "--remove-on-error", "-o", modelData, "-A", root.downloadUserAgent, root.faviconUrl];
+                    running = true;
+                }
+            }
         }
     }
 
-    Component.onCompleted: {
-        faviconDownloadProcess.running = true
-    }
-
-    source: Qt.resolvedUrl(root.urlToLoad)
+    source: root.urlToLoad && root.urlToLoad === root.faviconFilePath ? Qt.resolvedUrl(root.urlToLoad) : ""
     implicitSize: root.size
 
     layer.enabled: true
