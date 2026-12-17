@@ -1193,7 +1193,6 @@
         },
         "screenList": [],
         "blockedApps": [],
-        "timeout": 3000,
         "timeoutCritical": 0,
         "timeoutLow": 5000,
         "timeoutNormal": 7000

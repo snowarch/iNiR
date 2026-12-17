@@ -6,7 +6,7 @@ Your apps' notifications show as popups, then wait in the history. Do Not Distur
 
 <!-- preview shot=notifications -->
 
-- **Settings › Panels › Notifications** sets **Timeout (ms)**, 3000 by default. Normal popups close when it runs out.
+- Normal popups close after 7 seconds, low ones after 5, unless the app asks for its own time. Set `notifications.timeoutNormal` and `notifications.timeoutLow` (milliseconds) in `config.json` to change that.
 - Critical popups without their own timeout stay for 30 seconds. Material has no setting for that. iRiS has **Longest a banner stays**.
 - **Anchor** picks the corner, Top Right by default. In Waffle, use **Waffle Settings › Interface › Notifications › Popup position**, bottom right by default.
 - Popups stay hidden while the right sidebar (Material) or the notification centre (Waffle) is open.
