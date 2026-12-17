@@ -488,14 +488,12 @@ Item {
                           active: Network.wifiEnabled
                           onClicked: Network.toggleWifi()
                       }
-                      Revealer {
-                          reveal: BluetoothStatus.available
                       QuickToggle {
+                          visible: BluetoothStatus.available
                           icon: BluetoothStatus.enabled ? "bluetooth" : "bluetooth_disabled"
                           label: Translation.tr("Bluetooth")
                           active: BluetoothStatus.enabled
                           onClicked: BluetoothStatus.toggle()
-                      }
                       }
                       QuickToggle {
                           icon: Notifications.silent ? "notifications_off" : "notifications"
