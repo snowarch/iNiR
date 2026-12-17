@@ -32,6 +32,8 @@ Singleton {
         if (!host) return null
         // Read the registered snapshot, not other items' live active/recipe bindings.
         // A frost provider may itself activate a clear provider; reading that binding here forms a cycle.
-        return root.requests.find(entry => entry.request && entry.host === host && entry.key === key)?.request ?? null
+        const find = wanted => root.requests.find(entry => entry.request && entry.host === host && entry.key === wanted)?.request ?? null
+        // A changed recipe registers a turn later: until then its old provider stays, or the picture is torn down.
+        return find(key) ?? find(root.requests.find(entry => entry.request === request)?.key)
     }
 }
