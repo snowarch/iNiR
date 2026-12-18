@@ -23,14 +23,16 @@ _inir_cli_version() {
   "$1" cli version 2>/dev/null | sed -n 's/^inir-cli \([0-9][0-9.]*\).*/\1/p'
 }
 
-# read without jq: a fresh system fetches this before any package is installed
+# A clean install has neither jq nor the Go reader yet. Read the generated cli
+# block only, before fetching anything. The version and digest travel together.
 _inir_cli_pin() {
-  local pin version=""
-  for pin in "${REPO_ROOT:-.}/sdata/prebuilt.json" "$(dirname "${BASH_SOURCE[0]}")/../prebuilt.json"; do
-    [[ -n "$version" || ! -f "$pin" ]] && continue
-    version="$(sed -n '/"cli"/,/}/s/.*"version": *"\([^"]*\)".*/\1/p' "$pin" | head -n1)"
-  done
-  printf '%s\n' "$version"
+  awk -F'"' -v RS='[{},]' -v arch="$2" '
+    $2 == "cli" { cli = 1; next }
+    cli && $2 == "version" { version = $4 }
+    cli && $2 == arch { digest = $4 }
+    cli && ($2 == "parts" || (version && digest)) { exit }
+    END { print version, digest }
+  ' "$1"
 }
 
 _inir_cli_above() {
@@ -83,30 +85,42 @@ install_inir_cli_binary() {
     *) return 0 ;;
   esac
   # the tag this base was proved with, never "latest": a new cli reaches people with the base it was tested on
-  local version base
-  version="$(_inir_cli_pin)"
-  base="${INIR_CLI_RELEASES:-https://github.com/snowarch/inir-cli/releases/download/v${version:-0.2.0}}"
+  local version expected base pin="${REPO_ROOT:-.}/sdata/prebuilt.json"
+  [[ -f "$pin" ]] || pin="$(dirname "${BASH_SOURCE[0]}")/../prebuilt.json"
+  read -r version expected < <(_inir_cli_pin "$pin" "$arch") || return 1
+  if [[ -z "${INIR_CLI_RELEASES:-}" && ( ! "$version" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ || ! "$expected" =~ ^[0-9a-f]{64}$ ) ]]; then
+    printf '  missing or invalid inir command pin for %s in %s\n' "$arch" "$pin" >&2
+    return 1
+  fi
+  base="${INIR_CLI_RELEASES:-https://github.com/snowarch/inir-cli/releases/download/v$version}"
   local dest="${INIR_CLI_DEST:-${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli}"
   _inir_cli_above "$(_inir_cli_version "$dest/inir")" "$version" && return 0
   local name="inir_linux_${arch}.tar.gz" tmp out rc=1 why=""
   _inir_fetcher || return 1
-  tmp="$(mktemp -d)" || return 1
-  # each step says what failed, on stderr: a quiet failure surfaced later as "could not get your families".
-  # It is tried where it will run: a temp dir is often mounted noexec, and then nothing there runs.
+  # Test on the destination filesystem, including when /tmp is noexec.
+  mkdir -p "$dest" || return 1
+  tmp="$(mktemp -d "$dest/.bootstrap.XXXXXXXX")" || return 1
   if ! _inir_fetch "$base/$name" "$tmp/$name" 120; then
     why="could not download $base/$name"
-  elif ! _inir_fetch "$base/checksums.txt" "$tmp/checksums.txt" 30; then
+  elif [[ -n "${INIR_CLI_RELEASES:-}" ]] && ! _inir_fetch "$base/checksums.txt" "$tmp/checksums.txt" 30; then
     why="could not download $base/checksums.txt"
-  elif ! (cd "$tmp" && grep -E "  ${name}\$" checksums.txt | sha256sum -c --status -); then
-    why="$name does not match the release's checksums.txt"
-  elif ! tar -xzf "$tmp/$name" -C "$tmp" --no-same-owner inir; then
+  elif [[ -z "${INIR_CLI_RELEASES:-}" ]] && ! printf '%s  %s\n' "$expected" "$name" >"$tmp/checksums.txt"; then
+    why="could not stage the pinned checksum"
+  elif ! (cd "$tmp" && awk -v n="$name" '$2 == n || $2 == "*" n { print $1 "  " n }' checksums.txt | sha256sum -c --status -); then
+    why="$name does not match its checksum"
+  elif ! tar -xzf "$tmp/$name" -C "$tmp" --no-same-owner inir || ! chmod 0755 "$tmp/inir"; then
     why="$name could not be unpacked"
-  elif ! { mkdir -p "$dest" && install -m 0755 "$tmp/inir" "$dest/inir.new"; }; then
-    why="could not write $dest/inir"
-  elif ! out="$("$dest/inir.new" cli version 2>&1)"; then
+  elif [[ -z "${INIR_CLI_RELEASES:-}" ]]; then
+    # The verified CLI installs itself from the same bytes. Its receipt lets the
+    # next setup stage verify the executable without downloading the archive again.
+    if INIR_CLI_RELEASES="$tmp" "$tmp/inir" cli runtime-bundle cli "$pin" "$dest"; then
+      rc=0
+    else
+      why="could not install the verified inir command"
+    fi
+  elif ! out="$("$tmp/inir" cli version 2>&1)"; then
     why="the downloaded inir does not run on this system (${out%%$'\n'*})"
-    rm -f "$dest/inir.new"
-  elif ! mv -f "$dest/inir.new" "$dest/inir"; then
+  elif ! mv -f "$tmp/inir" "$dest/inir"; then
     why="could not write $dest/inir"
   else
     rc=0
