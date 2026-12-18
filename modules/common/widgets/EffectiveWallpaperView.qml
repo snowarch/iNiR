@@ -73,10 +73,12 @@ Item {
     readonly property bool animated: root.playsVideo || (root.ownPicture && !root.proceduralGlyphs && root.isGif && root.motion)
     readonly property bool videoFrame: root.playsVideo && (videoLoader.item?.hasFrame ?? false)
     readonly property bool pictureReady: root.proceduralGlyphs || (root.isGif ? gif.status === AnimatedImage.Ready
-        : still.status === Image.Ready || root.videoFrame)
+        : still.status === Image.Ready || (still.status === Image.Loading && root.stillShown) || root.videoFrame)
     readonly property bool ready: root.sharedTexture !== null || (root.pictureReady
         && (!root.wearsGlyphs || root.glyphTextureReady) && (!root.wearsGrade || grade.item !== null)
         && (!root.needsMap || mappedTexture.item !== null))
+    // Qt reports Loading while retainWhileLoading still shows the previous still: that still is a picture.
+    property bool stillShown: false
     readonly property bool glyphTextureReady: !!glyphs.item?.texture
 
     // A still that is cold when its surface opens fades in instead of popping onto a body already drawn; a warm one
@@ -115,6 +117,7 @@ Item {
             Image {
                 id: still
                 onStatusChanged: {
+                    root.stillShown = status === Image.Ready || (status === Image.Loading && root.stillShown)
                     glyphs.pictureInvalidated()
                     root.refreshMap()
                 }
