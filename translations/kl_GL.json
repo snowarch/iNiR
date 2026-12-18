@@ -4448,5 +4448,6 @@
   "Edit login screen (experimental)": "Iserfissap isikkua aaqqissoruk (misiliutaasoq)",
   "Early experimental feature. Changes may affect sign-in. Keep your working SDDM theme and a recovery method; not recommended for everyday use.": "Suli misiliutaavoq. Allannguutit isernermut sunniuteqarsinnaapput. SDDM-ip isikkua atorsinnaasoq utertitsinermullu periuseq toqqortarikkit; ulluinnarni atorneqarnissaa innersuussutigineqanngilaq.",
   "Saved as a draft. Your login screen stays unchanged.": "Missingiutitut toqqorneqarpoq. Iserfissat allanngunngilaq.",
-  "Apply experimental layout to SDDM": "SDDM-imi aaqqissuussineq misiliutaasoq atuleruk"
+  "Apply experimental layout to SDDM": "SDDM-imi aaqqissuussineq misiliutaasoq atuleruk",
+  "Rest screen after": "Qasuersaarfik skærmi qaangiunnerani"
 }

@@ -4448,5 +4448,6 @@
   "Any size": "すべてのサイズ",
   "Every catalog. A dot marks the ones your picker lists.": "すべてのカタログ。点は選択画面に表示されるものを示します。",
   "Online wallpapers": "オンライン壁紙",
-  "Download failed": "ダウンロードに失敗しました"
+  "Download failed": "ダウンロードに失敗しました",
+  "Rest screen after": "休止画面までの時間"
 }
