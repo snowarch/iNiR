@@ -118,7 +118,7 @@ Singleton {
     Component.onCompleted: {
         const found = new Set()
         for (const line of root._readNow("plugins.list").split("\n"))
-            if (/^[A-Za-z0-9_]+$/.test(line.trim())) found.add(line.trim())
+            if (/^[A-Za-z0-9_][A-Za-z0-9_-]*$/.test(line.trim())) found.add(line.trim())
         const next = Object.assign({}, root.manifests)
         let changed = false
         for (const folder of found) {
