@@ -81,7 +81,6 @@ Singleton {
         const duration = MprisController.lengthOf(player);
         const key = JSON.stringify([
             player?.dbusName ?? "",
-            player?.uniqueId ?? 0,
             title,
             artist,
             album,
@@ -219,8 +218,18 @@ Singleton {
         }
     }
 
-    onActiveChanged: root.scheduleRefresh()
-    onActivePlayerChanged: root.scheduleRefresh()
+    // The controller can release a held browser title without a player signal.
+    // Observe the resolved lookup inputs only while there is a visible consumer.
+    readonly property string trackKey: root.active ? root._snapshot().key : ""
+    onTrackKeyChanged: {
+        if (root.active && root.trackKey !== root._latestTrackKey) {
+            root._invalidateRequests();
+            root._latestTrackKey = "";
+            root._clearPublished();
+            root.status = "loading";
+        }
+        root.scheduleRefresh();
+    }
 
     Timer {
         id: refreshTimer
@@ -317,13 +326,7 @@ Singleton {
             }
 
             const pos = root._estimatedPosition();
-            let idx = -1;
-            for (let i = 0; i < root.lyricsLines.length; i++) {
-                if (root.lyricsLines[i].time <= pos)
-                    idx = i;
-                else
-                    break;
-            }
+            const idx = LyricsMath.indexAt(root.lyricsLines, pos);
             if (idx !== root.activeIndex) {
                 root.activeIndex = idx;
                 root.slots = root.buildSlots(idx);
@@ -387,30 +390,6 @@ Singleton {
             root._runningRequestId = "";
             root._runningTrackKey = "";
             Qt.callLater(root._startPendingRequest);
-        }
-    }
-
-    Connections {
-        target: root.activePlayer
-
-        function onPostTrackChanged(): void {
-            root.scheduleRefresh();
-        }
-
-        function onTrackTitleChanged(): void {
-            root.scheduleRefresh();
-        }
-
-        function onTrackArtistChanged(): void {
-            root.scheduleRefresh();
-        }
-
-        function onTrackAlbumChanged(): void {
-            root.scheduleRefresh();
-        }
-
-        function onLengthChanged(): void {
-            root.scheduleRefresh();
         }
     }
 }
