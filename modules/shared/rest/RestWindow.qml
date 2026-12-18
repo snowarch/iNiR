@@ -17,6 +17,7 @@ Scope {
     // Rest arrives slowly and leaves at once: the person is back.
     property int fadeIn: Appearance.animationsEnabled ? 900 : 0
     property int fadeOut: Appearance.animationsEnabled ? 160 : 0
+    readonly property bool driftAnimated: Appearance.animationsEnabled && root.fadeIn > 0
     property real driftReach: 28
     property int driftEvery: 40000
 
@@ -36,7 +37,7 @@ Scope {
     Timer {
         interval: root.driftEvery
         repeat: true
-        running: root.shown
+        running: root.shown && root.driftReach > 0
         onTriggered: {
             root.driftX = Math.round((Math.random() * 2 - 1) * root.driftReach)
             root.driftY = Math.round((Math.random() * 2 - 1) * root.driftReach)
@@ -100,11 +101,11 @@ Scope {
                         x: root.driftX
                         y: root.driftY
                         Behavior on x {
-                            enabled: Appearance.animationsEnabled
+                            enabled: root.driftAnimated
                             NumberAnimation { duration: 6000; easing.type: Easing.InOutSine }
                         }
                         Behavior on y {
-                            enabled: Appearance.animationsEnabled
+                            enabled: root.driftAnimated
                             NumberAnimation { duration: 6000; easing.type: Easing.InOutSine }
                         }
                     }

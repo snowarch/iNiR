@@ -2,6 +2,10 @@
 
 Control volume, choose what drives the visualisers, and see what is playing.
 
+## Rest screen
+
+In Settings, search for **Show media on the rest screen**. Turn it off to hide the title, artist and cover on every monitor. The clock and date remain visible. Use **Preview** to check the result, then press any key to return. The rest screen does not lock the session.
+
 ## Volume
 
 - **Volume up and down** and **Mute** use the Volume keys. **Mic mute** uses the Mic Mute key. They work on the lock screen too.

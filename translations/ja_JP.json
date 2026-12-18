@@ -3886,6 +3886,7 @@
   "Volume up": "音量を上げる",
   "Volume down": "音量を下げる",
   "Smoked": "スモーク",
+  "Show media on the rest screen": "休止画面に再生中のメディアを表示",
   "See the rest screen": "休止画面を見る",
   "Show dock when no window is focused (Empty workspace mode only)": "どのウィンドウにもフォーカスがないときドックを表示（空のワークスペースモードのみ）",
   "Swap accent colours": "アクセントカラーを入れ替え",

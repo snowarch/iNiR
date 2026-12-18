@@ -1559,6 +1559,7 @@
     },
     "idle": {
         "restTimeout": 120,
+        "restMedia": true,
         "screenOffTimeout": 300,
         "lockTimeout": 600,
         "suspendTimeout": 0,
