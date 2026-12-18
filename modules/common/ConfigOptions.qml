@@ -1896,7 +1896,6 @@ JsonAdapter {
     }
 
     property JsonObject notifications: JsonObject {
-        property int timeout: 7000
         property list<string> screenList: []
         // App/service names dropped at notification ingress. Empty = allow all.
         property list<string> blockedApps: []
