@@ -229,19 +229,27 @@ Singleton {
 
     function refreshJayTree(): void {
         if (!root.isJay) return
+        // Collapse the protocol burst into one read this event loop. A workspace
+        // switch or new window must not queue behind a changing media title.
+        Qt.callLater(root.readJayTree)
+    }
+
+    function readJayTree(): void {
+        if (!root.isJay) return
+        jayRefresh.stop()
         if (jayTreeReader.running) root.jayRefreshPending = true
-        else if (!jayRefresh.running) jayRefresh.start()
+        else jayTreeReader.running = true
     }
 
     onIsJayChanged: {
         if (root.isJay) root.refreshJayTree()
-        else { jayRefresh.stop(); jayTreeReader.running = false; root.jayTreeReady = false; root.jayWindows = [] }
+        else { jayRefresh.stop(); root.jayRefreshPending = false; jayTreeReader.running = false; root.jayTreeReady = false; root.jayWindows = [] }
     }
 
     Timer {
         id: jayRefresh
         interval: 80
-        onTriggered: if (root.isJay && !jayTreeReader.running) jayTreeReader.running = true
+        onTriggered: root.refreshJayTree()
     }
 
     Timer {
@@ -298,7 +306,7 @@ Singleton {
             target: modelData
             function onFullscreenChanged() { root.refreshJayTree() }
             function onScreensChanged() { root.refreshJayTree() }
-            function onTitleChanged() { root.refreshJayTree() }
+            function onTitleChanged() { if (!jayRefresh.running) jayRefresh.start() }
             function onAppIdChanged() { root.refreshJayTree() }
             function onMinimizedChanged() { root.refreshJayTree() }
         }
@@ -372,6 +380,12 @@ Singleton {
 
     function scheduleSort() {
         if (!root.sortingActive) return
+        // Jay already supplies the order. Publish it with the same event so the
+        // dock and switcher see additions as promptly as removals.
+        if (root.isJay) {
+            root.sortedToplevels = root.computeSortedToplevels()
+            return
+        }
         if (_sortScheduled) return
         _sortScheduled = true
         sortTimer.restart()
@@ -426,6 +440,10 @@ Singleton {
         // Niri's list holds enriched copies: each is matched by the handle it came from, or every window that
         // opened emptied the list for those 100 ms and the dock dropped every open app and grew them back.
         function onValuesChanged() {
+            if (root.isJay) {
+                root.scheduleSort()
+                return
+            }
             const live = Array.from(ToplevelManager.toplevels.values ?? [])
             const alive = toplevel => live.includes(toplevel?._sourceToplevel ?? toplevel)
             if (root.sortedToplevels.some(toplevel => !alive(toplevel)))
