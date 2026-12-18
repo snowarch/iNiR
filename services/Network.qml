@@ -58,11 +58,10 @@ Singleton {
             ? "signal_wifi_off"
             : (root.wifiStatus === "connected" || root.wifiStatus === "limited")
                 ? (
-                    Network.networkStrength > 83 ? "signal_wifi_4_bar" :
-                    Network.networkStrength > 67 ? "network_wifi" :
-                    Network.networkStrength > 50 ? "network_wifi_3_bar" :
-                    Network.networkStrength > 33 ? "network_wifi_2_bar" :
-                    Network.networkStrength > 17 ? "network_wifi_1_bar" :
+                    root.networkStrength >= 80 ? "signal_wifi_4_bar" :
+                    root.networkStrength >= 55 ? "network_wifi_3_bar" :
+                    root.networkStrength >= 30 ? "network_wifi_2_bar" :
+                    root.networkStrength >= 10 ? "network_wifi_1_bar" :
                     "signal_wifi_0_bar"
                 )
                 : (root.wifiStatus === "connecting")
@@ -72,6 +71,14 @@ Singleton {
                         : (root.wifiStatus === "disabled")
                             ? "signal_wifi_off"
                             : "signal_wifi_bad"
+
+    property real _smoothedDbm: NaN
+    property bool _procWirelessUnavailable: false
+
+    // Convert live RSSI (dBm) to 0-100% (-50 dBm = 100%, -100 dBm = 0%).
+    function signalQuality(dbm: real): int {
+        return Math.max(0, Math.min(100, Math.round(2 * (dbm + 100))))
+    }
 
     // Control
     function enableWifi(enabled = true): void {
@@ -260,9 +267,15 @@ Singleton {
         root.wifiStatus = state.wifiStatus
         root.connectivity = state.connectivity
         root.networkName = state.name
-        if (Number.isFinite(state.strength)) root.networkStrength = state.strength
-        else if (state.wifiStatus === "connected" || state.wifiStatus === "limited") updateNetworkStrength.running = true
-        else root.networkStrength = 0
+        if (state.wifiStatus === "connected" || state.wifiStatus === "limited") {
+            if ((root._procWirelessUnavailable || !Number.isFinite(root._smoothedDbm)) && Number.isFinite(state.strength))
+                root.networkStrength = state.strength
+            if (!root._procWirelessUnavailable)
+                wirelessStrength.reload()
+        } else {
+            root._smoothedDbm = NaN
+            root.networkStrength = 0
+        }
     }
 
     Connections {
@@ -284,7 +297,8 @@ Singleton {
         root.networkChanged();
         updateConnectionType.startCheck();
         wifiStatusProcess.running = true
-        updateNetworkStrength.running = true;
+        if (!root._procWirelessUnavailable)
+            wirelessStrength.reload()
     }
 
     property bool _destroying: false
@@ -417,17 +431,35 @@ Singleton {
         }
     }
 
-    Process {
-        id: updateNetworkStrength
-        running: false
-        environment: ({ LC_ALL: "C" })
-        command: ["nmcli", "-t", "-f", "ACTIVE,SIGNAL", "device", "wifi", "list", "--rescan", "no"]
-        stdout: SplitParser {
-            onRead: data => {
-                if (root.simulatedLink.length === 0 && (!root._nativeStatus || !Number.isFinite(NativeNetwork.Networking.linkState.strength)) && /^yes:\d+$/.test(data))
-                    root.networkStrength = Number(data.slice(4))
+    // NetworkManager's nmcli strength comes from the last scan and lags behind;
+    // /proc/net/wireless exposes the live connection RSSI.
+    FileView {
+        id: wirelessStrength
+        path: "/proc/net/wireless"
+        preload: true
+        onLoaded: {
+            const line = text().split("\n").find(l => /^\s*\S+:\s+\S+\s+\S+\s+-\d/.test(l))
+            const dbm = line ? parseFloat(line.trim().split(/\s+/)[3]) : NaN
+            if (root.simulatedLink.length === 0 && Number.isFinite(dbm) && dbm < 0 && dbm >= -120) {
+                root._smoothedDbm = Number.isFinite(root._smoothedDbm)
+                    ? root._smoothedDbm * 0.65 + dbm * 0.35
+                    : dbm
+                root.networkStrength = root.signalQuality(root._smoothedDbm)
             }
         }
+        onLoadFailed: {
+            root._procWirelessUnavailable = true
+        }
+    }
+
+    Timer {
+        interval: 4000
+        running: root.simulatedLink.length === 0
+            && !root._procWirelessUnavailable
+            && (root.wifiStatus === "connected" || root.wifiStatus === "limited")
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: wirelessStrength.reload()
     }
 
     Process {
