@@ -58,7 +58,7 @@ Item {
             || Math.abs(still.paintedHeight - canvas.height) > 0.5)
     readonly property bool needsMap: root.provideTexture && root.ownPicture
         && (root.mappedScene || (!root.wearsGlyphs && !root.wearsGrade
-            && (root.animated || root.dim > 0 || root.mappedPicture)))
+            && (root.animated || root.dim > 0 || root.mappedPicture || root.blending)))
 
     readonly property bool isVideo: !root.stillOverride && Wallpapers.isVideoFile(root.path)
     readonly property bool isGif: !root.stillOverride && root.path.toLowerCase().endsWith(".gif")
@@ -79,6 +79,59 @@ Item {
         && (!root.needsMap || mappedTexture.item !== null))
     // Qt reports Loading while retainWhileLoading still shows the previous still: that still is a picture.
     property bool stillShown: false
+    // Only a texture copy blends: the desktop draws its own transition.
+    readonly property int blendMs: root.provideTexture && !root.isGif && !root.isVideo && Wallpapers.transitionEnabled
+        ? Appearance.calcEffectiveDuration(Wallpapers.previewDuration(root.path, Wallpapers.transitionBaseMs)) : 0
+    readonly property var blendBezier: {
+        const bezier = Config.options?.background?.transition?.bezier
+        return bezier?.length === 4 && bezier.every(value => Number.isFinite(Number(value)))
+            ? [Number(bezier[0]), Number(bezier[1]), Number(bezier[2]), Number(bezier[3]), 1, 1] : [0.54, 0, 0.34, 0.99, 1, 1]
+    }
+    property bool blending: false
+    // A blend cut short waits here for the picture it restarts from.
+    property bool resuming: false
+    property url shownSource
+
+    function endBlend(): void {
+        blend.stop()
+        still.opacity = 1
+        previous.source = ""
+        root.resuming = false
+        root.blending = false
+    }
+    function followStill(): void {
+        const status = still.status
+        if (status === Image.Loading) {
+            if (!root.stillShown || root.blendMs <= 0) return
+            root.endBlend()
+            previous.source = root.shownSource
+            root.blending = true
+        } else if (status === Image.Ready) {
+            if (root.blending && root.shownSource !== still.source) {
+                // A cached picture turns Ready without a Loading step. A blend it cuts short restarts from the picture
+                // shown, not from the one the cut blend began on, or the glass snaps back to that one.
+                const cut = previous.source !== root.shownSource
+                if (cut) {
+                    blend.stop()
+                    previous.source = root.shownSource
+                }
+                if (previous.status === Image.Ready) {
+                    still.opacity = 0
+                    blend.restart()
+                } else if (cut) {
+                    root.resuming = true
+                } else {
+                    root.endBlend()
+                }
+            } else {
+                root.endBlend()
+            }
+            root.shownSource = still.source
+        } else {
+            root.endBlend()
+        }
+        root.stillShown = status === Image.Ready || (status === Image.Loading && root.stillShown)
+    }
     readonly property bool glyphTextureReady: !!glyphs.item?.texture
 
     // A still that is cold when its surface opens fades in instead of popping onto a body already drawn; a warm one
@@ -115,9 +168,43 @@ Item {
             Behavior on opacity { NumberAnimation { id: revealAnimation; duration: root.revealDuration; easing.type: Easing.OutCubic } }
 
             Image {
+                id: previous
+                anchors.fill: parent
+                visible: root.blending
+                retainWhileLoading: true
+                onStatusChanged: {
+                    if (!root.resuming) return
+                    if (status === Image.Ready) {
+                        root.resuming = false
+                        still.opacity = 0
+                        blend.restart()
+                    } else if (status !== Image.Loading) {
+                        root.endBlend()
+                    }
+                }
+                fillMode: still.fillMode
+                asynchronous: still.asynchronous
+                cache: still.cache
+                sourceSize: still.sourceSize
+                mipmap: still.mipmap
+            }
+
+            // Keeps the picture on screen in the image cache. A hidden dock was its only other holder, and a cancelled
+            // preview then restarted the blend from a picture decoded cold.
+            Image {
+                visible: false
+                source: root.blendMs > 0 ? root.shownSource : ""
+                asynchronous: still.asynchronous
+                cache: still.cache
+                sourceSize: still.sourceSize
+                fillMode: still.fillMode
+                mipmap: still.mipmap
+            }
+
+            Image {
                 id: still
                 onStatusChanged: {
-                    root.stillShown = status === Image.Ready || (status === Image.Loading && root.stillShown)
+                    root.followStill()
                     glyphs.pictureInvalidated()
                     root.refreshMap()
                 }
@@ -136,6 +223,17 @@ Item {
                     : Qt.size(root.decodeSize.width > 0 ? root.decodeSize.width + 2 : 0, root.decodeSize.height > 0 ? root.decodeSize.height + 2 : 0))
                 // Lenses request mipmaps explicitly; ordinary samplers keep their own unfiltered texture.
                 mipmap: !root.provideTexture || root.mipmapped
+            }
+
+            NumberAnimation {
+                id: blend
+                target: still
+                property: "opacity"
+                to: 1
+                duration: root.blendMs
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: root.blendBezier
+                onFinished: root.endBlend()
             }
 
             AnimatedImage {
