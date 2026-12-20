@@ -1,0 +1,4125 @@
+{
+  "version": 3,
+  "generated_from": "gpu-screen-recorder-ui 2.0.3",
+  "groups": [
+    {
+      "id": "record",
+      "label": "Record"
+    },
+    {
+      "id": "replay",
+      "label": "Instant Replay"
+    },
+    {
+      "id": "stream",
+      "label": "Livestream"
+    },
+    {
+      "id": "screenshot",
+      "label": "Screenshot"
+    },
+    {
+      "id": "general",
+      "label": "General"
+    },
+    {
+      "id": "hotkeys",
+      "label": "Hotkeys"
+    },
+    {
+      "id": "editor",
+      "label": "Video editor"
+    }
+  ],
+  "entries": [
+    {
+      "path": "record.record_options.record_area_option",
+      "type": "enum",
+      "label": "Capture source",
+      "group": "record",
+      "section": "Capture",
+      "default": "focused_monitor",
+      "choices": [
+        {
+          "value": "window",
+          "label": "Window"
+        },
+        {
+          "value": "focused",
+          "label": "Follow focused window"
+        },
+        {
+          "value": "region",
+          "label": "Region"
+        },
+        {
+          "value": "focused_monitor",
+          "label": "Focused monitor"
+        },
+        {
+          "value": "portal",
+          "label": "Desktop portal"
+        },
+        {
+          "value": "screen",
+          "label": "Screen"
+        }
+      ],
+      "advanced": false,
+      "secret": false,
+      "note": "GSR-UI also lists dynamic monitor names from capture options (e.g. eDP-1, HDMI-A-1).",
+      "dynamic": true
+    },
+    {
+      "path": "record.record_options.record_area_width",
+      "type": "int",
+      "label": "Area width",
+      "group": "record",
+      "section": "Capture",
+      "default": 0,
+      "min": 0,
+      "max": 32768,
+      "step": 1,
+      "advanced": false,
+      "secret": false,
+      "note": "0 uses the UI default 1920; GSR-UI clamps persisted values to >= 32."
+    },
+    {
+      "path": "record.record_options.record_area_height",
+      "type": "int",
+      "label": "Area height",
+      "group": "record",
+      "section": "Capture",
+      "default": 0,
+      "min": 0,
+      "max": 32768,
+      "step": 1,
+      "advanced": false,
+      "secret": false,
+      "note": "0 uses the UI default 1080; GSR-UI clamps persisted values to >= 32."
+    },
+    {
+      "path": "record.record_options.video_width",
+      "type": "int",
+      "label": "Video width",
+      "group": "record",
+      "section": "Capture",
+      "default": 0,
+      "min": 0,
+      "max": 32768,
+      "step": 1,
+      "advanced": false,
+      "secret": false,
+      "note": "Video resolution limit width; 0 uses 1920 and GSR-UI clamps to >= 32."
+    },
+    {
+      "path": "record.record_options.video_height",
+      "type": "int",
+      "label": "Video height",
+      "group": "record",
+      "section": "Capture",
+      "default": 0,
+      "min": 0,
+      "max": 32768,
+      "step": 1,
+      "advanced": false,
+      "secret": false,
+      "note": "Video resolution limit height; 0 uses 1080 and GSR-UI clamps to >= 32."
+    },
+    {
+      "path": "record.record_options.change_video_resolution",
+      "type": "bool",
+      "label": "Change video resolution",
+      "group": "record",
+      "section": "Capture",
+      "default": false,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "record.record_options.webcam_source",
+      "type": "enum",
+      "label": "Webcam source",
+      "group": "record",
+      "section": "Webcam",
+      "default": "",
+      "choices": [
+        {
+          "value": "",
+          "label": "None"
+        }
+      ],
+      "dynamic": true,
+      "advanced": false,
+      "secret": false,
+      "note": "Camera path from GSR-UI capture options; empty string means None."
+    },
+    {
+      "path": "record.record_options.webcam_flip_horizontally",
+      "type": "bool",
+      "label": "Flip camera horizontally",
+      "group": "record",
+      "section": "Webcam",
+      "default": false,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "record.record_options.webcam_video_format",
+      "type": "enum",
+      "label": "Video format",
+      "group": "record",
+      "section": "Webcam",
+      "default": "auto",
+      "choices": [
+        {
+          "value": "auto",
+          "label": "Auto (recommended)"
+        },
+        {
+          "value": "yuyv",
+          "label": "YUYV (Fastest)"
+        },
+        {
+          "value": "mjpeg",
+          "label": "Motion-JPEG (Slower)"
+        }
+      ],
+      "advanced": false,
+      "secret": false,
+      "note": "Available formats depend on the selected camera.",
+      "dynamic": true
+    },
+    {
+      "path": "record.record_options.webcam_camera_width",
+      "type": "int",
+      "label": "Camera width",
+      "group": "record",
+      "section": "Webcam",
+      "default": 0,
+      "min": 0,
+      "max": 32768,
+      "step": 1,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "record.record_options.webcam_camera_height",
+      "type": "int",
+      "label": "Camera height",
+      "group": "record",
+      "section": "Webcam",
+      "default": 0,
+      "min": 0,
+      "max": 32768,
+      "step": 1,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "record.record_options.webcam_camera_fps",
+      "type": "int",
+      "label": "Camera frame rate",
+      "group": "record",
+      "section": "Webcam",
+      "default": 0,
+      "min": 0,
+      "max": 500,
+      "step": 1,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "record.record_options.webcam_x",
+      "type": "int",
+      "label": "Webcam horizontal position (%)",
+      "group": "record",
+      "section": "Webcam",
+      "default": 0,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "record.record_options.webcam_y",
+      "type": "int",
+      "label": "Webcam vertical position (%)",
+      "group": "record",
+      "section": "Webcam",
+      "default": 0,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "record.record_options.webcam_width",
+      "type": "int",
+      "label": "Webcam width (%)",
+      "group": "record",
+      "section": "Webcam",
+      "default": 30,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "advanced": false,
+      "secret": false,
+      "note": "0 keeps the webcam unscaled."
+    },
+    {
+      "path": "record.record_options.webcam_height",
+      "type": "int",
+      "label": "Webcam height (%)",
+      "group": "record",
+      "section": "Webcam",
+      "default": 30,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "advanced": false,
+      "secret": false,
+      "note": "0 keeps the webcam unscaled."
+    },
+    {
+      "path": "record.record_options.audio_track_item",
+      "type": "audio_tracks",
+      "label": "Audio tracks",
+      "group": "record",
+      "section": "Audio",
+      "default": [
+        {
+          "name": "",
+          "audio_inputs": [
+            "default_output"
+          ],
+          "application_audio_invert": false
+        }
+      ],
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "record.record_options.audio_codec",
+      "type": "enum",
+      "label": "Audio codec",
+      "group": "record",
+      "section": "Audio",
+      "default": "opus",
+      "choices": [
+        {
+          "value": "opus",
+          "label": "Opus (Recommended)"
+        },
+        {
+          "value": "aac",
+          "label": "AAC"
+        }
+      ],
+      "advanced": true,
+      "secret": false
+    },
+    {
+      "path": "record.record_options.video_quality",
+      "type": "enum",
+      "label": "Video quality",
+      "group": "record",
+      "section": "Video",
+      "default": "very_high",
+      "choices": [
+        {
+          "value": "custom",
+          "label": "Constant bitrate"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "high",
+          "label": "High"
+        },
+        {
+          "value": "very_high",
+          "label": "Very high (Recommended)"
+        },
+        {
+          "value": "ultra",
+          "label": "Ultra"
+        }
+      ],
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "record.record_options.video_bitrate",
+      "type": "int",
+      "label": "Video bitrate (Kbps)",
+      "group": "record",
+      "section": "Video",
+      "default": 40000,
+      "min": 1,
+      "max": 500000,
+      "step": 1,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "record.record_options.color_range",
+      "type": "enum",
+      "label": "Color range",
+      "group": "record",
+      "section": "Video",
+      "default": "limited",
+      "choices": [
+        {
+          "value": "limited",
+          "label": "Limited"
+        },
+        {
+          "value": "full",
+          "label": "Full"
+        }
+      ],
+      "advanced": true,
+      "secret": false
+    },
+    {
+      "path": "record.record_options.pixel_format",
+      "type": "enum",
+      "label": "Compress colors?",
+      "group": "record",
+      "section": "Video",
+      "default": "yuv420",
+      "choices": [
+        {
+          "value": "yuv420",
+          "label": "Yes (Y'UV 4:2:0)"
+        },
+        {
+          "value": "yuv444",
+          "label": "No (Y'UV 4:4:4)"
+        }
+      ],
+      "advanced": true,
+      "secret": false
+    },
+    {
+      "path": "record.record_options.codec",
+      "type": "enum",
+      "label": "Video codec",
+      "group": "record",
+      "section": "Video",
+      "default": "auto",
+      "choices": [
+        {
+          "value": "auto",
+          "label": "Auto (Recommended)"
+        },
+        {
+          "value": "h264",
+          "label": "H264"
+        },
+        {
+          "value": "hevc",
+          "label": "HEVC"
+        },
+        {
+          "value": "hevc_10bit",
+          "label": "HEVC (10 bit, reduces banding)"
+        },
+        {
+          "value": "hevc_hdr",
+          "label": "HEVC (HDR)"
+        },
+        {
+          "value": "av1",
+          "label": "AV1"
+        },
+        {
+          "value": "av1_10bit",
+          "label": "AV1 (10 bit, reduces banding)"
+        },
+        {
+          "value": "av1_hdr",
+          "label": "AV1 (HDR)"
+        },
+        {
+          "value": "vp8",
+          "label": "VP8"
+        },
+        {
+          "value": "vp9",
+          "label": "VP9"
+        },
+        {
+          "value": "h264_software",
+          "label": "H264 Software Encoder (Slow, not recommended)"
+        }
+      ],
+      "advanced": true,
+      "secret": false,
+      "note": "GSR-UI lists only codecs supported by the local GSR build.",
+      "dynamic": true
+    },
+    {
+      "path": "record.record_options.fps",
+      "type": "int",
+      "label": "Frame rate",
+      "group": "record",
+      "section": "Video",
+      "default": 60,
+      "min": 1,
+      "max": 500,
+      "step": 1,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "record.record_options.framerate_mode",
+      "type": "enum",
+      "label": "Frame rate mode",
+      "group": "record",
+      "section": "Video",
+      "default": "auto",
+      "choices": [
+        {
+          "value": "auto",
+          "label": "Auto (Recommended)"
+        },
+        {
+          "value": "cfr",
+          "label": "Constant"
+        },
+        {
+          "value": "vfr",
+          "label": "Variable"
+        },
+        {
+          "value": "content",
+          "label": "Sync to content"
+        }
+      ],
+      "advanced": true,
+      "secret": false
+    },
+    {
+      "path": "record.record_options.record_cursor",
+      "type": "bool",
+      "label": "Record cursor",
+      "group": "record",
+      "section": "Video",
+      "default": true,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "record.record_options.enable_vulkan_video_encoding",
+      "type": "bool",
+      "label": "Enable vulkan video encoding (experimental)",
+      "group": "record",
+      "section": "Video",
+      "default": false,
+      "advanced": true,
+      "secret": false,
+      "note": "Present in the field map but hidden by GSR-UI 2.0.3's settings page."
+    },
+    {
+      "path": "record.record_options.overclock",
+      "type": "bool",
+      "label": "Overclock",
+      "group": "record",
+      "section": "Video",
+      "default": false,
+      "advanced": true,
+      "secret": false,
+      "note": "Present in the field map but not exposed in GSR-UI 2.0.3's settings page."
+    },
+    {
+      "path": "record.record_options.advanced_view",
+      "type": "bool",
+      "label": "Advanced view",
+      "group": "record",
+      "section": "View",
+      "default": false,
+      "advanced": false,
+      "secret": false,
+      "note": "GSR-UI stores Simple/Advanced view selection per capture mode."
+    },
+    {
+      "path": "record.save_directory",
+      "type": "dir",
+      "label": "Directory to save videos",
+      "group": "record",
+      "section": "File info",
+      "default": "~/Videos",
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "record.container",
+      "type": "enum",
+      "label": "Container",
+      "group": "record",
+      "section": "File info",
+      "default": "mp4",
+      "choices": [
+        {
+          "value": "mp4",
+          "label": "mp4"
+        },
+        {
+          "value": "matroska",
+          "label": "mkv"
+        },
+        {
+          "value": "flv",
+          "label": "flv"
+        },
+        {
+          "value": "mov",
+          "label": "mov"
+        }
+      ],
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "record.organize_into_folders",
+      "type": "enum",
+      "label": "Organize videos into folders",
+      "group": "record",
+      "section": "General",
+      "default": "yes_only_games",
+      "choices": [
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "yes_only_games",
+          "label": "Yes, but only for videos of games"
+        }
+      ],
+      "advanced": true,
+      "secret": false
+    },
+    {
+      "path": "record.name_after_captured_application",
+      "type": "enum",
+      "label": "Name the video file after the captured application",
+      "group": "record",
+      "section": "General",
+      "default": "yes",
+      "choices": [
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "yes_only_games",
+          "label": "Yes, but only for videos of games"
+        }
+      ],
+      "advanced": true,
+      "secret": false
+    },
+    {
+      "path": "record.save_video_to_clipboard",
+      "type": "bool",
+      "label": "Save video to clipboard",
+      "group": "record",
+      "section": "General",
+      "default": false,
+      "advanced": true,
+      "secret": false
+    },
+    {
+      "path": "record.custom_script",
+      "type": "string",
+      "label": "Command to run on the saved video",
+      "group": "record",
+      "section": "General",
+      "default": "",
+      "advanced": true,
+      "secret": false
+    },
+    {
+      "path": "record.record_options.low_power_mode",
+      "type": "bool",
+      "label": "Record in low-power mode",
+      "group": "record",
+      "section": "General",
+      "default": false,
+      "advanced": true,
+      "secret": false,
+      "note": "GSR-UI shows this control only on AMD GPUs and in advanced view."
+    },
+    {
+      "path": "record.record_options.show_notifications",
+      "type": "bool",
+      "label": "Show recording notifications",
+      "group": "record",
+      "section": "Recording indicator",
+      "default": true,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "record.record_options.use_led_indicator",
+      "type": "bool",
+      "label": "Show recording status with scroll lock LED",
+      "group": "record",
+      "section": "Recording indicator",
+      "default": false,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "replay.record_options.record_area_option",
+      "type": "enum",
+      "label": "Capture source",
+      "group": "replay",
+      "section": "Capture",
+      "default": "focused_monitor",
+      "choices": [
+        {
+          "value": "window",
+          "label": "Window"
+        },
+        {
+          "value": "focused",
+          "label": "Follow focused window"
+        },
+        {
+          "value": "region",
+          "label": "Region"
+        },
+        {
+          "value": "focused_monitor",
+          "label": "Focused monitor"
+        },
+        {
+          "value": "portal",
+          "label": "Desktop portal"
+        },
+        {
+          "value": "screen",
+          "label": "Screen"
+        }
+      ],
+      "advanced": false,
+      "secret": false,
+      "note": "GSR-UI also lists dynamic monitor names from capture options (e.g. eDP-1, HDMI-A-1).",
+      "dynamic": true
+    },
+    {
+      "path": "replay.record_options.record_area_width",
+      "type": "int",
+      "label": "Area width",
+      "group": "replay",
+      "section": "Capture",
+      "default": 0,
+      "min": 0,
+      "max": 32768,
+      "step": 1,
+      "advanced": false,
+      "secret": false,
+      "note": "0 uses the UI default 1920; GSR-UI clamps persisted values to >= 32."
+    },
+    {
+      "path": "replay.record_options.record_area_height",
+      "type": "int",
+      "label": "Area height",
+      "group": "replay",
+      "section": "Capture",
+      "default": 0,
+      "min": 0,
+      "max": 32768,
+      "step": 1,
+      "advanced": false,
+      "secret": false,
+      "note": "0 uses the UI default 1080; GSR-UI clamps persisted values to >= 32."
+    },
+    {
+      "path": "replay.record_options.video_width",
+      "type": "int",
+      "label": "Video width",
+      "group": "replay",
+      "section": "Capture",
+      "default": 0,
+      "min": 0,
+      "max": 32768,
+      "step": 1,
+      "advanced": false,
+      "secret": false,
+      "note": "Video resolution limit width; 0 uses 1920 and GSR-UI clamps to >= 32."
+    },
+    {
+      "path": "replay.record_options.video_height",
+      "type": "int",
+      "label": "Video height",
+      "group": "replay",
+      "section": "Capture",
+      "default": 0,
+      "min": 0,
+      "max": 32768,
+      "step": 1,
+      "advanced": false,
+      "secret": false,
+      "note": "Video resolution limit height; 0 uses 1080 and GSR-UI clamps to >= 32."
+    },
+    {
+      "path": "replay.record_options.change_video_resolution",
+      "type": "bool",
+      "label": "Change video resolution",
+      "group": "replay",
+      "section": "Capture",
+      "default": false,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "replay.record_options.webcam_source",
+      "type": "enum",
+      "label": "Webcam source",
+      "group": "replay",
+      "section": "Webcam",
+      "default": "",
+      "choices": [
+        {
+          "value": "",
+          "label": "None"
+        }
+      ],
+      "dynamic": true,
+      "advanced": false,
+      "secret": false,
+      "note": "Camera path from GSR-UI capture options; empty string means None."
+    },
+    {
+      "path": "replay.record_options.webcam_flip_horizontally",
+      "type": "bool",
+      "label": "Flip camera horizontally",
+      "group": "replay",
+      "section": "Webcam",
+      "default": false,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "replay.record_options.webcam_video_format",
+      "type": "enum",
+      "label": "Video format",
+      "group": "replay",
+      "section": "Webcam",
+      "default": "auto",
+      "choices": [
+        {
+          "value": "auto",
+          "label": "Auto (recommended)"
+        },
+        {
+          "value": "yuyv",
+          "label": "YUYV (Fastest)"
+        },
+        {
+          "value": "mjpeg",
+          "label": "Motion-JPEG (Slower)"
+        }
+      ],
+      "advanced": false,
+      "secret": false,
+      "note": "Available formats depend on the selected camera.",
+      "dynamic": true
+    },
+    {
+      "path": "replay.record_options.webcam_camera_width",
+      "type": "int",
+      "label": "Camera width",
+      "group": "replay",
+      "section": "Webcam",
+      "default": 0,
+      "min": 0,
+      "max": 32768,
+      "step": 1,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "replay.record_options.webcam_camera_height",
+      "type": "int",
+      "label": "Camera height",
+      "group": "replay",
+      "section": "Webcam",
+      "default": 0,
+      "min": 0,
+      "max": 32768,
+      "step": 1,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "replay.record_options.webcam_camera_fps",
+      "type": "int",
+      "label": "Camera frame rate",
+      "group": "replay",
+      "section": "Webcam",
+      "default": 0,
+      "min": 0,
+      "max": 500,
+      "step": 1,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "replay.record_options.webcam_x",
+      "type": "int",
+      "label": "Webcam horizontal position (%)",
+      "group": "replay",
+      "section": "Webcam",
+      "default": 0,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "replay.record_options.webcam_y",
+      "type": "int",
+      "label": "Webcam vertical position (%)",
+      "group": "replay",
+      "section": "Webcam",
+      "default": 0,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "replay.record_options.webcam_width",
+      "type": "int",
+      "label": "Webcam width (%)",
+      "group": "replay",
+      "section": "Webcam",
+      "default": 30,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "advanced": false,
+      "secret": false,
+      "note": "0 keeps the webcam unscaled."
+    },
+    {
+      "path": "replay.record_options.webcam_height",
+      "type": "int",
+      "label": "Webcam height (%)",
+      "group": "replay",
+      "section": "Webcam",
+      "default": 30,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "advanced": false,
+      "secret": false,
+      "note": "0 keeps the webcam unscaled."
+    },
+    {
+      "path": "replay.record_options.audio_track_item",
+      "type": "audio_tracks",
+      "label": "Audio tracks",
+      "group": "replay",
+      "section": "Audio",
+      "default": [
+        {
+          "name": "",
+          "audio_inputs": [
+            "default_output"
+          ],
+          "application_audio_invert": false
+        }
+      ],
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "replay.record_options.audio_codec",
+      "type": "enum",
+      "label": "Audio codec",
+      "group": "replay",
+      "section": "Audio",
+      "default": "opus",
+      "choices": [
+        {
+          "value": "opus",
+          "label": "Opus (Recommended)"
+        },
+        {
+          "value": "aac",
+          "label": "AAC"
+        }
+      ],
+      "advanced": true,
+      "secret": false
+    },
+    {
+      "path": "replay.record_options.video_quality",
+      "type": "enum",
+      "label": "Video quality",
+      "group": "replay",
+      "section": "Video",
+      "default": "custom",
+      "choices": [
+        {
+          "value": "custom",
+          "label": "Constant bitrate (Recommended)"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "high",
+          "label": "High"
+        },
+        {
+          "value": "very_high",
+          "label": "Very high"
+        },
+        {
+          "value": "ultra",
+          "label": "Ultra"
+        }
+      ],
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "replay.record_options.video_bitrate",
+      "type": "int",
+      "label": "Video bitrate (Kbps)",
+      "group": "replay",
+      "section": "Video",
+      "default": 40000,
+      "min": 1,
+      "max": 500000,
+      "step": 1,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "replay.record_options.color_range",
+      "type": "enum",
+      "label": "Color range",
+      "group": "replay",
+      "section": "Video",
+      "default": "limited",
+      "choices": [
+        {
+          "value": "limited",
+          "label": "Limited"
+        },
+        {
+          "value": "full",
+          "label": "Full"
+        }
+      ],
+      "advanced": true,
+      "secret": false
+    },
+    {
+      "path": "replay.record_options.pixel_format",
+      "type": "enum",
+      "label": "Compress colors?",
+      "group": "replay",
+      "section": "Video",
+      "default": "yuv420",
+      "choices": [
+        {
+          "value": "yuv420",
+          "label": "Yes (Y'UV 4:2:0)"
+        },
+        {
+          "value": "yuv444",
+          "label": "No (Y'UV 4:4:4)"
+        }
+      ],
+      "advanced": true,
+      "secret": false
+    },
+    {
+      "path": "replay.record_options.codec",
+      "type": "enum",
+      "label": "Video codec",
+      "group": "replay",
+      "section": "Video",
+      "default": "auto",
+      "choices": [
+        {
+          "value": "auto",
+          "label": "Auto (Recommended)"
+        },
+        {
+          "value": "h264",
+          "label": "H264"
+        },
+        {
+          "value": "hevc",
+          "label": "HEVC"
+        },
+        {
+          "value": "hevc_10bit",
+          "label": "HEVC (10 bit, reduces banding)"
+        },
+        {
+          "value": "hevc_hdr",
+          "label": "HEVC (HDR)"
+        },
+        {
+          "value": "av1",
+          "label": "AV1"
+        },
+        {
+          "value": "av1_10bit",
+          "label": "AV1 (10 bit, reduces banding)"
+        },
+        {
+          "value": "av1_hdr",
+          "label": "AV1 (HDR)"
+        },
+        {
+          "value": "vp8",
+          "label": "VP8"
+        },
+        {
+          "value": "vp9",
+          "label": "VP9"
+        },
+        {
+          "value": "h264_software",
+          "label": "H264 Software Encoder (Slow, not recommended)"
+        }
+      ],
+      "advanced": true,
+      "secret": false,
+      "note": "GSR-UI lists only codecs supported by the local GSR build.",
+      "dynamic": true
+    },
+    {
+      "path": "replay.record_options.fps",
+      "type": "int",
+      "label": "Frame rate",
+      "group": "replay",
+      "section": "Video",
+      "default": 60,
+      "min": 1,
+      "max": 500,
+      "step": 1,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "replay.record_options.framerate_mode",
+      "type": "enum",
+      "label": "Frame rate mode",
+      "group": "replay",
+      "section": "Video",
+      "default": "auto",
+      "choices": [
+        {
+          "value": "auto",
+          "label": "Auto (Recommended)"
+        },
+        {
+          "value": "cfr",
+          "label": "Constant"
+        },
+        {
+          "value": "vfr",
+          "label": "Variable"
+        },
+        {
+          "value": "content",
+          "label": "Sync to content"
+        }
+      ],
+      "advanced": true,
+      "secret": false
+    },
+    {
+      "path": "replay.record_options.record_cursor",
+      "type": "bool",
+      "label": "Record cursor",
+      "group": "replay",
+      "section": "Video",
+      "default": true,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "replay.record_options.enable_vulkan_video_encoding",
+      "type": "bool",
+      "label": "Enable vulkan video encoding (experimental)",
+      "group": "replay",
+      "section": "Video",
+      "default": false,
+      "advanced": true,
+      "secret": false,
+      "note": "Present in the field map but hidden by GSR-UI 2.0.3's settings page."
+    },
+    {
+      "path": "replay.record_options.overclock",
+      "type": "bool",
+      "label": "Overclock",
+      "group": "replay",
+      "section": "Video",
+      "default": false,
+      "advanced": true,
+      "secret": false,
+      "note": "Present in the field map but not exposed in GSR-UI 2.0.3's settings page."
+    },
+    {
+      "path": "replay.record_options.advanced_view",
+      "type": "bool",
+      "label": "Advanced view",
+      "group": "replay",
+      "section": "View",
+      "default": false,
+      "advanced": false,
+      "secret": false,
+      "note": "GSR-UI stores Simple/Advanced view selection per capture mode."
+    },
+    {
+      "path": "replay.save_directory",
+      "type": "dir",
+      "label": "Directory to save replays",
+      "group": "replay",
+      "section": "File info",
+      "default": "~/Videos",
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "replay.container",
+      "type": "enum",
+      "label": "Container",
+      "group": "replay",
+      "section": "File info",
+      "default": "mp4",
+      "choices": [
+        {
+          "value": "mp4",
+          "label": "mp4"
+        },
+        {
+          "value": "matroska",
+          "label": "mkv"
+        },
+        {
+          "value": "flv",
+          "label": "flv"
+        },
+        {
+          "value": "mov",
+          "label": "mov"
+        }
+      ],
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "replay.time",
+      "type": "int",
+      "label": "Replay duration in seconds",
+      "group": "replay",
+      "section": "File info",
+      "default": 60,
+      "min": 2,
+      "max": 86400,
+      "step": 1,
+      "advanced": false,
+      "secret": false,
+      "note": "GSR-UI loads values 2..86400 and clamps saved values below 5 to 5 seconds."
+    },
+    {
+      "path": "replay.replay_storage",
+      "type": "enum",
+      "label": "Where should temporary replay data be stored?",
+      "group": "replay",
+      "section": "General",
+      "default": "ram",
+      "choices": [
+        {
+          "value": "ram",
+          "label": "RAM"
+        },
+        {
+          "value": "disk",
+          "label": "Disk (Not recommended on SSDs)"
+        }
+      ],
+      "advanced": true,
+      "secret": false
+    },
+    {
+      "path": "replay.organize_into_folders",
+      "type": "enum",
+      "label": "Organize videos into folders",
+      "group": "replay",
+      "section": "General",
+      "default": "yes_only_games",
+      "choices": [
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "yes_only_games",
+          "label": "Yes, but only for videos of games"
+        }
+      ],
+      "advanced": true,
+      "secret": false
+    },
+    {
+      "path": "replay.name_after_captured_application",
+      "type": "enum",
+      "label": "Name the video file after the captured application",
+      "group": "replay",
+      "section": "General",
+      "default": "yes",
+      "choices": [
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "yes_only_games",
+          "label": "Yes, but only for videos of games"
+        }
+      ],
+      "advanced": true,
+      "secret": false
+    },
+    {
+      "path": "replay.restart_replay_on_save",
+      "type": "bool",
+      "label": "Restart replay on save",
+      "group": "replay",
+      "section": "General",
+      "default": false,
+      "advanced": true,
+      "secret": false
+    },
+    {
+      "path": "replay.suspend_replay_while_recording",
+      "type": "bool",
+      "label": "Suspend replay while recording",
+      "group": "replay",
+      "section": "General",
+      "default": true,
+      "advanced": true,
+      "secret": false
+    },
+    {
+      "path": "replay.save_video_to_clipboard",
+      "type": "bool",
+      "label": "Save video to clipboard",
+      "group": "replay",
+      "section": "General",
+      "default": false,
+      "advanced": true,
+      "secret": false
+    },
+    {
+      "path": "replay.custom_script",
+      "type": "string",
+      "label": "Command to run on the saved video",
+      "group": "replay",
+      "section": "General",
+      "default": "",
+      "advanced": true,
+      "secret": false
+    },
+    {
+      "path": "replay.record_options.low_power_mode",
+      "type": "bool",
+      "label": "Record in low-power mode",
+      "group": "replay",
+      "section": "General",
+      "default": false,
+      "advanced": true,
+      "secret": false,
+      "note": "GSR-UI shows this control only on AMD GPUs and in advanced view."
+    },
+    {
+      "path": "replay.turn_on_replay_automatically_mode",
+      "type": "enum",
+      "label": "Turn on replay automatically",
+      "group": "replay",
+      "section": "Autostart",
+      "default": "dont_turn_on_automatically",
+      "choices": [
+        {
+          "value": "dont_turn_on_automatically",
+          "label": "Don't turn on replay automatically"
+        },
+        {
+          "value": "turn_on_at_system_startup",
+          "label": "Turn on replay when this program starts"
+        },
+        {
+          "value": "turn_on_at_game_launch",
+          "label": "Turn on replay when starting a game"
+        }
+      ],
+      "advanced": false,
+      "secret": false,
+      "note": "Legacy value 'turn_on_at_fullscreen' is upgraded to 'turn_on_at_game_launch' by GSR-UI."
+    },
+    {
+      "path": "replay.only_start_replay_if_power_supply_connected",
+      "type": "bool",
+      "label": "Only turn on replay if a power supply is connected",
+      "group": "replay",
+      "section": "Autostart",
+      "default": false,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "replay.record_options.show_notifications",
+      "type": "bool",
+      "label": "Show replay notifications",
+      "group": "replay",
+      "section": "Replay indicator",
+      "default": true,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "replay.record_options.use_led_indicator",
+      "type": "bool",
+      "label": "Show replay status with scroll lock LED",
+      "group": "replay",
+      "section": "Replay indicator",
+      "default": false,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "streaming.record_options.record_area_option",
+      "type": "enum",
+      "label": "Capture source",
+      "group": "stream",
+      "section": "Capture",
+      "default": "focused_monitor",
+      "choices": [
+        {
+          "value": "window",
+          "label": "Window"
+        },
+        {
+          "value": "focused",
+          "label": "Follow focused window"
+        },
+        {
+          "value": "region",
+          "label": "Region"
+        },
+        {
+          "value": "focused_monitor",
+          "label": "Focused monitor"
+        },
+        {
+          "value": "portal",
+          "label": "Desktop portal"
+        },
+        {
+          "value": "screen",
+          "label": "Screen"
+        }
+      ],
+      "advanced": false,
+      "secret": false,
+      "note": "GSR-UI also lists dynamic monitor names from capture options (e.g. eDP-1, HDMI-A-1).",
+      "dynamic": true
+    },
+    {
+      "path": "streaming.record_options.record_area_width",
+      "type": "int",
+      "label": "Area width",
+      "group": "stream",
+      "section": "Capture",
+      "default": 0,
+      "min": 0,
+      "max": 32768,
+      "step": 1,
+      "advanced": false,
+      "secret": false,
+      "note": "0 uses the UI default 1920; GSR-UI clamps persisted values to >= 32."
+    },
+    {
+      "path": "streaming.record_options.record_area_height",
+      "type": "int",
+      "label": "Area height",
+      "group": "stream",
+      "section": "Capture",
+      "default": 0,
+      "min": 0,
+      "max": 32768,
+      "step": 1,
+      "advanced": false,
+      "secret": false,
+      "note": "0 uses the UI default 1080; GSR-UI clamps persisted values to >= 32."
+    },
+    {
+      "path": "streaming.record_options.video_width",
+      "type": "int",
+      "label": "Video width",
+      "group": "stream",
+      "section": "Capture",
+      "default": 0,
+      "min": 0,
+      "max": 32768,
+      "step": 1,
+      "advanced": false,
+      "secret": false,
+      "note": "Video resolution limit width; 0 uses 1920 and GSR-UI clamps to >= 32."
+    },
+    {
+      "path": "streaming.record_options.video_height",
+      "type": "int",
+      "label": "Video height",
+      "group": "stream",
+      "section": "Capture",
+      "default": 0,
+      "min": 0,
+      "max": 32768,
+      "step": 1,
+      "advanced": false,
+      "secret": false,
+      "note": "Video resolution limit height; 0 uses 1080 and GSR-UI clamps to >= 32."
+    },
+    {
+      "path": "streaming.record_options.change_video_resolution",
+      "type": "bool",
+      "label": "Change video resolution",
+      "group": "stream",
+      "section": "Capture",
+      "default": false,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "streaming.record_options.webcam_source",
+      "type": "enum",
+      "label": "Webcam source",
+      "group": "stream",
+      "section": "Webcam",
+      "default": "",
+      "choices": [
+        {
+          "value": "",
+          "label": "None"
+        }
+      ],
+      "dynamic": true,
+      "advanced": false,
+      "secret": false,
+      "note": "Camera path from GSR-UI capture options; empty string means None."
+    },
+    {
+      "path": "streaming.record_options.webcam_flip_horizontally",
+      "type": "bool",
+      "label": "Flip camera horizontally",
+      "group": "stream",
+      "section": "Webcam",
+      "default": false,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "streaming.record_options.webcam_video_format",
+      "type": "enum",
+      "label": "Video format",
+      "group": "stream",
+      "section": "Webcam",
+      "default": "auto",
+      "choices": [
+        {
+          "value": "auto",
+          "label": "Auto (recommended)"
+        },
+        {
+          "value": "yuyv",
+          "label": "YUYV (Fastest)"
+        },
+        {
+          "value": "mjpeg",
+          "label": "Motion-JPEG (Slower)"
+        }
+      ],
+      "advanced": false,
+      "secret": false,
+      "note": "Available formats depend on the selected camera.",
+      "dynamic": true
+    },
+    {
+      "path": "streaming.record_options.webcam_camera_width",
+      "type": "int",
+      "label": "Camera width",
+      "group": "stream",
+      "section": "Webcam",
+      "default": 0,
+      "min": 0,
+      "max": 32768,
+      "step": 1,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "streaming.record_options.webcam_camera_height",
+      "type": "int",
+      "label": "Camera height",
+      "group": "stream",
+      "section": "Webcam",
+      "default": 0,
+      "min": 0,
+      "max": 32768,
+      "step": 1,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "streaming.record_options.webcam_camera_fps",
+      "type": "int",
+      "label": "Camera frame rate",
+      "group": "stream",
+      "section": "Webcam",
+      "default": 0,
+      "min": 0,
+      "max": 500,
+      "step": 1,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "streaming.record_options.webcam_x",
+      "type": "int",
+      "label": "Webcam horizontal position (%)",
+      "group": "stream",
+      "section": "Webcam",
+      "default": 0,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "streaming.record_options.webcam_y",
+      "type": "int",
+      "label": "Webcam vertical position (%)",
+      "group": "stream",
+      "section": "Webcam",
+      "default": 0,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "streaming.record_options.webcam_width",
+      "type": "int",
+      "label": "Webcam width (%)",
+      "group": "stream",
+      "section": "Webcam",
+      "default": 30,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "advanced": false,
+      "secret": false,
+      "note": "0 keeps the webcam unscaled."
+    },
+    {
+      "path": "streaming.record_options.webcam_height",
+      "type": "int",
+      "label": "Webcam height (%)",
+      "group": "stream",
+      "section": "Webcam",
+      "default": 30,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "advanced": false,
+      "secret": false,
+      "note": "0 keeps the webcam unscaled."
+    },
+    {
+      "path": "streaming.record_options.audio_track_item",
+      "type": "audio_tracks",
+      "label": "Audio tracks",
+      "group": "stream",
+      "section": "Audio",
+      "default": [
+        {
+          "name": "",
+          "audio_inputs": [
+            "default_output"
+          ],
+          "application_audio_invert": false
+        }
+      ],
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "streaming.record_options.audio_codec",
+      "type": "enum",
+      "label": "Audio codec",
+      "group": "stream",
+      "section": "Audio",
+      "default": "opus",
+      "choices": [
+        {
+          "value": "opus",
+          "label": "Opus (Recommended)"
+        },
+        {
+          "value": "aac",
+          "label": "AAC"
+        }
+      ],
+      "advanced": true,
+      "secret": false
+    },
+    {
+      "path": "streaming.record_options.video_quality",
+      "type": "enum",
+      "label": "Video quality",
+      "group": "stream",
+      "section": "Video",
+      "default": "custom",
+      "choices": [
+        {
+          "value": "custom",
+          "label": "Constant bitrate (Recommended)"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "high",
+          "label": "High"
+        },
+        {
+          "value": "very_high",
+          "label": "Very high"
+        },
+        {
+          "value": "ultra",
+          "label": "Ultra"
+        }
+      ],
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "streaming.record_options.video_bitrate",
+      "type": "int",
+      "label": "Video bitrate (Kbps)",
+      "group": "stream",
+      "section": "Video",
+      "default": 8000,
+      "min": 1,
+      "max": 500000,
+      "step": 1,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "streaming.record_options.color_range",
+      "type": "enum",
+      "label": "Color range",
+      "group": "stream",
+      "section": "Video",
+      "default": "limited",
+      "choices": [
+        {
+          "value": "limited",
+          "label": "Limited"
+        },
+        {
+          "value": "full",
+          "label": "Full"
+        }
+      ],
+      "advanced": true,
+      "secret": false
+    },
+    {
+      "path": "streaming.record_options.pixel_format",
+      "type": "enum",
+      "label": "Compress colors?",
+      "group": "stream",
+      "section": "Video",
+      "default": "yuv420",
+      "choices": [
+        {
+          "value": "yuv420",
+          "label": "Yes (Y'UV 4:2:0)"
+        },
+        {
+          "value": "yuv444",
+          "label": "No (Y'UV 4:4:4)"
+        }
+      ],
+      "advanced": true,
+      "secret": false
+    },
+    {
+      "path": "streaming.record_options.codec",
+      "type": "enum",
+      "label": "Video codec",
+      "group": "stream",
+      "section": "Video",
+      "default": "auto",
+      "choices": [
+        {
+          "value": "auto",
+          "label": "Auto (Recommended)"
+        },
+        {
+          "value": "h264",
+          "label": "H264"
+        },
+        {
+          "value": "hevc",
+          "label": "HEVC"
+        },
+        {
+          "value": "hevc_10bit",
+          "label": "HEVC (10 bit, reduces banding)"
+        },
+        {
+          "value": "hevc_hdr",
+          "label": "HEVC (HDR)"
+        },
+        {
+          "value": "av1",
+          "label": "AV1"
+        },
+        {
+          "value": "av1_10bit",
+          "label": "AV1 (10 bit, reduces banding)"
+        },
+        {
+          "value": "av1_hdr",
+          "label": "AV1 (HDR)"
+        },
+        {
+          "value": "vp8",
+          "label": "VP8"
+        },
+        {
+          "value": "vp9",
+          "label": "VP9"
+        },
+        {
+          "value": "h264_software",
+          "label": "H264 Software Encoder (Slow, not recommended)"
+        }
+      ],
+      "advanced": true,
+      "secret": false,
+      "note": "GSR-UI lists only codecs supported by the local GSR build.",
+      "dynamic": true
+    },
+    {
+      "path": "streaming.record_options.fps",
+      "type": "int",
+      "label": "Frame rate",
+      "group": "stream",
+      "section": "Video",
+      "default": 60,
+      "min": 1,
+      "max": 500,
+      "step": 1,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "streaming.record_options.framerate_mode",
+      "type": "enum",
+      "label": "Frame rate mode",
+      "group": "stream",
+      "section": "Video",
+      "default": "auto",
+      "choices": [
+        {
+          "value": "auto",
+          "label": "Auto (Recommended)"
+        },
+        {
+          "value": "cfr",
+          "label": "Constant"
+        },
+        {
+          "value": "vfr",
+          "label": "Variable"
+        },
+        {
+          "value": "content",
+          "label": "Sync to content"
+        }
+      ],
+      "advanced": true,
+      "secret": false
+    },
+    {
+      "path": "streaming.record_options.record_cursor",
+      "type": "bool",
+      "label": "Record cursor",
+      "group": "stream",
+      "section": "Video",
+      "default": true,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "streaming.record_options.enable_vulkan_video_encoding",
+      "type": "bool",
+      "label": "Enable vulkan video encoding (experimental)",
+      "group": "stream",
+      "section": "Video",
+      "default": false,
+      "advanced": true,
+      "secret": false,
+      "note": "Present in the field map but hidden by GSR-UI 2.0.3's settings page."
+    },
+    {
+      "path": "streaming.record_options.overclock",
+      "type": "bool",
+      "label": "Overclock",
+      "group": "stream",
+      "section": "Video",
+      "default": false,
+      "advanced": true,
+      "secret": false,
+      "note": "Present in the field map but not exposed in GSR-UI 2.0.3's settings page."
+    },
+    {
+      "path": "streaming.record_options.advanced_view",
+      "type": "bool",
+      "label": "Advanced view",
+      "group": "stream",
+      "section": "View",
+      "default": false,
+      "advanced": false,
+      "secret": false,
+      "note": "GSR-UI stores Simple/Advanced view selection per capture mode."
+    },
+    {
+      "path": "streaming.service",
+      "type": "enum",
+      "label": "Stream service",
+      "group": "stream",
+      "section": "Streaming info",
+      "default": "twitch",
+      "choices": [
+        {
+          "value": "twitch",
+          "label": "Twitch"
+        },
+        {
+          "value": "youtube",
+          "label": "YouTube"
+        },
+        {
+          "value": "rumble",
+          "label": "Rumble"
+        },
+        {
+          "value": "kick",
+          "label": "Kick"
+        },
+        {
+          "value": "whip",
+          "label": "WHIP"
+        },
+        {
+          "value": "custom",
+          "label": "Custom"
+        }
+      ],
+      "advanced": false,
+      "secret": false,
+      "note": "WHIP is listed only when the GSR build supports WHIP containers.",
+      "dynamic": true
+    },
+    {
+      "path": "streaming.youtube.key",
+      "type": "string",
+      "label": "YouTube stream key",
+      "group": "stream",
+      "section": "Streaming info",
+      "default": "",
+      "advanced": false,
+      "secret": true
+    },
+    {
+      "path": "streaming.twitch.key",
+      "type": "string",
+      "label": "Twitch stream key",
+      "group": "stream",
+      "section": "Streaming info",
+      "default": "",
+      "advanced": false,
+      "secret": true
+    },
+    {
+      "path": "streaming.rumble.key",
+      "type": "string",
+      "label": "Rumble stream key",
+      "group": "stream",
+      "section": "Streaming info",
+      "default": "",
+      "advanced": false,
+      "secret": true
+    },
+    {
+      "path": "streaming.kick.url",
+      "type": "string",
+      "label": "Kick stream URL",
+      "group": "stream",
+      "section": "Streaming info",
+      "default": "",
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "streaming.kick.key",
+      "type": "string",
+      "label": "Kick stream key",
+      "group": "stream",
+      "section": "Streaming info",
+      "default": "",
+      "advanced": false,
+      "secret": true
+    },
+    {
+      "path": "streaming.whip.url",
+      "type": "string",
+      "label": "WHIP stream URL",
+      "group": "stream",
+      "section": "Streaming info",
+      "default": "",
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "streaming.whip.bearer_token",
+      "type": "string",
+      "label": "WHIP bearer token",
+      "group": "stream",
+      "section": "Streaming info",
+      "default": "",
+      "advanced": false,
+      "secret": true,
+      "note": "Optional bearer token."
+    },
+    {
+      "path": "streaming.custom.url",
+      "type": "string",
+      "label": "Custom stream URL",
+      "group": "stream",
+      "section": "Streaming info",
+      "default": "",
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "streaming.custom.key",
+      "type": "string",
+      "label": "Custom stream key",
+      "group": "stream",
+      "section": "Streaming info",
+      "default": "",
+      "advanced": false,
+      "secret": true
+    },
+    {
+      "path": "streaming.custom.container",
+      "type": "enum",
+      "label": "Custom stream container",
+      "group": "stream",
+      "section": "Streaming info",
+      "default": "flv",
+      "choices": [
+        {
+          "value": "mp4",
+          "label": "mp4"
+        },
+        {
+          "value": "flv",
+          "label": "flv"
+        },
+        {
+          "value": "mpegts",
+          "label": "ts"
+        },
+        {
+          "value": "hls",
+          "label": "m3u8"
+        }
+      ],
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "streaming.record_options.low_power_mode",
+      "type": "bool",
+      "label": "Record in low-power mode",
+      "group": "stream",
+      "section": "General",
+      "default": false,
+      "advanced": true,
+      "secret": false,
+      "note": "GSR-UI shows this control only on AMD GPUs and in advanced view."
+    },
+    {
+      "path": "streaming.record_options.show_notifications",
+      "type": "bool",
+      "label": "Show streaming notifications",
+      "group": "stream",
+      "section": "Streaming indicator",
+      "default": true,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "streaming.record_options.use_led_indicator",
+      "type": "bool",
+      "label": "Show streaming status with scroll lock LED",
+      "group": "stream",
+      "section": "Streaming indicator",
+      "default": false,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "screenshot.record_area_option",
+      "type": "enum",
+      "label": "Capture source",
+      "group": "screenshot",
+      "section": "Capture",
+      "default": "screen",
+      "choices": [
+        {
+          "value": "window",
+          "label": "Window"
+        },
+        {
+          "value": "region",
+          "label": "Region"
+        },
+        {
+          "value": "focused_monitor",
+          "label": "Focused monitor"
+        },
+        {
+          "value": "portal",
+          "label": "Desktop portal"
+        },
+        {
+          "value": "screen",
+          "label": "Screen"
+        }
+      ],
+      "advanced": false,
+      "secret": false,
+      "note": "GSR-UI also lists dynamic monitor names from capture options.",
+      "dynamic": true
+    },
+    {
+      "path": "screenshot.image_width",
+      "type": "int",
+      "label": "Image width",
+      "group": "screenshot",
+      "section": "Capture",
+      "default": 0,
+      "min": 0,
+      "max": 32768,
+      "step": 1,
+      "advanced": false,
+      "secret": false,
+      "note": "0 uses the UI default 1920; GSR-UI clamps persisted values to >= 32."
+    },
+    {
+      "path": "screenshot.image_height",
+      "type": "int",
+      "label": "Image height",
+      "group": "screenshot",
+      "section": "Capture",
+      "default": 0,
+      "min": 0,
+      "max": 32768,
+      "step": 1,
+      "advanced": false,
+      "secret": false,
+      "note": "0 uses the UI default 1080; GSR-UI clamps persisted values to >= 32."
+    },
+    {
+      "path": "screenshot.change_image_resolution",
+      "type": "bool",
+      "label": "Change image resolution",
+      "group": "screenshot",
+      "section": "Capture",
+      "default": false,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "screenshot.image_quality",
+      "type": "enum",
+      "label": "Image quality",
+      "group": "screenshot",
+      "section": "Image",
+      "default": "very_high",
+      "choices": [
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "high",
+          "label": "High"
+        },
+        {
+          "value": "very_high",
+          "label": "Very high (Recommended)"
+        },
+        {
+          "value": "ultra",
+          "label": "Ultra"
+        }
+      ],
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "screenshot.record_cursor",
+      "type": "bool",
+      "label": "Record cursor",
+      "group": "screenshot",
+      "section": "Image",
+      "default": true,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "screenshot.save_directory",
+      "type": "dir",
+      "label": "Directory to save screenshots",
+      "group": "screenshot",
+      "section": "File info",
+      "default": "~/Pictures",
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "screenshot.image_format",
+      "type": "enum",
+      "label": "Image format",
+      "group": "screenshot",
+      "section": "File info",
+      "default": "jpg",
+      "choices": [
+        {
+          "value": "jpg",
+          "label": "jpg"
+        },
+        {
+          "value": "png",
+          "label": "png"
+        }
+      ],
+      "advanced": false,
+      "secret": false,
+      "note": "GSR-UI lists formats supported by the local GSR build.",
+      "dynamic": true
+    },
+    {
+      "path": "screenshot.organize_into_folders",
+      "type": "enum",
+      "label": "Organize screenshots into folders",
+      "group": "screenshot",
+      "section": "General",
+      "default": "yes_only_games",
+      "choices": [
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "yes_only_games",
+          "label": "Yes, but only for screenshots of games"
+        }
+      ],
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "screenshot.name_after_captured_application",
+      "type": "enum",
+      "label": "Name the screenshot file after the captured application",
+      "group": "screenshot",
+      "section": "General",
+      "default": "yes",
+      "choices": [
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "yes",
+          "label": "Yes"
+        },
+        {
+          "value": "yes_only_games",
+          "label": "Yes, but only for screenshots of games"
+        }
+      ],
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "screenshot.save_screenshot_to_disk",
+      "type": "bool",
+      "label": "Save screenshot to disk",
+      "group": "screenshot",
+      "section": "General",
+      "default": true,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "screenshot.save_screenshot_to_clipboard",
+      "type": "bool",
+      "label": "Save screenshot to clipboard",
+      "group": "screenshot",
+      "section": "General",
+      "default": false,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "screenshot.custom_script",
+      "type": "string",
+      "label": "Command to open the screenshot with",
+      "group": "screenshot",
+      "section": "General",
+      "default": "",
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "screenshot.show_notifications",
+      "type": "bool",
+      "label": "Show screenshot notifications",
+      "group": "screenshot",
+      "section": "Screenshot indicator",
+      "default": true,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "screenshot.use_led_indicator",
+      "type": "bool",
+      "label": "Blink scroll lock led when taking a screenshot",
+      "group": "screenshot",
+      "section": "Screenshot indicator",
+      "default": false,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "main.tint_color",
+      "type": "enum",
+      "label": "Accent color",
+      "group": "general",
+      "section": "Appearance",
+      "default": "",
+      "choices": [
+        {
+          "value": "",
+          "label": "System default"
+        },
+        {
+          "value": "amd",
+          "label": "Red"
+        },
+        {
+          "value": "nvidia",
+          "label": "Green"
+        },
+        {
+          "value": "intel",
+          "label": "Blue"
+        }
+      ],
+      "advanced": false,
+      "secret": false,
+      "note": "Config.hpp default is empty (auto); GSR-UI resolves it to the GPU vendor color on load. Empty is exposed as 'System default'."
+    },
+    {
+      "path": "main.rounded_corners",
+      "type": "bool",
+      "label": "Use rounded corners",
+      "group": "general",
+      "section": "Appearance",
+      "default": true,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "main.notification_speed",
+      "type": "enum",
+      "label": "Notification speed",
+      "group": "general",
+      "section": "General",
+      "default": "normal",
+      "choices": [
+        {
+          "value": "slow",
+          "label": "Slow"
+        },
+        {
+          "value": "normal",
+          "label": "Normal"
+        },
+        {
+          "value": "fast",
+          "label": "Fast"
+        }
+      ],
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "main.language",
+      "type": "enum",
+      "label": "Language",
+      "group": "general",
+      "section": "General",
+      "default": "",
+      "choices": [
+        {
+          "value": "",
+          "label": "System language"
+        },
+        {
+          "value": "de",
+          "label": "Deutsch"
+        },
+        {
+          "value": "en",
+          "label": "English"
+        },
+        {
+          "value": "es",
+          "label": "Español"
+        },
+        {
+          "value": "fr",
+          "label": "Français"
+        },
+        {
+          "value": "hu",
+          "label": "Magyar"
+        },
+        {
+          "value": "it",
+          "label": "Italiano"
+        },
+        {
+          "value": "ja",
+          "label": "日本語"
+        },
+        {
+          "value": "pt",
+          "label": "Português"
+        },
+        {
+          "value": "ru",
+          "label": "Русский"
+        },
+        {
+          "value": "tr",
+          "label": "Türkçe"
+        },
+        {
+          "value": "uk",
+          "label": "Українська"
+        },
+        {
+          "value": "zh_CN",
+          "label": "简体中文"
+        }
+      ],
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "main.exclude_metadata",
+      "type": "bool",
+      "label": "Exclude personal metadata from the video (such as audio track title)",
+      "group": "general",
+      "section": "General",
+      "default": false,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "main.show_tray_icon",
+      "type": "bool",
+      "label": "Show system tray icon",
+      "group": "general",
+      "section": "General",
+      "default": true,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "main.hotkeys_enable_option",
+      "type": "enum",
+      "label": "Enable keyboard hotkeys?",
+      "group": "hotkeys",
+      "section": "Keyboard hotkeys",
+      "default": "enable_hotkeys",
+      "choices": [
+        {
+          "value": "enable_hotkeys",
+          "label": "Yes"
+        },
+        {
+          "value": "enable_hotkeys_virtual_devices",
+          "label": "Yes, but only grab virtual devices (supports some input remapping software)"
+        },
+        {
+          "value": "enable_hotkeys_no_grab",
+          "label": "Yes, but don't grab devices (supports all input remapping software)"
+        },
+        {
+          "value": "disable_hotkeys",
+          "label": "No"
+        }
+      ],
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "replay.start_stop_hotkey",
+      "type": "hotkey",
+      "label": "Turn replay on/off",
+      "group": "hotkeys",
+      "section": "Keyboard hotkeys",
+      "default": {
+        "key": 95,
+        "modifiers": 17,
+        "keycode": -1
+      },
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "replay.save_hotkey",
+      "type": "hotkey",
+      "label": "Save replay",
+      "group": "hotkeys",
+      "section": "Keyboard hotkeys",
+      "default": {
+        "key": 95,
+        "modifiers": 16,
+        "keycode": -1
+      },
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "replay.save_1_min_hotkey",
+      "type": "hotkey",
+      "label": "Save 1 minute replay",
+      "group": "hotkeys",
+      "section": "Keyboard hotkeys",
+      "default": {
+        "key": 96,
+        "modifiers": 16,
+        "keycode": -1
+      },
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "replay.save_10_min_hotkey",
+      "type": "hotkey",
+      "label": "Save 10 minute replay",
+      "group": "hotkeys",
+      "section": "Keyboard hotkeys",
+      "default": {
+        "key": 97,
+        "modifiers": 16,
+        "keycode": -1
+      },
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "record.start_stop_hotkey",
+      "type": "hotkey",
+      "label": "Start/stop recording",
+      "group": "hotkeys",
+      "section": "Keyboard hotkeys",
+      "default": {
+        "key": 94,
+        "modifiers": 16,
+        "keycode": -1
+      },
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "record.pause_unpause_hotkey",
+      "type": "hotkey",
+      "label": "Pause/unpause recording",
+      "group": "hotkeys",
+      "section": "Keyboard hotkeys",
+      "default": {
+        "key": 92,
+        "modifiers": 16,
+        "keycode": -1
+      },
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "record.start_stop_region_hotkey",
+      "type": "hotkey",
+      "label": "Start/stop recording a region",
+      "group": "hotkeys",
+      "section": "Keyboard hotkeys",
+      "default": {
+        "key": 94,
+        "modifiers": 4,
+        "keycode": -1
+      },
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "record.start_stop_window_hotkey",
+      "type": "hotkey",
+      "label": "Start/stop recording a window",
+      "group": "hotkeys",
+      "section": "Keyboard hotkeys",
+      "default": {
+        "key": 94,
+        "modifiers": 1,
+        "keycode": -1
+      },
+      "advanced": false,
+      "secret": false,
+      "note": "GSR-UI labels this 'Start/stop recording with desktop portal' on Wayland."
+    },
+    {
+      "path": "streaming.start_stop_hotkey",
+      "type": "hotkey",
+      "label": "Start/stop streaming",
+      "group": "hotkeys",
+      "section": "Keyboard hotkeys",
+      "default": {
+        "key": 93,
+        "modifiers": 16,
+        "keycode": -1
+      },
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "screenshot.take_screenshot_hotkey",
+      "type": "hotkey",
+      "label": "Take a screenshot",
+      "group": "hotkeys",
+      "section": "Keyboard hotkeys",
+      "default": {
+        "key": 102,
+        "modifiers": 0,
+        "keycode": -1
+      },
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "screenshot.take_screenshot_region_hotkey",
+      "type": "hotkey",
+      "label": "Take a screenshot of a region",
+      "group": "hotkeys",
+      "section": "Keyboard hotkeys",
+      "default": {
+        "key": 102,
+        "modifiers": 4,
+        "keycode": -1
+      },
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "screenshot.take_screenshot_window_hotkey",
+      "type": "hotkey",
+      "label": "Take a screenshot of a window",
+      "group": "hotkeys",
+      "section": "Keyboard hotkeys",
+      "default": {
+        "key": 102,
+        "modifiers": 1,
+        "keycode": -1
+      },
+      "advanced": false,
+      "secret": false,
+      "note": "GSR-UI labels this 'Take a screenshot with desktop portal' on Wayland."
+    },
+    {
+      "path": "main.joystick_hotkeys_enable_option",
+      "type": "enum",
+      "label": "Enable controller hotkeys?",
+      "group": "hotkeys",
+      "section": "Controller hotkeys",
+      "default": "disable_hotkeys",
+      "choices": [
+        {
+          "value": "enable_hotkeys",
+          "label": "Yes"
+        },
+        {
+          "value": "disable_hotkeys",
+          "label": "No"
+        }
+      ],
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "main.joystick_button_icons",
+      "type": "enum",
+      "label": "Controller button icons",
+      "group": "hotkeys",
+      "section": "Controller hotkeys",
+      "default": "generic",
+      "choices": [
+        {
+          "value": "xbox",
+          "label": "Xbox"
+        },
+        {
+          "value": "playstation",
+          "label": "PlayStation"
+        },
+        {
+          "value": "generic",
+          "label": "Generic"
+        }
+      ],
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "main.joystick_toggle_replay_hotkey",
+      "type": "joystick",
+      "label": "Turn replay on/off",
+      "group": "hotkeys",
+      "section": "Controller hotkeys",
+      "default": {
+        "buttons": "guide+dpad_right",
+        "hold": false
+      },
+      "advanced": false,
+      "secret": false,
+      "buttonChoices": [
+        "guide",
+        "menu",
+        "view",
+        "share",
+        "a",
+        "b",
+        "x",
+        "y",
+        "left_bumper",
+        "right_bumper",
+        "left_trigger",
+        "right_trigger",
+        "left_stick",
+        "right_stick",
+        "dpad_up",
+        "dpad_down",
+        "dpad_left",
+        "dpad_right"
+      ]
+    },
+    {
+      "path": "main.joystick_save_replay_hotkey",
+      "type": "joystick",
+      "label": "Save replay",
+      "group": "hotkeys",
+      "section": "Controller hotkeys",
+      "default": {
+        "buttons": "guide+dpad_down",
+        "hold": false
+      },
+      "advanced": false,
+      "secret": false,
+      "buttonChoices": [
+        "guide",
+        "menu",
+        "view",
+        "share",
+        "a",
+        "b",
+        "x",
+        "y",
+        "left_bumper",
+        "right_bumper",
+        "left_trigger",
+        "right_trigger",
+        "left_stick",
+        "right_stick",
+        "dpad_up",
+        "dpad_down",
+        "dpad_left",
+        "dpad_right"
+      ]
+    },
+    {
+      "path": "main.joystick_save_1_min_replay_hotkey",
+      "type": "joystick",
+      "label": "Save 1 minute replay",
+      "group": "hotkeys",
+      "section": "Controller hotkeys",
+      "default": {
+        "buttons": "guide+a",
+        "hold": false
+      },
+      "advanced": false,
+      "secret": false,
+      "buttonChoices": [
+        "guide",
+        "menu",
+        "view",
+        "share",
+        "a",
+        "b",
+        "x",
+        "y",
+        "left_bumper",
+        "right_bumper",
+        "left_trigger",
+        "right_trigger",
+        "left_stick",
+        "right_stick",
+        "dpad_up",
+        "dpad_down",
+        "dpad_left",
+        "dpad_right"
+      ]
+    },
+    {
+      "path": "main.joystick_save_10_min_replay_hotkey",
+      "type": "joystick",
+      "label": "Save 10 minute replay",
+      "group": "hotkeys",
+      "section": "Controller hotkeys",
+      "default": {
+        "buttons": "guide+y",
+        "hold": false
+      },
+      "advanced": false,
+      "secret": false,
+      "buttonChoices": [
+        "guide",
+        "menu",
+        "view",
+        "share",
+        "a",
+        "b",
+        "x",
+        "y",
+        "left_bumper",
+        "right_bumper",
+        "left_trigger",
+        "right_trigger",
+        "left_stick",
+        "right_stick",
+        "dpad_up",
+        "dpad_down",
+        "dpad_left",
+        "dpad_right"
+      ]
+    },
+    {
+      "path": "main.joystick_toggle_record_hotkey",
+      "type": "joystick",
+      "label": "Start/stop recording",
+      "group": "hotkeys",
+      "section": "Controller hotkeys",
+      "default": {
+        "buttons": "guide+dpad_left",
+        "hold": false
+      },
+      "advanced": false,
+      "secret": false,
+      "buttonChoices": [
+        "guide",
+        "menu",
+        "view",
+        "share",
+        "a",
+        "b",
+        "x",
+        "y",
+        "left_bumper",
+        "right_bumper",
+        "left_trigger",
+        "right_trigger",
+        "left_stick",
+        "right_stick",
+        "dpad_up",
+        "dpad_down",
+        "dpad_left",
+        "dpad_right"
+      ]
+    },
+    {
+      "path": "main.joystick_record_pause_unpause_hotkey",
+      "type": "joystick",
+      "label": "Pause/unpause recording",
+      "group": "hotkeys",
+      "section": "Controller hotkeys",
+      "default": {
+        "buttons": "",
+        "hold": false
+      },
+      "advanced": false,
+      "secret": false,
+      "buttonChoices": [
+        "guide",
+        "menu",
+        "view",
+        "share",
+        "a",
+        "b",
+        "x",
+        "y",
+        "left_bumper",
+        "right_bumper",
+        "left_trigger",
+        "right_trigger",
+        "left_stick",
+        "right_stick",
+        "dpad_up",
+        "dpad_down",
+        "dpad_left",
+        "dpad_right"
+      ]
+    },
+    {
+      "path": "main.joystick_stream_start_stop_hotkey",
+      "type": "joystick",
+      "label": "Start/stop streaming",
+      "group": "hotkeys",
+      "section": "Controller hotkeys",
+      "default": {
+        "buttons": "",
+        "hold": false
+      },
+      "advanced": false,
+      "secret": false,
+      "buttonChoices": [
+        "guide",
+        "menu",
+        "view",
+        "share",
+        "a",
+        "b",
+        "x",
+        "y",
+        "left_bumper",
+        "right_bumper",
+        "left_trigger",
+        "right_trigger",
+        "left_stick",
+        "right_stick",
+        "dpad_up",
+        "dpad_down",
+        "dpad_left",
+        "dpad_right"
+      ]
+    },
+    {
+      "path": "main.joystick_take_screenshot_hotkey",
+      "type": "joystick",
+      "label": "Take a screenshot",
+      "group": "hotkeys",
+      "section": "Controller hotkeys",
+      "default": {
+        "buttons": "guide+dpad_up",
+        "hold": false
+      },
+      "advanced": false,
+      "secret": false,
+      "buttonChoices": [
+        "guide",
+        "menu",
+        "view",
+        "share",
+        "a",
+        "b",
+        "x",
+        "y",
+        "left_bumper",
+        "right_bumper",
+        "left_trigger",
+        "right_trigger",
+        "left_stick",
+        "right_stick",
+        "dpad_up",
+        "dpad_down",
+        "dpad_left",
+        "dpad_right"
+      ]
+    },
+    {
+      "path": "video_editor.only_play_sections",
+      "type": "bool",
+      "label": "Only play sections",
+      "group": "editor",
+      "section": "Playback",
+      "default": false,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "video_editor.volume",
+      "type": "int",
+      "label": "Volume (%)",
+      "group": "editor",
+      "section": "Playback",
+      "default": 100,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "video_editor.recorded_videos_tab",
+      "type": "enum",
+      "label": "Recorded videos tab",
+      "group": "editor",
+      "section": "Recorded videos",
+      "default": "all",
+      "choices": [
+        {
+          "value": "all",
+          "label": "All"
+        },
+        {
+          "value": "games",
+          "label": "Games"
+        },
+        {
+          "value": "other",
+          "label": "Other"
+        }
+      ],
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "video_editor.recorded_videos_sort_order",
+      "type": "enum",
+      "label": "Sort by",
+      "group": "editor",
+      "section": "Recorded videos",
+      "default": "date_recorded",
+      "choices": [
+        {
+          "value": "name",
+          "label": "Name"
+        },
+        {
+          "value": "size",
+          "label": "Size"
+        },
+        {
+          "value": "date_recorded",
+          "label": "Date recorded"
+        }
+      ],
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "video_editor.encoding.enabled",
+      "type": "bool",
+      "label": "Enable re-encoding",
+      "group": "editor",
+      "section": "Re-encode",
+      "default": false,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "video_editor.encoding.video_codec",
+      "type": "enum",
+      "label": "Video codec",
+      "group": "editor",
+      "section": "Re-encode",
+      "default": "source",
+      "choices": [
+        {
+          "value": "source",
+          "label": "Source"
+        },
+        {
+          "value": "h264",
+          "label": "H264"
+        },
+        {
+          "value": "hevc",
+          "label": "HEVC"
+        },
+        {
+          "value": "av1",
+          "label": "AV1"
+        },
+        {
+          "value": "vp8",
+          "label": "VP8"
+        },
+        {
+          "value": "vp9",
+          "label": "VP9"
+        }
+      ],
+      "advanced": false,
+      "secret": false,
+      "note": "GSR-UI marks software-only codecs with a ' (software)' suffix.",
+      "dynamic": true
+    },
+    {
+      "path": "video_editor.encoding.audio_codec",
+      "type": "enum",
+      "label": "Audio codec",
+      "group": "editor",
+      "section": "Re-encode",
+      "default": "source",
+      "choices": [
+        {
+          "value": "source",
+          "label": "Source"
+        },
+        {
+          "value": "opus",
+          "label": "Opus"
+        },
+        {
+          "value": "aac",
+          "label": "AAC"
+        }
+      ],
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "video_editor.encoding.container",
+      "type": "enum",
+      "label": "Container",
+      "group": "editor",
+      "section": "Re-encode",
+      "default": "source",
+      "choices": [
+        {
+          "value": "source",
+          "label": "Source"
+        },
+        {
+          "value": "mp4",
+          "label": "mp4"
+        },
+        {
+          "value": "mkv",
+          "label": "mkv"
+        },
+        {
+          "value": "webm",
+          "label": "webm"
+        }
+      ],
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "video_editor.encoding.file_size.enabled",
+      "type": "bool",
+      "label": "Enable target file size",
+      "group": "editor",
+      "section": "Re-encode",
+      "default": false,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "video_editor.encoding.file_size.target_mib",
+      "type": "double",
+      "label": "Target file size (MiB)",
+      "group": "editor",
+      "section": "Re-encode",
+      "default": 10.0,
+      "min": 0.1,
+      "max": 1048576,
+      "step": 0.01,
+      "advanced": false,
+      "secret": false,
+      "note": "GSR-UI allows up to 2 decimal places."
+    },
+    {
+      "path": "video_editor.encoding.resolution.enabled",
+      "type": "bool",
+      "label": "Enable resolution limit",
+      "group": "editor",
+      "section": "Re-encode",
+      "default": false,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "video_editor.encoding.resolution.width",
+      "type": "int",
+      "label": "Resolution width",
+      "group": "editor",
+      "section": "Re-encode",
+      "default": 1280,
+      "min": 1,
+      "max": 32768,
+      "step": 1,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "video_editor.encoding.resolution.height",
+      "type": "int",
+      "label": "Resolution height",
+      "group": "editor",
+      "section": "Re-encode",
+      "default": 720,
+      "min": 1,
+      "max": 32768,
+      "step": 1,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "video_editor.encoding.tonemap",
+      "type": "bool",
+      "label": "Tonemap to SDR",
+      "group": "editor",
+      "section": "Re-encode",
+      "default": false,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "video_editor.encoding.yuv420",
+      "type": "bool",
+      "label": "Compress colors (Y'UV 4:2:0)",
+      "group": "editor",
+      "section": "Re-encode",
+      "default": false,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "video_editor.encoding.remove_audio",
+      "type": "bool",
+      "label": "Remove audio",
+      "group": "editor",
+      "section": "Re-encode",
+      "default": false,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "video_editor.device",
+      "type": "enum",
+      "label": "Device to process the video with",
+      "group": "editor",
+      "section": "Settings",
+      "default": "auto",
+      "choices": [
+        {
+          "value": "auto",
+          "label": "Auto"
+        },
+        {
+          "value": "cpu",
+          "label": "CPU"
+        }
+      ],
+      "advanced": false,
+      "secret": false,
+      "note": "GSR-UI appends GPU ids from editor jobs; default 'auto' comes from the deprecated gpu default via upgrade_deprecated_config_options.",
+      "dynamic": true
+    },
+    {
+      "path": "video_editor.precise_cutting",
+      "type": "bool",
+      "label": "Precise cutting (slightly slower)",
+      "group": "editor",
+      "section": "Settings",
+      "default": true,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "video_editor.render_sections_separately",
+      "type": "bool",
+      "label": "Render sections into separate files",
+      "group": "editor",
+      "section": "Settings",
+      "default": false,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "video_editor.save_in_same_directory_as_video",
+      "type": "bool",
+      "label": "Save in the same directory as the video",
+      "group": "editor",
+      "section": "Settings",
+      "default": true,
+      "advanced": false,
+      "secret": false
+    },
+    {
+      "path": "video_editor.save_directory",
+      "type": "dir",
+      "label": "Directory to save videos",
+      "group": "editor",
+      "section": "Settings",
+      "default": "~/Videos",
+      "advanced": false,
+      "secret": false
+    }
+  ],
+  "excluded": [
+    {
+      "path": "main.config_file_version",
+      "reason": "bookkeeping: config format version (always written by GSR-UI)"
+    },
+    {
+      "path": "main.software_encoding_warning_shown",
+      "reason": "bookkeeping: one-time software encoding warning state"
+    },
+    {
+      "path": "main.wayland_warning_shown",
+      "reason": "bookkeeping: one-time Wayland warning state"
+    },
+    {
+      "path": "main.ui_mode",
+      "reason": "unsupported: selects GSR-UI's own overlay/windowed UI surface, which is not used"
+    },
+    {
+      "path": "main.windowed_pages_width",
+      "reason": "unsupported: windowed GSR-UI surface is not used"
+    },
+    {
+      "path": "main.windowed_pages_height",
+      "reason": "unsupported: windowed GSR-UI surface is not used"
+    },
+    {
+      "path": "main.joystick_toggle_show_hotkey",
+      "reason": "retired: show/hide UI action is replaced by Win+G"
+    },
+    {
+      "path": "main.show_hide_hotkey",
+      "reason": "retired: Win+G replaces GSR-UI's Alt+Z overlay show/hide hotkey"
+    },
+    {
+      "path": "record.save_video_in_game_folder",
+      "reason": "deprecated alias: GSR-UI upgrades it to record.organize_into_folders"
+    },
+    {
+      "path": "record.name_video_file_after_game",
+      "reason": "deprecated alias: GSR-UI upgrades it to record.name_after_captured_application"
+    },
+    {
+      "path": "replay.save_video_in_game_folder",
+      "reason": "deprecated alias: GSR-UI upgrades it to replay.organize_into_folders"
+    },
+    {
+      "path": "replay.name_video_file_after_game",
+      "reason": "deprecated alias: GSR-UI upgrades it to replay.name_after_captured_application"
+    },
+    {
+      "path": "screenshot.save_screenshot_in_game_folder",
+      "reason": "deprecated alias: GSR-UI upgrades it to screenshot.organize_into_folders"
+    },
+    {
+      "path": "screenshot.name_screenshot_file_after_game",
+      "reason": "deprecated alias: GSR-UI upgrades it to screenshot.name_after_captured_application"
+    },
+    {
+      "path": "video_editor.gpu",
+      "reason": "deprecated alias: GSR-UI upgrades it to video_editor.device"
+    }
+  ],
+  "hotkey_defaults": {
+    "replay.start_stop_hotkey": {
+      "key": 95,
+      "modifiers": 17,
+      "keycode": -1
+    },
+    "replay.save_hotkey": {
+      "key": 95,
+      "modifiers": 16,
+      "keycode": -1
+    },
+    "replay.save_1_min_hotkey": {
+      "key": 96,
+      "modifiers": 16,
+      "keycode": -1
+    },
+    "replay.save_10_min_hotkey": {
+      "key": 97,
+      "modifiers": 16,
+      "keycode": -1
+    },
+    "record.start_stop_hotkey": {
+      "key": 94,
+      "modifiers": 16,
+      "keycode": -1
+    },
+    "record.pause_unpause_hotkey": {
+      "key": 92,
+      "modifiers": 16,
+      "keycode": -1
+    },
+    "record.start_stop_region_hotkey": {
+      "key": 94,
+      "modifiers": 4,
+      "keycode": -1
+    },
+    "record.start_stop_window_hotkey": {
+      "key": 94,
+      "modifiers": 1,
+      "keycode": -1
+    },
+    "streaming.start_stop_hotkey": {
+      "key": 93,
+      "modifiers": 16,
+      "keycode": -1
+    },
+    "screenshot.take_screenshot_hotkey": {
+      "key": 102,
+      "modifiers": 0,
+      "keycode": -1
+    },
+    "screenshot.take_screenshot_region_hotkey": {
+      "key": 102,
+      "modifiers": 4,
+      "keycode": -1
+    },
+    "screenshot.take_screenshot_window_hotkey": {
+      "key": 102,
+      "modifiers": 1,
+      "keycode": -1
+    }
+  },
+  "joystick_defaults": {
+    "main.joystick_toggle_replay_hotkey": {
+      "buttons": "guide+dpad_right",
+      "hold": false
+    },
+    "main.joystick_save_replay_hotkey": {
+      "buttons": "guide+dpad_down",
+      "hold": false
+    },
+    "main.joystick_save_1_min_replay_hotkey": {
+      "buttons": "guide+a",
+      "hold": false
+    },
+    "main.joystick_save_10_min_replay_hotkey": {
+      "buttons": "guide+y",
+      "hold": false
+    },
+    "main.joystick_toggle_record_hotkey": {
+      "buttons": "guide+dpad_left",
+      "hold": false
+    },
+    "main.joystick_record_pause_unpause_hotkey": {
+      "buttons": "",
+      "hold": false
+    },
+    "main.joystick_stream_start_stop_hotkey": {
+      "buttons": "",
+      "hold": false
+    },
+    "main.joystick_take_screenshot_hotkey": {
+      "buttons": "guide+dpad_up",
+      "hold": false
+    }
+  },
+  "joystick_buttons": [
+    "guide",
+    "menu",
+    "view",
+    "share",
+    "a",
+    "b",
+    "x",
+    "y",
+    "left_bumper",
+    "right_bumper",
+    "left_trigger",
+    "right_trigger",
+    "left_stick",
+    "right_stick",
+    "dpad_up",
+    "dpad_down",
+    "dpad_left",
+    "dpad_right"
+  ],
+  "choice_catalog": {
+    "record_area_option": [
+      {
+        "value": "window",
+        "label": "Window"
+      },
+      {
+        "value": "focused",
+        "label": "Follow focused window"
+      },
+      {
+        "value": "region",
+        "label": "Region"
+      },
+      {
+        "value": "focused_monitor",
+        "label": "Focused monitor"
+      },
+      {
+        "value": "portal",
+        "label": "Desktop portal"
+      },
+      {
+        "value": "screen",
+        "label": "Screen"
+      }
+    ],
+    "screenshot_record_area_option": [
+      {
+        "value": "window",
+        "label": "Window"
+      },
+      {
+        "value": "region",
+        "label": "Region"
+      },
+      {
+        "value": "focused_monitor",
+        "label": "Focused monitor"
+      },
+      {
+        "value": "portal",
+        "label": "Desktop portal"
+      },
+      {
+        "value": "screen",
+        "label": "Screen"
+      }
+    ],
+    "video_quality_record": [
+      {
+        "value": "custom",
+        "label": "Constant bitrate"
+      },
+      {
+        "value": "medium",
+        "label": "Medium"
+      },
+      {
+        "value": "high",
+        "label": "High"
+      },
+      {
+        "value": "very_high",
+        "label": "Very high (Recommended)"
+      },
+      {
+        "value": "ultra",
+        "label": "Ultra"
+      }
+    ],
+    "video_quality_stream": [
+      {
+        "value": "custom",
+        "label": "Constant bitrate (Recommended)"
+      },
+      {
+        "value": "medium",
+        "label": "Medium"
+      },
+      {
+        "value": "high",
+        "label": "High"
+      },
+      {
+        "value": "very_high",
+        "label": "Very high"
+      },
+      {
+        "value": "ultra",
+        "label": "Ultra"
+      }
+    ],
+    "video_codec": [
+      {
+        "value": "auto",
+        "label": "Auto (Recommended)"
+      },
+      {
+        "value": "h264",
+        "label": "H264"
+      },
+      {
+        "value": "hevc",
+        "label": "HEVC"
+      },
+      {
+        "value": "hevc_10bit",
+        "label": "HEVC (10 bit, reduces banding)"
+      },
+      {
+        "value": "hevc_hdr",
+        "label": "HEVC (HDR)"
+      },
+      {
+        "value": "av1",
+        "label": "AV1"
+      },
+      {
+        "value": "av1_10bit",
+        "label": "AV1 (10 bit, reduces banding)"
+      },
+      {
+        "value": "av1_hdr",
+        "label": "AV1 (HDR)"
+      },
+      {
+        "value": "vp8",
+        "label": "VP8"
+      },
+      {
+        "value": "vp9",
+        "label": "VP9"
+      },
+      {
+        "value": "h264_software",
+        "label": "H264 Software Encoder (Slow, not recommended)"
+      }
+    ],
+    "audio_codec": [
+      {
+        "value": "opus",
+        "label": "Opus (Recommended)"
+      },
+      {
+        "value": "aac",
+        "label": "AAC"
+      }
+    ],
+    "color_range": [
+      {
+        "value": "limited",
+        "label": "Limited"
+      },
+      {
+        "value": "full",
+        "label": "Full"
+      }
+    ],
+    "pixel_format": [
+      {
+        "value": "yuv420",
+        "label": "Yes (Y'UV 4:2:0)"
+      },
+      {
+        "value": "yuv444",
+        "label": "No (Y'UV 4:4:4)"
+      }
+    ],
+    "framerate_mode": [
+      {
+        "value": "auto",
+        "label": "Auto (Recommended)"
+      },
+      {
+        "value": "cfr",
+        "label": "Constant"
+      },
+      {
+        "value": "vfr",
+        "label": "Variable"
+      },
+      {
+        "value": "content",
+        "label": "Sync to content"
+      }
+    ],
+    "webcam_video_format": [
+      {
+        "value": "auto",
+        "label": "Auto (recommended)"
+      },
+      {
+        "value": "yuyv",
+        "label": "YUYV (Fastest)"
+      },
+      {
+        "value": "mjpeg",
+        "label": "Motion-JPEG (Slower)"
+      }
+    ],
+    "container": [
+      {
+        "value": "mp4",
+        "label": "mp4"
+      },
+      {
+        "value": "matroska",
+        "label": "mkv"
+      },
+      {
+        "value": "flv",
+        "label": "flv"
+      },
+      {
+        "value": "mov",
+        "label": "mov"
+      }
+    ],
+    "stream_container": [
+      {
+        "value": "mp4",
+        "label": "mp4"
+      },
+      {
+        "value": "flv",
+        "label": "flv"
+      },
+      {
+        "value": "mpegts",
+        "label": "ts"
+      },
+      {
+        "value": "hls",
+        "label": "m3u8"
+      }
+    ],
+    "organize_into_folders": [
+      {
+        "value": "no",
+        "label": "No"
+      },
+      {
+        "value": "yes",
+        "label": "Yes"
+      },
+      {
+        "value": "yes_only_games",
+        "label": "Yes, but only for videos of games"
+      }
+    ],
+    "name_after_captured_application": [
+      {
+        "value": "no",
+        "label": "No"
+      },
+      {
+        "value": "yes",
+        "label": "Yes"
+      },
+      {
+        "value": "yes_only_games",
+        "label": "Yes, but only for videos of games"
+      }
+    ],
+    "screenshot_organize_into_folders": [
+      {
+        "value": "no",
+        "label": "No"
+      },
+      {
+        "value": "yes",
+        "label": "Yes"
+      },
+      {
+        "value": "yes_only_games",
+        "label": "Yes, but only for screenshots of games"
+      }
+    ],
+    "screenshot_name_after_captured_application": [
+      {
+        "value": "no",
+        "label": "No"
+      },
+      {
+        "value": "yes",
+        "label": "Yes"
+      },
+      {
+        "value": "yes_only_games",
+        "label": "Yes, but only for screenshots of games"
+      }
+    ],
+    "image_quality": [
+      {
+        "value": "medium",
+        "label": "Medium"
+      },
+      {
+        "value": "high",
+        "label": "High"
+      },
+      {
+        "value": "very_high",
+        "label": "Very high (Recommended)"
+      },
+      {
+        "value": "ultra",
+        "label": "Ultra"
+      }
+    ],
+    "image_format": [
+      {
+        "value": "jpg",
+        "label": "jpg"
+      },
+      {
+        "value": "png",
+        "label": "png"
+      }
+    ],
+    "replay_storage": [
+      {
+        "value": "ram",
+        "label": "RAM"
+      },
+      {
+        "value": "disk",
+        "label": "Disk (Not recommended on SSDs)"
+      }
+    ],
+    "turn_on_replay_automatically_mode": [
+      {
+        "value": "dont_turn_on_automatically",
+        "label": "Don't turn on replay automatically"
+      },
+      {
+        "value": "turn_on_at_system_startup",
+        "label": "Turn on replay when this program starts"
+      },
+      {
+        "value": "turn_on_at_game_launch",
+        "label": "Turn on replay when starting a game"
+      }
+    ],
+    "streaming_service": [
+      {
+        "value": "twitch",
+        "label": "Twitch"
+      },
+      {
+        "value": "youtube",
+        "label": "YouTube"
+      },
+      {
+        "value": "rumble",
+        "label": "Rumble"
+      },
+      {
+        "value": "kick",
+        "label": "Kick"
+      },
+      {
+        "value": "whip",
+        "label": "WHIP"
+      },
+      {
+        "value": "custom",
+        "label": "Custom"
+      }
+    ],
+    "tint_color": [
+      {
+        "value": "",
+        "label": "System default"
+      },
+      {
+        "value": "amd",
+        "label": "Red"
+      },
+      {
+        "value": "nvidia",
+        "label": "Green"
+      },
+      {
+        "value": "intel",
+        "label": "Blue"
+      }
+    ],
+    "notification_speed": [
+      {
+        "value": "slow",
+        "label": "Slow"
+      },
+      {
+        "value": "normal",
+        "label": "Normal"
+      },
+      {
+        "value": "fast",
+        "label": "Fast"
+      }
+    ],
+    "language": [
+      {
+        "value": "",
+        "label": "System language"
+      },
+      {
+        "value": "de",
+        "label": "Deutsch"
+      },
+      {
+        "value": "en",
+        "label": "English"
+      },
+      {
+        "value": "es",
+        "label": "Español"
+      },
+      {
+        "value": "fr",
+        "label": "Français"
+      },
+      {
+        "value": "hu",
+        "label": "Magyar"
+      },
+      {
+        "value": "it",
+        "label": "Italiano"
+      },
+      {
+        "value": "ja",
+        "label": "日本語"
+      },
+      {
+        "value": "pt",
+        "label": "Português"
+      },
+      {
+        "value": "ru",
+        "label": "Русский"
+      },
+      {
+        "value": "tr",
+        "label": "Türkçe"
+      },
+      {
+        "value": "uk",
+        "label": "Українська"
+      },
+      {
+        "value": "zh_CN",
+        "label": "简体中文"
+      }
+    ],
+    "hotkeys_enable_option": [
+      {
+        "value": "enable_hotkeys",
+        "label": "Yes"
+      },
+      {
+        "value": "enable_hotkeys_virtual_devices",
+        "label": "Yes, but only grab virtual devices (supports some input remapping software)"
+      },
+      {
+        "value": "enable_hotkeys_no_grab",
+        "label": "Yes, but don't grab devices (supports all input remapping software)"
+      },
+      {
+        "value": "disable_hotkeys",
+        "label": "No"
+      }
+    ],
+    "joystick_hotkeys_enable_option": [
+      {
+        "value": "enable_hotkeys",
+        "label": "Yes"
+      },
+      {
+        "value": "disable_hotkeys",
+        "label": "No"
+      }
+    ],
+    "joystick_button_icons": [
+      {
+        "value": "xbox",
+        "label": "Xbox"
+      },
+      {
+        "value": "playstation",
+        "label": "PlayStation"
+      },
+      {
+        "value": "generic",
+        "label": "Generic"
+      }
+    ],
+    "recorded_videos_tab": [
+      {
+        "value": "all",
+        "label": "All"
+      },
+      {
+        "value": "games",
+        "label": "Games"
+      },
+      {
+        "value": "other",
+        "label": "Other"
+      }
+    ],
+    "recorded_videos_sort_order": [
+      {
+        "value": "name",
+        "label": "Name"
+      },
+      {
+        "value": "size",
+        "label": "Size"
+      },
+      {
+        "value": "date_recorded",
+        "label": "Date recorded"
+      }
+    ],
+    "encoding_video_codec": [
+      {
+        "value": "source",
+        "label": "Source"
+      },
+      {
+        "value": "h264",
+        "label": "H264"
+      },
+      {
+        "value": "hevc",
+        "label": "HEVC"
+      },
+      {
+        "value": "av1",
+        "label": "AV1"
+      },
+      {
+        "value": "vp8",
+        "label": "VP8"
+      },
+      {
+        "value": "vp9",
+        "label": "VP9"
+      }
+    ],
+    "encoding_audio_codec": [
+      {
+        "value": "source",
+        "label": "Source"
+      },
+      {
+        "value": "opus",
+        "label": "Opus"
+      },
+      {
+        "value": "aac",
+        "label": "AAC"
+      }
+    ],
+    "encoding_container": [
+      {
+        "value": "source",
+        "label": "Source"
+      },
+      {
+        "value": "mp4",
+        "label": "mp4"
+      },
+      {
+        "value": "mkv",
+        "label": "mkv"
+      },
+      {
+        "value": "webm",
+        "label": "webm"
+      }
+    ],
+    "editor_device": [
+      {
+        "value": "auto",
+        "label": "Auto"
+      },
+      {
+        "value": "cpu",
+        "label": "CPU"
+      }
+    ]
+  }
+}

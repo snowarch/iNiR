@@ -54,6 +54,8 @@ Singleton {
     // Internal: pending key combos tracked for signal emission
     property string _pendingSetCombo: ""
     property string _pendingRemoveCombo: ""
+    property var _pendingSetCallback: null
+    property var _pendingRemoveCallback: null
 
     // ── Public API ────────────────────────────────────────────────────────
 
@@ -233,22 +235,31 @@ Singleton {
     }
 
     // False when a save is already in flight; the result comes back as bindSaved or bindError.
-    function setBind(keyCombo: string, action: string, options: string): bool {
+    // An optional callback receives { ok, combo, error } after the write settles (never while queued).
+    function setBind(keyCombo: string, action: string, options: string, callback: var): bool {
+        const notify = result => { if (typeof callback === "function") callback(result) }
         if (root.tomlBinds) {
             if (!CompositorConfig.bind(keyCombo, root._umbrielValue(action, options))) {
-                root.bindError(root._stillReading())
+                const msg = root._stillReading()
+                root.bindError(msg)
+                notify({ ok: false, combo: keyCombo, error: msg })
                 return false
             }
             root.bindSaved(keyCombo)
+            notify({ ok: true, combo: keyCombo, error: "" })
             return true
         }
-        if (!CompositorService.niriNative)
+        if (!CompositorService.niriNative) {
+            notify({ ok: false, combo: keyCombo, error: "Niri keybinds are not available" })
             return false
+        }
         if (setBindProcess.running) {
             console.warn("[NiriKeybinds] setBind: process already running, ignoring")
+            notify({ ok: false, combo: keyCombo, error: "Another keybind change is in progress" })
             return false
         }
         root._pendingSetCombo = keyCombo
+        root._pendingSetCallback = callback ?? null
         const args = [root.accelRun, "niri-config", "set-bind", keyCombo, action]
         if (options && options.length > 0)
             args.push("--options", options)
@@ -305,25 +316,37 @@ Singleton {
     }
 
     // A rename drops the old combo after saving the new one: nothing was removed, so no Undo.
-    function removeBindQuietly(keyCombo: string): void {
-        if (!CompositorService.niriNative && !root.tomlBinds) return
-        root._removeBind(keyCombo, false)
+    function removeBindQuietly(keyCombo: string, callback: var): void {
+        if (!CompositorService.niriNative && !root.tomlBinds) {
+            if (typeof callback === "function") callback({ ok: false, combo: keyCombo, error: "Niri keybinds are not available" })
+            return
+        }
+        root._removeBind(keyCombo, false, callback)
     }
 
-    function _removeBind(keyCombo: string, offerUndo: bool): void {
+    function _removeBind(keyCombo: string, offerUndo: bool, callback: var): void {
+        const notify = result => { if (typeof callback === "function") callback(result) }
         const gone = root.allBinds.find(bind => bind.key_combo === keyCombo)
         if (root.tomlBinds) {
-            if (!CompositorConfig.bind(keyCombo, root._bindBelow(keyCombo) ? "" : undefined)) return
+            if (!CompositorConfig.bind(keyCombo, root._bindBelow(keyCombo) ? "" : undefined)) {
+                const msg = root._stillReading()
+                root.bindError(msg)
+                notify({ ok: false, combo: keyCombo, error: msg })
+                return
+            }
             root.bindRemoved(keyCombo)
+            notify({ ok: true, combo: keyCombo, error: "" })
             if (offerUndo && gone)
                 Undo.offer(Translation.tr("Removed %1").arg(keyCombo), () => root.setBind(keyCombo, gone.action_raw, gone.options ?? ""))
             return
         }
         if (removeBindProcess.running) {
             console.warn("[NiriKeybinds] removeBind: process already running, ignoring")
+            notify({ ok: false, combo: keyCombo, error: "Another keybind change is in progress" })
             return
         }
         root._pendingRemoveCombo = keyCombo
+        root._pendingRemoveCallback = callback ?? null
         removeBindProcess.command = [root.accelRun, "niri-config", "remove-bind", keyCombo]
         removeBindProcess.running = true
         // get-binds names its fields in snake case: `keyCombo` never matched, and a removed key had no Undo.
@@ -468,7 +491,10 @@ Singleton {
         onExited: (exitCode, exitStatus) => {
             const output = setBindCollector.text?.trim() ?? ""
             const combo = root._pendingSetCombo
+            const callback = root._pendingSetCallback
             root._pendingSetCombo = ""
+            root._pendingSetCallback = null
+            const notify = result => { if (typeof callback === "function") callback(result) }
             if (exitCode === 0) {
                 try {
                     const result = output.length > 0 ? JSON.parse(output) : {}
@@ -476,23 +502,27 @@ Singleton {
                         console.info("[NiriKeybinds] setBind succeeded:", combo)
                         root.reload()
                         root.bindSaved(combo)
+                        notify({ ok: true, combo: combo, error: "" })
                     } else {
                         const msg = result.error ?? "set-bind returned failure"
                         console.warn("[NiriKeybinds] setBind failed:", combo, msg, result.detail ?? "")
                         root.errorMessage = msg
                         root.bindError(msg)
+                        notify({ ok: false, combo: combo, error: msg })
                     }
                 } catch (e) {
                     // Exit 0 but non-JSON output — treat as success
                     console.info("[NiriKeybinds] setBind succeeded (no JSON):", combo)
                     root.reload()
                     root.bindSaved(combo)
+                    notify({ ok: true, combo: combo, error: "" })
                 }
             } else {
                 const msg = root._failureText(output, "set-bind exited " + exitCode)
                 console.warn("[NiriKeybinds] setBind failed:", msg)
                 root.errorMessage = msg
                 root.bindError(msg)
+                notify({ ok: false, combo: combo, error: msg })
             }
         }
     }
@@ -510,7 +540,10 @@ Singleton {
         onExited: (exitCode, exitStatus) => {
             const output = removeBindCollector.text?.trim() ?? ""
             const combo = root._pendingRemoveCombo
+            const callback = root._pendingRemoveCallback
             root._pendingRemoveCombo = ""
+            root._pendingRemoveCallback = null
+            const notify = result => { if (typeof callback === "function") callback(result) }
             if (exitCode === 0) {
                 try {
                     const result = output.length > 0 ? JSON.parse(output) : {}
@@ -518,23 +551,27 @@ Singleton {
                         console.info("[NiriKeybinds] removeBind succeeded:", combo)
                         root.reload()
                         root.bindRemoved(combo)
+                        notify({ ok: true, combo: combo, error: "" })
                     } else {
                         const msg = result.error ?? "remove-bind returned failure"
                         console.warn("[NiriKeybinds] removeBind failed:", msg)
                         root.errorMessage = msg
                         root.bindError(msg)
+                        notify({ ok: false, combo: combo, error: msg })
                     }
                 } catch (e) {
                     // Exit 0 but non-JSON output — treat as success
                     console.info("[NiriKeybinds] removeBind succeeded (no JSON):", combo)
                     root.reload()
                     root.bindRemoved(combo)
+                    notify({ ok: true, combo: combo, error: "" })
                 }
             } else {
                 const msg = root._failureText(output, "remove-bind exited " + exitCode)
                 console.warn("[NiriKeybinds] removeBind failed:", msg)
                 root.errorMessage = msg
                 root.bindError(msg)
+                notify({ ok: false, combo: combo, error: msg })
             }
         }
     }

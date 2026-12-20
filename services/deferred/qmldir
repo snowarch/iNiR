@@ -14,6 +14,7 @@ MpvIpc 1.0 MpvIpc.qml
 singleton NewsService 1.0 NewsService.qml
 singleton NiriKeybinds 1.0 NiriKeybinds.qml
 singleton PackageSearch 1.0 PackageSearch.qml
+singleton RecorderHotkeys 1.0 RecorderHotkeys.qml
 singleton SessionWarnings 1.0 SessionWarnings.qml
 singleton Shelf 1.0 Shelf.qml
 singleton SongRec 1.0 SongRec.qml

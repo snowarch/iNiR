@@ -47,8 +47,25 @@ Item {
     // What a person can change about the tool: the header's tune button turns it over to them, drawn by the bench in
     // the family's controls and written straight to config. [{ key, label, choices: [{ value, label }] }] or
     // [{ key, label, toggle: true }]; `fallback` is the value when the key is missing; labels untranslated.
+    // `persistent: true` reads and writes the key on this tool's Persistent.states.overlay entry instead of config.
     property var options: []
     property bool tuning: false
+    property int tuneRevision: 0
+    function optionValue(option: var): var {
+        void root.tuneRevision
+        if (option.persistent === true)
+            return root.persistentStateEntry?.[option.key] ?? option.fallback
+        return Config.getNestedValue(option.key, option.fallback)
+    }
+    function setOption(option: var, value: var): void {
+        if (option.persistent === true) {
+            if (root.persistentStateEntry)
+                root.persistentStateEntry[option.key] = value
+            root.tuneRevision += 1
+        } else {
+            Config.setNestedValue(option.key, value)
+        }
+    }
     readonly property real tuneW: root.tuning ? tunePage.implicitWidth : 0
     readonly property real tuneH: root.tuning ? tunePage.implicitHeight : 0
 
@@ -523,7 +540,7 @@ Item {
                 delegate: Item {
                     id: option
                     required property var modelData
-                    readonly property var value: Config.getNestedValue(option.modelData.key, option.modelData.fallback)
+                    readonly property var value: root.optionValue(option.modelData)
                     readonly property bool toggle: option.modelData.toggle === true
                     width: tunePage.width
                     implicitHeight: option.toggle ? Math.round(32 * root.d) : optionName.implicitHeight + Math.round(6 * root.d) + choices.implicitHeight
@@ -549,7 +566,7 @@ Item {
                         options: option.toggle ? [] : option.modelData.choices
                         current: option.value
                         accessibleName: Translation.tr(option.modelData.label)
-                        onPicked: value => Config.setNestedValue(option.modelData.key, value)
+                        onPicked: value => root.setOption(option.modelData, value)
                     }
                     OverlaySwitch {
                         id: onOff
@@ -558,7 +575,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         checked: option.toggle && option.value === true
                         name: Translation.tr(option.modelData.label)
-                        onToggled: Config.setNestedValue(option.modelData.key, !(option.value === true))
+                        onToggled: root.setOption(option.modelData, !(option.value === true))
                     }
                 }
             }

@@ -3,6 +3,8 @@ import qs
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
+import qs.modules.shared.overlay
+import qs.modules.shared.overlay.recorder
 import qs.services
 import QtQuick
 import QtQuick.Controls
@@ -45,6 +47,7 @@ PanelWindow {
     signal dismiss()
     
     readonly property bool useNiri: CompositorService.isNiri
+    readonly property bool nativeRecorderProvider: String(Persistent.states?.overlay?.recorder?.provider ?? "") === "advanced"
 
     property string screenshotDir: Directories.screenshotTemp
     readonly property string screenshotNameFormat: Config.options?.regionSelector?.screenshotNameFormat || "ss-%Y%m%d-%H%M%S"
@@ -283,7 +286,7 @@ PanelWindow {
     property bool recordingShouldStop: false
     Process {
         id: checkRecordingProc
-        running: isRecording
+        running: isRecording && !root.nativeRecorderProvider
         command: Directories.recorderPidsCommand
         onExited: (exitCode, exitStatus) => {
             root.preparationDone = !screenshotProc.running
@@ -344,6 +347,35 @@ PanelWindow {
         root.regionWidth = Math.max(0, Math.min(root.regionWidth, root.screen.width - root.regionX));
         root.regionHeight = Math.max(0, Math.min(root.regionHeight, root.screen.height - root.regionY));
 
+        // GPU Screen Recorder takes slurp's geometry: logical units in the global layout, not this
+        // output's physical pixels (#304: off on a second monitor or at any scale but 1).
+        const outputLogical = root.useNiri ? NiriService.outputs?.[root.screen.name]?.logical : null
+        const recordX = Math.round(root.regionX + (outputLogical?.x ?? root.screen.x))
+        const recordY = Math.round(root.regionY + (outputLogical?.y ?? root.screen.y))
+        const selection = {
+            x: recordX,
+            y: recordY,
+            width: Math.max(1, Math.round(root.regionWidth)),
+            height: Math.max(1, Math.round(root.regionHeight))
+        }
+        const pendingNativeAction = String(OverlayContext.recorderSelectionAction ?? "")
+        const nativeAction = pendingNativeAction.length > 0
+            ? pendingNativeAction
+            : (root.nativeRecorderProvider && root.isRecording ? "recordRegion" : "")
+        if (nativeAction.length > 0) {
+            if (pendingNativeAction.length > 0)
+                OverlayContext.recorderSelectionAction = ""
+            const context = { selection: selection }
+            const monitor = String(root.screen?.name ?? "")
+            if (monitor.length > 0) {
+                context.monitor = monitor
+                context.screenshotMonitor = monitor
+            }
+            RecorderEngine.dispatch(nativeAction, null, context)
+            root.dismiss()
+            return
+        }
+
         // Honor the toolbar's explicit action. Right-click while in plain
         // screenshot (Copy) mode stays a shortcut to annotate instead.
         if (root.action === RegionSelection.SnipAction.Copy && root.mouseButton === Qt.RightButton) {
@@ -360,11 +392,6 @@ PanelWindow {
         const cropToStdout = `${cropBase} -`
         const cropInPlace = `${cropBase} '${StringUtils.shellSingleQuoteEscape(root.screenshotPath)}'`
         const cleanup = `rm '${StringUtils.shellSingleQuoteEscape(root.screenshotPath)}'`
-        // GPU Screen Recorder takes slurp's geometry: logical units in the global layout, not this
-        // output's physical pixels (#304: off on a second monitor or at any scale but 1).
-        const outputLogical = root.useNiri ? NiriService.outputs?.[root.screen.name]?.logical : null
-        const recordX = Math.round(root.regionX + (outputLogical?.x ?? root.screen.x))
-        const recordY = Math.round(root.regionY + (outputLogical?.y ?? root.screen.y))
         const slurpRegion = `${recordX},${recordY} ${Math.round(root.regionWidth)}x${Math.round(root.regionHeight)}`
         const screenshotSaveDir = StringUtils.shellSingleQuoteEscape(Directories.screenshotsPath)
         const annotationCommand = `${(Config.options?.regionSelector?.annotation?.useSatty ?? false) ? "satty" : "swappy"} -f -`;

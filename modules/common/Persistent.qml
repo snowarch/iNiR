@@ -194,6 +194,7 @@ Singleton {
                     property real width: 0
                     property real height: 0
                     property real background: -1
+                    property string provider: ""
                 }
                 property JsonObject resources: JsonObject {
                     property bool pinned: false

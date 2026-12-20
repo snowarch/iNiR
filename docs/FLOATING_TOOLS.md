@@ -39,8 +39,13 @@ A pinned tool comes back after a restart.
 
 ## The tools
 
-- **Recorder**: record the screen or a region, with or without sound, take a screenshot, open the folders. The time
-  runs in its header while it records.
+- **Recorder**: record the screen or a region, take a screenshot, copy the screen, or open the capture folders. Use
+  the tune button in the Recorder header to switch between **Built-in** and **Replay & advanced**. Both keep the same
+  quick capture actions. Replay & advanced runs `gpu-screen-recorder` directly for video, replay, and streaming. Opening
+  the panel does not start capture or a tray app. An active replay keeps capturing after you close Game Bar; stop
+  replay to release its buffer. Changes to capture settings apply the next time you start a capture. The Hotkeys page
+  saves the common recorder actions as niri key bindings, shows collisions, and clears only bindings it owns;
+  controller hotkeys are not changed.
 - **Volume mixer**: each app's volume, your output and input devices, and what is playing.
 - **Resources**: CPU, GPU, memory and swap as small live graphs.
 - **FPS limiter**: MangoHud's frame cap. Type a number, scroll it, step it, or pick one of the usual caps; your display's
@@ -61,7 +66,7 @@ A pinned tool comes back after a restart.
   and the sidebars show the same run. Scroll the ring to set the timer a minute at a time.
 - **Game performance**: FPS and frametime from MangoHud, with CPU, GPU and memory. See [Game performance](GAME_PERFORMANCE.md).
 
-Tools with options (Clock, Timer, Network) have a tune button in their header: the tool turns over and shows them.
+Tools with options (Recorder, Clock, Timer, Network) have a tune button in their header: the tool turns over and shows them.
 
 ## Settings
 

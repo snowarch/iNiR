@@ -2,6 +2,7 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs
 import qs.modules.common
 import qs.modules.common.functions
@@ -235,6 +236,7 @@ Singleton {
     // a command line, or a function (a call into the shell itself)
     property var _pending: null
     property bool _check: false
+    property string recorderSelectionAction: ""
     // `check`: the recorder's state is read again right after (a recording starts or stops).
     function afterClose(command: var, check: bool): void {
         if (GlobalStates.overlayOpen) {
@@ -252,6 +254,120 @@ Singleton {
     }
     function screenshotRegion(): void { root.afterClose(() => ShellExec.ipc("region", "screenshot"), false) }
     function copyScreen(): void { root.afterClose(() => ShellExec.inir(["__clipboard-copy", "--screen"]), false) }
+    function selectRecorderRegion(action: string): void {
+        const name = String(action ?? "")
+        if (name.length === 0) return
+        root.recorderSelectionAction = name
+        const command = name === "screenshot" || name === "screenshotRegion" ? "screenshot" : "recordWithSound"
+        root.afterClose(() => ShellExec.ipc("region", command), false)
+    }
+
+    readonly property var recorderActionIds: [
+        "record", "recordRegion", "recordScreen", "recordWindow",
+        "replay", "stream", "pause", "replaySave", "replaySave1Min", "replaySave10Min",
+        "screenshot", "screenshotRegion", "screenshotQuick", "screenshotWindow", "copyScreen"
+    ]
+
+    property int _recorderConfigReadStatus: -1
+    FileView {
+        id: recorderConfigReader
+        preload: false
+        blockAllReads: true
+        blockWrites: true
+        printErrors: false
+        onLoaded: root._recorderConfigReadStatus = 0
+        onLoadFailed: error => root._recorderConfigReadStatus = error
+    }
+
+    function _readRecorderConfigFromDisk(): var {
+        root._recorderConfigReadStatus = -1
+        const configHome = Quickshell.env("XDG_CONFIG_HOME")
+            || ((Quickshell.env("HOME") || "") + "/.config")
+        recorderConfigReader.path = String(configHome).replace(/\/+$/, "") + "/gpu-screen-recorder/config_ui"
+        recorderConfigReader.reload()
+        const raw = recorderConfigReader.text()
+        const status = root._recorderConfigReadStatus
+        recorderConfigReader.path = ""
+        if (status !== 0) return ({})
+        try {
+            const parsed = JSON.parse(raw)
+            return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : ({})
+        } catch (e) {
+            return ({})
+        }
+    }
+
+    function _recorderConfigForScreenCapture(config: var): var {
+        const base = config && typeof config === "object" && !Array.isArray(config)
+            ? config : root._readRecorderConfigFromDisk()
+        const out = {}
+        for (const key in base) out[key] = base[key]
+        const record = {}
+        const sourceRecord = base.record || ({})
+        for (const key in sourceRecord) record[key] = sourceRecord[key]
+        const options = {}
+        const sourceOptions = sourceRecord.record_options || ({})
+        for (const key in sourceOptions) options[key] = sourceOptions[key]
+        options.record_area_option = "focused_monitor"
+        record.record_options = options
+        out.record = record
+        return out
+    }
+
+    function _focusedRecorderMonitor(): string {
+        const output = String(NiriService.currentOutput ?? "").trim()
+        if (output.length > 0) return output
+        return String(GlobalStates.focusedScreen?.name ?? "").trim()
+    }
+
+    function _recorderCaptureContext(selection: var): var {
+        const context = {}
+        const monitor = root._focusedRecorderMonitor()
+        if (monitor.length > 0) {
+            context.monitor = monitor
+            context.screenshotMonitor = monitor
+        }
+        if (selection) context.selection = selection
+        return context
+    }
+
+    function routeRecorderAction(logicalName: string, engine: var, config: var): void {
+        const name = String(logicalName ?? "")
+        if (name.length === 0 || !engine) return
+        if (name === "copyScreen") {
+            root.copyScreen()
+            return
+        }
+        if (name === "screenshotQuick") {
+            root.screenshotRegion()
+            return
+        }
+        if (name === "screenshotWindow") {
+            root.afterClose(() => ShellExec.ipc("region", "window"), false)
+            return
+        }
+        if (name === "reloadConfig") {
+            if (typeof engine.reloadConfig === "function") engine.reloadConfig()
+            return
+        }
+        const action = name === "recordScreen" ? "record" : name
+        const effectiveConfig = name === "recordScreen"
+            ? root._recorderConfigForScreenCapture(config)
+            : (config && typeof config === "object" && !Array.isArray(config) ? config : null)
+        const stopsCapture = typeof engine.willToggleOff === "function" && engine.willToggleOff(action)
+        const picker = stopsCapture || typeof engine.pickerFor !== "function"
+            ? "" : String(engine.pickerFor(action, effectiveConfig) ?? "")
+        if (!stopsCapture && picker === "region") {
+            root.selectRecorderRegion(action)
+            return
+        }
+        // Close the bench first so it never lands in a capture; the callback runs
+        // after the close settles. Window ids are never synthesized: gpu-screen-recorder
+        // on Wayland uses its configured portal source or reports the native limitation.
+        root.afterClose(function() {
+            engine.dispatch(action, effectiveConfig, root._recorderCaptureContext(null))
+        }, true)
+    }
     // How a recording takes sound; the recorder's control and every capture tile name it the same way.
     readonly property var audioModes: [
         { value: "none", label: "None", glyph: "volume_off", long: "No audio" },
