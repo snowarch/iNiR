@@ -13,7 +13,7 @@ Loader {
     property bool accountView: false
     property bool miniature: false
     readonly property string customPicture: draft.picture === 2 ? Wallpapers.stillUrlFor(draft.path || "") : ""
-    readonly property var greeterStrings: ({password:Translation.tr("Password"),loginFailed:"",capslockWarning:""})
+    readonly property var greeterStrings: ({login:Translation.tr("Sign in"),password:Translation.tr("Password"),loginFailed:"",capslockWarning:""})
     enabled: false
     focus: false
     property QtObject sddm: QtObject {

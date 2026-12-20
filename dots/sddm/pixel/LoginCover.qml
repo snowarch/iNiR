@@ -16,7 +16,7 @@ LoginSurface {
     readonly property real my: root.px(92)
     readonly property color ink: "#ffffff"
     readonly property color inkSoft: Qt.rgba(1, 1, 1, 0.74)
-    readonly property color inkFaint: Qt.rgba(1, 1, 1, 0.52)
+    readonly property color inkFaint: Qt.rgba(1, 1, 1, 0.78)
 
     // ── The cover ──
     Rectangle { anchors.fill: parent; color: root.design.picture === 1 && root.design.backgroundColor ? root.design.backgroundColor : root.core.surface }
@@ -79,7 +79,7 @@ LoginSurface {
         color: root.ink
         font.family: root.face(root.core.fontClock)
         font.pixelSize: root.clockSize
-        font.weight: root.weight(Font.Light)
+        font.weight: root.weight(Font.Normal)
         font.features: ({ "tnum": 1 })
         font.letterSpacing: -Math.round(root.clockSize * 0.035)
     }
@@ -121,7 +121,7 @@ LoginSurface {
     }
 
     // ── The column ──
-    readonly property real clockSize: root.figure(root.px(296), root.width/(root.design.seconds ? 5.9 : 4.1))
+    readonly property real clockSize: root.figure(root.px(254), root.width/(root.design.seconds ? 6.2 : 4.35))
     TextMetrics { id: clockInk; font: hoursText.font; text: root.core.hours + ":" + root.core.minutes }
     readonly property real columnWidth: Math.max(root.px(560), Math.round(clockInk.tightBoundingRect.width))
 
@@ -139,7 +139,7 @@ LoginSurface {
             transform: StudioOffset { part: datePart; canvas: root; design: root.design; key: "date" }
             visible: root.design.date !== 0
             x: clockRow.x + Math.round(clockInk.tightBoundingRect.x)
-            y: clockRow.y + hoursText.baselineOffset + Math.round(clockInk.tightBoundingRect.y) - root.px(44) - height
+            y: clockRow.y + hoursText.baselineOffset + Math.round(clockInk.tightBoundingRect.y) - root.px(32) - height
             spacing: root.px(14)
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
@@ -161,7 +161,7 @@ LoginSurface {
             id: clockRow
             // Optical flush-left: the figure's ink starts on the column, not its side bearing.
             x: root.place("cx",root.width,width,root.mx-Math.round(clockInk.tightBoundingRect.x))-column.x
-            y: root.place("cy",root.height,height,(root.primary ? root.height-root.my-root.px(94) : root.height-root.my)-root.px(52)-hoursText.baselineOffset)
+            y: root.place("cy",root.height,height,(root.primary ? root.height-root.my-root.px(106) : root.height-root.my)-root.px(52)-hoursText.baselineOffset)
             Figure { id: hoursText; text: root.core.hours }
             Figure { text: ":" }
             Figure { text: root.core.minutes }
@@ -182,7 +182,7 @@ LoginSurface {
             id: signIn
             visible: root.primary
             width: parent.width
-            height: root.px(60)
+            height: root.px(72)
             x: root.place("ux",root.width,width,root.mx)-column.x
             y: root.place("uy",root.height,height,root.height-root.my-root.px(34)-height)
             transform: Translate { x: root.shakeX }
@@ -191,7 +191,7 @@ LoginSurface {
                 id: avatar
                 visible: root.core.showAvatar
                 anchors.verticalCenter: parent.verticalCenter
-                width: root.px(44)
+                width: root.px(50)
                 height: width
                 icon: root.core.userIcon
                 name: root.core.userName
@@ -205,6 +205,8 @@ LoginSurface {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: root.px(4)
                 LoginText {
+                    width: Math.min(implicitWidth, Math.round(signIn.width * 0.33))
+                    elide: Text.ElideRight
                     text: root.core.userName
                     color: root.ink
                     font.family: root.core.fontMain
@@ -269,7 +271,7 @@ LoginSurface {
                 id: rule
                 anchors.bottom: parent.bottom
                 width: parent.width
-                height: Math.max(2, root.px(3))
+                height: Math.max(1, root.px(2))
                 radius: height / 2
                 color: Qt.rgba(1, 1, 1, 0.3)
             }
@@ -301,6 +303,7 @@ LoginSurface {
             }
         }
         LoginText {
+            x: signIn.x
             anchors.top: signIn.bottom
             anchors.topMargin: root.px(14)
             width: signIn.width

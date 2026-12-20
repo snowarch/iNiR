@@ -1,5 +1,4 @@
-// iNiR SDDM, Classic appearance: exact replica of modules/shared/lock/LockSurface.qml (ii/Material)
-// States: "clock" (initial) ↔ "login" (password entry), same layout + transitions.
+// Classic follows the two-stage Material lock screen, using the distribution Qt.
 import QtQuick 2.15
 import QtQuick.Layouts 1.15
 import Qt5Compat.GraphicalEffects
@@ -12,8 +11,15 @@ MouseArea {
     readonly property alias clockBlock: clockGroup
     readonly property alias accountBlock: loginContent
     readonly property var editableParts: ({date:dateText, avatar:avatarPart, name:namePart, password:passwordPill, controls:powerPart})
+    property date now: new Date()
+    Timer {
+        interval: root.design.seconds ? 1000 : Math.max(1000, (60 - root.now.getSeconds()) * 1000)
+        running: clockView.visible
+        repeat: true
+        onTriggered: root.now = new Date()
+    }
     function clockString() {
-        const date = new Date()
+        const date = root.now
         return Qt.formatTime(date, (design.twelve ? "h:mm" : "HH:mm") + (design.seconds ? ":ss" : "") + (design.twelve ? " AP" : ""))
     }
     focus: config.rehearsal !== true; hoverEnabled: true
@@ -146,7 +152,7 @@ MouseArea {
         }
         transform: Scale {
             origin.x: wallpaper.width / 2; origin.y: wallpaper.height / 2
-            xScale: root.showLoginView ? 1.15 : 1.0; yScale: root.showLoginView ? 1.15 : 1.0
+            xScale: root.showLoginView ? 1.06 : 1.0; yScale: root.showLoginView ? 1.06 : 1.0
             Behavior on xScale { NumberAnimation { duration: 500; easing.type: Easing.OutCubic } }
             Behavior on yScale { NumberAnimation { duration: 500; easing.type: Easing.OutCubic } }
         }
@@ -169,7 +175,7 @@ MouseArea {
     }
 
     Rectangle {
-        id: smokeOverlay; anchors.fill: parent; color: root.wash(root.lightText ? 0.4 : 0.5)
+        id: smokeOverlay; anchors.fill: parent; color: root.wash(root.lightText ? 0.24 : 0.42)
         opacity: root.showLoginView ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 350; easing.type: Easing.OutCubic } }
     }
@@ -186,26 +192,30 @@ MouseArea {
         anchors.fill: parent
         opacity: root.showLoginView ? 0 : 1
         visible: opacity > 0
-        scale: root.showLoginView ? 0.92 : 1
+        onVisibleChanged: if (visible) root.now = new Date()
+        scale: root.showLoginView ? 0.96 : 1
         Behavior on opacity { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
         Behavior on scale   { NumberAnimation { duration: 450; easing.type: Easing.OutBack } }
 
         ColumnLayout {
             id: clockGroup
             x: Design.position(root.design.cx,root.width,width,(root.width-width)/2)
-            y: Design.position(root.design.cy,root.height,height,(root.height-height)/2-80)
+            y: Design.position(root.design.cy,root.height,height,root.height * 0.37 - height / 2)
             spacing: 8
 
             Text {
                 id: clockText
                 Layout.alignment: Qt.AlignHCenter
                 text: root.clockString()
-                font.pixelSize: Design.size(root.design,108,root.width/6); font.weight: (root.design.weight || 60)*10; font.family: Design.face(root.design,"Roboto")
+                readonly property int figureSize: Design.size(root.design, Math.min(196, Math.max(104, root.height * 0.158)), root.width / (root.design.seconds ? 6.5 : 4.8))
+                font.pixelSize: figureSize
+                font.weight: (root.design.weight || 55) * 10
+                font.family: Design.face(root.design, "Roboto")
+                font.letterSpacing: -Math.round(figureSize * 0.035)
+                font.features: ({ "tnum": 1 })
                 color: root.colOnSurface
                 layer.enabled: true
                 layer.effect: DropShadow { horizontalOffset: 0; verticalOffset: 3; radius: 16; samples: 33; color: root.wash(0.5) }
-                Timer { interval: 1000; running: true; repeat: true
-                    onTriggered: clockText.text = root.clockString() }
             }
 
             Text {
@@ -213,12 +223,13 @@ MouseArea {
                 transform: StudioOffset { part: dateText; canvas: root; design: root.design; key: "date" }
                 visible: root.design.date !== 0
                 Layout.alignment: Qt.AlignHCenter
-                text: Qt.formatDate(new Date(), root.design.date === 2 ? "ddd d MMM" : "dddd, d MMMM")
-                font.pixelSize: 22; font.weight: Font.Normal; color: root.colOnSurface
+                readonly property string dateLabel: Qt.locale().toString(root.now, root.design.date === 2 ? "ddd d MMM" : "dddd, d MMMM")
+                text: dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1)
+                font.pixelSize: Math.max(19, Math.min(30, Math.round(root.height / 42)))
+                font.weight: Font.Medium
+                color: root.colOnSurface
                 layer.enabled: true
                 layer.effect: DropShadow { horizontalOffset: 0; verticalOffset: 1; radius: 8; samples: 17; color: root.wash(0.4) }
-                Timer { interval: 60000; running: true; repeat: true
-                    onTriggered: dateText.text = Qt.formatDate(new Date(), root.design.date === 2 ? "ddd d MMM" : "dddd, d MMMM") }
             }
         }
 
@@ -226,10 +237,10 @@ MouseArea {
             id: hintText
             anchors.bottom: parent.bottom; anchors.bottomMargin: 40
             anchors.horizontalCenter: parent.horizontalCenter
-            text: "Press any key or click to login"
-            font.pixelSize: 15; color: root.colOnSurfaceVariant
+            text: greeterStrings.login || greeterStrings.password
+            font.pixelSize: 15; color: root.colOnSurface
             opacity: hintOpacity
-            property real hintOpacity: 0.7
+            property real hintOpacity: 0.92
             layer.enabled: true
             layer.effect: DropShadow { horizontalOffset: 0; verticalOffset: 1; radius: 4; samples: 9; color: root.wash(0.3) }
             Behavior on hintOpacity { NumberAnimation { duration: 600; easing.type: Easing.OutCubic } }
@@ -237,7 +248,7 @@ MouseArea {
             Connections {
                 target: clockView
                 function onVisibleChanged() {
-                    if (clockView.visible) { hintText.hintOpacity = 0.7 }
+                    if (clockView.visible) { hintText.hintOpacity = 0.92 }
                 }
             }
         }
@@ -377,6 +388,8 @@ MouseArea {
                         anchors.centerIn: parent
                         spacing: 6
                         Text {
+                            width: Math.min(implicitWidth, root.width * 0.65)
+                            elide: Text.ElideRight
                             text: root.currentUserName || root.currentUserLogin
                             font.pixelSize: 22; font.weight: Font.Medium; color: root.colOnSurface
                             anchors.verticalCenter: parent.verticalCenter
@@ -393,11 +406,11 @@ MouseArea {
                 }
             }
 
-            // Password pill (300×52) with stagger Y + shake X — matches LockSurface exactly
+            // Keep the password field centred through entry and failure.
             Rectangle {
                 id: passwordPill
                 Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 12
-                width: 300; height: 52; radius: height / 2
+                width: Math.min(root.width - 48, Math.max(320, Math.min(416, root.height * 0.36))); height: 54; radius: height / 2
                 color: Qt.rgba(root.colSurface.r, root.colSurface.g, root.colSurface.b, 0.85)
                 border.color: root.loginFailed ? root.colError
                     : (passwordBox.activeFocus ? root.colPrimary

@@ -34,6 +34,24 @@ Item {
         objectName: "password"
         anchors.fill: parent
         echoMode: TextInput.Password
+        inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
+        Accessible.name: entry.placeholder
+        // A physical keyboard must work immediately. Open the on-screen one only on a tap.
+        property bool keyboardRequested: false
+        TapHandler {
+            onTapped: {
+                password.keyboardRequested = true
+                password.forceActiveFocus()
+                Qt.inputMethod.show()
+            }
+        }
+        Connections {
+            target: config.rehearsal === true ? null : Qt.inputMethod
+            function onVisibleChanged() {
+                if (!Qt.inputMethod.visible) password.keyboardRequested = false
+                else if (password.activeFocus && !password.keyboardRequested) Qt.inputMethod.hide()
+            }
+        }
         color: "transparent"
         selectionColor: "transparent"
         selectedTextColor: "transparent"
@@ -92,7 +110,7 @@ Item {
     Rectangle {
         id: caret
         x: entry.count > 0 ? row.x + row.width + entry.caretGap
-            : entry.centred ? Math.round((entry.width - prompt.implicitWidth) / 2) - width - Math.round(10 * entry.d) : 0
+            : entry.centred ? Math.max(0, prompt.x - width - Math.round(10 * entry.d)) : 0
         anchors.verticalCenter: parent.verticalCenter
         width: Math.max(2, Math.round(2.5 * entry.d))
         height: entry.caretHeight
@@ -114,9 +132,9 @@ Item {
     LoginText {
         id: prompt
         anchors.verticalCenter: parent.verticalCenter
-        x: entry.centred ? Math.round((entry.width - implicitWidth) / 2) : caret.width + Math.round(12 * entry.d)
+        x: Math.max(caret.width + Math.round(12 * entry.d), entry.centred ? Math.round((entry.width - implicitWidth) / 2) : 0)
         visible: entry.count === 0 && text.length > 0
-        width: Math.min(implicitWidth, entry.width - x)
+        width: Math.max(0, Math.min(implicitWidth, entry.width - x))
         elide: Text.ElideRight
         text: entry.placeholder
         color: entry.placeholderColour

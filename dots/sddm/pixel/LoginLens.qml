@@ -13,7 +13,7 @@ LoginSurface {
 
     readonly property color ink: "#ffffff"
     readonly property color inkSoft: Qt.rgba(1, 1, 1, 0.74)
-    readonly property color inkFaint: Qt.rgba(1, 1, 1, 0.56)
+    readonly property color inkFaint: Qt.rgba(1, 1, 1, 0.78)
 
     component Figure: LoginText {
         color: "#ffffff"
@@ -38,6 +38,7 @@ LoginSurface {
         anchors.fill: parent
         design: root.design
         source: root.background
+        layer.enabled: !root.software
         visible: root.software
     }
     // Out of focus and dimmed, a little richer than the picture so it never reads grey; signing in brings it back.
@@ -45,6 +46,7 @@ LoginSurface {
         visible: !root.software
         anchors.fill: parent
         source: picture
+        autoPaddingEnabled: false
         scale: 1 + 0.08 - 0.08 * root.release
         blurEnabled: true
         blur: root.design.blur === undefined ? 1 : root.design.blur/100
@@ -53,10 +55,10 @@ LoginSurface {
         brightness: -0.04 * (1 - root.release)
         opacity: Math.min(1, root.entrance * 2)
     }
-    Rectangle { anchors.fill: parent; color: Qt.rgba(0, 0, 0, (root.design.dim === undefined ? 0.36 + root.core.lift : root.design.dim/100) * (1 - root.release)) }
+    Rectangle { anchors.fill: parent; color: Qt.rgba(0, 0, 0, (root.design.dim === undefined ? 0.22 + root.core.lift : root.design.dim/100) * (1 - root.release)) }
 
     // ── The lens ──
-    readonly property real clockSize: root.figure(root.px(372),root.width/(root.design.seconds ? 5.5 : 3.6))
+    readonly property real clockSize: root.figure(root.px(322),root.width/(root.design.seconds ? 5.8 : 3.9))
     readonly property real clockCentreY: Math.round(root.height * (root.primary ? 0.4 : 0.47))
     Item {
         id: lensMask
@@ -88,23 +90,23 @@ LoginSurface {
             blurMax: 64
             colorization: 1
             colorizationColor: "#000000"
-            opacity: 0.55
+            opacity: 0.32
         }
         // A pale base under the lens: where the picture is dark, the figures still read lighter than the blur.
         MultiEffect {
             anchors.fill: parent
             source: lensMask
-            opacity: 0.3
+            opacity: 0.86
         }
         MultiEffect {
             anchors.fill: parent
             source: picture
-            opacity: 0.9
+            opacity: 0.64
             maskEnabled: true
             maskSource: lensMask
             maskThresholdMin: 0.5
             maskSpreadAtMin: 1
-            brightness: 0.16
+            brightness: 0.2
             saturation: 0.2
         }
     }
@@ -118,7 +120,7 @@ LoginSurface {
         text: root.core.meridiem.length > 0 ? root.core.date + "  ·  " + root.core.meridiem : root.core.date
         color: root.ink
         font.family: root.core.fontMain
-        font.pixelSize: root.type(26)
+        font.pixelSize: root.type(24)
         font.weight: Font.DemiBold
     }
 
@@ -127,7 +129,7 @@ LoginSurface {
         id: signIn
         visible: root.primary
         x: root.place("ux",root.width,width,(root.width-width)/2)
-        y: root.place("uy",root.height,height,Math.round(root.height*0.72))
+        y: root.place("uy",root.height,height,Math.round(root.height*0.69))
         spacing: root.px(18)
         opacity: Math.max(0, Math.min(1, root.entrance * 1.3 - 0.3)) * (1 - root.release)
         transform: Translate { y: Math.round((1 - root.entrance) * 28 * root.d + root.release * 20 * root.d) }
@@ -149,6 +151,8 @@ LoginSurface {
             LoginText {
                 visible: root.core.showName
                 anchors.verticalCenter: parent.verticalCenter
+                width: Math.min(implicitWidth, lozenge.width - root.px(90))
+                elide: Text.ElideRight
                 text: root.core.userName
                 color: root.ink
                 font.family: root.core.fontMain
@@ -168,13 +172,13 @@ LoginSurface {
         Item {
             id: lozenge
             anchors.horizontalCenter: parent.horizontalCenter
-            width: root.px(460)
+            width: Math.min(root.width - root.px(48), root.px(412))
             height: root.px(64)
             transform: [Translate { x: root.shakeX }, StudioOffset { part: lozenge; canvas: root; design: root.design; key: "password" }]
             Rectangle {
                 anchors.fill: parent
                 radius: height / 2
-                color: Qt.rgba(0, 0, 0, 0.3)
+                color: Qt.rgba(root.core.surface.r, root.core.surface.g, root.core.surface.b, 0.52)
             }
             Rectangle {
                 anchors.fill: parent

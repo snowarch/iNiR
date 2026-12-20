@@ -189,6 +189,8 @@ LoginSurface {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: root.px(3)
                 LoginText {
+                    width: Math.min(implicitWidth, root.px(157))
+                    elide: Text.ElideRight
                     text: root.core.userName
                     color: root.ink
                     font.family: root.core.fontMain

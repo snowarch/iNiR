@@ -66,12 +66,14 @@ LoginSurface {
         anchors.fill: parent
         design: root.design
         source: root.background
+        layer.enabled: !root.software
         visible: root.software
     }
     MultiEffect {
         visible: !root.software
         anchors.fill: parent
         source: picture
+        autoPaddingEnabled: false
         blurEnabled: root.blurred && root.blurRadius > 0
         blur: 0.8
         blurMax: Math.round(root.blurRadius)
@@ -83,7 +85,7 @@ LoginSurface {
     Rectangle {
         anchors.fill: parent
         color: root.base
-        opacity: Math.min(0.9, 0.35 * (0.25 + 0.5 * root.shown) + 0.5 * root.shown + root.core.lift) * (1 - root.release)
+        opacity: Math.min(0.9, 0.10 + 0.62 * root.shown + 1.4 * root.core.lift) * (1 - root.release)
     }
 
     // ── The clock ──
@@ -107,7 +109,7 @@ LoginSurface {
             text: root.core.hours + ":" + root.core.minutes + (root.core.meridiem.length > 0 ? " " + root.core.meridiem : "")
             color: root.ink
             font.family: root.face(root.font)
-            font.pixelSize: root.figure(root.t(root.minimal ? 72 : 96),root.width/6)
+            font.pixelSize: root.figure(root.t(root.minimal ? 72 : 116),root.width/(root.design.seconds ? 7 : 5))
             font.weight: root.weight(Font.Normal)
             font.features: ({ "tnum": 1 })
         }
@@ -119,7 +121,7 @@ LoginSurface {
             text: root.design.date === 2 ? root.core.date : root.core.sentence(Qt.locale().toString(root.core.now, "dddd, MMMM d"))
             color: root.ink
             font.family: root.font
-            font.pixelSize: root.t(root.minimal ? 14 : 20)
+            font.pixelSize: root.t(root.minimal ? 16 : 22)
             font.weight: Font.Medium
         }
     }
@@ -170,6 +172,8 @@ LoginSurface {
                 anchors.horizontalCenter: parent.horizontalCenter
                 topPadding: root.px(8)
                 visible: root.core.manyUsers || root.design.name !== 0
+                width: Math.min(implicitWidth, root.width * 0.68)
+                elide: Text.ElideRight
                 text: root.core.userName
                 color: root.ink
                 font.family: root.font
@@ -180,7 +184,7 @@ LoginSurface {
                 id: passwordPart
                 transform: StudioOffset { part: passwordPart; canvas: root; design: root.design; key: "password" }
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: root.px(280)
+                width: Math.min(root.px(328), root.width - root.px(48))
                 height: root.px(48)
                 Rectangle {
                     id: box
