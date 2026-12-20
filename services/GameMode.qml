@@ -35,6 +35,39 @@ Singleton {
     property bool manuallyActivated: _manualActive
     readonly property bool autoActivated: !_manualActive && _reactiveAutoActive
 
+    // Awake follows game mode. Remember the user's previous toggle, and drop
+    // ownership if they change it while a game is running.
+    property bool _awakeBeforeGame: false
+    property bool _awakeOwnedByGame: false
+    property bool _awakeSettingByGame: false
+
+    onActiveChanged: {
+        if (root.active) {
+            if (!Idle.inhibit) {
+                _awakeBeforeGame = false
+                _awakeOwnedByGame = true
+                _awakeSettingByGame = true
+                Idle.toggleInhibit(true)
+                _awakeSettingByGame = false
+            } else {
+                _awakeOwnedByGame = false
+            }
+        } else if (_awakeOwnedByGame) {
+            _awakeSettingByGame = true
+            Idle.toggleInhibit(_awakeBeforeGame)
+            _awakeSettingByGame = false
+            _awakeOwnedByGame = false
+        }
+    }
+
+    Connections {
+        target: Idle
+        function onInhibitChanged() {
+            if (!root._awakeSettingByGame && root._awakeOwnedByGame)
+                root._awakeOwnedByGame = false
+        }
+    }
+    
     // Surface mapping caused native crash loops; GameMode only suppresses work.
     
     // True if ANY window in ANY workspace is fullscreen (for toast suppression)
