@@ -124,6 +124,8 @@ Singleton {
 
         const cmd = ["swayidle", "-w"]
         const lockBeforeSleep = Config.options?.idle?.lockBeforeSleep !== false
+        const launcher = "'" + StringUtils.shellSingleQuoteEscape(root.launcherPath) + "'"
+        const keyboard = "bash '" + StringUtils.shellSingleQuoteEscape(Directories.scriptsPath + "/lib/keyboard-backlight.sh") + "'"
 
         if (restTimeout > 0) {
             const inir = StringUtils.shellSingleQuoteEscape(root.launcherPath);
@@ -154,14 +156,17 @@ Singleton {
             cmd.push("timeout", suspendTimeout.toString(), `'${StringUtils.shellSingleQuoteEscape(Directories.inir)}' __power suspend`)
         }
 
-        if (lockBeforeSleep) {
-            cmd.push("before-sleep", `'${StringUtils.shellSingleQuoteEscape(root.launcherPath)}' lock prepareSleep`)
-        }
+        // swayidle -w holds the sleep inhibitor until these commands return.
+        const prepare = lockBeforeSleep ? launcher + " lock prepareSleep" : ""
+        if (CompositorService.isNiri)
+            cmd.push("before-sleep", (prepare ? prepare + "; " : "") + keyboard + " off")
+        else if (prepare)
+            cmd.push("before-sleep", prepare)
 
         // Re-focus the lock surface and broadcast a shell-wide resume event.
         // The latter lets persistent layer-shell hosts renegotiate native state
         // after logind resumes without restarting the whole shell.
-        cmd.push("after-resume", `'${StringUtils.shellSingleQuoteEscape(root.launcherPath)}' lock focus`)
+        cmd.push("after-resume", launcher + " lock focus" + (CompositorService.isNiri ? "; " + keyboard + " restore" : ""))
 
         if (Quickshell.env("QS_DEBUG") === "1") console.log("[Idle] Starting swayidle")
         swayidleProcess.command = cmd

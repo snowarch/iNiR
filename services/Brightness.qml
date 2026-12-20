@@ -29,6 +29,19 @@ Singleton {
     // last >0 level per screen.name; survives monitor recreation after dpms
     property var lastValidBrightness: ({})
     property bool asleep: false
+    onAsleepChanged: keyboardBacklight.sync()
+    // Serialize rapid idle/wake changes, including a failed display power-off.
+    Process {
+        id: keyboardBacklight
+        property bool requestedOff: false
+        function sync(): void {
+            if (running || !CompositorService.isNiri) return
+            requestedOff = root.asleep
+            command = ["bash", Directories.scriptsPath + "/lib/keyboard-backlight.sh", requestedOff ? "off" : "restore"]
+            running = true
+        }
+        onExited: if (requestedOff !== root.asleep) Qt.callLater(sync)
+    }
     property var _sleepDisabledOutputs: []
     property var _wakePendingOutputs: []
     property int _wakeRetryAttempt: 0
