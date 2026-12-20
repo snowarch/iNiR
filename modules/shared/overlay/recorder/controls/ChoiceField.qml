@@ -26,7 +26,6 @@ SettingRow {
         }
         return root.value === undefined || root.value === null ? "" : String(root.value);
     }
-    // Two or three short, enabled choices use the native segmented control; longer lists use a compact select.
     readonly property bool useSegments: {
         var list = root.choices;
         if (list.length < 2 || list.length > 3) return false;
@@ -59,7 +58,6 @@ SettingRow {
         root.expanded = true;
     }
 
-    // Segmented choice (2–3 short options).
     Item {
         visible: root.useSegments
         implicitWidth: root.fieldWidth
@@ -76,7 +74,6 @@ SettingRow {
         }
     }
 
-    // Compact select (longer or runtime lists), with a right-aligned option panel.
     Item {
         visible: !root.useSegments
         implicitWidth: root.fieldWidth

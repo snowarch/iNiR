@@ -1,7 +1,5 @@
-// Pure parsers/choice builders for RecorderCapabilities.qml.
-// Mirrors GSR-UI 2.0.3 runtime helpers in reference/ui-src/src/GsrInfo.cpp,
-// SettingsPage.cpp, ScreenshotSettingsPage.cpp, VideoEncodingOptions.cpp,
-// VideoEditorJobs.cpp and VideoEditorPage.cpp.
+// Mirrors GSR-UI 2.0.3 runtime helpers in reference/ui-src/src/GsrInfo.cpp, SettingsPage.cpp,
+// ScreenshotSettingsPage.cpp, VideoEncodingOptions.cpp, VideoEditorJobs.cpp and VideoEditorPage.cpp.
 
 var VIDEO_CODEC_LABELS = [
     ["h264", "H264"],

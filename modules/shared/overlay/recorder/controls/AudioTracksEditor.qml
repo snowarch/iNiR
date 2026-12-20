@@ -296,7 +296,6 @@ Item {
                         }
                     }
 
-                    // Structured picker backed by capabilities.catalog.audio.
                     Rectangle {
                         visible: root.hasCatalogChoices && trackBox.pickerOpen
                         Layout.fillWidth: true

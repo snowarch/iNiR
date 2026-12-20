@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
-// Lazily probed GPU Screen Recorder capabilities. Runs read-only probes only while
-// active (Settings open) and on explicit refresh(); never polls, captures or edits config.
+// Read-only GPU Screen Recorder capability probes; run only while active (Settings open) and on refresh(); never polls or edits config.
 
 import QtQuick
 import Quickshell
@@ -30,9 +29,8 @@ Scope {
         return messages.join("; ")
     }
 
-    // Entry/current/camera-aware choice list. Raw values match stored GSR config
-    // tokens; a configured value missing from live probes stays visible as
-    // { value, label: "<value> (unavailable)", unavailable: true, disabled: true }.
+    // Entry/current/camera-aware choices; raw values match stored GSR tokens, and configured values
+    // missing from live probes stay visible as { value, label: "<value> (unavailable)", unavailable: true, disabled: true }.
     function choicesFor(entry, current, cameraPath): var {
         return Cap.choicesFor(root._catalog, entry, current, cameraPath, root.config)
     }

@@ -1,5 +1,4 @@
-// Pure action labels/source phrases for RecorderEngine. No gsr-ui RPC or launch.
-// Loads in QML (import "gsr.js" as Gsr) and in Bun via createRequire.
+// Action labels/source phrases for RecorderEngine; no gsr-ui RPC or launch.
 
 var ACTIONS = {
     record: true,

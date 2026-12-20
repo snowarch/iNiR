@@ -12,25 +12,20 @@ import "controls"
 import "recorderView.js" as View
 import "config.js" as ConfigModel
 
-// Replay & advanced settings inside the native Recorder tool.
 // Backend-free: `config` in, `edit(entry, value, runtimeChoices)` out; the host owns parsing, writing and reloads.
 Item {
     id: root
 
-    // Contract.
     property var schema: ({})
     property var config: ({})
     property string group: ""
-    // Live state for mode-page action labels (optional; defaults to idle).
     property var state: ({})
     // Verified duration of the replay buffer currently running, in seconds. 0 = unknown; never guess from config.
     property real runningBufferSeconds: 0
     // Capability results keyed by entry.path: arrays of strings or { value, label, unavailable? }.
     // Present key (even []) is authoritative; absent key falls back to schema choices + monitors.
     property var dynamicChoices: ({})
-    // Optional capabilities.catalog.audio for structured audio input picking.
     property var audioCatalog: ({})
-    // Full capabilities catalog for webcam setup choices and visibility predicates.
     property var catalog: ({})
     signal edit(var entry, var value, var runtimeChoices)
     signal batchEdit(var edits, var runtimeChoices)
@@ -471,7 +466,6 @@ Item {
         anchors.fill: parent
         spacing: Math.round(4 * root.d)
 
-        // ---------------------------------------------------------------- header: Back + page heading
         RowLayout {
             Layout.fillWidth: true
             Layout.topMargin: Math.round(2 * root.d)
@@ -514,7 +508,6 @@ Item {
             }
         }
 
-        // ---------------------------------------------------------------- persistent banners (push content)
         ColumnLayout {
             Layout.fillWidth: true
             visible: root.bannerList.length > 0
@@ -589,13 +582,11 @@ Item {
             }
         }
 
-        // ---------------------------------------------------------------- content
         Item {
             id: contentArea
             Layout.fillWidth: true
             Layout.fillHeight: true
 
-            // All-groups index (default page)
             StyledFlickable {
                 id: indexScroll
                 anchors.fill: parent
@@ -695,7 +686,6 @@ Item {
                 }
             }
 
-            // Category page: mode actions, then sections and rows
             StyledFlickable {
                 id: pageScroll
                 anchors.fill: parent
@@ -710,7 +700,6 @@ Item {
                     width: pageScroll.width
                     spacing: 0
 
-                    // Mode-specific actions
                     ColumnLayout {
                         visible: root.pageActions.length > 0
                         Layout.fillWidth: true

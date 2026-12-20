@@ -244,11 +244,9 @@ describe("RecorderEngine direct GSR controller", () => {
             expect(argv[argv.indexOf("-o") + 1]).toContain("/Videos/Video_2026-01-02_03-04-05.mp4");
             const requests = run.gsrLog.filter(e => e.event === "request").map(e => e.name);
             expect(requests).toEqual(["stop"]);
-            // Launched through the shell parent-bound wrapper, never gsr-ui.
             expect(run.inirLog).toContain("__parent-bound");
             expect(run.inirLog).not.toContain("gsr-ui");
             expect(run.gsrLog.some(e => e.event === "exit")).toBe(true);
-            // Socket path is cleaned by GSR/fake after exit.
             expect(readdirSync(run.runtimeDir).filter(n => n.endsWith(".sock"))).toEqual([]);
         } finally {
             run.cleanup();

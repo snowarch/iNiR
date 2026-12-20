@@ -1,10 +1,8 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 
-// Recorder keyboard shortcuts on niri, backed by `inir-accel niri-config`.
-// Writes only through NiriKeybinds (which serializes helper calls) and verifies every
-// readback. Binds owned by this feature are exact `inir ipc recorder action` commands;
-// unmanaged chords are never replaced or removed.
+// Recorder shortcuts on niri via `inir-accel niri-config`; writes serialize through NiriKeybinds and verify readback.
+// Owned binds are exact `inir ipc recorder action` commands; unmanaged chords are never replaced or removed.
 
 import QtQuick
 import Quickshell
@@ -27,7 +25,6 @@ Singleton {
     property var catalog: RH.CATALOG
     property var bindings: ({})
     property var collisions: []
-    // True once niri includes were read and every bind was checked.
     property bool writable: false
 
     signal completed(string path, bool ok, string message, var conflict)
@@ -41,7 +38,6 @@ Singleton {
     property string _pendingPath: ""
     property int _readStatus: -1
 
-    // ---------------------------------------------------------------- loading
     Component.onCompleted: {
         if (root.available) root.reload()
         else root.error = root.limitation
@@ -74,7 +70,7 @@ Singleton {
         getBindsProcess.running = true
     }
 
-    // Refresh live binds, then bindings; callers only trust the callback after both succeeded.
+    // Refresh live binds, then bindings; callers trust the callback only after both succeeded.
     function _refresh(after): void {
         if (!root.available) {
             if (typeof after === "function") after({ ok: false, error: root.limitation })
@@ -201,7 +197,6 @@ Singleton {
         return String(entry.label) + ": " + hit.chord + " is already used in niri" + where
     }
 
-    // ---------------------------------------------------------------- public writes
     // value null clears the managed bind; any other value must be a GSR hotkey object.
     function setHotkey(path: string, value): bool {
         if (!root._ready(path)) return false
@@ -256,7 +251,6 @@ Singleton {
             }
             NiriKeybinds.removeBindQuietly(oldChord, removed => {
                 if (!removed.ok) {
-                    // The old bind was preserved; drop the new one so the state stays as it was.
                     NiriKeybinds.removeBindQuietly(newChord, rollback => {
                         const suffix = rollback.ok ? "" : " (rollback also failed: " + rollback.error + ")"
                         root._refresh(() => root._finish(path, false,
@@ -265,7 +259,6 @@ Singleton {
                     return
                 }
                 root._verifyOwned(path, entry, parsed.matchKey, failure => {
-                    // Restore the previous chord, then remove the new one.
                     NiriKeybinds.setBind(oldChord, action, "", restore => {
                         NiriKeybinds.removeBindQuietly(newChord, rollback => {
                             const suffix = restore.ok
@@ -299,7 +292,6 @@ Singleton {
                 return
             }
             root._verifyOwned(path, entry, "", failure => {
-                // Removal succeeded but could not be confirmed: put the owned bind back.
                 const action = RH.actionCommand(entry.id)
                 NiriKeybinds.setBind(chord, action, "", restore => {
                     const suffix = restore.ok ? " Shortcut was restored." : " Restoring the shortcut also failed."
@@ -331,7 +323,6 @@ Singleton {
         })
     }
 
-    // ---------------------------------------------------------------- file reads
     FileView {
         id: fileReader
         preload: false

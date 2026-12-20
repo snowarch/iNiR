@@ -1,7 +1,5 @@
-// Pure helpers for GSR-UI keyboard and controller hotkeys.
-// Loads in QML (import "hotkeys.js" as Hotkeys) and in Bun via createRequire.
-// Values and names mirror reference/ui-src (Config.cpp, GlobalHotkeys.hpp,
-// ControllerHotkeys.cpp, and mglpp/depends/mgl/src/window/key.c).
+// Values and names mirror reference/ui-src (Config.cpp, GlobalHotkeys.hpp, ControllerHotkeys.cpp,
+// and mglpp/depends/mgl/src/window/key.c).
 
 var MOD_LSHIFT = 1;
 var MOD_RSHIFT = 2;
@@ -44,8 +42,7 @@ var MGL_KEY_NAMES = [
     "Caps Lock", "Scroll Lock"
 ];
 
-// Physical Linux evdev keycode -> mgl::Keyboard::Key, from key.c's
-// mgl_evdev_keycode_map (mgl_key_from_evdev_keycode).
+// Physical Linux evdev keycode -> mgl::Keyboard::Key, from key.c's mgl_evdev_keycode_map.
 var EVDEV_TO_MGL = {
     1: 37, 2: 28, 3: 29, 4: 30, 5: 31, 6: 32, 7: 33, 8: 34, 9: 35, 10: 36, 11: 27,
     12: 135, 13: 56, 14: 60, 15: 61,
@@ -238,12 +235,10 @@ function isKeyAllowed(hotkey) {
     var modifiers = typeof hotkey.modifiers === "number" ? hotkey.modifiers : 0;
     if (modifiers !== 0) return true;
     var key = typeof hotkey.key === "number" ? hotkey.key : 0;
-    // GlobalHotkeysLinux prefers the logical key (App.cpp turns it into an X11
-    // keysym; mgl keys A..Z and Num0..Num9 become alpha-numerical keysyms).
+    // GlobalHotkeysLinux prefers the logical key (A..Z/Num0..Num9 become X11 alpha-numerical keysyms);
+    // otherwise it falls back to evdev keycode and checks linux_keycode_is_alpha_numerical (A..Num9).
     if (key > 0 && mglKeyName(key) !== null)
         return !(key >= 1 && key <= 36);
-    // Otherwise it falls back to the physical evdev keycode and checks
-    // linux_keycode_is_alpha_numerical: from_evdev_keycode(keycode) in A..Num9.
     var keycode = typeof hotkey.keycode === "number" ? hotkey.keycode : -1;
     if (keycode > 0) {
         var physical = evdevToMgl(keycode);
@@ -258,8 +253,7 @@ var EVDEV_MODIFIER_BITS = {
     97: MOD_RCTRL, 54: MOD_RSHIFT, 100: MOD_RALT, 126: MOD_RSUPER
 };
 
-// Qt::KeyboardModifier masks delivered in QML KeyEvent.modifiers (for the
-// logical modifier fallback; side-correct bits come from the modifier keycode).
+// Qt::KeyboardModifier masks from QML KeyEvent.modifiers (logical fallback; side-correct bits come from keycode).
 var QT_MOD_SHIFT = 0x02000000;
 var QT_MOD_CTRL = 0x04000000;
 var QT_MOD_ALT = 0x08000000;
@@ -286,8 +280,7 @@ function evdevFromNativeScanCode(nativeScanCode) {
     return nativeScanCode - 8;
 }
 
-// Side-accurate held bits win; Qt's logical modifier flags fill gaps (for
-// example when a modifier was already down as capture gained focus).
+// Side-accurate held bits win; Qt's logical modifier flags fill gaps (e.g. modifier held when capture gained focus).
 function resolveModifiers(heldModifiers, qtFlags) {
     var result = isInt(heldModifiers) ? (heldModifiers & 255) : 0;
     var fallback = modifiersFromQtFlags(qtFlags);
@@ -326,9 +319,8 @@ function clearedHotkey() {
     return { key: 0, modifiers: 0, keycode: -1 };
 }
 
-// Same predicate as GlobalSettingsPage hotkeys_conflict: identical modifiers
-// plus either the same logical mgl key (legacy keycode -1 bindings) or the same
-// positive physical evdev keycode.
+// Same predicate as GlobalSettingsPage hotkeys_conflict: identical modifiers plus same logical mgl key
+// (legacy keycode -1 bindings) or same positive physical evdev keycode.
 function hotkeysConflict(a, b) {
     if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
     var aMod = typeof a.modifiers === "number" ? a.modifiers : 0;

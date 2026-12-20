@@ -1,5 +1,4 @@
 // Pure argv planner for native gpu-screen-recorder 6.2.3 capture.
-// Loads in QML (import "directGsr.js" as DirectGsr) and in Bun via createRequire.
 
 var GSR_BIN = "gpu-screen-recorder";
 
@@ -616,7 +615,6 @@ function streamingUrl(config, service) {
         if (isLocalUrlHost(whipUrl)) return "http://" + whipUrl;
         fail("streaming.whip.url must start with http:// or https://");
     }
-    // custom
     var customUrl = readPath(streaming, ["custom", "url"], "");
     var customKey = readPath(streaming, ["custom", "key"], "");
     stringValue(customUrl, "streaming.custom.url");

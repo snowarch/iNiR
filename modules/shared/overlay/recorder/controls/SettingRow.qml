@@ -5,7 +5,6 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.shared.overlay
 
-// Compact settings row: label and validation message on the left, typed control on the right.
 Item {
     id: root
 
@@ -35,8 +34,7 @@ Item {
         root.popupOpen = false;
     }
 
-    // Place a Popup relative to its trigger, clamped to the window and flipped above
-    // when there is not enough room below.
+    // Place a Popup relative to its trigger, clamped to the window and flipped above when below lacks room.
     function positionPopup(popup: var, anchor: var, width: real, height: real): void {
         if (!popup || !anchor) return;
         var margin = Math.round(4 * root.d);

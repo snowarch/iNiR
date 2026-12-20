@@ -8,8 +8,6 @@ import qs.modules.shared.overlay
 import qs.services
 import "recorderView.js" as View
 
-// Quick capture, instant replay, and mode settings share the native Recorder face.
-// Backend-free: emits logical GSR actions, folder opens and mode requests for the host.
 Item {
     id: root
 
@@ -147,7 +145,6 @@ Item {
         anchors.top: parent.top
         spacing: Math.round(8 * root.d)
 
-        // ---------------------------------------------------------------- status: real word + dot, storage fact
         RowLayout {
             Layout.fillWidth: true
             Layout.preferredHeight: Math.round(20 * root.d)
@@ -188,7 +185,6 @@ Item {
             }
         }
 
-        // ---------------------------------------------------------------- primary capture: two-by-two, one click each
         ColumnLayout {
             Layout.fillWidth: true
             spacing: Math.round(8 * root.d)
@@ -239,7 +235,6 @@ Item {
             }
         }
 
-        // ---------------------------------------------------------------- replay console
         ColumnLayout {
             Layout.fillWidth: true
             spacing: Math.round(6 * root.d)
@@ -323,7 +318,6 @@ Item {
             }
         }
 
-        // Mode settings index.
         Rectangle {
             Layout.fillWidth: true
             Layout.topMargin: Math.round(2 * root.d)
@@ -409,7 +403,6 @@ Item {
         }
     }
 
-    // The replay console's one lead action: filled accent while replay is on, resting plate while off.
     component SaveLeadButton: RippleButton {
         id: lead
         property string label

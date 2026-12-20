@@ -322,7 +322,6 @@ describe("recorder settings visibility", () => {
         expect(hotkeys).toContain("record.start_stop_hotkey");
         expect(hotkeys.some(path => path.indexOf("main.joystick_") === 0)).toBe(false);
 
-        // Gating never mutates or rewrites stored values.
         expect(JSON.stringify(config)).toBe(snapshot);
     });
 

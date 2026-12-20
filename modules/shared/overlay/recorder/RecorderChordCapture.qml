@@ -6,9 +6,7 @@ import qs.modules.common.widgets
 import qs.modules.shared.overlay
 import "hotkeys.js" as Hotkeys
 
-// Focused chord capture surface. It requests focus only while loaded, consumes
-// keys only while it owns activeFocus, and loses its claim as soon as capture
-// finishes. Esc cancels, Backspace clears. A key without a native scan code
+// Consumes keys only while it owns activeFocus; a key without a native scan code
 // shows an inline issue and never emits a guessed evdev keycode.
 OverlayPlate {
     id: root
@@ -34,7 +32,6 @@ OverlayPlate {
     signal accepted(var chord)
     signal cancelled()
 
-    // State (private).
     property bool _loaded: false
     property bool _done: false
     property bool _armed: false
@@ -53,7 +50,6 @@ OverlayPlate {
     Accessible.name: root.titleText + ". " + root.helpText
         + (root._issue.length > 0 ? ". " + root._issue : "")
 
-    // Re-arm the same component after an accepted or cancelled capture.
     function restart(): void {
         root._done = false
         root._issue = ""
@@ -65,7 +61,6 @@ OverlayPlate {
         if (root.activeFocus) root._everActive = true
     }
 
-    // Host-initiated cancel (for example an outside click or closing the sheet).
     function cancel(): void {
         root._cancel()
     }
@@ -93,8 +88,7 @@ OverlayPlate {
         event.accepted = true
         if (event.isAutoRepeat) return
         const keycode = Hotkeys.evdevFromNativeScanCode(event.nativeScanCode)
-        // Qt.Key_Escape / Qt.Key_Backspace, so cancel/clear work even if a
-        // platform omits the native scan code for them.
+        // Qt.Key_Escape / Qt.Key_Backspace, so cancel/clear work even when a platform omits the native scan code.
         if (keycode === 1 || event.key === 0x01000000) {
             root._cancel()
             return

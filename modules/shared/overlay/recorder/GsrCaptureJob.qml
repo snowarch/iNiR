@@ -2,12 +2,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// One GPU Screen Recorder child process plus its private -ipc Unix socket.
-// No timers run while idle: connection retries only while starting, request
-// timeouts only while a reply is pending. The socket itself proves readiness.
-// Long-lived children launch through the shell's parent-bound wrapper
-// (same contract as ShellExec.parentBoundArgs; kept local so loading this
-// recorder module never requires host QML import mappings).
+// One GSR child process + private -ipc socket; no timers run while idle and the socket proves readiness.
+// Long-lived children use the local parent-bound wrapper (same contract as ShellExec.parentBoundArgs) to avoid host imports.
 Scope {
     id: job
 
@@ -94,7 +90,6 @@ Scope {
         return true;
     }
 
-    // Best-effort termination when a stop was acknowledged but the child lingers.
     function abort(): void {
         connectTimer.stop();
         requestTimeout.stop();
@@ -219,8 +214,7 @@ Scope {
         }
         if (exitCode === 127) reason = "gpu-screen-recorder is not installed";
 
-        // Remove a socket left behind by an unclean exit. GSR normally unlinks
-        // its own socket; unique per-job paths keep this race-free.
+        // Remove a socket left by an unclean exit; unique per-job paths keep this race-free.
         if (job.ipcPath.length > 0) {
             job._cleanupPath = job.ipcPath;
             job._cleaning = true;

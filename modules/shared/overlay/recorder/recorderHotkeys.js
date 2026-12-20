@@ -1,5 +1,3 @@
-// Pure helpers for RecorderHotkeys on niri.
-// Loads in QML (import "recorderHotkeys.js" as RecorderHotkeys) and in Bun/Node.
 // No shell strings: every niri bind is a direct `inir ipc recorder action` spawn.
 
 var MOD_LSHIFT = 1;
@@ -80,9 +78,6 @@ function ownedActionId(actionRaw) {
     return ACTION_IDS.indexOf(match[1]) >= 0 ? match[1] : null;
 }
 
-// ------------------------------------------------------------------ niri names
-
-// GSR/mgl key names -> XKB keysyms used by niri.
 var GSR_NAME_TO_XKB = {
     "Escape": "Escape",
     "Space": "Space",
@@ -179,8 +174,6 @@ function xkbKeyToGsr(key) {
     return null;
 }
 
-// ------------------------------------------------------------------ chords
-
 var KEY_ALIASES = {
     "PRINTSCREEN": "Print", "PRINT": "Print",
     "PAGEUP": "Page_Up", "PAGE_UP": "Page_Up",
@@ -242,7 +235,6 @@ function canonicalModifier(token, modKey) {
 
 var CANONICAL_MOD_ORDER = ["Ctrl", "Alt", "Shift", "Super"];
 
-// modKey is "Super" unless the niri config changed mod-key.
 function parseChord(chord, modKey) {
     var raw = String(chord ?? "").trim();
     if (!raw) return { ok: false, error: "Shortcut is empty" };
@@ -331,9 +323,7 @@ function hotkeyFromChord(chord, modKey) {
     return { key: gsr.key, modifiers: modifierFlagBits(parsed.modifiers), keycode: -1 };
 }
 
-// ------------------------------------------------------------------ KDL reader
-// Deliberately narrow: enough of KDL for niri includes, mod-key and binds blocks.
-// Any construct outside that subset fails closed instead of guessing a collision.
+// Deliberately narrow KDL subset (includes, mod-key, binds); constructs outside fail closed instead of guessing a collision.
 
 function lexKdl(text, file) {
     var tokens = [];
@@ -347,7 +337,6 @@ function lexKdl(text, file) {
         if (c === " " || c === "\t" || c === "\r") { i++; continue; }
         if (c === "\n") { push({ type: "newline" }); i++; line++; continue; }
         if (c === "\\") {
-            // KDL line continuation.
             i++;
             if (text[i] === "\r") i++;
             if (text[i] !== "\n") return fail("Unsupported backslash outside a string");
@@ -394,7 +383,6 @@ function lexKdl(text, file) {
             continue;
         }
         if (c === "/" && text[i + 1] === "-") return fail("Unsupported slashdash syntax");
-        // Bare word / number / node name.
         var start = i;
         while (i < n) {
             var ch = text[i];
@@ -628,8 +616,6 @@ function findChordCollision(tree, parsedChord, ignore) {
     return null;
 }
 
-// ------------------------------------------------------------------ validation helpers
-
 function valueIsSet(value) {
     if (!value || typeof value !== "object" || Array.isArray(value)) return false;
     return (Number(value.key) || 0) > 0 || (Number(value.keycode) || 0) > 0;
@@ -643,8 +629,7 @@ function sameHotkey(a, b) {
         && (Number(a.keycode ?? -1)) === (Number(b.keycode ?? -1));
 }
 
-// Build the UI-facing map from recorder config values + live niri reads.
-// niriBinds: entries from get-binds (or tree binds); tree: full include collision scan.
+// niriBinds: get-binds entries (or tree binds); tree: full include collision scan.
 function mapBindings(config, getBinds, tree, modKey) {
     var result = {};
     var live = [];

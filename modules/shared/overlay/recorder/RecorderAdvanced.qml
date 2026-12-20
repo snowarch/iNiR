@@ -11,8 +11,6 @@ import qs.services.deferred
 import "config.js" as ConfigModel
 import "recorderView.js" as View
 
-// Native built-in wrapper for the opt-in Replay & advanced face. The host Recorder.qml
-// loads this Item in place of the stock face; it owns no window, provider registry or IPC.
 Item {
     id: root
 
@@ -35,7 +33,6 @@ Item {
     anchors.fill: parent
     clip: true
 
-    // ------------------------------------------------------------------ composition state
     property string _page: "home"
     property string _settingsGroup: ""
     property var _captureEntry: null
@@ -53,8 +50,7 @@ Item {
     property string _hotkeyRollbackMessage: ""
     readonly property bool _hotkeyBusy: root._hotkeyPath.length > 0
 
-    // Visibility in the real scene, not just our own `visible`: the host hides its
-    // contentItem while tuning and the Loader can hide the face independently.
+    // Visibility in the real scene, not just `visible`: the host hides contentItem while tuning and the Loader can hide the face independently.
     readonly property bool activeInScene: {
         if (!root.benchOpen) return false
         var node = root
@@ -65,20 +61,17 @@ Item {
         return true
     }
 
-    // ------------------------------------------------------------------ backends
     RecorderConfig {
         id: recorderConfig
     }
 
     RecorderCapabilities {
         id: capabilities
-        // Read-only probes run only while Settings is actually being shown.
         active: root.activeInScene && root._page === "settings"
         config: recorderConfig.config
     }
 
-    // Raw GSR config tokens per dynamic schema path; capabilities map raw values
-    // to GSR-UI labels and keep a configured-but-absent value visible as unavailable.
+    // Raw GSR config tokens per dynamic schema path; configured-but-absent values stay visible as unavailable.
     readonly property var dynamicChoices: {
         var out = {}
         var catalog = capabilities.catalog
@@ -142,7 +135,6 @@ Item {
         return out
     }
 
-    // ------------------------------------------------------------------ lifecycle
     function _resetToHome(): void {
         if (root._captureEntry !== null) {
             var chord = captureLoader.item
@@ -161,7 +153,6 @@ Item {
         root._page = "settings"
         root._notice = ""
         root._hotkeyError = ""
-        // Pick up first-run defaults or external edits. Read-only.
         recorderConfig.refresh()
     }
 
@@ -355,8 +346,7 @@ Item {
 
     function _bannerAction(id: string): void {
         if (id !== "setup") return
-        // initialize() re-probes disk itself and only creates a file for genuine NotFound;
-        // a corrupt or unreadable file is reported untouched.
+        // initialize() re-probes disk and creates a file only for genuine NotFound; corrupt/unreadable files are reported untouched.
         if (recorderConfig.missing === true) {
             root._notice = ""
             recorderConfig.initialize()
@@ -405,7 +395,6 @@ Item {
         }
     }
 
-    // ------------------------------------------------------------------ face
     RecorderHome {
         id: homeItem
         anchors.fill: parent
@@ -447,8 +436,7 @@ Item {
         onBannerAction: function(id) { root._bannerAction(id) }
     }
 
-    // Outside-click shield while chord capture owns the keyboard. Settings stays
-    // loaded and visible underneath so its current group and scroll position survive.
+    // Outside-click shield while chord capture owns the keyboard; Settings stays loaded underneath to preserve its group and scroll.
     Item {
         id: captureShield
         anchors.fill: parent

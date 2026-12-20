@@ -90,12 +90,9 @@ Scope {
     function menu(): void { GlobalStates.openRememberedRegionTool() }
     function pin(): void { LivePins.frame() }
 
-    /// Native GPU Screen Recorder actions for hotkeys and scripts.
     IpcHandler {
         target: "recorder"
-        /// Run an allowlisted native recorder action
         function action(name: string): bool { return root.recorderAction(name) }
-        /// Inspect the current native capture state and most recent error
         function status(): string {
             return JSON.stringify({
                 state: RecorderEngine.state,

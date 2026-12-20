@@ -361,9 +361,8 @@ Singleton {
             root.selectRecorderRegion(action)
             return
         }
-        // Close the bench first so it never lands in a capture; the callback runs
-        // after the close settles. Window ids are never synthesized: gpu-screen-recorder
-        // on Wayland uses its configured portal source or reports the native limitation.
+        // Close the bench first so it never lands in a capture; the callback runs after it settles.
+        // Window ids are never synthesized: GSR on Wayland uses its portal source or reports the limitation.
         root.afterClose(function() {
             engine.dispatch(action, effectiveConfig, root._recorderCaptureContext(null))
         }, true)

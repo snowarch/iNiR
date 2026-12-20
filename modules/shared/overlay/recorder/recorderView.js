@@ -1,6 +1,3 @@
-// Pure view helpers for RecorderHome / RecorderSettings and their controls.
-// Loads in QML (`import "recorderView.js" as View`) and in Bun via createRequire.
-
 function hasOwn(obj, key) {
     return Object.prototype.hasOwnProperty.call(obj, key);
 }
@@ -24,7 +21,6 @@ function resolveDir(raw, fallbackName, home) {
     return (h ? h + "/" : "") + s;
 }
 
-// Which capture mode owns the folder shown on the home page.
 function activeMode(state) {
     var s = state || {};
     if (s.record) return "record";
@@ -46,7 +42,6 @@ function screenshotsDirectory(config, home) {
     return resolveDir(raw, "Pictures", home);
 }
 
-// Short native audio token for capture tiles: System, Mic, Both, Apps or Audio.
 function audioSummary(config, state) {
     var mode = activeMode(state);
     var tracks = config && config[mode] && config[mode].record_options
@@ -91,9 +86,8 @@ function choiceKey(value) {
     return typeof value + ":" + String(value);
 }
 
-// Runtime-enumerated choices (capabilities) are authoritative when supplied; static schema
-// choices + live monitors are only the fallback when no probe answered. A saved value that is not
-// in the list stays visible as a disabled option so it round-trips without becoming a new candidate.
+// Runtime-enumerated choices are authoritative when supplied; static schema choices + live monitors
+// are fallback. A saved value missing from the list stays visible disabled so it round-trips without becoming a candidate.
 function normalizeRuntimeOptions(runtimeChoices) {
     var src = asArray(runtimeChoices);
     var out = [];
@@ -418,11 +412,8 @@ function appendWebcamSetupFallback(edits, schema, config, group, byFormat, forma
     for (var i = 0; i < setupEdits.length; i++) edits.push(setupEdits[i]);
 }
 
-// Mirrors GSR-UI: a source switch keeps the stored format when the camera offers it
-// (otherwise falls back to auto), then reselects a compatible retained setup or the
-// first sorted option. Format switches do the same for setups. None/unknown cameras
-// store only the source/format edit and leave the remaining stored preferences intact.
-// Returns null for non-webcam entries.
+// Mirrors GSR-UI: source switch keeps stored format if offered (else auto), reselects a compatible
+// retained or first sorted setup; format switches do same for setups. None/unknown cameras store only the source/format edit, leaving stored preferences intact.
 function webcamTransitionEdits(schema, config, catalog, entry, value, runtimeChoices) {
     if (!entry || typeof entry.path !== "string") return null;
     var path = entry.path;
@@ -510,8 +501,7 @@ function streamingFieldAllowed(service, path) {
     return false;
 }
 
-// GSR-UI settings with no native direct-capture equivalent. Their stored config
-// values are left untouched; only the editing controls are gated out.
+// GSR-UI settings with no native capture equivalent; stored values stay untouched, only controls gated out.
 var UNSUPPORTED_SETTING_PATHS = {
     "main.tint_color": "ui-only",
     "main.rounded_corners": "ui-only",
@@ -841,9 +831,8 @@ function isValidAudioInput(raw) {
     return false;
 }
 
-// capabilities.catalog.audio -> normalized groups of { value, label, unavailable }.
-// Token values stay literal ("device:<id>", "app:<name>", "default_output"); lists that only carry
-// ids get the group's prefix so a picker can emit a valid GSR audio input directly.
+// capabilities.catalog.audio -> normalized groups of { value, label, unavailable }. Token values stay
+// literal ("device:<id>", "app:<name>", "default_output"); id-only lists get the group's prefix.
 function audioTokenKey(value) {
     var s = String(value === null || value === undefined ? "" : value).trim();
     if (s === "default_output" || s === "device:default_output") return "default_output";
@@ -951,7 +940,6 @@ function parseDiskFree(raw) {
     return "";
 }
 
-// Configured replay buffer duration in seconds; 0 when the config does not carry one.
 function replayDuration(config) {
     var raw = config && config.replay ? config.replay.time : undefined;
     if (typeof raw === "string" && raw.trim().length === 0) return 0;

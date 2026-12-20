@@ -5,9 +5,8 @@ import Quickshell
 import Quickshell.Io
 import "config.js" as ConfigModel
 
-// Transactional editor for gsr-ui's config_ui. Reads are synchronous on demand so every write is
-// computed from the bytes currently on disk; writes go through a temp file in the same directory,
-// preserve the target's mode, are fsynced, and are renamed into place before `committed` fires.
+// Transactional editor for gsr-ui's config_ui: synchronous reads on demand, and fsynced temp-file
+// writes that preserve mode and rename into place before `committed` fires.
 Scope {
     id: root
 
@@ -44,9 +43,8 @@ Scope {
     property string _writeOldText: ""
     property string _writeNewText: ""
 
-    // Writes the old bytes and new bytes through stdin (never argv): the first oldlen bytes are a
-    // compare-and-swap baseline, the rest is the new document. Temp files are 0600 and inherit the
-    // target's mode before rename; no write happens if the on-disk file no longer matches baseline.
+    // Old + new bytes pass via stdin (never argv): first oldlen bytes are the compare-and-swap baseline,
+    // rest is the new document. Temp file is 0600 and inherits target mode; no write if disk no longer matches baseline.
     readonly property string _writeScript: [
         "set -eu",
         "target=$1",
@@ -68,10 +66,8 @@ Scope {
         "sync -- \"$dir\" 2>/dev/null || true",
     ].join("\n")
 
-    // First-run setup only: an empty JSON object makes GSR-UI's Config(capture_options) use its own
-    // hardware-aware defaults (Config.cpp:745-795; config_file_version default 3 in Config.hpp:9,90).
-    // The temp file is 0600; `ln` publishes it only if no file appeared at the target, so a
-    // concurrently created file is left untouched and an existing malformed file is never replaced.
+    // First-run setup only: empty JSON object makes GSR-UI's Config use hardware-aware defaults (Config.cpp:745-795; config_file_version 3).
+    // `ln` publishes the 0600 temp file only if no target exists, so concurrent or malformed files stay untouched.
     readonly property string _initScript: [
         "set -eu",
         "target=$1",
@@ -226,8 +222,7 @@ Scope {
         return true
     }
 
-    // Host calls this only from an explicit setup action. Re-probes disk so existing (even malformed
-    // or unreadable) files are adopted/reported untouched; only a genuine NotFound gets a new file.
+    // Explicit setup only: re-probes disk so existing (even malformed/unreadable) files stay untouched; only genuine NotFound creates a file.
     function initialize(): bool {
         if (root.busy) {
             root._error = "configuration operation in progress"
@@ -252,9 +247,8 @@ Scope {
         return true
     }
 
-    // QML signals pass JS arrays/objects across as V4Sequence/V4ReferenceObject, for which
-    // Array.isArray is false and nested arrays fail strict schema validation. Rebuild plain JS
-    // values at the QML ingress only; validation still rejects every wrong shape and value.
+    // QML passes JS values as V4Sequence/V4ReferenceObject, where Array.isArray is false and nested
+    // arrays fail schema validation; rebuild plain JS at ingress only, validation still rejects wrong shapes.
     function _plainValue(value: var): var {
         if (value === null || value === undefined || typeof value !== "object")
             return value

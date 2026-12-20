@@ -20,10 +20,8 @@ Singleton {
         root.states.hyprlandInstanceSignature = Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") || ""
     }
 
-    // writeAdapter() is async; suppress reloads triggered by our own write
-    // so reload() doesn't drop the in-flight write operation. FileView also echoes
-    // the written snapshot back into the adapter when a save lands, so changes made
-    // while a save is in flight must be captured and written again afterwards.
+    // writeAdapter() is async; ignore reloads triggered by our own write so reload()
+    // does not drop it. Edits during a save are re-written because FileView echoes the saved snapshot.
     property bool _writeInFlight: false
     property bool _pendingReload: false
     property string _pendingWriteJson: ""

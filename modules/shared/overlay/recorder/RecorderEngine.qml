@@ -1,9 +1,8 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 
-// Persistent native gpu-screen-recorder capture controller. No gsr-ui/gsr-ui-cli
-// calls, no daemon and no idle polling: each tracked job owns one child process
-// and its private -ipc socket, and answers arrive as acknowledged IPC replies.
+// Persistent native gpu-screen-recorder controller: no gsr-ui calls, daemon or idle polling.
+// Each tracked job owns one child process + private -ipc socket with acknowledged IPC replies.
 
 import QtQuick
 import Quickshell
@@ -14,7 +13,6 @@ import "directGsr.js" as DirectGsr
 Singleton {
     id: root
 
-    // ---------------------------------------------------------------- public API
     property var state: ({ record: false, replay: false, stream: false, idle: true, paused: false })
     property string statusText: {
         if (!root.available) return "Not installed";
@@ -52,7 +50,6 @@ Singleton {
     readonly property string _defaultConfigPath: (Quickshell.env("XDG_CONFIG_HOME")
         || ((Quickshell.env("HOME") || "") + "/.config")) + "/gpu-screen-recorder/config_ui"
 
-    // ---------------------------------------------------------------- helpers
     function actionLabel(name, cfg): var {
         return Gsr.actionLabel(name, cfg);
     }
@@ -218,7 +215,6 @@ Singleton {
         root.runningBufferSeconds = Math.max(0, elapsed);
     }
 
-    // ---------------------------------------------------------------- dispatch
     function dispatch(logicalName, cfg, context): bool {
         var action = String(logicalName ?? "");
         if (action.length === 0) return false;
@@ -276,8 +272,7 @@ Singleton {
             }
             if (kind === "record" && root._captureKind === "replay") {
                 if (root._replayRecording) return root._requestStopReplayRecording(action);
-                // Recording inside a replay session shares the replay source; a
-                // region/window selection cannot be honored without replacing it.
+                // Recording inside a replay session shares the replay source; region/window selection requires replacing it.
                 if (action !== "record" || (ctx && ctx.selection)) {
                     root.lastError = "Stop replay before recording a region or window";
                     root.actionOutcome(action, "skipped", root.state);
@@ -470,7 +465,6 @@ Singleton {
         return true;
     }
 
-    // ---------------------------------------------------------------- job events
     function _onJobReady(job): void {
         if (job === screenshotJob) return;
         var pending = root._pending;
@@ -667,8 +661,7 @@ Singleton {
         }
 
         if (pending && pending.job === job) {
-            // A save/pause request was still pending; the job layer already
-            // settled it as uncertain before ended() fired.
+            // A save/pause request was still pending; the job layer already settled it as uncertain before ended() fired.
             root._pending = null;
             root.busy = false;
         }
@@ -690,7 +683,6 @@ Singleton {
         }
     }
 
-    // ---------------------------------------------------------------- tracked jobs
     GsrCaptureJob {
         id: recordJob
         kind: "record"
