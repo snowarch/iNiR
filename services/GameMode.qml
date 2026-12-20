@@ -35,6 +35,18 @@ Singleton {
     property bool manuallyActivated: _manualActive
     readonly property bool autoActivated: !_manualActive && _reactiveAutoActive
 
+    // Awake follows game mode; a manual toggle during a game wins.
+    property bool _awakeOwnedByGame: false
+    property bool _awakeSettingByGame: false
+
+    Connections {
+        target: Idle
+        function onInhibitChanged() {
+            if (!root._awakeSettingByGame && root._awakeOwnedByGame)
+                root._awakeOwnedByGame = false
+        }
+    }
+
     // Surface mapping caused native crash loops; GameMode only suppresses work.
     
     // True if ANY window in ANY workspace is fullscreen (for toast suppression)
@@ -405,6 +417,21 @@ Singleton {
 
     onActiveChanged: {
         root._log("[GameMode] Active:", active, "(manual:", _manualActive, "auto:", _reactiveAutoActive, ")")
+        if (root.active) {
+            if (!Idle.inhibit) {
+                _awakeOwnedByGame = true
+                _awakeSettingByGame = true
+                Idle.toggleInhibit(true)
+                _awakeSettingByGame = false
+            } else {
+                _awakeOwnedByGame = false
+            }
+        } else if (_awakeOwnedByGame) {
+            _awakeSettingByGame = true
+            Idle.toggleInhibit(false)
+            _awakeSettingByGame = false
+            _awakeOwnedByGame = false
+        }
         if (CompositorService.niriNative && controlNiriAnimations)
             niriAnimDebounce.restart()
         if (root.discoverOverlayInstalled)
