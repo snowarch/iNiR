@@ -15,7 +15,15 @@ Singleton {
 
     signal resumed()
 
-    property bool inhibit: false
+    // A game never writes the user's persistent Awake preference.
+    property bool _gameDismissed: false
+    readonly property bool inhibit: (Persistent.states?.idle?.inhibit ?? false)
+        || (GameMode.active && !root._gameDismissed)
+
+    Connections {
+        target: GameMode
+        function onActiveChanged() { root._gameDismissed = false }
+    }
 
     // Battery profile: only meaningful on a laptop that is actually unplugged.
     readonly property bool batteryProfileActive: (Config.options?.idle?.onBattery?.enable ?? false)
@@ -52,12 +60,9 @@ Singleton {
     onBatteryProfileActiveChanged: _restartSwayidle()
 
     function toggleInhibit(active = null): void {
-        if (active !== null) {
-            inhibit = active;
-        } else {
-            inhibit = !inhibit;
-        }
-        Persistent.states.idle.inhibit = inhibit;
+        const next = active === null ? !root.inhibit : active
+        root._gameDismissed = GameMode.active && !next
+        Persistent.states.idle.inhibit = next
     }
 
     function notifyResumed(): void {
@@ -214,18 +219,8 @@ Singleton {
         function status(): string { return GlobalStates.restOpen ? "shown" : "hidden" }
     }
 
-    Connections {
-        target: Persistent
-        function onReadyChanged() {
-            if (Persistent.ready && Persistent.states?.idle?.inhibit)
-                root.inhibit = true
-        }
-    }
-
     Component.onCompleted: {
-        if (Persistent.ready && (Persistent.states?.idle?.inhibit ?? false))
-            root.inhibit = true
-        else if (Config.ready)
+        if (Config.ready)
             root._restartSwayidle()
         if (root.jayIdleTarget) jayIdleSync.restart()
     }
