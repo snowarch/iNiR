@@ -14,7 +14,9 @@ iNiR runs on Niri, Umbriel and Hyprland. On Umbriel a few things work differentl
 
 **Audio.** iNiR needs PipeWire. PulseAudio-only setups do not work. Volume protection can be too strict after suspend. Turn it off in Settings › System › Audio (Waffle: General › Audio › Volume protection; iRiS: Sound & Feedback › Volume › Ear protection).
 
-**Weather and location.** Weather comes from Open-Meteo and needs no key. It refreshes every 10 minutes by default. Change that in Settings › Services › Weather (Waffle: Waffle Style › Weather; iRiS: Sources › Weather). GPS is off by default. When you turn on "Use GPS location", it needs geoclue.
+**Weather and location.** [Open-Meteo](https://open-meteo.com/) provides model estimates and forecasts without a key. If the forecast fails or a city cannot be resolved, iNiR tries [wttr.in](https://wttr.in/). Air quality comes from Open-Meteo. Weather refreshes every 10 minutes by default. Change that in Settings › Services › Weather (Waffle: Waffle Style › Weather; iRiS: Sources › Weather). GPS is off by default. When you turn on "Use GPS location", it needs geoclue. Manual coordinates take priority over a city name, then GPS. Without a manual location or a GPS fix, [ipwho.is](https://ipwho.is/) estimates your location from your public IP. A VPN can put you in another city. City and coordinate lookups use [OpenStreetMap Nominatim](https://www.openstreetmap.org/copyright). Hiding the city only changes what the shell displays.
+
+Forecast times follow the selected location. Current precipitation is the amount over the provider’s reporting interval (typically 15 minutes for Open-Meteo), including snow as water equivalent. Hourly precipitation probability and its daily maximum are percentages, separate from the amount.
 
 ## AI
 

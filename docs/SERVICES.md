@@ -104,7 +104,7 @@ IpcHandler {
 | `Cliphist` (deferred) | Clipboard history | `cliphistService` |
 | `Shelf` (deferred) | Recent clips, screenshots and dropped files | |
 | `Events`, `CalendarSync` | Local events in JSON; ICS feeds through `curl` | |
-| `Weather` | Open-Meteo, from GPS, coordinates or a city | |
+| `Weather` | Open-Meteo with wttr.in fallback, from coordinates, city, GPS or IP | |
 | `WorldClock` | Timezones for the world clock widgets | |
 | `Todo`, `Notepad` | Todo list with JSON and markdown sync; plain notes | |
 | `KeyringStorage` (deferred) | API keys in GNOME Keyring, through `secret-tool` | |

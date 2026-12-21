@@ -37,18 +37,18 @@ Singleton {
     }
 
     property var data: ({
-        uv: "0",
-        humidity: "0%",
+        uv: "--",
+        humidity: "--",
         sunrise: "--:--",
         sunset: "--:--",
         windDir: "N",
         wCode: "113",
         description: "",
         city: "",
-        wind: "0 km/h",
-        precip: "0 mm",
-        visib: "10 km",
-        press: "1013 hPa",
+        wind: "--",
+        precip: "--",
+        visib: "--",
+        press: "--",
         temp: "--°C",
         tempFeelsLike: "--°C",
         lastRefresh: "--:--",
@@ -87,9 +87,21 @@ Singleton {
     function redactedLogLocationName(_name): string { return "[redacted]" }
     function redactedLogCoordinates(_lat, _lon): string { return "[redacted]" }
 
+    function _localMinutes(): int {
+        root._clockTick
+        const now = new Date()
+        if (!Number.isFinite(root.data.utcOffset)) return now.getHours() * 60 + now.getMinutes()
+        const local = new Date(now.getTime() + root.data.utcOffset * 1000)
+        return local.getUTCHours() * 60 + local.getUTCMinutes()
+    }
+
     function isNightNow(): bool {
-        const h = new Date().getHours();
-        return h < 6 || h >= 18;
+        if (typeof root.data.isNight === "boolean") return root.data.isNight
+        const minutes = root._localMinutes()
+        const rise = root._timeToMinutes(root.data.sunrise)
+        const set = root._timeToMinutes(root.data.sunset)
+        if (rise >= 0 && set > rise) return minutes < rise || minutes >= set
+        return minutes < 360 || minutes >= 1080
     }
 
     // ── Live sun/moon context ─────────────────────────────────────────────
@@ -127,7 +139,7 @@ Singleton {
         const sr = root._timeToMinutes(root.data?.sunrise)
         const ss = root._timeToMinutes(root.data?.sunset)
         if (sr < 0 || ss < 0 || ss <= sr) return 0
-        const now = new Date(); const nowMin = now.getHours() * 60 + now.getMinutes()
+        const nowMin = root._localMinutes()
         if (nowMin <= sr) return 0
         if (nowMin >= ss) return 1
         return (nowMin - sr) / (ss - sr)
@@ -136,8 +148,8 @@ Singleton {
         root._clockTick
         const sr = root._timeToMinutes(root.data?.sunrise)
         const ss = root._timeToMinutes(root.data?.sunset)
-        if (sr < 0 || ss < 0) return root.isNightNow() ? "night" : "day"
-        const now = new Date(); const nowMin = now.getHours() * 60 + now.getMinutes()
+        if (sr < 0 || ss <= sr) return root.isNightNow() ? "night" : "day"
+        const nowMin = root._localMinutes()
         return (nowMin >= sr && nowMin < ss) ? "day" : "night"
     }
 
@@ -241,35 +253,44 @@ Singleton {
     }
 
     function refineData(apiData) {
-        if (!apiData?.current) return;
+        const temperature = root.useUSCS ? apiData?.current?.temp_F : apiData?.current?.temp_C
+        if (!root._degrees(temperature, "") || !apiData.current.weatherCode)
+            throw new Error("Incomplete wttr.in conditions")
         
         const current = apiData.current;
         const astro = apiData.astronomy;
         
         let result = {};
-        result.uv = current.uvIndex ?? "0";
-        result.humidity = (current.humidity ?? 0) + "%";
+        result.uv = current.uvIndex ?? "--";
+        result.humidity = (current.humidity ?? "--") + "%";
         result.sunrise = astro?.sunrise ?? "--:--";
         result.sunset = astro?.sunset ?? "--:--";
         result.windDir = current.winddir16Point ?? "N";
         result.wCode = current.weatherCode ?? "113";
-        result.description = root.describeWeather(result.wCode, root.isNightNow());
+        const localTime = String(current.localObsDateTime ?? "").split(" ").slice(1).join(" ")
+        const minutes = root._timeToMinutes(localTime)
+        const rise = root._timeToMinutes(result.sunrise)
+        const set = root._timeToMinutes(result.sunset)
+        const nowH = minutes >= 0 ? Math.floor(minutes / 60) : new Date().getHours()
+        result.isNight = minutes >= 0 && rise >= 0 && set > rise
+            ? minutes < rise || minutes >= set : nowH < 6 || nowH >= 18
+        result.description = root.describeWeather(result.wCode, result.isNight)
         result.city = root.location.name || "Unknown";
 
         if (root.useUSCS) {
             result.temp = root._degrees(current.temp_F) + "°F";
-            result.tempFeelsLike = root._degrees(current.FeelsLikeF) + "°F";
-            result.wind = (current.windspeedMiles ?? 0) + " mph";
-            result.precip = (current.precipInches ?? 0) + " in";
-            result.visib = (current.visibilityMiles ?? 0) + " mi";
-            result.press = (current.pressureInches ?? 0) + " inHg";
+            result.tempFeelsLike = root._degrees(current.FeelsLikeF, "--") + "°F";
+            result.wind = (current.windspeedMiles ?? "--") + " mph";
+            result.precip = (current.precipInches ?? "--") + " in";
+            result.visib = (current.visibilityMiles ?? "--") + " mi";
+            result.press = (current.pressureInches ?? "--") + " inHg";
         } else {
             result.temp = root._degrees(current.temp_C) + "°C";
-            result.tempFeelsLike = root._degrees(current.FeelsLikeC) + "°C";
-            result.wind = (current.windspeedKmph ?? 0) + " km/h";
-            result.precip = (current.precipMM ?? 0) + " mm";
-            result.visib = (current.visibility ?? 0) + " km";
-            result.press = (current.pressure ?? 0) + " hPa";
+            result.tempFeelsLike = root._degrees(current.FeelsLikeC, "--") + "°C";
+            result.wind = (current.windspeedKmph ?? "--") + " km/h";
+            result.precip = (current.precipMM ?? "--") + " mm";
+            result.visib = (current.visibility ?? "--") + " km";
+            result.press = (current.pressure ?? "--") + " hPa";
         }
 
         // Daily + hourly forecast from wttr.in j1 `weather` array
@@ -294,9 +315,11 @@ Singleton {
 
         // Hourly: flatten today+tomorrow, keep upcoming 3-hourly slots
         let hourly = []
-        const nowH = new Date().getHours()
         for (let di = 0; di < Math.min(2, days.length); di++) {
             const hrs = days[di]?.hourly ?? []
+            const sun = days[di]?.astronomy?.[0]
+            const sr = root._timeToMinutes(sun?.sunrise)
+            const ss = root._timeToMinutes(sun?.sunset)
             for (let hi2 = 0; hi2 < hrs.length; hi2++) {
                 const h = hrs[hi2]
                 const hour = Math.floor(parseInt(h.time ?? "0") / 100)
@@ -305,7 +328,7 @@ Singleton {
                     label: (hour < 10 ? "0" + hour : "" + hour) + ":00",
                     temp: root._degrees(uscs ? h.tempF : h.tempC, "--") + "°",
                     code: String(h.weatherCode ?? "113"),
-                    isNight: hour < 6 || hour >= 19
+                    isNight: sr >= 0 && ss > sr ? hour * 60 < sr || hour * 60 >= ss : hour < 6 || hour >= 19
                 })
             }
         }
@@ -336,14 +359,14 @@ Singleton {
         const c = parseInt(code)
         const m = {
             0: "113", 1: "116", 2: "116", 3: "122",
-            45: "143", 48: "248",
-            51: "263", 53: "266", 55: "281", 56: "281", 57: "284",
+            45: "248", 48: "260",
+            51: "263", 53: "266", 55: "266", 56: "281", 57: "284",
             61: "293", 63: "299", 65: "302", 66: "311", 67: "314",
             71: "323", 73: "329", 75: "335", 77: "368",
             80: "353", 81: "356", 82: "359", 85: "368", 86: "371",
-            95: "200", 96: "386", 99: "392"
+            95: "200", 96: "386", 99: "389"
         }
-        return m[c] ?? "113"
+        return m[c] ?? ""
     }
 
     // Short localized weekday from an ISO-ish date string ("2026-06-07").
@@ -357,7 +380,8 @@ Singleton {
 
     function refineOpenMeteoData(apiData): void {
         const current = apiData?.current
-        if (!current) return
+        if (!Number.isFinite(current?.temperature_2m) || !root._wmoToWttr(current.weather_code) || !current.time)
+            throw new Error("Incomplete Open-Meteo conditions")
 
         const units = apiData?.current_units ?? {}
         const daily = apiData?.daily ?? {}
@@ -365,56 +389,64 @@ Singleton {
         const sunset = daily?.sunset?.[0] ?? ""
 
         let result = {}
-        result.uv = "0"
-        result.humidity = (current.relative_humidity_2m ?? 0) + "%"
-        result.sunrise = sunrise ? sunrise.split("T")[1] ?? sunrise : "--:--"
-        result.sunset = sunset ? sunset.split("T")[1] ?? sunset : "--:--"
+        const us = root.useUSCS
+        const tempUnit = units.temperature_2m ?? (us ? "°F" : "°C")
+        result.utcOffset = apiData.utc_offset_seconds
+        result.isNight = current.is_day === 0
+        result.uv = root._degrees(current.uv_index, "--")
+        result.humidity = root._degrees(current.relative_humidity_2m, "--") + "%"
+        result.sunrise = sunrise.split("T")[1] ?? "--:--"
+        result.sunset = sunset.split("T")[1] ?? "--:--"
         result.windDir = root._degToCompass(current.wind_direction_10m)
-        // Current conditions speak wttr codes too, like the daily and hourly rows.
-        result.wCode = root._wmoToWttr(current.weather_code ?? 0)
-        result.description = root.describeWeather(result.wCode, root.isNightNow())
+        result.wCode = root._wmoToWttr(current.weather_code)
+        result.description = root.describeWeather(result.wCode, result.isNight)
         result.city = root.location.name || "Unknown"
-
-        result.temp = (current.temperature_2m ?? 0) + (units.temperature_2m ?? (root.useUSCS ? "°F" : "°C"))
-        result.tempFeelsLike = (current.apparent_temperature ?? 0) + (units.apparent_temperature ?? (root.useUSCS ? "°F" : "°C"))
-        result.wind = (current.wind_speed_10m ?? 0) + " " + (units.wind_speed_10m ?? (root.useUSCS ? "mph" : "km/h"))
-        result.precip = (current.precipitation ?? 0) + " " + (units.precipitation ?? (root.useUSCS ? "in" : "mm"))
-        result.visib = (current.visibility ?? 0) + " " + (units.visibility ?? (root.useUSCS ? "mi" : "km"))
-        result.press = (current.pressure_msl ?? 0) + " " + (units.pressure_msl ?? (root.useUSCS ? "inHg" : "hPa"))
+        result.temp = current.temperature_2m + tempUnit
+        result.tempFeelsLike = root._degrees(current.apparent_temperature, "--") + tempUnit
+        result.wind = root._degrees(current.wind_speed_10m, "--") + (us ? " mph" : " km/h")
+        result.precip = root._degrees(current.precipitation, "--") + (us ? " in" : " mm")
+        result.precipIntervalSeconds = current.interval
+        // Open-Meteo returns metres or feet and always reports sea-level pressure in hPa.
+        const metres = units.visibility === "ft" ? current.visibility * 0.3048 : current.visibility
+        result.visib = Number.isFinite(current.visibility)
+            ? (metres / (us ? 1609.344 : 1000)).toFixed(1) + (us ? " mi" : " km") : "--"
+        result.press = !Number.isFinite(current.pressure_msl) ? "--"
+            : us ? (current.pressure_msl / 33.86389).toFixed(2) + " inHg" : current.pressure_msl + " hPa"
 
         // Daily forecast
-        const tUnit2 = units.temperature_2m ?? (root.useUSCS ? "°F" : "°C")
         const dCodes = daily?.weather_code ?? []
         const dHi = daily?.temperature_2m_max ?? []
         const dLo = daily?.temperature_2m_min ?? []
         const dTimes = daily?.time ?? []
         let forecast = []
         for (let i = 0; i < dTimes.length; i++) {
+            if (!Number.isFinite(dHi[i]) || !Number.isFinite(dLo[i]) || !root._wmoToWttr(dCodes[i])) break
             forecast.push({
                 dayName: i === 0 ? Translation.tr("Today") : root._dayName(dTimes[i]),
                 code: root._wmoToWttr(dCodes[i]),
-                hi: (Math.round(dHi[i] ?? 0)) + tUnit2, lo: (Math.round(dLo[i] ?? 0)) + tUnit2,
+                hi: Math.round(dHi[i]) + tempUnit, lo: Math.round(dLo[i]) + tempUnit,
+                precipProbability: daily.precipitation_probability_max?.[i] ?? null,
                 hiVal: dHi[i], loVal: dLo[i]
             })
         }
         result.forecast = forecast
-        if (forecast.length > 0) { result.tempMax = forecast[0].hi; result.tempMin = forecast[0].lo }
+        if (forecast.length) { result.tempMax = forecast[0].hi; result.tempMin = forecast[0].lo }
 
         // Hourly forecast — upcoming slots from now
         const hTimes = apiData?.hourly?.time ?? []
         const hTemps = apiData?.hourly?.temperature_2m ?? []
         const hCodes = apiData?.hourly?.weather_code ?? []
-        const nowMs = new Date().getTime()
+        // Both timestamps are ISO local time at the forecast point, including the date.
+        const currentHour = current.time.slice(0, 13)
         let hourly = []
         for (let i = 0; i < hTimes.length && hourly.length < 8; i++) {
-            const t = new Date(hTimes[i])
-            if (isNaN(t.getTime()) || t.getTime() < nowMs - 3600000) continue
-            const hour = t.getHours()
+            if (hTimes[i].slice(0, 13) < currentHour || !Number.isFinite(hTemps[i]) || !root._wmoToWttr(hCodes[i])) continue
             hourly.push({
-                label: Qt.formatTime(t, "hh:mm"),
-                temp: Math.round(hTemps[i] ?? 0) + "°",
+                label: hTimes[i].slice(11, 16),
+                temp: Math.round(hTemps[i]) + "°",
                 code: root._wmoToWttr(hCodes[i]),
-                isNight: hour < 6 || hour >= 19
+                precipProbability: apiData.hourly.precipitation_probability?.[i] ?? null,
+                isNight: apiData.hourly.is_day?.[i] === 0
             })
         }
         result.hourly = hourly
@@ -426,31 +458,30 @@ Singleton {
         root.fetchAirQuality()
     }
 
-    function fetchWeatherFallback(): void {
+    function fetchWeather(): void {
+        if (!root.enabled || root._forceRefreshPending || !root.location.valid || fetcher.running || openMeteoFetcher.running) return
         const lat = root.location.lat
         const lon = root.location.lon
-        if ((lat === 0 && lon === 0) || openMeteoFetcher.running) {
-            retryTimer.start()
+        if (lat === 0 && lon === 0) {
+            root.fetchWttr()
             return
         }
 
         const tempUnit = root.useUSCS ? "fahrenheit" : "celsius"
         const windUnit = root.useUSCS ? "mph" : "kmh"
         const precipUnit = root.useUSCS ? "inch" : "mm"
-        const visUnit = root.useUSCS ? "mile" : "km"
         const url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat
             + "&longitude=" + lon
-            + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,pressure_msl,wind_speed_10m,wind_direction_10m,weather_code,visibility"
-            + "&hourly=temperature_2m,weather_code"
-            + "&daily=sunrise,sunset,weather_code,temperature_2m_max,temperature_2m_min"
+            + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,pressure_msl,wind_speed_10m,wind_direction_10m,weather_code,visibility,uv_index,is_day"
+            + "&hourly=temperature_2m,weather_code,is_day,precipitation_probability"
+            + "&daily=sunrise,sunset,weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"
             + "&forecast_days=7"
             + "&timezone=auto"
             + "&temperature_unit=" + tempUnit
             + "&wind_speed_unit=" + windUnit
             + "&precipitation_unit=" + precipUnit
-            + "&visibility_unit=" + visUnit
 
-        openMeteoFetcher.command = ["curl", "-s", "--max-time", "15", url]
+        openMeteoFetcher.command = ["curl", "-fs", "--max-time", "15", url]
         openMeteoFetcher.running = true
     }
 
@@ -498,13 +529,14 @@ Singleton {
 
     // Resolve location: manual coords > manual city > GPS > IP auto-detect
     function resolveLocation(): void {
-        if (!Network.online) return;
-        if (gpsLocator.running || ipLocator.running || fallbackLocator.running
+        if (!root.enabled || !Network.online || root._forceRefreshPending) return;
+        if (gpsLocator.running || ipLocator.running
                 || forwardGeocoder.running || reverseGeocoder.running || fetcher.running) {
             return;
         }
 
         if (root.hasManualCoords) {
+            if (!root.validCoords(root.configLat, root.configLon)) return
             // User provided exact coordinates — reverse geocode for display name
             console.info("[Weather] Using manual coordinates:", root.redactedLogCoordinates(root.configLat, root.configLon));
             root.location = {
@@ -515,7 +547,7 @@ Singleton {
             };
             if (!root.configCity) {
                 // Reverse geocode to get a nice city name
-                reverseGeocoder.command = ["curl", "-s", "--max-time", "10",
+                reverseGeocoder.command = ["curl", "-s", "-A", "iNiR/Weather (+https://inir.space)", "--max-time", "10",
                     "https://nominatim.openstreetmap.org/reverse?format=json&lat=" + root.configLat + "&lon=" + root.configLon + "&zoom=10&accept-language=" + root.placeLanguage];
                 reverseGeocoder.running = true;
             } else {
@@ -528,7 +560,7 @@ Singleton {
             // User provided city name — forward geocode for coordinates + validated name
             console.info("[Weather] Using manual city:", root.redactedLogLocationName(root.configCity));
             const q = encodeURIComponent(root.configCity);
-            forwardGeocoder.command = ["curl", "-s", "--max-time", "10",
+            forwardGeocoder.command = ["curl", "-s", "-A", "iNiR/Weather (+https://inir.space)", "--max-time", "10",
                 "https://nominatim.openstreetmap.org/search?format=jsonv2&q=" + q + "&limit=5&addressdetails=1&accept-language=" + root.placeLanguage];
             forwardGeocoder.running = true;
             return;
@@ -546,36 +578,24 @@ Singleton {
 
     // Step 1: Get location from IP (primary method)
     function getLocation(): void {
-        if (ipLocator.running) return;
+        if (!root.enabled || root._forceRefreshPending || ipLocator.running) return;
         console.info("[Weather] Getting location from IP...");
         ipLocator.running = true;
     }
 
-    // Step 2: Fetch weather using coordinates (precise) or city name (fallback)
-    function fetchWeather(): void {
-        if (!root.location.valid || fetcher.running) return;
-
-        // Skip primary provider (wttr.in) if it has failed repeatedly — go straight to Open-Meteo
-        if (root._primaryFailCount >= 3 && Date.now() < root._primaryFailUntil) {
-            root.fetchWeatherFallback();
-            return;
-        }
-        
-        let query;
-        if (root.location.lat !== 0 || root.location.lon !== 0) {
-            query = root.location.lat + "," + root.location.lon;
-        } else {
-            query = encodeURIComponent(root.location.name.split(',')[0].trim());
-        }
-        // The place name comes from the web (geocoder, IP lookup): curl gets the URL as an argument, no shell.
-        fetcher.command = ["curl", "-s", "--max-time", "15", "https://wttr.in/" + query + "?format=j1"];
-        fetcher.running = true;
+    // wttr.in also accepts a place name when geocoding failed. Keep region/country qualifiers.
+    function fetchWttr(): void {
+        if (!root.enabled || root._forceRefreshPending || !root.location.valid || fetcher.running) return
+        const query = root.location.lat !== 0 || root.location.lon !== 0
+            ? root.location.lat + "," + root.location.lon : encodeURIComponent(root.location.name.trim())
+        fetcher.command = ["curl", "-fs", "--max-time", "15", "https://wttr.in/" + query + "?format=j1"]
+        fetcher.running = true
     }
 
     function hasRunningRequests(): bool {
-        return gpsLocator.running || ipLocator.running || fallbackLocator.running
+        return gpsLocator.running || ipLocator.running
             || forwardGeocoder.running || reverseGeocoder.running
-            || fetcher.running || openMeteoFetcher.running;
+            || fetcher.running || openMeteoFetcher.running || airQualityFetcher.running;
     }
 
     // Epoch ms of the last successful refresh; kept across restarts through the cache.
@@ -594,6 +614,8 @@ Singleton {
     }
 
     function _stamp(): void {
+        retryTimer.stop()
+        root._retryCount = 0
         root.lastUpdated = Date.now()
         weatherCache.setText(JSON.stringify({ savedAt: root.lastUpdated, data: root.data }))
     }
@@ -619,13 +641,14 @@ Singleton {
         function onOnlineChanged() {
             if (!Network.online || !root.enabled || !root._initialized) return
             root._retryCount = 0
-            if (!root.hasData || root.stale) root.getData()
+            if (!root.hasManualCoords && !root.hasManualCity) root.forceRefresh()
+            else if (!root.hasData || root.stale) root.getData()
         }
     }
 
     function getData(): void {
-        if (!Network.online) return;
-        if (root.location.valid) {
+        if (!root.enabled || !Network.online || root._forceRefreshPending) return;
+        if (root.location.valid && (root.location.lat !== 0 || root.location.lon !== 0)) {
             fetchWeather();
         } else {
             resolveLocation();
@@ -635,12 +658,10 @@ Singleton {
     // Force refresh (useful for settings UI "refresh now" button)
     function forceRefresh(): void {
         console.info("[Weather] Force refresh requested");
+        retryTimer.stop()
         root._forceRefreshPending = false;
         root.location = { valid: false, lat: 0, lon: 0, name: "" };
         root._retryCount = 0;
-        root._emptyResponseCount = 0;
-        root._primaryFailCount = 0;
-        root._primaryFailUntil = 0;
         root._markAqiUnavailable();
         if (root.hasRunningRequests()) {
             root._forceRefreshPending = true;
@@ -652,10 +673,6 @@ Singleton {
 
     // Retry timer for when network isn't ready at startup
     property int _retryCount: 0
-    property int _emptyResponseCount: 0
-    // Track consecutive primary provider failures to skip it after repeated timeouts
-    property int _primaryFailCount: 0
-    property double _primaryFailUntil: 0  // timestamp (ms) until which primary is skipped
     property bool _forceRefreshPending: false
     Timer {
         id: retryTimer
@@ -663,7 +680,7 @@ Singleton {
         interval: Math.min(5000 * Math.pow(2, root._retryCount), 80000)
         repeat: false
         onTriggered: {
-            if (root._retryCount < 5 && Network.online) {
+            if (root.enabled && root._retryCount < 5 && Network.online) {
                 root._retryCount++;
                 console.info("[Weather] Retry attempt", root._retryCount);
                 if (!root.location.valid) {
@@ -699,11 +716,7 @@ Singleton {
         interval: 1500  // 1.5s after last keystroke
         repeat: false
         onTriggered: {
-            root._lastCity = root.configCity;
-            root._lastLat = root.configLat;
-            root._lastLon = root.configLon;
-            root.location = { valid: false, lat: 0, lon: 0, name: "" };
-            root.resolveLocation();
+            root.forceRefresh()
         }
     }
 
@@ -726,34 +739,27 @@ Singleton {
     }
 
     onEnabledChanged: {
-        if (enabled && Config.ready && !root._initialized) {
+        if (!enabled) {
+            retryTimer.stop()
+            locationDebounceTimer.stop()
+            root._initialized = false
+        } else if (Config.ready && !root._initialized) {
             startupDelayTimer.restart()
         }
     }
     onUseUSCSChanged: {
-        if (root.location.valid) fetchWeather();
+        if (!root.enabled || !root._initialized) return
+        if (root.location.valid && !root.hasRunningRequests()) root.fetchWeather()
+        else root.forceRefresh()
     }
 
-    // Re-resolve when manual location config changes (debounced)
-    property string _lastCity: ""
-    property real _lastLat: 0
-    property real _lastLon: 0
-
-    onConfigCityChanged: {
-        if (!Config.ready || !root.enabled || !root._initialized) return;
-        if (root.configCity === root._lastCity) return;
-        locationDebounceTimer.restart();
+    function locationChangedByUser(): void {
+        if (Config.ready && root.enabled && root._initialized) locationDebounceTimer.restart()
     }
-    onConfigLatChanged: {
-        if (!Config.ready || !root.enabled || !root._initialized) return;
-        if (root.configLat === root._lastLat) return;
-        if (root.hasManualCoords) locationDebounceTimer.restart();
-    }
-    onConfigLonChanged: {
-        if (!Config.ready || !root.enabled || !root._initialized) return;
-        if (root.configLon === root._lastLon) return;
-        if (root.hasManualCoords) locationDebounceTimer.restart();
-    }
+    onConfigCityChanged: locationChangedByUser()
+    onConfigLatChanged: locationChangedByUser()
+    onConfigLonChanged: locationChangedByUser()
+    onEnableGPSChanged: locationChangedByUser()
 
     Connections {
         target: Config
@@ -770,6 +776,7 @@ Singleton {
         command: ["curl", "-s", "--max-time", "10", ""]
         stdout: StdioCollector {
             onStreamFinished: {
+                if (!root.enabled || root._forceRefreshPending) return
                 if (text.length === 0) {
                     console.warn("[Weather] Forward geocode empty, falling back to city name");
                     root.location = { valid: true, lat: 0, lon: 0, name: root.configCity };
@@ -805,6 +812,7 @@ Singleton {
 
                         const lat = parseFloat(best.lat);
                         const lon = parseFloat(best.lon);
+                        if (!root.validCoords(lat, lon)) throw new Error("Invalid coordinates")
                         let displayName = root.configCity;
                         const addr = best.address ?? {};
                         const city = addr.city || addr.town || addr.village || addr.municipality || addr.county || "";
@@ -832,7 +840,7 @@ Singleton {
                         );
                         root.fetchWeather();
                     } else {
-                        console.warn("[Weather] No geocode results for:", root.configCity);
+                        console.warn("[Weather] No geocode results");
                         root.location = { valid: true, lat: 0, lon: 0, name: root.configCity };
                         root.fetchWeather();
                     }
@@ -851,6 +859,7 @@ Singleton {
         command: ["curl", "-s", "--max-time", "10", ""]
         stdout: StdioCollector {
             onStreamFinished: {
+                if (!root.enabled || root._forceRefreshPending) return
                 if (text.length === 0) {
                     root.fetchWeather();
                     return;
@@ -886,10 +895,11 @@ Singleton {
     Process {
         id: gpsLocator
         property bool _handledFallback: false
-        command: ["bash", "-c", "where-am-i -t 10 2>/dev/null | grep -oP '(Latitude|Longitude):\\s*\\K[\\d.-]+' | head -2 | paste -sd' '"]
+        command: ["bash", "-c", "LC_ALL=C where-am-i -t 10 2>/dev/null | grep -oP '(Latitude|Longitude):\\s*\\K[\\d.-]+' | head -2 | paste -sd' '"]
         onRunningChanged: if (running) _handledFallback = false
         stdout: StdioCollector {
             onStreamFinished: {
+                if (!root.enabled || root._forceRefreshPending) return
                 if (text.trim().length === 0) {
                     console.info("[Weather] GPS unavailable, using IP location");
                     gpsLocator._handledFallback = true;
@@ -900,11 +910,11 @@ Singleton {
                 if (parts.length >= 2) {
                     const lat = parseFloat(parts[0]);
                     const lon = parseFloat(parts[1]);
-                    if (!isNaN(lat) && !isNaN(lon)) {
+                    if (root.validCoords(lat, lon)) {
                         root.location = { valid: true, lat: lat, lon: lon, name: "" };
                         console.info("[Weather] GPS location:", root.redactedLogCoordinates(lat, lon));
                         // Reverse geocode for display name
-                        reverseGeocoder.command = ["curl", "-s", "--max-time", "10",
+                        reverseGeocoder.command = ["curl", "-s", "-A", "iNiR/Weather (+https://inir.space)", "--max-time", "10",
                             "https://nominatim.openstreetmap.org/reverse?format=json&lat=" + lat + "&lon=" + lon + "&zoom=10&accept-language=" + root.placeLanguage];
                         reverseGeocoder.running = true;
                         return;
@@ -924,185 +934,69 @@ Singleton {
         }
     }
 
-    // IP geolocation (ip-api.com - accurate)
+    function validCoords(lat, lon): bool {
+        return Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180
+            && (lat !== 0 || lon !== 0)
+    }
+
+    // Avoid sending location lookups over cleartext HTTP.
     Process {
         id: ipLocator
-        command: ["curl", "-s", "--max-time", "10", "http://ip-api.com/json/?fields=lat,lon,city,regionName,countryCode"]
+        command: ["curl", "-fs", "--max-time", "10", "https://ipwho.is/"]
         stdout: StdioCollector {
             onStreamFinished: {
-                if (text.length === 0) {
-                    console.warn("[Weather] IP location empty, trying fallback");
-                    fallbackLocator.running = true;
-                    return;
-                }
+                if (!root.enabled || root._forceRefreshPending) return
                 try {
-                    const data = JSON.parse(text);
-                    if (data.lat && data.lon) {
-                        root.location = {
-                            valid: true,
-                            lat: data.lat,
-                            lon: data.lon,
-                            name: data.city + (data.regionName ? `, ${data.regionName}` : ""),
-                            countryCode: String(data.countryCode ?? "").toLowerCase()
-                        };
-                        console.info("[Weather] Location:", root.redactedLogLocationName(root.location.name));
-                        root.fetchWeather();
-                    } else {
-                        fallbackLocator.running = true;
+                    const data = JSON.parse(text)
+                    if (data.success === false || !root.validCoords(data.latitude, data.longitude))
+                        throw new Error("Invalid location")
+                    root.location = {
+                        valid: true, lat: data.latitude, lon: data.longitude,
+                        name: [data.city, data.region].filter(Boolean).join(", "),
+                        countryCode: String(data.country_code ?? "").toLowerCase()
                     }
+                    root.fetchWeather()
                 } catch (e) {
-                    console.error("[Weather] IP location error:", e.message);
-                    fallbackLocator.running = true;
+                    console.warn("[Weather] IP location unavailable")
+                    retryTimer.start()
                 }
-            }
-        }
-        onExited: (code) => {
-            if (code !== 0) {
-                console.warn("[Weather] IP location failed, trying fallback");
-                fallbackLocator.running = true;
             }
         }
     }
 
-    // Fallback: ipwho.is
-    Process {
-        id: fallbackLocator
-        command: ["curl", "-s", "--max-time", "10", "https://ipwho.is/"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                if (text.length === 0) return;
-                try {
-                    const data = JSON.parse(text);
-                    if (data.latitude && data.longitude) {
-                        root.location = {
-                            valid: true,
-                            lat: data.latitude,
-                            lon: data.longitude,
-                            name: data.city + (data.region ? `, ${data.region}` : "")
-                        };
-                        console.info("[Weather] Location (fallback):", root.location.name);
-                        root.fetchWeather();
-                    } else {
-                        // Both methods failed, schedule retry
-                        retryTimer.start();
-                    }
-                } catch (e) {
-                    console.error("[Weather] Fallback location error:", e.message);
-                    retryTimer.start();
-                }
-            }
-        }
-        onExited: (code) => {
-            // If fallback also fails, schedule retry
-            if (code !== 0 && !root.location.valid) {
-                retryTimer.start();
-            }
-        }
-    }
-
-    // Weather fetcher
-    Process {
-        id: fetcher
-        // Guard: prevent double fallback invocation from both onStreamFinished and onExited
-        property bool _fallbackTriggered: false
-        command: ["bash", "-c", ""]
-        onRunningChanged: if (running) _fallbackTriggered = false
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const payload = text.trim();
-                if (payload.length === 0) {
-                    root._emptyResponseCount++;
-                    if (root._emptyResponseCount >= 3) {
-                        console.warn("[Weather] Empty response (x" + root._emptyResponseCount + "), retrying");
-                    } else {
-                        console.info("[Weather] Empty response, retrying");
-                    }
-                    if (!fetcher._fallbackTriggered) {
-                        fetcher._fallbackTriggered = true;
-                        root._primaryFailCount++;
-                        root._primaryFailUntil = Date.now() + 30 * 60 * 1000; // Skip primary for 30min after 3 fails
-                        root.fetchWeatherFallback();
-                    }
-                    return;
-                }
-
-                if (!(payload.startsWith("{") || payload.startsWith("["))) {
-                    root._emptyResponseCount++;
-                    if (root._emptyResponseCount >= 3) {
-                        console.warn("[Weather] Non-JSON weather response, retrying");
-                    } else {
-                        console.info("[Weather] Transient weather response, retrying");
-                    }
-                    if (!fetcher._fallbackTriggered) {
-                        fetcher._fallbackTriggered = true;
-                        root._primaryFailCount++;
-                        root._primaryFailUntil = Date.now() + 30 * 60 * 1000;
-                        root.fetchWeatherFallback();
-                    }
-                    return;
-                }
-
-                try {
-                    const parsed = JSON.parse(payload);
-                    const weatherPayload = parsed?.data ?? parsed ?? {}
-                    const normalized = {
-                        current: weatherPayload?.current ?? weatherPayload?.current_condition?.[0],
-                        astronomy: weatherPayload?.astronomy ?? weatherPayload?.weather?.[0]?.astronomy?.[0],
-                        weather: weatherPayload?.weather
-                    }
-                    root.refineData(normalized);
-                    root._emptyResponseCount = 0;
-                    root._primaryFailCount = 0; // Reset on success
-                } catch (e) {
-                    root._emptyResponseCount++;
-                    if (root._emptyResponseCount >= 3) {
-                        console.warn("[Weather] Parse error:", e.message);
-                    } else {
-                        console.info("[Weather] Parse error, retrying");
-                    }
-                    if (!fetcher._fallbackTriggered) {
-                        fetcher._fallbackTriggered = true;
-                        root._primaryFailCount++;
-                        root._primaryFailUntil = Date.now() + 30 * 60 * 1000;
-                        root.fetchWeatherFallback();
-                    }
-                }
-            }
-        }
-        onExited: (code) => {
-            if (code !== 0 && !fetcher._fallbackTriggered) {
-                fetcher._fallbackTriggered = true;
-                root._primaryFailCount++;
-                root._primaryFailUntil = Date.now() + 30 * 60 * 1000;
-                console.warn("[Weather] Primary provider failed, switching fallback. code:", code);
-                root.fetchWeatherFallback();
-            }
-        }
-    }
-
+    // StdioCollector finishes even for an empty curl response. Handle failure once.
     Process {
         id: openMeteoFetcher
-        command: ["curl", "-s", "--max-time", "15", ""]
         stdout: StdioCollector {
             onStreamFinished: {
-                const payload = text.trim()
-                if (payload.length === 0) {
-                    retryTimer.start()
-                    return
-                }
+                if (!root.enabled || root._forceRefreshPending) return
                 try {
-                    root.refineOpenMeteoData(JSON.parse(payload))
-                    root._emptyResponseCount = 0
+                    root.refineOpenMeteoData(JSON.parse(text))
                 } catch (e) {
-                    console.warn("[Weather] Open-Meteo parse error:", e.message)
-                    retryTimer.start()
+                    console.warn("[Weather] Open-Meteo unavailable, trying wttr.in")
+                    root.fetchWttr()
                 }
             }
         }
-        onExited: (code) => {
-            if (code !== 0) {
-                console.warn("[Weather] Open-Meteo fetch failed, code:", code)
-                retryTimer.start()
+    }
+
+    Process {
+        id: fetcher
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (!root.enabled || root._forceRefreshPending) return
+                try {
+                    const parsed = JSON.parse(text)
+                    const payload = parsed.data ?? parsed
+                    root.refineData({
+                        current: payload.current ?? payload.current_condition?.[0],
+                        astronomy: payload.astronomy ?? payload.weather?.[0]?.astronomy?.[0],
+                        weather: payload.weather
+                    })
+                } catch (e) {
+                    console.warn("[Weather] Weather providers unavailable")
+                    retryTimer.start()
+                }
             }
         }
     }
@@ -1114,6 +1008,7 @@ Singleton {
         command: ["curl", "-s", "--max-time", "15", ""]
         stdout: StdioCollector {
             onStreamFinished: {
+                if (!root.enabled || root._forceRefreshPending) return
                 const payload = text.trim()
                 if (payload.length === 0 || !payload.startsWith("{")) {
                     root._markAqiUnavailable()
