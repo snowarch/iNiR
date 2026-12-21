@@ -956,6 +956,7 @@ Item {
                         spacing: 8
 
                         WeatherChip { icon: "thermostat"; value: Translation.tr("Feels %1").arg(Weather.data?.tempFeelsLike ?? "--"); visible: (Weather.data?.tempFeelsLike ?? "").length > 0 && !(Weather.data?.tempFeelsLike ?? "").startsWith("--") }
+                        WeatherChip { icon: "rainy"; value: Weather.rainChance; visible: Weather.rainChance.length > 0 }
                         WeatherChip { icon: "humidity_percentage"; value: Weather.data?.humidity ?? "" }
                         WeatherChip { icon: "air"; value: Weather.data?.wind ?? "" }
                         WeatherChip { icon: "wb_sunny"; value: Weather.data?.sunrise ?? ""; visible: (Weather.data?.sunrise ?? "") !== "--:--" }

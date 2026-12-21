@@ -1103,7 +1103,7 @@ MouseArea {
                     spacing: 2
                     
                     Text {
-                        text: Weather.data?.temp ?? ""
+                        text: Weather.withRain(Weather.data?.temp, true)
                         font.pixelSize: Math.round(26 * Appearance.fontSizeScale)
                         font.weight: root.editorial ? Font.Medium : Font.Light
                         font.family: root.editorial ? Appearance.font.family.numbers : Appearance.font.family.main

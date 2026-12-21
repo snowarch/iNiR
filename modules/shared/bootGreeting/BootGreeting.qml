@@ -488,7 +488,7 @@ Scope {
                     }
                 }
                 StyledText {
-                    text: Weather.data?.temp ?? ""
+                    text: Weather.withRain(Weather.data?.temp, true)
                     font.pixelSize: Appearance.font.pixelSize.large
                     font.family: root.editorial ? Appearance.font.family.numbers : Appearance.font.family.main
                     font.weight: root.editorial ? Font.DemiBold : Font.Normal

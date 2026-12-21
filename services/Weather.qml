@@ -87,6 +87,19 @@ Singleton {
     function redactedLogLocationName(_name): string { return "[redacted]" }
     function redactedLogCoordinates(_lat, _lon): string { return "[redacted]" }
 
+    // Use the current hourly slot, never the daily maximum or the measured amount.
+    function probability(slot): string {
+        const value = slot?.precipProbability
+        return Number.isFinite(value) && value >= 0 && value <= 100 ? Math.round(value) + "%" : ""
+    }
+    readonly property string rainChance: root.enabled ? root.probability(root.data.hourly?.[0]) : ""
+    readonly property string rainLabel: root.rainChance ? Translation.tr("Rain") + " " + root.rainChance : ""
+    function withRain(label, compact = false): string {
+        const chance = compact ? root.rainChance : root.rainLabel
+        if (!chance) return label || ""
+        return label ? label + " · " + chance : chance
+    }
+
     function _localMinutes(): int {
         root._clockTick
         const now = new Date()
@@ -302,10 +315,12 @@ Singleton {
             const d = days[i]
             const hi = uscs ? d.maxtempF : d.maxtempC
             const lo = uscs ? d.mintempF : d.mintempC
+            const chances = (d.hourly ?? []).map(h => parseFloat(h.chanceofrain)).filter(n => n >= 0 && n <= 100)
             const code = d?.hourly?.[4]?.weatherCode ?? d?.hourly?.[0]?.weatherCode ?? "113"
             forecast.push({
                 dayName: i === 0 ? Translation.tr("Today") : root._dayName(d.date),
                 code: String(code),
+                precipProbability: chances.length ? Math.max(...chances) : null,
                 hi: root._degrees(hi, "--") + tUnit, lo: root._degrees(lo, "--") + tUnit,
                 hiVal: parseFloat(hi), loVal: parseFloat(lo)
             })
@@ -323,10 +338,11 @@ Singleton {
             for (let hi2 = 0; hi2 < hrs.length; hi2++) {
                 const h = hrs[hi2]
                 const hour = Math.floor(parseInt(h.time ?? "0") / 100)
-                if (di === 0 && hour < nowH - 1) continue
+                if (di === 0 && hour + 3 <= nowH) continue
                 hourly.push({
                     label: (hour < 10 ? "0" + hour : "" + hour) + ":00",
                     temp: root._degrees(uscs ? h.tempF : h.tempC, "--") + "°",
+                    precipProbability: parseFloat(h.chanceofrain),
                     code: String(h.weatherCode ?? "113"),
                     isNight: sr >= 0 && ss > sr ? hour * 60 < sr || hour * 60 >= ss : hour < 6 || hour >= 19
                 })

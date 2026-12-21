@@ -114,6 +114,24 @@ Item {
                     font.pixelSize: root.px(Appearance.font.pixelSize.smaller)
                 }
             }
+            ColumnLayout {
+                visible: Weather.rainChance.length > 0
+                spacing: root.px(2)
+                MaterialSymbol {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: "rainy"
+                    iconSize: root.px(18)
+                    color: root.ink
+                }
+                StyledText {
+                    text: Weather.rainChance
+                    Accessible.name: Weather.rainLabel
+                    font.family: root.widget.widgetNumbersFamily
+                    font.pixelSize: root.px(Appearance.font.pixelSize.small)
+                    font.weight: Font.DemiBold
+                    color: root.ink
+                }
+            }
         }
 
         // The next hours: each a column of its hour, its sky and its temperature, the current one in its container.
@@ -146,12 +164,21 @@ Item {
                             font.pixelSize: root.px(Appearance.font.pixelSize.smallest)
                             font.weight: Font.Medium
                         }
-                        MaterialSymbol {
+                        RowLayout {
                             Layout.alignment: Qt.AlignHCenter
-                            text: Icons.getWeatherIcon(hour.modelData.code, Boolean(hour.modelData.isNight)) ?? "cloud"
-                            fill: 1
-                            iconSize: root.px(18)
-                            color: hour.now ? hour.hourInk : root.widget.widgetAccentVisible
+                            spacing: root.px(2)
+                            MaterialSymbol {
+                                text: Icons.getWeatherIcon(hour.modelData.code, Boolean(hour.modelData.isNight)) ?? "cloud"
+                                fill: 1
+                                iconSize: root.px(16)
+                                color: hour.now ? hour.hourInk : root.widget.widgetAccentVisible
+                            }
+                            StyledText {
+                                text: Weather.probability(hour.modelData)
+                                visible: text.length > 0
+                                color: hour.hourInk
+                                font.pixelSize: root.px(Appearance.font.pixelSize.smallest)
+                            }
                         }
                         StyledText {
                             Layout.alignment: Qt.AlignHCenter
@@ -198,6 +225,13 @@ Item {
                         fill: 1
                         iconSize: root.px(18)
                         color: root.widget.widgetAccentVisible
+                    }
+                    StyledText {
+                        Layout.preferredWidth: root.px(37)
+                        horizontalAlignment: Text.AlignRight
+                        text: Weather.probability(day.modelData) || "—"
+                        color: root.ink
+                        font.pixelSize: root.px(Appearance.font.pixelSize.smaller)
                     }
                     StyledText {
                         Layout.preferredWidth: root.px(30)

@@ -456,7 +456,7 @@ AbstractBackgroundWidget {
 
                     StyledText {
                         visible: parent.parent.weatherShown
-                        text: parent.parent.weatherTemp
+                        text: Weather.withRain(parent.parent.weatherTemp, true)
                         color: root.widgetInk
                         font.family: root.widgetNumbersFamily
                         font.pixelSize: Math.round(Appearance.font.pixelSize.small * root.scaleFactor)

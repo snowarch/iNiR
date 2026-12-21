@@ -72,9 +72,12 @@ AbstractBackgroundWidget {
     // the dial (iNstrument) lays itself out per size instead of shrinking its medium drawing into small
     fitted: !root.forecastFace && root.weatherStyle !== "dial"
     fitPadding: 0
-    drawnWidth: root.forecastFace ? 0 : root.weatherStyle === "detail" ? Math.round(shapeSize * 2.2)
+    // The small detail face has a square slot. Fit its six metrics in two columns.
+    readonly property bool compactDetail: root.isSmall && !root.freeSized && root.weatherStyle === "detail"
+    drawnWidth: root.compactDetail ? Math.round(224 * root.scaleFactor)
+        : root.forecastFace ? 0 : root.weatherStyle === "detail" ? Math.round(shapeSize * 2.2)
         : root.weatherStyle === "dial" ? Math.round(shapeSize * 1.4) : shapeSize
-    drawnHeight: root.forecastFace ? 0 : root.weatherStyle === "detail" ? Math.round(shapeSize * 0.95) : shapeSize
+    drawnHeight: root.compactDetail ? root.drawnWidth : root.forecastFace ? 0 : root.weatherStyle === "detail" ? Math.round(shapeSize * 0.95) : shapeSize
     resizeMinWidth: root.weatherStyle === "detail" ? 280
         : root.weatherStyle === "dial" ? 224 : 80
     resizeMinHeight: root.weatherStyle === "detail" ? 150
@@ -228,21 +231,35 @@ AbstractBackgroundWidget {
                         }
                     }
 
-                    MaterialShapeWrappedMaterialSymbol {
+                    ColumnLayout {
                         Layout.alignment: Qt.AlignTop
-                        shape: MaterialShape.Shape.Sunny
-                        color: root.widgetPrimaryMark.fill
-                        colSymbol: root.widgetPrimaryMark.ink
-                        text: Icons.getWeatherIcon(Weather.data?.wCode, Weather.isNightNow()) ?? "cloud"
-                        fill: 1
-                        iconSize: Math.round(24 * root.scaleFactor)
-                        padding: Math.round(10 * root.scaleFactor)
+                        spacing: Math.round(3 * root.scaleFactor)
+                        MaterialShapeWrappedMaterialSymbol {
+                            Layout.alignment: Qt.AlignHCenter
+                            shape: MaterialShape.Shape.Sunny
+                            color: root.widgetPrimaryMark.fill
+                            colSymbol: root.widgetPrimaryMark.ink
+                            text: Icons.getWeatherIcon(Weather.data?.wCode, Weather.isNightNow()) ?? "cloud"
+                            fill: 1
+                            iconSize: Math.round(24 * root.scaleFactor)
+                            padding: Math.round(10 * root.scaleFactor)
+                        }
+                        StyledText {
+                            Layout.alignment: Qt.AlignHCenter
+                            text: Weather.rainChance
+                            Accessible.name: Weather.rainLabel
+                            visible: text.length > 0
+                            color: root.widgetInk
+                            font.pixelSize: Math.round(Appearance.font.pixelSize.small * root.scaleFactor)
+                            font.weight: Font.DemiBold
+                        }
                     }
                 }
 
                 Item { Layout.fillHeight: true }
 
                 Flow {
+                    id: facts
                     Layout.fillWidth: true
                     visible: root.showMetrics
                         && root.height >= Math.round(132 * root.scaleFactor)
@@ -261,7 +278,7 @@ AbstractBackgroundWidget {
                             readonly property color chipColor: root.widgetSemanticContainer(metricChip.chipRole)
                             readonly property color chipInk: root.widgetSemanticOnContainer(metricChip.chipRole)
 
-                            width: chipRow.implicitWidth + Math.round(16 * root.scaleFactor)
+                            width: root.compactDetail ? Math.floor((facts.width - facts.spacing) / 2) : chipRow.implicitWidth + Math.round(16 * root.scaleFactor)
                             height: chipRow.implicitHeight + Math.round(8 * root.scaleFactor)
                             radius: height / 2
                             color: metricChip.chipColor
@@ -364,7 +381,7 @@ AbstractBackgroundWidget {
                 // visible fill on most shapes — same reason it read as "does nothing" with the
                 // icon off. Font matches the temp number's family instead of the generic body one.
                 StyledText {
-                    visible: root.showCondition
+                    visible: root.showCondition || (root.showTemp && Weather.rainChance.length > 0)
                     font {
                         pixelSize: root.conditionFontSize
                         family: root.widgetEditorial ? root.widgetTitleFamily : Appearance.font.family.expressive
@@ -372,7 +389,10 @@ AbstractBackgroundWidget {
                         letterSpacing: root.widgetEditorial ? root.widgetTitleTracking : 0
                     }
                     color: root.weatherConditionColor
-                    text: Weather.data?.description ?? ""
+                    text: [root.showTemp ? Weather.rainChance : "", root.showCondition ? Weather.data?.description : ""].filter(Boolean).join(" · ")
+                    Accessible.name: Weather.withRain(root.showCondition ? Weather.data?.description : "")
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPixelSize: Math.max(8, Math.round(root.conditionFontSize * 0.7))
                     elide: Text.ElideRight
                     width: Math.max(0, Math.min(implicitWidth,
                         parent.width - root.contentInset * 2
@@ -480,8 +500,8 @@ AbstractBackgroundWidget {
 
                         InstrumentLabel {
                             Layout.fillWidth: true
-                            visible: root.showCondition && text.length > 0
-                            text: Weather.data?.description ?? ""
+                            visible: text.length > 0
+                            text: Weather.withRain(root.showCondition ? Weather.data?.description : "")
                             color: root.widgetInkMuted
                             scaleFactor: root.scaleFactor
                             size: 10
@@ -663,6 +683,11 @@ AbstractBackgroundWidget {
                                     text: Icons.getWeatherIcon(logDay.modelData.code, false) ?? "cloud"
                                     iconSize: Math.round(16 * root.scaleFactor)
                                     color: root.widgetAccentVisible
+                                }
+                                InstrumentLabel {
+                                    text: Weather.probability(logDay.modelData)
+                                    scaleFactor: root.scaleFactor
+                                    color: root.widgetInk
                                 }
                                 Item { Layout.fillWidth: true }
                                 StyledText {

@@ -48,14 +48,14 @@ AbstractBackgroundWidget {
         const rain = [176, 200, 263, 266, 281, 284, 293, 296, 299, 302, 305, 308, 311, 314, 353, 356, 359, 386, 389]
         const snow = [179, 182, 185, 227, 230, 317, 320, 323, 326, 329, 332, 335, 338, 350, 362, 365, 368, 371, 374, 377, 392, 395]
         if (rain.includes(code))
-            return { text: Translation.tr("Rain today"), icon: "rainy" }
+            return { text: Weather.withRain(Translation.tr("Rain today"), true), icon: "rainy" }
         if (snow.includes(code))
-            return { text: Translation.tr("Snow today"), icon: "ac_unit" }
+            return { text: Weather.withRain(Translation.tr("Snow today"), true), icon: "ac_unit" }
         if (code === 113)
-            return { text: Translation.tr("Clear skies"), icon: Icons.getWeatherIcon(113, Weather.isNightNow()) ?? "clear_day" }
+            return { text: Weather.withRain(Translation.tr("Clear skies"), true), icon: Icons.getWeatherIcon(113, Weather.isNightNow()) ?? "clear_day" }
         if ([116, 119, 122].includes(code))
-            return { text: Translation.tr("A bit cloudy"), icon: "cloud" }
-        return { text: Weather.data?.description ?? "", icon: "thermostat" }
+            return { text: Weather.withRain(Translation.tr("A bit cloudy"), true), icon: "cloud" }
+        return { text: Weather.withRain(Weather.data?.description, true), icon: "thermostat" }
     }
 
     function lockScreen(): void {
