@@ -1440,7 +1440,7 @@
   "%1 models visible · connect to use": "%1 modelos visíveis · conecte-se para usar",
   "%1 no longer exposes this model or endpoint. Refresh the catalog and select another model.": "%1 não expõe mais este modelo ou endpoint. Atualize o catálogo e escolha outro modelo.",
   "%1 rejected this request (HTTP %2). The response below identifies the rejected payload field or model capability.": "%1 recusou esta requisição (HTTP %2). A resposta abaixo indica o campo recusado ou a capacidade exigida do modelo.",
-  "%1 remaining": "Restam %1",
+  "%1 remaining": "Tempo restante: %1",
   "%1 returned HTTP 401 for this request. The credential, account/model access, or selected API route may be the cause; iNiR kept the stored key unchanged.": "%1 respondeu HTTP 401 para esta requisição. A causa pode ser a credencial, o acesso à conta ou ao modelo, ou a rota de API escolhida; o iNiR manteve a chave salva intacta.",
   "%1 windows": "%1 janelas",
   "%1% lit": "%1% aceso",
@@ -4463,7 +4463,7 @@
   "Provider set to %1": "Provedor definido como %1",
   "Monitor %1": "Monitor %1",
   "%1 monitors": "%1 monitores",
-  "Invalid API provider. Supported:\n%1": "Provedor API inválido. Suportado:\n%1",
+  "Invalid API provider. Supported:\n%1": "Provedor de API inválido. Provedores compatíveis:\n%1",
   "Unknown command: %1": "Comando desconhecido: %1",
   "Auto, %1": "Automático, %1",
   "Kind": "Tipo"

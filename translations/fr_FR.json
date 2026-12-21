@@ -4448,7 +4448,7 @@
   "Install ii-pixel-sddm to use this design": "Installez ii-pixel-sddm pour utiliser ce thème",
   "Saved for this family only": "Enregistré uniquement pour cette famille",
   "This picture will be visible before sign-in.": "Cette image sera visible avant la connexion.",
-  "Hold to preview": "Maintenez pour afficher un aperçu",
+  "Hold to preview": "Maintenez enfoncé pour prévisualiser",
   "Drag the clock or account": "Faites glisser l’horloge ou le compte",
   "Background color": "Couleur de fond",
   "Preset name": "Nom du préréglage",
@@ -4463,7 +4463,7 @@
   "Provider set to %1": "Fournisseur défini sur %1",
   "Monitor %1": "Écran %1",
   "%1 monitors": "%1 écrans",
-  "Invalid API provider. Supported:\n%1": "Fournisseur d'API non valide. Pris en charge :\n%1",
+  "Invalid API provider. Supported:\n%1": "Fournisseur d’API non valide. Fournisseurs compatibles :\n%1",
   "Unknown command: %1": "Commande inconnue : %1",
   "Auto, %1": "Automatique, %1",
   "Kind": "Type"

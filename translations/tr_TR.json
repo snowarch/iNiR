@@ -1440,7 +1440,7 @@
   "%1 models visible · connect to use": "%1 model görünür · kullanmak için bağlanın",
   "%1 no longer exposes this model or endpoint. Refresh the catalog and select another model.": "%1 artık bu modeli veya uç noktayı sunmuyor. Kataloğu yenileyip başka bir model seçin.",
   "%1 rejected this request (HTTP %2). The response below identifies the rejected payload field or model capability.": "%1 bu isteği reddetti (HTTP %2). Aşağıdaki yanıt, reddedilen payload alanını veya model yeteneğini belirtir.",
-  "%1 remaining": "%1 kaldı",
+  "%1 remaining": "Kalan süre: %1",
   "%1 returned HTTP 401 for this request. The credential, account/model access, or selected API route may be the cause; iNiR kept the stored key unchanged.": "%1 bu istek için HTTP 401 döndürdü. Nedeni kimlik bilgisi, hesap/model erişimi veya seçilen API yolu olabilir; iNiR kayıtlı anahtarı değiştirmedi.",
   "%1 windows": "%1 pencere",
   "%1% lit": "%%%1 aydınlık",

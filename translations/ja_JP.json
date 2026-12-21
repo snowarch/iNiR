@@ -4463,8 +4463,8 @@
   "Provider set to %1": "プロバイダーを %1 に設定しました",
   "Monitor %1": "モニター %1",
   "%1 monitors": "モニター %1 台",
-  "Invalid API provider. Supported:\n%1": "無効なAPIプロバイダー。対応:\n%1",
-  "Unknown command: %1": "不明なコマンド: %1",
+  "Invalid API provider. Supported:\n%1": "無効な API プロバイダーです。対応プロバイダー：\n%1",
+  "Unknown command: %1": "不明なコマンド：%1",
   "Auto, %1": "自動、%1",
   "Kind": "種類"
 }

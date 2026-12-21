@@ -4460,10 +4460,10 @@
   "Type to search %1.": "%1에서 검색할 내용을 입력하세요.",
   "Online": "온라인",
   "%1 rate limit reached. Wait a moment and try again.": "%1 요청 한도에 도달했습니다. 잠시 후 다시 시도하세요.",
-  "Provider set to %1": "제공자를 %1(으)로 설정했습니다",
+  "Provider set to %1": "설정된 제공자: %1",
   "Monitor %1": "모니터 %1",
   "%1 monitors": "모니터 %1개",
-  "Invalid API provider. Supported:\n%1": "API 제공업체가 잘못되었습니다. 지원됨:\n%1",
+  "Invalid API provider. Supported:\n%1": "잘못된 API 제공자입니다. 지원되는 제공자:\n%1",
   "Unknown command: %1": "알 수 없는 명령: %1",
   "Auto, %1": "자동, %1",
   "Kind": "유형"

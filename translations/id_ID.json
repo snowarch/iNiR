@@ -1440,7 +1440,7 @@
   "%1 models visible · connect to use": "%1 model terlihat · hubungkan untuk menggunakan",
   "%1 no longer exposes this model or endpoint. Refresh the catalog and select another model.": "%1 tidak lagi mengekspos model atau titik akhir ini. Segarkan katalog dan pilih model lain.",
   "%1 rejected this request (HTTP %2). The response below identifies the rejected payload field or model capability.": "%1 menolak permintaan ini (HTTP %2). Respons di bawah mengidentifikasi bidang payload atau kemampuan model yang ditolak.",
-  "%1 remaining": "%1 tersisa",
+  "%1 remaining": "Sisa waktu: %1",
   "%1 returned HTTP 401 for this request. The credential, account/model access, or selected API route may be the cause; iNiR kept the stored key unchanged.": "%1 mengembalikan HTTP 401 untuk permintaan ini. Kredensial, akses akun/model, atau rute API yang dipilih mungkin menjadi penyebabnya; iNiR membiarkan kunci yang tersimpan tidak berubah.",
   "%1 windows": "%1 jendela",
   "%1% lit": "%1% menyala",
@@ -4463,7 +4463,7 @@
   "Provider set to %1": "Penyedia diatur ke %1",
   "Monitor %1": "Monitor %1",
   "%1 monitors": "%1 monitor",
-  "Invalid API provider. Supported:\n%1": "Penyedia API tidak valid. Didukung:\n%1",
+  "Invalid API provider. Supported:\n%1": "Penyedia API tidak valid. Penyedia yang didukung:\n%1",
   "Unknown command: %1": "Perintah tidak diketahui: %1",
   "Auto, %1": "Otomatis, %1",
   "Kind": "Jenis"
