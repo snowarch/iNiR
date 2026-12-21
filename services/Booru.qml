@@ -335,10 +335,10 @@ Singleton {
         provider = provider.toLowerCase()
         if (providerList.indexOf(provider) !== -1) {
             Persistent.states.booru.provider = provider
-            root.addSystemMessage(Translation.tr("Provider set to ") + providers[provider].name
+            root.addSystemMessage(Translation.tr("Provider set to %1").arg(providers[provider].name)
                 + (provider == "zerochan" ? Translation.tr(". Notes for Zerochan:\n- You must enter a color\n- Set your zerochan username in `booru.zerochan.username` config option. You [might be banned for not doing so](https://www.zerochan.net/api#:~:text=The%20request%20may%20still%20be%20completed%20successfully%20without%20this%20custom%20header%2C%20but%20your%20project%20may%20be%20banned%20for%20being%20anonymous.)!") : ""))
         } else {
-            root.addSystemMessage(Translation.tr("Invalid API provider. Supported: \n- ") + providerList.join("\n- "))
+            root.addSystemMessage(Translation.tr("Invalid API provider. Supported:\n%1").arg("- " + providerList.join("\n- ")))
         }
     }
 

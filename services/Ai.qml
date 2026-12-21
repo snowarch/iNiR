@@ -222,7 +222,7 @@ Singleton {
                     else root.setTemperature(args[0])
                     break
                 default:
-                    root.addMessage(Translation.tr("Unknown command: ") + command, root.interfaceRole)
+                    root.addMessage(Translation.tr("Unknown command: %1").arg(command), root.interfaceRole)
                     break
             }
         }
