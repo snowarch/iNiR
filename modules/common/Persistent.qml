@@ -21,16 +21,44 @@ Singleton {
     }
 
     // writeAdapter() is async; suppress reloads triggered by our own write
-    // so reload() doesn't drop the in-flight write operation.
+    // so reload() doesn't drop the in-flight write operation. FileView also echoes
+    // the written snapshot back into the adapter when a save lands, so changes made
+    // while a save is in flight must be captured and written again afterwards.
     property bool _writeInFlight: false
     property bool _pendingReload: false
+    property string _pendingWriteJson: ""
 
-    function _completeWrite(): void {
+    function _snapshotJson(): string {
+        return JSON.stringify(root.states, (key, value) => key === "objectName" ? undefined : value) ?? "{}"
+    }
+    function _finishWrite(): void {
         root._writeInFlight = false;
         if (root._pendingReload) {
             root._pendingReload = false;
             fileReloadTimer.restart();
         }
+    }
+    function _beginWrite(pending: bool): void {
+        root._writeInFlight = true;
+        fileReloadTimer.stop();
+        if (pending) {
+            const json = root._pendingWriteJson;
+            root._pendingWriteJson = "";
+            if (persistentStatesFileView.text() === json) {
+                root._finishWrite();
+                return;
+            }
+            persistentStatesFileView.setText(json);
+            return;
+        }
+        persistentStatesFileView.writeAdapter();
+    }
+    function _completeWrite(): void {
+        if (root._pendingWriteJson.length > 0) {
+            root._beginWrite(true);
+            return;
+        }
+        root._finishWrite();
     }
 
     Timer {
@@ -51,9 +79,8 @@ Singleton {
         interval: 100
         repeat: false
         onTriggered: {
-            root._writeInFlight = true;
-            fileReloadTimer.stop();
-            persistentStatesFileView.writeAdapter()
+            if (root._writeInFlight) return;
+            root._beginWrite(false);
         }
     }
 
@@ -64,7 +91,10 @@ Singleton {
 
         watchChanges: true
         onFileChanged: fileReloadTimer.restart()
-        onAdapterUpdated: fileWriteTimer.restart()
+        onAdapterUpdated: {
+            if (root._writeInFlight) root._pendingWriteJson = root._snapshotJson();
+            else fileWriteTimer.restart();
+        }
         onSaved: root._completeWrite()
         onSaveFailed: error => {
             console.warn("[Persistent] Save failed:", error);
@@ -164,6 +194,7 @@ Singleton {
                     property real width: 0
                     property real height: 0
                     property real background: -1
+                    property string provider: ""
                 }
                 property JsonObject resources: JsonObject {
                     property bool pinned: false
