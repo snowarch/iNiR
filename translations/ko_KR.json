@@ -4466,5 +4466,8 @@
   "Invalid API provider. Supported:\n%1": "잘못된 API 제공자입니다. 지원되는 제공자:\n%1",
   "Unknown command: %1": "알 수 없는 명령: %1",
   "Auto, %1": "자동, %1",
-  "Kind": "유형"
+  "Kind": "유형",
+  "Start instant replay (30 s)": "즉시 리플레이 시작(30초)",
+  "Save last 30 seconds": "최근 30초 저장",
+  "Instant replay": "즉시 리플레이"
 }

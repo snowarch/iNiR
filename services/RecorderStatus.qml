@@ -11,6 +11,7 @@ Singleton {
     id: root
 
     property bool isRecording: false
+    property bool replay: false
     property int recorderPid: 0
     property string requestedAudioMode: "none"
     property string activeAudioMode: "none"
@@ -163,6 +164,7 @@ Singleton {
         activeAudioMode = "none"
         audioFallback = false
         hasAudioMetadata = false
+        replay = false
     }
 
     function loadAudioMetadata(): void {
@@ -280,6 +282,7 @@ Singleton {
                 root.requestedAudioMode = root.normalizeAudioMode(String(payload.requestedAudioMode ?? "system"))
                 root.activeAudioMode = root.normalizeAudioMode(String(payload.activeAudioMode ?? "none"))
                 root.audioFallback = payload.audioFallback === true
+                root.replay = payload.replay === true
                 root.hasAudioMetadata = true
             } catch (error) {
                 root.resetAudioMetadata()

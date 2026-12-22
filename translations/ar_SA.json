@@ -4466,5 +4466,8 @@
   "Invalid API provider. Supported:\n%1": "مزوّد API غير صالح. المزوّدون المدعومون:\n%1",
   "Unknown command: %1": "أمر غير معروف: %1",
   "Auto, %1": "تلقائي، %1",
-  "Kind": "النوع"
+  "Kind": "النوع",
+  "Start instant replay (30 s)": "بدء الإعادة الفورية (30 ث)",
+  "Save last 30 seconds": "حفظ آخر 30 ثانية",
+  "Instant replay": "إعادة فورية"
 }

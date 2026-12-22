@@ -953,7 +953,7 @@
   "Recolor": "Recolorear",
   "Recommended": "Recomendado",
   "Record": "Registro",
-  "Record region": "Región de registro",
+  "Record region": "Grabar región",
   "Record screen": "Grabar pantalla",
   "Recorder": "Grabador",
   "Recording": "Grabación",
@@ -4466,5 +4466,8 @@
   "Invalid API provider. Supported:\n%1": "Proveedor de API no válido. Proveedores compatibles:\n%1",
   "Unknown command: %1": "Comando desconocido: %1",
   "Auto, %1": "Automático · %1",
-  "Kind": "Tipo"
+  "Kind": "Tipo",
+  "Start instant replay (30 s)": "Activar repetición (30 s)",
+  "Save last 30 seconds": "Guardar últimos 30 segundos",
+  "Instant replay": "Repetición instantánea"
 }

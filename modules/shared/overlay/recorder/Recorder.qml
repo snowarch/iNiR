@@ -159,7 +159,7 @@ StyledOverlayWidget {
                             StyledText {
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
-                                text: Translation.tr("Recording") + " · " + root.audioLabel(root.liveAudioMode)
+                                text: RecorderStatus.replay ? Translation.tr("Instant replay") : Translation.tr("Recording") + " · " + root.audioLabel(root.liveAudioMode)
                                     + (RecorderStatus.audioFallback ? " · " + Translation.tr("Fallback") : "")
                                 color: OverlayLook.colOnErrorContainer
                                 opacity: 0.75
@@ -178,6 +178,21 @@ StyledOverlayWidget {
                             onClicked: OverlayContext.stopRecording()
                         }
                     }
+                }
+            }
+
+            OverlayButton {
+                Layout.fillWidth: true
+                visible: !root.recording || RecorderStatus.replay
+                filled: true
+                size: Math.round(36 * root.d)
+                glyph: RecorderStatus.replay ? "save" : "replay_30"
+                label: RecorderStatus.replay ? Translation.tr("Save last 30 seconds") : Translation.tr("Start instant replay (30 s)")
+                onClicked: {
+                    if (RecorderStatus.replay)
+                        Quickshell.execDetached(Directories.recordCommand.concat(["--save-replay"]))
+                    else
+                        OverlayContext.afterClose(Directories.recordCommand.concat(["--replay", "--sound"]), true)
                 }
             }
 

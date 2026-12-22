@@ -4466,5 +4466,8 @@
   "Invalid API provider. Supported:\n%1": "Nhà cung cấp API không hợp lệ. Các lựa chọn:\n%1",
   "Unknown command: %1": "Lệnh không xác định: %1",
   "Auto, %1": "Tự động, %1",
-  "Kind": "Loại"
+  "Kind": "Loại",
+  "Start instant replay (30 s)": "Bật phát lại tức thì (30 giây)",
+  "Save last 30 seconds": "Lưu 30 giây vừa qua",
+  "Instant replay": "Phát lại tức thì"
 }

@@ -4466,5 +4466,8 @@
   "Invalid API provider. Supported:\n%1": "Penyedia API tidak valid. Penyedia yang didukung:\n%1",
   "Unknown command: %1": "Perintah tidak diketahui: %1",
   "Auto, %1": "Otomatis, %1",
-  "Kind": "Jenis"
+  "Kind": "Jenis",
+  "Start instant replay (30 s)": "Mulai tayangan ulang (30 dtk)",
+  "Save last 30 seconds": "Simpan 30 detik terakhir",
+  "Instant replay": "Tayangan ulang"
 }

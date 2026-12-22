@@ -4466,5 +4466,8 @@
   "Invalid API provider. Supported:\n%1": "API 提供商无效。支持以下提供商：\n%1",
   "Unknown command: %1": "未知命令：%1",
   "Auto, %1": "自动，%1",
-  "Kind": "类型"
+  "Kind": "类型",
+  "Start instant replay (30 s)": "开启即时回放（30 秒）",
+  "Save last 30 seconds": "保存最近 30 秒",
+  "Instant replay": "即时回放"
 }

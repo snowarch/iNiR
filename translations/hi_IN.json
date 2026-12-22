@@ -4466,5 +4466,8 @@
   "Invalid API provider. Supported:\n%1": "अमान्य API प्रदाता. समर्थित:\n%1",
   "Unknown command: %1": "अज्ञात आदेश: %1",
   "Auto, %1": "ऑटो, %1",
-  "Kind": "प्रकार"
+  "Kind": "प्रकार",
+  "Start instant replay (30 s)": "तुरंत रीप्ले शुरू करें (30 सेकंड)",
+  "Save last 30 seconds": "पिछले 30 सेकंड सहेजें",
+  "Instant replay": "तुरंत रीप्ले"
 }

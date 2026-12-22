@@ -4466,5 +4466,8 @@
   "Invalid API provider. Supported:\n%1": "ספק API לא תקין. ספקים נתמכים:\n%1",
   "Unknown command: %1": "פקודה לא ידועה: %1",
   "Auto, %1": "אוטומטי, %1",
-  "Kind": "סוג"
+  "Kind": "סוג",
+  "Start instant replay (30 s)": "הפעלת הילוך חוזר (30 שנ׳)",
+  "Save last 30 seconds": "שמירת 30 השניות האחרונות",
+  "Instant replay": "הילוך חוזר"
 }

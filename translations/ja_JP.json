@@ -4466,5 +4466,8 @@
   "Invalid API provider. Supported:\n%1": "無効な API プロバイダーです。対応プロバイダー：\n%1",
   "Unknown command: %1": "不明なコマンド：%1",
   "Auto, %1": "自動、%1",
-  "Kind": "種類"
+  "Kind": "種類",
+  "Start instant replay (30 s)": "インスタントリプレイを開始（30 秒）",
+  "Save last 30 seconds": "直前の 30 秒を保存",
+  "Instant replay": "インスタントリプレイ"
 }

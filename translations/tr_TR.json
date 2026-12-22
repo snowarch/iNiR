@@ -4466,5 +4466,8 @@
   "Invalid API provider. Supported:\n%1": "Geçersiz API sağlayıcısı. Desteklenenler:\n%1",
   "Unknown command: %1": "Bilinmeyen komut: %1",
   "Auto, %1": "Otomatik, %1",
-  "Kind": "Tür"
+  "Kind": "Tür",
+  "Start instant replay (30 s)": "Anında tekrarı başlat (30 sn)",
+  "Save last 30 seconds": "Son 30 saniyeyi kaydet",
+  "Instant replay": "Anında tekrar"
 }

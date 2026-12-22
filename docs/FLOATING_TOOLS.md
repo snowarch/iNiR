@@ -40,7 +40,9 @@ A pinned tool comes back after a restart.
 ## The tools
 
 - **Recorder**: record the screen or a region, with or without sound, take a screenshot, open the folders. The time
-  runs in its header while it records.
+  runs in its header while it records. **Start instant replay** keeps the last 30 seconds in memory using your
+  recording audio settings. Reopen the recorder and choose **Save last 30 seconds** to write a clip to the
+  recordings folder. You can save more clips until you press Stop, which discards the unsaved buffer.
 - **Volume mixer**: each app's volume, your output and input devices, and what is playing.
 - **Resources**: CPU, GPU, memory and swap as small live graphs.
 - **FPS limiter**: MangoHud's frame cap. Type a number, scroll it, step it, or pick one of the usual caps; your display's

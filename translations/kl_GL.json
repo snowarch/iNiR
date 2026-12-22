@@ -4466,5 +4466,8 @@
   "Invalid API provider. Supported:\n%1": "API-mik pilersuisoq atorsinnaanngilaq. Atorsinnaasut:\n%1",
   "Unknown command: %1": "Peqqussut ilisimaneqanngilaq: %1",
   "Auto, %1": "Auto, %1",
-  "Kind": "Suussuseq"
+  "Kind": "Suussuseq",
+  "Start instant replay (30 s)": "Ingerlaannaq takuteqqiguk (30 s)",
+  "Save last 30 seconds": "Sekundit kingulliit 30 toqqukkit",
+  "Instant replay": "Takuteqqiineq"
 }

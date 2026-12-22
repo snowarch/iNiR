@@ -4466,5 +4466,8 @@
   "Invalid API provider. Supported:\n%1": "Ungültiger API-Anbieter. Unterstützt:\n%1",
   "Unknown command: %1": "Unbekannter Befehl: %1",
   "Auto, %1": "Automatisch, %1",
-  "Kind": "Typ"
+  "Kind": "Typ",
+  "Start instant replay (30 s)": "Sofortwiederholung starten (30 s)",
+  "Save last 30 seconds": "Letzte 30 Sekunden speichern",
+  "Instant replay": "Sofortwiederholung"
 }
