@@ -5,10 +5,46 @@ import Quickshell
 import Quickshell.Io
 import qs
 import qs.modules.common
+import qs.modules.shared.overlay
+import qs.modules.shared.overlay.recorder
 import qs.services
 
 Scope {
     id: root
+
+    function _sanitizeRecorderMessage(text: string): string {
+        var message = String(text ?? "")
+            .replace(/[\r\n\t]+/g, " ")
+            .replace(/([?&](?:key|token|secret|password|passwd|auth)=)[^&\s]+/gi, "$1[redacted]")
+            .replace(/((?:stream[_-]?key|password|passwd|token|secret|auth)\s*[:=]\s*)\S+/gi, "$1[redacted]")
+            .replace(/(:\/\/)[^/@\s]+@/g, "$1[redacted]@")
+            .trim()
+        if (message.length > 240) message = message.slice(0, 237) + "..."
+        return message
+    }
+
+    function _onRecorderOutcome(action, outcome, state): void {
+        const name = String(action ?? "")
+        if (name.length === 0 || name === "reloadConfig") return
+        if (outcome !== "failed" && outcome !== "uncertain" && outcome !== "skipped") return
+        const reason = String(RecorderEngine.lastError ?? "").trim()
+        if (outcome === "skipped" && reason.length === 0) return
+        const label = String(RecorderEngine.actionLabel(name, null) ?? name)
+        const title = outcome === "skipped"
+            ? Translation.tr("Recorder action skipped")
+            : Translation.tr("Recorder action failed")
+        const body = reason.length > 0
+            ? label + ": " + root._sanitizeRecorderMessage(reason)
+            : label
+        Notifications.send(title, body, outcome === "skipped" ? "low" : "normal", 8000)
+    }
+
+    Connections {
+        target: RecorderEngine
+        function onActionOutcome(action, outcome, state) {
+            root._onRecorderOutcome(action, outcome, state)
+        }
+    }
 
     function open(action, mode): void {
         GlobalStates.regionSelectorAction = action
@@ -20,6 +56,17 @@ Scope {
     // menu is the only entry point allowed to restore a previous toolbar choice.
     function screenshot(): void { GlobalStates.openRegionScreenshot() }
     function screen(): void { GlobalStates.openScreenScreenshot() }
+    function dismiss(): void {
+        if (OverlayContext.recorderSelectionAction.length > 0)
+            OverlayContext.recorderSelectionAction = ""
+        GlobalStates.regionSelectorOpen = false
+    }
+    function recorderAction(name: string): bool {
+        const id = String(name ?? "")
+        if (!OverlayContext.recorderActionIds.includes(id)) return false
+        OverlayContext.routeRecorderAction(id, RecorderEngine, null)
+        return true
+    }
     // Niri shoots a window itself; on Umbriel and Rin a window's id is the identifier grim captures it by.
     function window(): void {
         if (CompositorService.niriNative) {
@@ -42,6 +89,21 @@ Scope {
     function recordWithSound(): void { open(RegionSelection.SnipAction.RecordWithSound, RegionSelection.SelectionMode.RectCorners) }
     function menu(): void { GlobalStates.openRememberedRegionTool() }
     function pin(): void { LivePins.frame() }
+
+    /// Native GPU Screen Recorder actions for hotkeys and scripts.
+    IpcHandler {
+        target: "recorder"
+        /// Run an allowlisted native recorder action
+        function action(name: string): bool { return root.recorderAction(name) }
+        /// Inspect the current native capture state and most recent error
+        function status(): string {
+            return JSON.stringify({
+                state: RecorderEngine.state,
+                busy: RecorderEngine.busy,
+                error: root._sanitizeRecorderMessage(RecorderEngine.lastError)
+            })
+        }
+    }
 
     /// Region selection tools. Screenshots, OCR, recording. Draw a box, get stuff done.
     ///
@@ -74,7 +136,7 @@ Scope {
         /// Pin part of a window live: pick the window, drag over the part to keep (qs-rs on niri)
         function pin(): void { root.pin() }
         /// Close the selector overlay
-        function dismiss(): void { GlobalStates.regionSelectorOpen = false }
+        function dismiss(): void { root.dismiss() }
         /// Return the selector state (open/action/mode) as JSON
         function current(): string {
             return JSON.stringify({

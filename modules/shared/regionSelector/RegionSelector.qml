@@ -3,6 +3,7 @@ import qs
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
+import qs.modules.shared.overlay
 import qs.services
 import QtQuick
 import QtQuick.Controls
@@ -17,6 +18,8 @@ Scope {
     id: root
 
     function dismiss() {
+        if (OverlayContext.recorderSelectionAction.length > 0)
+            OverlayContext.recorderSelectionAction = ""
         GlobalStates.regionSelectorOpen = false
     }
 

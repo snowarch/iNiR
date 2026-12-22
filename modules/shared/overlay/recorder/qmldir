@@ -1,2 +1,10 @@
 module qs.modules.shared.overlay.recorder
 Recorder 1.0 Recorder.qml
+internal RecorderHome RecorderHome.qml
+internal RecorderSettings RecorderSettings.qml
+singleton RecorderEngine 1.0 RecorderEngine.qml
+internal GsrCaptureJob GsrCaptureJob.qml
+internal RecorderCapabilities RecorderCapabilities.qml
+internal RecorderConfig RecorderConfig.qml
+internal RecorderChordCapture RecorderChordCapture.qml
+internal RecorderAdvanced RecorderAdvanced.qml

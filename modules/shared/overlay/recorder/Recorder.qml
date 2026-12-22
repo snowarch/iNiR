@@ -16,6 +16,26 @@ StyledOverlayWidget {
     id: root
     resizable: false
 
+    readonly property string provider: String(root.persistentStateEntry?.provider ?? "")
+    readonly property bool advancedSelected: root.provider === "advanced"
+    readonly property string advancedUrl: Qt.resolvedUrl("RecorderAdvanced.qml")
+    readonly property bool advancedReady: root.advancedSelected && advancedLoader.status === Loader.Ready
+        && advancedLoader.item instanceof Item
+        && typeof advancedLoader.item.benchOpen === "boolean"
+        && advancedLoader.item.implicitWidth !== undefined
+        && advancedLoader.item.implicitHeight !== undefined
+        && isFinite(Number(advancedLoader.item.implicitWidth))
+        && isFinite(Number(advancedLoader.item.implicitHeight))
+        && Number(advancedLoader.item.implicitWidth) > 0
+        && Number(advancedLoader.item.implicitHeight) > 0
+    readonly property bool advancedLoading: root.advancedSelected
+        && advancedLoader.status !== Loader.Ready && advancedLoader.status !== Loader.Error
+
+    options: [
+        { key: "provider", label: "Provider", persistent: true, fallback: "",
+            choices: [{ value: "", label: "Built-in" }, { value: "advanced", label: "Replay & advanced" }] }
+    ]
+
     readonly property bool recording: RecorderStatus.isRecording
     factColor: OverlayLook.colError
 
@@ -45,10 +65,10 @@ StyledOverlayWidget {
     }
     Timer {
         interval: 10000
-        running: root.benchOpen && root.visible
+        running: root.benchOpen && root.visible && !root.advancedReady && !root.advancedLoading
         repeat: true
         triggeredOnStart: true
-        onTriggered: if (!diskQuery.running) diskQuery.running = true
+        onTriggered: if (!root.advancedReady && !root.advancedLoading && !diskQuery.running) diskQuery.running = true
     }
 
     property string folderTarget: "recordings"
@@ -82,14 +102,51 @@ StyledOverlayWidget {
     }
     Component.onDestruction: if (root._dialogShown) OverlayContext.setNativeDialogVisible("recorder-folder", false)
 
+    function syncAdvancedFace(): void {
+        if (!root.advancedSelected) {
+            advancedLoader.active = false
+            advancedLoader.source = ""
+            return
+        }
+        advancedLoader.active = false
+        advancedLoader.setSource(root.advancedUrl, { benchOpen: root.benchOpen })
+        advancedLoader.active = true
+    }
+    function syncAdvancedBench(): void {
+        const item = advancedLoader.item
+        if (item instanceof Item && typeof item.benchOpen === "boolean")
+            item.benchOpen = root.benchOpen
+    }
+    Component.onCompleted: root.syncAdvancedFace()
+    onAdvancedSelectedChanged: {
+        root.syncAdvancedFace()
+        if (root.advancedSelected && diskQuery.running)
+            diskQuery.running = false
+    }
+    onAdvancedReadyChanged: {
+        if (!root.advancedReady) return
+        if (folderDialog.visible) folderDialog.close()
+        if (diskQuery.running) diskQuery.running = false
+    }
+    onBenchOpenChanged: root.syncAdvancedBench()
+
     contentItem: Item {
+        id: face
         anchors.fill: parent
-        implicitWidth: Math.round(340 * root.d)
-        implicitHeight: column.implicitHeight
+        readonly property real maxWidth: root.canvasW > 0 ? Math.max(1, Math.floor(root.canvasW - root.chromeW)) : Infinity
+        readonly property real maxHeight: root.canvasH > 0 ? Math.max(1, Math.floor(root.canvasH - root.chromeH)) : Infinity
+        implicitWidth: root.advancedReady
+            ? Math.max(1, Math.min(Math.round(advancedLoader.item.implicitWidth), face.maxWidth))
+            : Math.round(340 * root.d)
+        implicitHeight: root.advancedReady
+            ? Math.max(1, Math.min(Math.round(advancedLoader.item.implicitHeight), face.maxHeight))
+            : column.implicitHeight
 
         ColumnLayout {
             id: column
             anchors.fill: parent
+            visible: !root.advancedReady
+            enabled: !root.advancedReady
             spacing: Math.round(8 * root.d)
 
             // The lead: two recordings, or the one running.
@@ -159,7 +216,7 @@ StyledOverlayWidget {
                             StyledText {
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
-                                text: RecorderStatus.replay ? Translation.tr("Instant replay") : Translation.tr("Recording") + " · " + root.audioLabel(root.liveAudioMode)
+                                text: Translation.tr("Recording") + " · " + root.audioLabel(root.liveAudioMode)
                                     + (RecorderStatus.audioFallback ? " · " + Translation.tr("Fallback") : "")
                                 color: OverlayLook.colOnErrorContainer
                                 opacity: 0.75
@@ -178,21 +235,6 @@ StyledOverlayWidget {
                             onClicked: OverlayContext.stopRecording()
                         }
                     }
-                }
-            }
-
-            OverlayButton {
-                Layout.fillWidth: true
-                visible: !root.recording || RecorderStatus.replay
-                filled: true
-                size: Math.round(36 * root.d)
-                glyph: RecorderStatus.replay ? "save" : "replay_30"
-                label: RecorderStatus.replay ? Translation.tr("Save last 30 seconds") : Translation.tr("Start instant replay (30 s)")
-                onClicked: {
-                    if (RecorderStatus.replay)
-                        Quickshell.execDetached(Directories.recordCommand.concat(["--save-replay"]))
-                    else
-                        OverlayContext.afterClose(Directories.recordCommand.concat(["--replay", "--sound"]), true)
                 }
             }
 
@@ -277,6 +319,14 @@ StyledOverlayWidget {
                 onOpenRequested: root.openFolder(root.screenshotPath, Translation.tr("Open screenshots folder"))
                 onChangeRequested: root.chooseFolder("screenshots")
             }
+        }
+
+        Loader {
+            id: advancedLoader
+            anchors.fill: parent
+            visible: root.advancedReady
+            active: false
+            onLoaded: root.syncAdvancedBench()
         }
     }
 
