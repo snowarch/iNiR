@@ -1,0 +1,5 @@
+module qs.modules.shared.background.widgets.recentCards
+RecentCardsWidget 1.0 RecentCardsWidget.qml
+RecentFiles 1.0 RecentFiles.qml
+RecentDeck 1.0 RecentDeck.qml
+FileCard 1.0 FileCard.qml

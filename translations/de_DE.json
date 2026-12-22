@@ -4469,5 +4469,7 @@
   "Kind": "Typ",
   "Start instant replay (30 s)": "Sofortwiederholung starten (30 s)",
   "Save last 30 seconds": "Letzte 30 Sekunden speichern",
-  "Instant replay": "Sofortwiederholung"
+  "Instant replay": "Sofortwiederholung",
+  "Now Cards": "Player-Karten",
+  "Recent Cards": "Neueste Dateien"
 }

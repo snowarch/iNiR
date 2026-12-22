@@ -53,7 +53,8 @@ Singleton {
 	}
 	function lengthOf(player): real {
 		if (!player || root.isLive(player)) return 0
-		if (player.lengthSupported) return Number(player.length ?? 0)
+		// Firefox gives a live stream the largest integer as its length: past a week there is no end.
+		if (player.lengthSupported) return Number(player.length ?? 0) < 604800 ? Number(player.length ?? 0) : 0
 		const known = root.knownLengths[player.dbusName ?? ""]
 		return known && known.title === root.titleOf(player) ? known.length : 0
 	}

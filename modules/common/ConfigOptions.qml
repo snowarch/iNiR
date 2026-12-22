@@ -1262,6 +1262,47 @@ JsonAdapter {
                 property real freeHeight: 0
             }
 
+            property JsonObject nowCards: JsonObject {
+                property bool enable: false
+                property bool locked: false
+                property string placementStrategy: "free"
+                property int widgetScale: 100
+                property int widgetOpacity: 100
+                property string colorMode: "auto"
+                property int dim: 0
+                property bool showBackground: false
+                property int x: 560
+                property int y: 300
+                property bool showProgress: true
+                property bool showGlow: true
+                property bool showDots: true
+                property bool hideEmpty: false
+                property bool sideCards: true
+                property bool showRail: true
+                property bool followPlaying: true
+                property string backdrop: "cover"
+                property int rounding: 26
+                property int tilt: 46
+            }
+
+            property JsonObject recentCards: JsonObject {
+                property bool enable: false
+                property bool locked: false
+                property string placementStrategy: "free"
+                property int widgetScale: 100
+                property int widgetOpacity: 100
+                property string colorMode: "auto"
+                property int dim: 0
+                property bool showBackground: false
+                property int x: 960
+                property int y: 300
+                property string show: "all"
+                property string shotsFolder: ""
+                property string downloadsFolder: ""
+                property bool sideCards: true
+                property int rounding: 26
+            }
+
             property JsonObject lyrics: JsonObject {
                 property bool enable: false
                 property bool locked: false

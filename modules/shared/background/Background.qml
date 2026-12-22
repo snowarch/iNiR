@@ -415,7 +415,7 @@ Scope {
                 notes: false, calendarUpcoming: false, monthCalendar: false,
                 todo: false, timers: false, dayProgress: false, uptime: false, shape: false, dateBadge: false, editorial: false,
                 newsTicker: false, mascot: false, japaneseTypography: false,
-                worldClock: false, userCard: false, controls: false, screenTime: false, palette: false, lyrics: false
+                worldClock: false, userCard: false, controls: false, screenTime: false, palette: false, lyrics: false, nowCards: false, recentCards: false
             })
             let known = builtinDefaults[name] !== undefined
             let baseEnabled = known

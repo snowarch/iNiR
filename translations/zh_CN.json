@@ -4469,5 +4469,7 @@
   "Kind": "类型",
   "Start instant replay (30 s)": "开启即时回放（30 秒）",
   "Save last 30 seconds": "保存最近 30 秒",
-  "Instant replay": "即时回放"
+  "Instant replay": "即时回放",
+  "Now Cards": "播放器卡片",
+  "Recent Cards": "最近文件"
 }

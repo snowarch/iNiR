@@ -4469,5 +4469,7 @@
   "Kind": "Тип",
   "Start instant replay (30 s)": "Увімкнути миттєвий повтор (30 с)",
   "Save last 30 seconds": "Зберегти останні 30 секунд",
-  "Instant replay": "Миттєвий повтор"
+  "Instant replay": "Миттєвий повтор",
+  "Now Cards": "Картки плеєрів",
+  "Recent Cards": "Нещодавні файли"
 }

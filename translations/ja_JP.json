@@ -4469,5 +4469,7 @@
   "Kind": "種類",
   "Start instant replay (30 s)": "インスタントリプレイを開始（30 秒）",
   "Save last 30 seconds": "直前の 30 秒を保存",
-  "Instant replay": "インスタントリプレイ"
+  "Instant replay": "インスタントリプレイ",
+  "Now Cards": "プレーヤーカード",
+  "Recent Cards": "最近のファイル"
 }
