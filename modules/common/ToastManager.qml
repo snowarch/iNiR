@@ -162,19 +162,21 @@ Scope {
     Connections {
         target: NiriService
         
+        function onConfigReloaded() {
+            // A Quickshell reload shows its own toast
+            if (root._qsReloadInProgress) {
+                return
+            }
+
+            // Only set pending if not already set to quickshell
+            if (root._pendingReloadSource !== "quickshell") {
+                root._pendingReloadSource = "niri"
+                reloadDebounce.restart()
+            }
+        }
+
         function onConfigLoadFinished(ok, error) {
-            if (ok) {
-                // If QS just reloaded, ignore Niri's ConfigLoaded (it's from reconnection)
-                if (root._qsReloadInProgress) {
-                    return
-                }
-                
-                // Only set pending if not already set to quickshell
-                if (root._pendingReloadSource !== "quickshell") {
-                    root._pendingReloadSource = "niri"
-                    reloadDebounce.restart()
-                }
-            } else {
+            if (!ok) {
                 // Errors always show immediately
                 root.addToast(
                     "Niri config reload failed",

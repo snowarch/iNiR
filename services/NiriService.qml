@@ -33,6 +33,7 @@ Singleton {
     property string currentOutput: ""
     property bool _workspaceSnapshotReady: false
     property bool _windowSnapshotReady: false
+    property bool _configSnapshotReady: false
     property bool _windowSnapshotPending: false
     // Cached lists remain presentational during a reconnect. No action or
     // fullscreen decision is based on them until both snapshots are fresh.
@@ -51,6 +52,8 @@ Singleton {
     property bool _overviewHotCornersRefreshQueued: false
 
     signal configLoadFinished(bool ok, string error)
+    // Not emitted for the ConfigLoaded niri sends with the initial state of every event stream.
+    signal configReloaded()
 
     property var outputs: ({})
     property var windows: []
@@ -147,6 +150,7 @@ Singleton {
     function invalidateModel(): void {
         root._workspaceSnapshotReady = false
         root._windowSnapshotReady = false
+        root._configSnapshotReady = false
         root._windowSnapshotPending = false
         windowsUpdateTimer.stop()
         root._windowsDirty = false
@@ -1351,7 +1355,11 @@ Singleton {
             fetchOutputs()
         }
 
+        const reloaded = root._configSnapshotReady
+        root._configSnapshotReady = true
         configLoadFinished(!failed, configError)
+        if (reloaded && !failed)
+            configReloaded()
     }
 
     function applyKeyboardLayouts(data) {
