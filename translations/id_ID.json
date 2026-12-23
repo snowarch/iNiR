@@ -4470,5 +4470,8 @@
   "Kind": "Jenis",
   "Start instant replay (30 s)": "Mulai tayangan ulang (30 dtk)",
   "Save last 30 seconds": "Simpan 30 detik terakhir",
-  "Instant replay": "Tayangan ulang"
+  "Instant replay": "Tayangan ulang",
+  "Refresh interval (seconds)": "Interval penyegaran (detik)",
+  "Connections": "Koneksi",
+  "Previous page": "Halaman sebelumnya"
 }

@@ -4470,5 +4470,8 @@
   "Kind": "प्रकार",
   "Start instant replay (30 s)": "तुरंत रीप्ले शुरू करें (30 सेकंड)",
   "Save last 30 seconds": "पिछले 30 सेकंड सहेजें",
-  "Instant replay": "तुरंत रीप्ले"
+  "Instant replay": "तुरंत रीप्ले",
+  "Refresh interval (seconds)": "ताज़ा अंतराल (सेकंड)",
+  "Connections": "कनेक्शन",
+  "Previous page": "पिछला पेज"
 }

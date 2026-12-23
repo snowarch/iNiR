@@ -4470,5 +4470,8 @@
   "Kind": "Тип",
   "Start instant replay (30 s)": "Включить мгновенный повтор (30 с)",
   "Save last 30 seconds": "Сохранить последние 30 секунд",
-  "Instant replay": "Мгновенный повтор"
+  "Instant replay": "Мгновенный повтор",
+  "Refresh interval (seconds)": "Интервал обновления (секунды)",
+  "Connections": "Подключения",
+  "Previous page": "Предыдущая страница"
 }

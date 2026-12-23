@@ -4470,5 +4470,8 @@
   "Kind": "Tipo",
   "Start instant replay (30 s)": "Avvia replay istantaneo (30 s)",
   "Save last 30 seconds": "Salva gli ultimi 30 secondi",
-  "Instant replay": "Replay istantaneo"
+  "Instant replay": "Replay istantaneo",
+  "Refresh interval (seconds)": "Intervallo di aggiornamento (secondi)",
+  "Connections": "Connessioni",
+  "Previous page": "Pagina precedente"
 }

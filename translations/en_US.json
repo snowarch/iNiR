@@ -4470,5 +4470,8 @@
   "Kind": "Kind",
   "Start instant replay (30 s)": "Start instant replay (30 s)",
   "Save last 30 seconds": "Save last 30 seconds",
-  "Instant replay": "Instant replay"
+  "Instant replay": "Instant replay",
+  "Refresh interval (seconds)": "Refresh interval (seconds)",
+  "Connections": "Connections",
+  "Previous page": "Previous page"
 }

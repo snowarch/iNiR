@@ -4470,5 +4470,8 @@
   "Kind": "種類",
   "Start instant replay (30 s)": "インスタントリプレイを開始（30 秒）",
   "Save last 30 seconds": "直前の 30 秒を保存",
-  "Instant replay": "インスタントリプレイ"
+  "Instant replay": "インスタントリプレイ",
+  "Refresh interval (seconds)": "更新間隔 (秒)",
+  "Connections": "接続",
+  "Previous page": "前のページ"
 }

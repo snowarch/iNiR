@@ -4470,5 +4470,8 @@
   "Kind": "유형",
   "Start instant replay (30 s)": "즉시 리플레이 시작(30초)",
   "Save last 30 seconds": "최근 30초 저장",
-  "Instant replay": "즉시 리플레이"
+  "Instant replay": "즉시 리플레이",
+  "Refresh interval (seconds)": "새로 고침 간격(초)",
+  "Connections": "연결",
+  "Previous page": "이전 페이지"
 }

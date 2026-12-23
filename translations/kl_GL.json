@@ -4470,5 +4470,8 @@
   "Kind": "Suussuseq",
   "Start instant replay (30 s)": "Ingerlaannaq takuteqqiguk (30 s)",
   "Save last 30 seconds": "Sekundit kingulliit 30 toqqukkit",
-  "Instant replay": "Takuteqqiineq"
+  "Instant replay": "Takuteqqiineq",
+  "Refresh interval (seconds)": "Refresh interval (sekundit)",
+  "Connections": "Attaveqaatit",
+  "Previous page": "Qupperneq siuliani"
 }
