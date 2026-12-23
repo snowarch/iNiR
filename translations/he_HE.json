@@ -4470,5 +4470,8 @@
   "Kind": "סוג",
   "Start instant replay (30 s)": "הפעלת הילוך חוזר (30 שנ׳)",
   "Save last 30 seconds": "שמירת 30 השניות האחרונות",
-  "Instant replay": "הילוך חוזר"
+  "Instant replay": "הילוך חוזר",
+  "Refresh interval (seconds)": "מרווח רענון (שניות)",
+  "Connections": "חיבורים",
+  "Previous page": "הדף הקודם"
 }
