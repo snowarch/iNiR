@@ -162,8 +162,8 @@ Singleton {
             createdAt: new Date().toISOString()
         }
         
-        root.list.push(event)
-        root.list = root.list // Trigger binding update
+        // Replace the array so QML bindings observe the new event immediately.
+        root.list = [...root.list, event]
         root.eventAdded(event)
         root.saveToFile()
         return event
@@ -172,14 +172,15 @@ Singleton {
     function removeEvent(id) {
         const index = root.list.findIndex(e => e.id === id)
         if (index !== -1) {
-            const gone = root.list.splice(index, 1)[0]
-            root.list = root.list
+            const gone = root.list[index]
+            root.list = root.list.filter((_, i) => i !== index)
             root.eventRemoved(id)
             root.saveToFile()
             Undo.offer(Translation.tr("Removed %1").arg(gone.title), () => {
                 if (root.list.some(e => e.id === gone.id)) return
-                root.list.splice(Math.min(index, root.list.length), 0, gone)
-                root.list = root.list
+                const restored = root.list.slice()
+                restored.splice(Math.min(index, restored.length), 0, gone)
+                root.list = restored
                 root.eventAdded(gone)
                 root.saveToFile()
             })
@@ -191,9 +192,9 @@ Singleton {
     function updateEvent(id, updates) {
         const index = root.list.findIndex(e => e.id === id)
         if (index !== -1) {
-            root.list[index] = Object.assign({}, root.list[index], updates)
-            root.list = root.list
-            root.eventUpdated(root.list[index])
+            const updated = Object.assign({}, root.list[index], updates)
+            root.list = root.list.map((event, i) => i === index ? updated : event)
+            root.eventUpdated(updated)
             root.saveToFile()
             return true
         }
