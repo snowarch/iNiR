@@ -4470,7 +4470,5 @@
   "Kind": "Tipo",
   "Start instant replay (30 s)": "Avvia replay istantaneo (30 s)",
   "Save last 30 seconds": "Salva gli ultimi 30 secondi",
-  "Instant replay": "Replay istantaneo",
-  "Now Cards": "Schede lettori",
-  "Recent Cards": "File recenti"
+  "Instant replay": "Replay istantaneo"
 }

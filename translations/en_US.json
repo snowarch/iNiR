@@ -4470,22 +4470,5 @@
   "Kind": "Kind",
   "Start instant replay (30 s)": "Start instant replay (30 s)",
   "Save last 30 seconds": "Save last 30 seconds",
-  "Instant replay": "Instant replay",
-  "Now Cards": "Now Cards",
-  "Recent Cards": "Recent Cards",
-  "Side cards": "Side cards",
-  "Volume strip": "Volume strip",
-  "Progress bar": "Progress bar",
-  "Page dots": "Page dots",
-  "Jump to what starts playing": "Jump to what starts playing",
-  "Hide when nothing is open": "Hide when nothing is open",
-  "Card background": "Card background",
-  "Blurred cover": "Blurred cover",
-  "Glow from the cover": "Glow from the cover",
-  "Corner rounding": "Corner rounding",
-  "Side card tilt": "Side card tilt",
-  "Other files": "Other files",
-  "Downloads folder": "Downloads folder",
-  "Just now": "Just now",
-  "%1 d ago": "%1 d ago"
+  "Instant replay": "Instant replay"
 }

@@ -4470,7 +4470,5 @@
   "Kind": "Тип",
   "Start instant replay (30 s)": "Включить мгновенный повтор (30 с)",
   "Save last 30 seconds": "Сохранить последние 30 секунд",
-  "Instant replay": "Мгновенный повтор",
-  "Now Cards": "Карточки плееров",
-  "Recent Cards": "Недавние файлы"
+  "Instant replay": "Мгновенный повтор"
 }

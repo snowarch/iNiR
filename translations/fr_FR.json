@@ -4470,7 +4470,5 @@
   "Kind": "Type",
   "Start instant replay (30 s)": "Activer le replay (30 s)",
   "Save last 30 seconds": "Enregistrer les 30 dernières secondes",
-  "Instant replay": "Replay instantané",
-  "Now Cards": "Cartes de lecture",
-  "Recent Cards": "Fichiers récents"
+  "Instant replay": "Replay instantané"
 }

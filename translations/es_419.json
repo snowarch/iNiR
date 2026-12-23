@@ -4470,22 +4470,5 @@
   "Kind": "Tipo",
   "Start instant replay (30 s)": "Activar repetición (30 s)",
   "Save last 30 seconds": "Guardar últimos 30 segundos",
-  "Instant replay": "Repetición instantánea",
-  "Now Cards": "Tarjetas de reproducción",
-  "Recent Cards": "Archivos recientes",
-  "Side cards": "Tarjetas laterales",
-  "Volume strip": "Barra de volumen",
-  "Progress bar": "Barra de progreso",
-  "Page dots": "Puntos de página",
-  "Jump to what starts playing": "Saltar a lo que empieza a sonar",
-  "Hide when nothing is open": "Ocultar si no hay reproductores",
-  "Card background": "Fondo de la tarjeta",
-  "Blurred cover": "Portada desenfocada",
-  "Glow from the cover": "Resplandor de la portada",
-  "Corner rounding": "Redondeo de esquinas",
-  "Side card tilt": "Inclinación lateral",
-  "Other files": "Otros archivos",
-  "Downloads folder": "Carpeta de descargas",
-  "Just now": "Recién",
-  "%1 d ago": "hace %1 d"
+  "Instant replay": "Repetición instantánea"
 }

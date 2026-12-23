@@ -4470,7 +4470,5 @@
   "Kind": "유형",
   "Start instant replay (30 s)": "즉시 리플레이 시작(30초)",
   "Save last 30 seconds": "최근 30초 저장",
-  "Instant replay": "즉시 리플레이",
-  "Now Cards": "플레이어 카드",
-  "Recent Cards": "최근 파일"
+  "Instant replay": "즉시 리플레이"
 }
