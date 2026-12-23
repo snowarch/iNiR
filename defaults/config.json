@@ -1775,7 +1775,7 @@
             "brightWallpapers": false
         },
         "edit": {
-            "colour": "auto"
+            "colour": "wallpaper"
         },
         "desktopMenu": {
             "wallpaper": true,

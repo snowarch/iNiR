@@ -1595,6 +1595,12 @@ Scope {
         // frame already has everything: nothing pops in on the way and no frame on it builds a part.
         readonly property bool editAsked: GlobalStates.widgetEditMode && DesktopEditStage.card && bgRoot.editStagePart.length > 0
         readonly property bool editStaged: bgRoot.editCard.p > 0 || bgRoot.editAsked
+        // A stage that goes on with the desktop's own picture (`carriesPicture`) reads it where the desktop draws it, and
+        // owns how dark it is while arranging.
+        readonly property bool editPictured: editUnderLoader.item?.carriesPicture ?? false
+        function lendPicture(stage: Item): void {
+            if (stage.carriesPicture) stage.picture = Qt.binding(() => bgRoot.rinBackgroundLayerActive ? null : bgRoot.wallpaperLayer)
+        }
         // Never hold the zoom waiting on slow blur/still decodes: animate on frame 0.
         readonly property bool editMaking: false
         onEditMakingChanged: DesktopEditStage.setPreparing(bgRoot.screenName, false)
@@ -1611,7 +1617,9 @@ Scope {
             source: bgRoot.editStagePart
             onLoaded: {
                 item.side = "under"
+                item.output = bgRoot.screenName
                 item.card = Qt.binding(() => bgRoot.editCard)
+                bgRoot.lendPicture(item)
                 item.waiting = Qt.binding(() => editStill.visible && editStill.status !== Image.Ready)
                 item.still = Qt.binding(() => Wallpapers.stillUrlFor(bgRoot.wallpaperPathRaw))
             }
@@ -2971,7 +2979,7 @@ Scope {
                     anchors.fill: parent
                     z: -2
                     visible: opacity > 0
-                    opacity: GlobalStates.widgetEditMode ? 1 : 0
+                    opacity: GlobalStates.widgetEditMode && !bgRoot.editPictured ? 1 : 0
                     color: Qt.rgba(0, 0, 0, 0.15)
                     Behavior on opacity {
                         enabled: Appearance.animationsEnabled
@@ -2997,11 +3005,14 @@ Scope {
                 Loader {
                     anchors.fill: parent
                     z: -1
-                    active: GlobalStates.widgetEditMode && bgRoot.editStagePart.length > 0
+                    // One that melts the desktop's picture gives it back on the way out.
+                    active: (GlobalStates.widgetEditMode || (bgRoot.editPictured && bgRoot.editCard.p > 0)) && bgRoot.editStagePart.length > 0
                     source: bgRoot.editStagePart
                     onLoaded: {
                         item.side = "inside"
                         item.output = bgRoot.screenName
+                        item.still = Qt.binding(() => Wallpapers.stillUrlFor(bgRoot.wallpaperPathRaw))
+                        bgRoot.lendPicture(item)
                         item.card = Qt.binding(() => bgRoot.editCard)
                         item.room = Qt.binding(() => widgetCanvas.arrangeRoom)
                     }
@@ -3293,7 +3304,7 @@ Scope {
             anchors.fill: parent
             active: bgRoot.editStaged && bgRoot.editStagePart.length > 0
             source: bgRoot.editStagePart
-            onLoaded: { item.side = "over"; item.card = Qt.binding(() => bgRoot.editCard) }
+            onLoaded: { item.side = "over"; item.output = bgRoot.screenName; item.card = Qt.binding(() => bgRoot.editCard) }
         }
     }
     }
