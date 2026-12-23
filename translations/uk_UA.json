@@ -4473,5 +4473,8 @@
   "Instant replay": "Миттєвий повтор",
   "Refresh interval (seconds)": "Інтервал оновлення (секунди)",
   "Connections": "Під'єднання",
-  "Previous page": "Попередня сторінка"
+  "Previous page": "Попередня сторінка",
+  "Hide when empty": "Ховати, якщо порожньо",
+  "Now Cards": "Картки плеєрів",
+  "Recent Cards": "Нещодавні файли"
 }

@@ -80,9 +80,9 @@ QtObject {
     readonly property var clusters: [
         { caption: "Every widget", groups: ["Arranging", "Power saving"] },
         { caption: "Time", groups: ["Clock", "World clock", "Month Calendar", "Upcoming Events", "Date badge", "Day progress", "Timers", "System uptime"] },
-        { caption: "Music", groups: ["Media Controls", "Lyrics", "Visualizer"] },
+        { caption: "Music", groups: ["Media Controls", "Now Cards", "Lyrics", "Visualizer"] },
         { caption: "System", groups: ["System Monitor", "Battery", "Controls", "Screen time", "Weather", "News"] },
-        { caption: "Yours", groups: ["Notes", "Todo", "User card", "Palette", "Custom image", "Image converter"] },
+        { caption: "Yours", groups: ["Notes", "Todo", "User card", "Palette", "Custom image", "Image converter", "Recent Cards"] },
         { caption: "Art", groups: ["Decorative shape", "Japanese Typography", "Editorial", "Mascot"] }
     ]
     readonly property var order: root.clusters.reduce((all, cluster) => all.concat(cluster.groups), [])

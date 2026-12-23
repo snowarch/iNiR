@@ -4473,5 +4473,22 @@
   "Instant replay": "Instant replay",
   "Refresh interval (seconds)": "Refresh interval (seconds)",
   "Connections": "Connections",
-  "Previous page": "Previous page"
+  "Previous page": "Previous page",
+  "Now Cards": "Now Cards",
+  "Recent Cards": "Recent Cards",
+  "Side cards": "Side cards",
+  "Volume strip": "Volume strip",
+  "Progress bar": "Progress bar",
+  "Page dots": "Page dots",
+  "Jump to what starts playing": "Jump to what starts playing",
+  "Hide when empty": "Hide when empty",
+  "Card background": "Card background",
+  "Blurred cover": "Blurred cover",
+  "Glow from the cover": "Glow from the cover",
+  "Corner rounding": "Corner rounding",
+  "Side card tilt": "Side card tilt",
+  "Other files": "Other files",
+  "Downloads folder": "Downloads folder",
+  "Just now": "Just now",
+  "%1 d ago": "%1 d ago"
 }

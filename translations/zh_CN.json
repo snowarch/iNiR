@@ -4473,5 +4473,8 @@
   "Instant replay": "即时回放",
   "Refresh interval (seconds)": "刷新间隔（秒）",
   "Connections": "连接",
-  "Previous page": "上一页"
+  "Previous page": "上一页",
+  "Hide when empty": "为空时隐藏",
+  "Now Cards": "播放器卡片",
+  "Recent Cards": "最近文件"
 }

@@ -4473,5 +4473,8 @@
   "Instant replay": "तुरंत रीप्ले",
   "Refresh interval (seconds)": "ताज़ा अंतराल (सेकंड)",
   "Connections": "कनेक्शन",
-  "Previous page": "पिछला पेज"
+  "Previous page": "पिछला पेज",
+  "Hide when empty": "खाली होने पर छिपाएँ",
+  "Now Cards": "प्लेयर कार्ड",
+  "Recent Cards": "हाल की फ़ाइलें"
 }

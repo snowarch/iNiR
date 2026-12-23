@@ -4473,5 +4473,8 @@
   "Instant replay": "הילוך חוזר",
   "Refresh interval (seconds)": "מרווח רענון (שניות)",
   "Connections": "חיבורים",
-  "Previous page": "הדף הקודם"
+  "Previous page": "הדף הקודם",
+  "Hide when empty": "הסתר כשאין תוכן",
+  "Now Cards": "כרטיסי נגנים",
+  "Recent Cards": "קבצים אחרונים"
 }
