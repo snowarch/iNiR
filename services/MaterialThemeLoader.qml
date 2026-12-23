@@ -56,7 +56,8 @@ Singleton {
         // ones on the next regeneration. A light scheme by another name (iRiS's ink) stays itself.
         const schemeKey = Plugins.settingKey(Plugins.active, "scheme")
         const scheme = String(Plugins.setting(Plugins.active, "scheme", "auto"))
-        if (schemeKey.length > 0 && scheme !== "auto")
+        // While a picture gives the family its mode, the same: asking for the other one holds the family to it.
+        if (schemeKey.length > 0 && (scheme !== "auto" || ThemeService.familyMode.length > 0))
             Config.setNestedValue(schemeKey, dark ? "dark" : scheme === "dark" ? "light" : scheme)
         if (root.isAutoTheme) {
             ThemeService.regenerateAutoTheme()
