@@ -46,6 +46,7 @@
   "Sort workspace names automatically or keep their creation order.": "작업 공간 이름을 자동으로 정렬하거나 생성 순서를 유지합니다.",
   "Separator colour": "구분선 색상",
   "Jay uses RGB or RGBA hex colours. Use #00000000 for invisible separators.": "Jay는 RGB 또는 RGBA 16진수 색상을 사용합니다. 구분선을 숨기려면 #00000000을 사용하세요.",
+  "Inactive border colour": "비활성 테두리 색상",
   "Focused border colour": "포커스 테두리 색상",
   "Colour around the focused window; alpha is written last in RGBA.": "포커스된 창 주변의 색상입니다. RGBA에서 알파 값은 마지막에 작성합니다.",
   "Draw Jay's own title bars. Turn off for a cleaner, minimal layout.": "Jay 자체 제목 표시줄을 그립니다. 끄면 더 간결한 레이아웃을 사용할 수 있습니다.",

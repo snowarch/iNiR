@@ -46,6 +46,7 @@
   "Sort workspace names automatically or keep their creation order.": "Tự động sắp xếp tên không gian làm việc hoặc giữ thứ tự tạo.",
   "Separator colour": "Màu vạch phân cách",
   "Jay uses RGB or RGBA hex colours. Use #00000000 for invisible separators.": "Jay dùng màu thập lục phân RGB hoặc RGBA. Dùng #00000000 để ẩn vạch phân cách.",
+  "Inactive border colour": "Màu viền không hoạt động",
   "Focused border colour": "Màu viền cửa sổ có tiêu điểm",
   "Colour around the focused window; alpha is written last in RGBA.": "Màu bao quanh cửa sổ có tiêu điểm; giá trị alpha nằm cuối trong RGBA.",
   "Draw Jay's own title bars. Turn off for a cleaner, minimal layout.": "Hiển thị thanh tiêu đề riêng của Jay. Tắt để có bố cục gọn và tối giản hơn.",

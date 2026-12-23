@@ -46,6 +46,7 @@
   "Sort workspace names automatically or keep their creation order.": "Ordene automaticamente os nomes dos espaços de trabalho ou mantenha a ordem de criação.",
   "Separator colour": "Cor dos separadores",
   "Jay uses RGB or RGBA hex colours. Use #00000000 for invisible separators.": "O Jay usa cores hexadecimais RGB ou RGBA. Use #00000000 para separadores invisíveis.",
+  "Inactive border colour": "Cor da borda inativa",
   "Focused border colour": "Cor da borda da janela em foco",
   "Colour around the focused window; alpha is written last in RGBA.": "Cor ao redor da janela em foco; no RGBA, o alfa é o último valor.",
   "Draw Jay's own title bars. Turn off for a cleaner, minimal layout.": "Mostra as próprias barras de título do Jay. Desative para uma disposição mais limpa e minimalista.",

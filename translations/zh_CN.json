@@ -46,6 +46,7 @@
   "Sort workspace names automatically or keep their creation order.": "自动排序工作区名称，或保留创建顺序。",
   "Separator colour": "分隔线颜色",
   "Jay uses RGB or RGBA hex colours. Use #00000000 for invisible separators.": "Jay 使用 RGB 或 RGBA 十六进制颜色。使用 #00000000 可使分隔线不可见。",
+  "Inactive border colour": "非活动窗口边框颜色",
   "Focused border colour": "焦点边框颜色",
   "Colour around the focused window; alpha is written last in RGBA.": "焦点窗口周围的颜色；RGBA 的透明度分量位于末尾。",
   "Draw Jay's own title bars. Turn off for a cleaner, minimal layout.": "绘制 Jay 自带的标题栏。关闭可获得更简洁的布局。",

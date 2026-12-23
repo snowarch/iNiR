@@ -25,6 +25,13 @@ Singleton {
         return data.rows.filter(row => row.group === group && data.shown(row))
     }
 
+    function borderColour(key, label, fallback) {
+        return { group: "Borders", comp: "layout", key, label, kind: "text", fallback,
+            description: "#RRGGBB / #RRGGBBAA",
+            accepts: value => /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(value.trim()),
+            when: () => CompositorConfig.niri && CompositorConfig.value({ comp: "layout", key: "border.enabled" }) === true }
+    }
+
     function jayRow(group, key, label, description, kind, fallback, extra) {
         return Object.assign({ group, comp: "jay", key, label, description, kind, fallback }, extra ?? {})
     }
@@ -104,6 +111,8 @@ Singleton {
         { group: "Layout", comp: "layout", key: "maximize", label: Translation.tr("An app's maximize button fills"), description: Translation.tr("Its own place is its column, or its tile."), kind: "choice", fallback: "column", choices: [{label: Translation.tr("Its own place"),value:"column"},{label: Translation.tr("The screen"),value:"edges"}], when: () => data.layoutMode() !== "stacking" },
         { group: "Borders", comp: "layout", key: "border.enabled", label: Translation.tr("Border"), description: Translation.tr("A solid line around every window."), kind: "switch", fallback: false },
         { group: "Borders", comp: "layout", key: "border.width", label: Translation.tr("Width"), kind: "range", fallback: 4, min: 1, max: 10, unit: " px", when: () => CompositorConfig.value({ comp: "layout", key: "border.enabled" }) === true },
+        borderColour("border.active-color", Translation.tr("Focused border colour"), "#707070"),
+        borderColour("border.inactive-color", Translation.tr("Inactive border colour"), "#d0d0d0"),
         { group: "Borders", comp: "layout", key: "outer-border.width", label: Translation.tr("Outer line"), description: Translation.tr("A second, darker line outside the border."), kind: "range", fallback: 0, min: 0, max: 8, unit: " px", when: () => CompositorConfig.value({ comp: "layout", key: "border.enabled" }) === true },
         { group: "Borders", comp: "layout", key: "focus-ring.enabled", label: Translation.tr("Focus ring"), description: Translation.tr("A ring outside the focused window only."), kind: "switch", fallback: false },
         { group: "Borders", comp: "layout", key: "focus-ring.width", label: Translation.tr("Ring width"), kind: "range", fallback: 4, min: 1, max: 10, unit: " px", when: () => CompositorConfig.value({ comp: "layout", key: "focus-ring.enabled" }) === true },

@@ -46,6 +46,7 @@
   "Sort workspace names automatically or keep their creation order.": "Çalışma alanı adlarını otomatik sıralayın veya oluşturulma sırasını koruyun.",
   "Separator colour": "Ayırıcı rengi",
   "Jay uses RGB or RGBA hex colours. Use #00000000 for invisible separators.": "Jay RGB veya RGBA onaltılık renkler kullanır. Görünmez ayırıcılar için #00000000 kullanın.",
+  "Inactive border colour": "Etkin olmayan kenarlık rengi",
   "Focused border colour": "Odaklı pencerenin kenarlık rengi",
   "Colour around the focused window; alpha is written last in RGBA.": "Odaklı pencerenin çevresindeki renk; RGBA'da alfa değeri en sona yazılır.",
   "Draw Jay's own title bars. Turn off for a cleaner, minimal layout.": "Jay'in kendi başlık çubuklarını çizer. Daha sade bir düzen için kapatın.",

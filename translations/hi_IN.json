@@ -46,6 +46,7 @@
   "Sort workspace names automatically or keep their creation order.": "वर्कस्पेस के नाम अपने आप क्रमबद्ध करें या उनका निर्माण क्रम बनाए रखें।",
   "Separator colour": "विभाजक का रंग",
   "Jay uses RGB or RGBA hex colours. Use #00000000 for invisible separators.": "Jay हेक्साडेसिमल RGB या RGBA रंग इस्तेमाल करता है। अदृश्य विभाजकों के लिए #00000000 उपयोग करें।",
+  "Inactive border colour": "निष्क्रिय बॉर्डर का रंग",
   "Focused border colour": "फ़ोकस वाली विंडो की सीमा का रंग",
   "Colour around the focused window; alpha is written last in RGBA.": "फ़ोकस वाली विंडो के आसपास का रंग; RGBA में अल्फ़ा मान अंत में लिखा जाता है।",
   "Draw Jay's own title bars. Turn off for a cleaner, minimal layout.": "Jay के अपने शीर्षक बार दिखाएँ। अधिक सरल और साफ़ लेआउट के लिए बंद करें।",

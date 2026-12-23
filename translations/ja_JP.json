@@ -46,6 +46,7 @@
   "Sort workspace names automatically or keep their creation order.": "ワークスペース名を自動で並べ替えるか、作成順を維持します。",
   "Separator colour": "区切り線の色",
   "Jay uses RGB or RGBA hex colours. Use #00000000 for invisible separators.": "Jay は RGB または RGBA の16進カラーを使用します。区切り線を非表示にするには #00000000 を使用します。",
+  "Inactive border colour": "非アクティブな枠線の色",
   "Focused border colour": "フォーカス枠の色",
   "Colour around the focused window; alpha is written last in RGBA.": "フォーカス中のウィンドウを囲む色。RGBA ではアルファ値を最後に記述します。",
   "Draw Jay's own title bars. Turn off for a cleaner, minimal layout.": "Jay 独自のタイトルバーを描画します。オフにすると、よりすっきりしたレイアウトになります。",
