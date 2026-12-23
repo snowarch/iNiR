@@ -61,11 +61,11 @@ StyledOverlayWidget {
         readonly property real level: page.output ? Audio.value : Audio.micVolume
         // Memoized by node identity: a metadata refresh may re-sort the same rows but must not hand
         // the ListView a new array, or the active slider is destroyed mid-drag and drags stop registering.
-        property var _appsCache: []
+        readonly property var _appsCache: ({ nodes: [] })
         readonly property var apps: {
             const arr = (page.output ? MprisController.mixerAppNodes : Audio.inputAppNodes).slice()
                 .sort((a, b) => MprisController.streamDisplayName(a).localeCompare(MprisController.streamDisplayName(b)))
-            return MprisController._sameNodeList(arr, page._appsCache) ? page._appsCache : (page._appsCache = arr)
+            return MprisController._sameNodeList(arr, page._appsCache.nodes) ? page._appsCache.nodes : (page._appsCache.nodes = arr)
         }
         // PipeWire empties the list for a moment when a stream comes or goes: the empty note waits for it to stay empty.
         property bool emptyShown: page.apps.length === 0
