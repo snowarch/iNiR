@@ -38,6 +38,9 @@ QtObject {
     function capitalization(widget: var): int { return Font.AllUppercase }
     function caseOf(widget: var, text: string): string { return text.toUpperCase() }
 
+    // How much of the plate stands behind the widget, 0 to 1.
+    function surfaceOpacity(widget: var): real { return 1 }
+
     // The sheet's keys, rows and labels, and the arranging guides
     property real density: 1
     property real labelSize: Appearance.font.pixelSize.smaller

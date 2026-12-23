@@ -2069,7 +2069,7 @@ Singleton {
         } else {
             Config.setNestedValue("appearance.customTheme.darkmode", newMode)
             // For preset themes, just toggle the darkmode flag directly
-            root.m3colors.darkmode = newMode
+            Recolour.turn("material", () => root.m3colors.darkmode = newMode)
         }
     }
 }

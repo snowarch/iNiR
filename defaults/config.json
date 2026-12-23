@@ -1781,15 +1781,15 @@
         },
         "home": {
             "order": [
+                "apps",
                 "windows",
                 "wallpapers",
                 "day",
-                "apps",
                 "files",
                 "tools"
             ],
             "hidden": [],
-            "key": true
+            "launcher": true
         },
         "faces": {
             "worn": "iris",

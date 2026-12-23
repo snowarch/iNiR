@@ -22,7 +22,6 @@ Singleton {
     id: root
     property string filePath: Directories.generatedMaterialThemePath
     property bool ready: false
-    signal aboutToApplyColors()
     signal recoloured()
 
     // Set to true ONLY when a variant generation process exits successfully.
@@ -184,43 +183,11 @@ Singleton {
             : Qt.color(json.background).hslLightness < 0.5
         if (Appearance.m3colors.darkmode !== dark)
             anyChanged = true
-        // A surface may hold the new colours while it snapshots the old ones (PaletteFade). The first load never does.
-        if (anyChanged && root.ready && !root._pendingColors)
-            root.aboutToApplyColors()
-        if (root.ready && root._recolourHolds > 0) {
-            root._pendingColors = { next: next, dark: dark }
-            recolourFailsafe.restart()
-            return
-        }
-        root._commitColors(next, dark)
-    }
-
-    // Counted: the colours land when the last holder lets go (or the failsafe fires).
-    property int _recolourHolds: 0
-    property var _pendingColors: null
-    function holdRecolour(): void {
-        root._recolourHolds++
-    }
-    function releaseRecolour(): void {
-        if (root._recolourHolds > 0)
-            root._recolourHolds--
-        if (root._recolourHolds === 0)
-            root._flushColors()
-    }
-    function _flushColors(): void {
-        recolourFailsafe.stop()
-        const pending = root._pendingColors
-        root._pendingColors = null
-        if (pending)
-            root._commitColors(pending.next, pending.dark)
-    }
-    Timer {
-        id: recolourFailsafe
-        interval: 150
-        onTriggered: {
-            root._recolourHolds = 0
-            root._flushColors()
-        }
+        // The first palette lands at once; from then on every change turns with the rest of the shell.
+        // A family with a palette of its own shows none of these: it only hands them to the apps.
+        if (anyChanged && root.ready && Plugins.flag(Plugins.active, "appsPalette")) Recolour.quietly("material", () => root._commitColors(next, dark))
+        else if (anyChanged && root.ready) Recolour.turn("material", () => root._commitColors(next, dark))
+        else root._commitColors(next, dark)
     }
 
     function _commitColors(next, dark) {

@@ -3306,6 +3306,8 @@ Scope {
                     }
                 }
 
+                // The wallpaper changes by its own transition; what stands on it dissolves with the shell.
+                PaletteFade {}
             }
         }
         Loader {
