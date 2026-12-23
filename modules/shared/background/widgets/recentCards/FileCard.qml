@@ -13,9 +13,12 @@ Item {
     id: card
     required property DeckFrame surface
     readonly property bool overImage: small && picture.length > 0
-    readonly property color ink: overImage ? FamilyStyle.onMedia : surface.ink
-    readonly property color secondary: overImage ? FamilyStyle.onMediaSecondary : surface.secondary
-    readonly property color fill: surface.original ? FamilyStyle.onMediaFill : Qt.alpha(ink, 0.16)
+    // With no picture of its own a file lies on the family's paper, its mark in the accent; a picture darkens the card to be seen.
+    readonly property bool paper: surface.original && picture.length === 0
+    readonly property color ink: overImage ? FamilyStyle.onMedia : paper ? FamilyStyle.text : surface.ink
+    readonly property color secondary: overImage ? FamilyStyle.onMediaSecondary : paper ? FamilyStyle.textSecondary : surface.secondary
+    readonly property color fill: paper ? Qt.alpha(FamilyStyle.accent, 0.16) : surface.original ? FamilyStyle.onMediaFill : Qt.alpha(ink, 0.16)
+    readonly property color toolInk: paper ? FamilyStyle.text : FamilyStyle.onMedia
     property var file: null
     property real unit: 1
     property string size: "large"
@@ -71,13 +74,13 @@ Item {
         width: (card.small ? 26 : 30) * card.unit
         height: width
         radius: width / 2
-        color: area.containsMouse ? FamilyStyle.onMediaFill : "transparent"
+        color: area.containsMouse ? (card.paper ? Qt.alpha(FamilyStyle.text, 0.1) : FamilyStyle.onMediaFill) : "transparent"
         scale: area.pressed ? 0.9 : 1
         MaterialSymbol {
             anchors.centerIn: parent
             text: action.done ? "check" : action.symbol
             iconSize: action.width * 0.58
-            color: FamilyStyle.onMedia
+            color: card.toolInk
         }
         MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: action.used() }
     }
@@ -87,7 +90,7 @@ Item {
     ClippingRectangle {
         anchors.fill: parent
         radius: card.rounding * card.unit
-        color: card.surface.original ? FamilyStyle.inkOnLight : "transparent"
+        color: card.paper ? FamilyStyle.surface : card.surface.original ? FamilyStyle.inkOnLight : "transparent"
         visible: card.front || card.surface.original
         layer.enabled: card.surface.original
         layer.smooth: true
@@ -121,12 +124,12 @@ Item {
                 text: card.symbol
                 fill: 1
                 iconSize: 64 * card.unit
-                color: card.secondary
+                color: card.paper ? FamilyStyle.accent : card.secondary
             }
             Picture { anchors.fill: parent }
             Rectangle {
                 anchors.fill: parent
-                visible: card.small && (card.surface.original || card.overImage)
+                visible: card.small && !card.paper && (card.surface.original || card.overImage)
                 gradient: Gradient {
                     GradientStop { position: 0.4; color: "transparent" }
                     GradientStop { position: 1; color: FamilyStyle.inkOnLight }
@@ -174,7 +177,7 @@ Item {
         width: strip.implicitWidth + 4 * card.unit
         height: strip.implicitHeight + 4 * card.unit
         radius: Math.min(width, height) / 2
-        color: Qt.alpha(FamilyStyle.inkOnLight, 0.62)
+        color: card.paper ? Qt.alpha(FamilyStyle.text, 0.06) : Qt.alpha(FamilyStyle.inkOnLight, 0.62)
         Grid {
             id: strip
             anchors.centerIn: parent
