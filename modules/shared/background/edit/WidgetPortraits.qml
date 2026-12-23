@@ -240,7 +240,8 @@ Item {
         }
     }
 
-    // A picture with nothing in it is no picture: read back at 8x8, one at a time, when it is taken.
+    // A picture with nothing in it is no picture: read back on a grid, one at a time, when it is taken. The grid is fine
+    // enough to land on small text: on 8x8 a calendar with no card behind it read as empty, and lost its picture.
     property var probes: []
     function probe(key: string, url: string): void {
         root.probes = [...root.probes.filter(entry => entry.key !== key), { key: key, url: url }]
@@ -261,11 +262,22 @@ Item {
     Canvas {
         id: canvas
         x: -100000
-        width: 8
-        height: 8
+        width: 96
+        height: 96
         property var entry: null
+        // An image that never answers (its file was replaced meanwhile) goes back to the end of the line, once.
+        Timer {
+            id: probeWatch
+            interval: 2000
+            onTriggered: {
+                if (!canvas.entry) return
+                if (!canvas.entry.again) root.probes = [...root.probes, Object.assign({}, canvas.entry, { again: true })]
+                canvas.done()
+            }
+        }
         function next(): void {
             if (canvas.entry || root.probes.length === 0) return
+            probeWatch.restart()
             canvas.entry = root.probes[0]
             root.probes = root.probes.slice(1)
             canvas.loadImage(canvas.entry.url)
@@ -273,6 +285,7 @@ Item {
             else if (canvas.isImageError(canvas.entry.url)) canvas.done()
         }
         function done(): void {
+            probeWatch.stop()
             canvas.unloadImage(canvas.entry.url)
             canvas.entry = null
             canvas.next()
@@ -285,15 +298,16 @@ Item {
         onPaint: {
             if (!canvas.entry || !canvas.isImageLoaded(canvas.entry.url)) return
             const ctx = canvas.getContext("2d")
-            ctx.clearRect(0, 0, 8, 8)
-            ctx.drawImage(canvas.entry.url, 0, 0, 8, 8)
-            const data = ctx.getImageData(0, 0, 8, 8).data
+            ctx.clearRect(0, 0, canvas.width, canvas.height)
+            ctx.drawImage(canvas.entry.url, 0, 0, canvas.width, canvas.height)
+            const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data
             let alpha = 0
             for (let i = 3; i < data.length; i += 4) alpha += data[i]
-            ctx.clearRect(0, 0, 8, 8)
-            const empty = alpha < 64 * 6
+            ctx.clearRect(0, 0, canvas.width, canvas.height)
+            const covered = alpha / (data.length / 4 * 255)
+            const empty = covered < 0.008
             root.setBlank(canvas.entry.key, empty)
-            const bare = alpha < 64 * 255 * 0.5
+            const bare = covered < 0.5
             if (root.bare[canvas.entry.key] !== bare) root.bare = Object.assign({}, root.bare, { [canvas.entry.key]: bare })
             if (empty) Quickshell.execDetached(["rm", "-f", decodeURIComponent(canvas.entry.url.replace(/^file:\/\//, "").replace(/\?.*$/, ""))])
             canvas.done()

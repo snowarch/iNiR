@@ -2747,7 +2747,8 @@ Scope {
                         }
                     }
                     if (Object.keys(updates).length === 0) return false
-                    return DesktopWidgetLayout.initializeOutputLayout(outputName, outputWidth, outputHeight, updates, null)
+                    return DesktopEditHistory.tidy(() =>
+                        DesktopWidgetLayout.initializeOutputLayout(outputName, outputWidth, outputHeight, updates, null))
                 }
 
                 function initializeOutputWidgetLayout(): void {
@@ -2921,8 +2922,8 @@ Scope {
                     }
 
                     widgetCanvas._outputLayoutAttempts = 0
-                    DesktopWidgetLayout.initializeOutputLayout(
-                        outputName, outputWidth, outputHeight, updates, geometryChanged ? leaving : null)
+                    DesktopEditHistory.tidy(() => DesktopWidgetLayout.initializeOutputLayout(
+                        outputName, outputWidth, outputHeight, updates, geometryChanged ? leaving : null))
                     DesktopWidgetStacks.clearSplits()
                 }
 

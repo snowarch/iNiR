@@ -230,6 +230,21 @@ Singleton {
         root.record()
         DesktopEditStage.clearWidgetTransitions()
     }
+    // What the desktop settles by itself (a first place for a widget that had none) is no step of the person's: it joins
+    // the state it found. As a step of its own it came back after every Undo, and nothing before it could be reached.
+    function tidy(write: var): bool {
+        if (!root.active) return write()
+        root.flush()
+        const untouched = root.lastKey === root.entryKey
+        root.restoring = true
+        const done = write()
+        root.record()
+        if (untouched) {
+            root.entry = root.plain(root.lastSnapshot)
+            root.entryKey = root.lastKey
+        }
+        return done
+    }
     function record(): void {
         const snap = root.snapshot()
         const key = root.keyOf(snap)

@@ -18,7 +18,7 @@ Item {
     property bool saved: false
     function takePicture(): void {
         const widget = root.widget
-        if (widget._editEngaged || widget.isDragging || widget._isResizing || root.moving || !root.Window.window?.visible)
+        if (widget._editEngaged || widget.editHovered || widget.isDragging || widget._isResizing || root.moving || !root.Window.window?.visible)
             return
         const w = Math.round(widget.width)
         const h = Math.round(widget.height)
@@ -44,6 +44,11 @@ Item {
         target: DesktopEditStage
         function onPictureKeyChanged(): void { root.retake() }
         function onRepainted(): void { root.retake() }
+    }
+    // One the pointer rested on wore its size grip, and was passed over: its turn comes once the pointer leaves.
+    Connections {
+        target: root.widget
+        function onEditHoveredChanged(): void { if (!root.widget.editHovered && !root.picture) root.retake() }
     }
     // takePicture wrote it to disk when it took it; only a write that failed is tried again on the way out (one PNG
     // encode per widget there stalled leaving the mode).
