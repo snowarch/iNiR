@@ -7,6 +7,7 @@ import "StudioLayout.js" as Design
 
 MouseArea {
     id: root
+    readonly property bool software: GraphicsInfo.api === GraphicsInfo.Software
     readonly property var design: Design.read(config)
     readonly property alias clockBlock: clockGroup
     readonly property alias accountBlock: loginContent
@@ -145,7 +146,7 @@ MouseArea {
         id: wallpaper
         anchors.fill: parent
         design: root.design; source: Design.picture(root.design, config, config.background || "")
-        layer.enabled: root.showLoginView || root.design.blur > 0
+        layer.enabled: !root.software && (root.showLoginView || root.design.blur > 0)
         layer.effect: FastBlur {
             radius: root.showLoginView || root.design.blur > 0 ? root.blurRadius : 0
             Behavior on radius { NumberAnimation { duration: 400; easing.type: Easing.OutCubic } }
@@ -214,7 +215,7 @@ MouseArea {
                 font.letterSpacing: -Math.round(figureSize * 0.035)
                 font.features: ({ "tnum": 1 })
                 color: root.colOnSurface
-                layer.enabled: true
+                layer.enabled: !root.software
                 layer.effect: DropShadow { horizontalOffset: 0; verticalOffset: 3; radius: 16; samples: 33; color: root.wash(0.5) }
             }
 
@@ -228,7 +229,7 @@ MouseArea {
                 font.pixelSize: Math.max(19, Math.min(30, Math.round(root.height / 42)))
                 font.weight: Font.Medium
                 color: root.colOnSurface
-                layer.enabled: true
+                layer.enabled: !root.software
                 layer.effect: DropShadow { horizontalOffset: 0; verticalOffset: 1; radius: 8; samples: 17; color: root.wash(0.4) }
             }
         }
@@ -241,7 +242,7 @@ MouseArea {
             font.pixelSize: 15; color: root.colOnSurface
             opacity: hintOpacity
             property real hintOpacity: 0.92
-            layer.enabled: true
+            layer.enabled: !root.software
             layer.effect: DropShadow { horizontalOffset: 0; verticalOffset: 1; radius: 4; samples: 9; color: root.wash(0.3) }
             Behavior on hintOpacity { NumberAnimation { duration: 600; easing.type: Easing.OutCubic } }
             Timer { interval: 4000; running: clockView.visible; onTriggered: hintText.hintOpacity = 0 }
@@ -284,7 +285,7 @@ MouseArea {
                 Rectangle {
                     anchors.centerIn: parent; width: 108; height: 108; radius: width / 2
                     color: "transparent"; border.color: root.colPrimary; border.width: 3; opacity: 0.8
-                    layer.enabled: true
+                    layer.enabled: !root.software
                     layer.effect: DropShadow { horizontalOffset: 0; verticalOffset: 4; radius: 16; samples: 33; color: Qt.rgba(0,0,0,0.4) }
                 }
 
@@ -332,8 +333,8 @@ MouseArea {
                     Item {
                         id: avatarMasked
                         anchors.fill: parent
-                        visible: avatarImg0.status === Image.Ready || avatarImg1.status === Image.Ready || avatarImg2.status === Image.Ready || avatarImg3.status === Image.Ready
-                        layer.enabled: true
+                        visible: !root.software && (avatarImg0.status === Image.Ready || avatarImg1.status === Image.Ready || avatarImg2.status === Image.Ready || avatarImg3.status === Image.Ready)
+                        layer.enabled: !root.software
                         layer.effect: OpacityMask {
                             maskSource: Rectangle { width: avatarCircle.width; height: avatarCircle.height; radius: width / 2 }
                         }
@@ -393,7 +394,7 @@ MouseArea {
                             text: root.currentUserName || root.currentUserLogin
                             font.pixelSize: 22; font.weight: Font.Medium; color: root.colOnSurface
                             anchors.verticalCenter: parent.verticalCenter
-                            layer.enabled: true
+                            layer.enabled: !root.software
                             layer.effect: DropShadow { horizontalOffset: 0; verticalOffset: 1; radius: 6; samples: 13; color: root.wash(0.4) }
                         }
                         MSymbol {
@@ -410,7 +411,9 @@ MouseArea {
             Rectangle {
                 id: passwordPill
                 Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 12
-                width: Math.min(root.width - 48, Math.max(320, Math.min(416, root.height * 0.36))); height: 54; radius: height / 2
+                Layout.preferredWidth: Math.min(root.width - 48, Math.max(320, Math.min(416, root.height * 0.36)))
+                Layout.preferredHeight: 54
+                radius: height / 2
                 color: Qt.rgba(root.colSurface.r, root.colSurface.g, root.colSurface.b, 0.85)
                 border.color: root.loginFailed ? root.colError
                     : (passwordBox.activeFocus ? root.colPrimary
@@ -420,7 +423,7 @@ MouseArea {
                 property real staggerY: (1 - Math.min(1, Math.max(0, loginContent.animProgress * 3 - 0.5))) * 20
                 property real shakeOffset: 0
                 transform: [Translate { x: passwordPill.shakeOffset; y: passwordPill.staggerY }, StudioOffset { part: passwordPill; canvas: root; design: root.design; key: "password" }]
-                layer.enabled: true
+                layer.enabled: !root.software
                 layer.effect: DropShadow { horizontalOffset: 0; verticalOffset: 4; radius: 12; samples: 25; color: Qt.rgba(0,0,0,0.3) }
 
                 SequentialAnimation {
@@ -596,7 +599,7 @@ MouseArea {
         opacity: root.sessionPopupOpen ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
-        layer.enabled: true
+        layer.enabled: !root.software
         layer.effect: DropShadow {
             horizontalOffset: 0; verticalOffset: -4; radius: 16; samples: 33
             color: Qt.rgba(0, 0, 0, 0.4)
@@ -746,7 +749,7 @@ MouseArea {
         }
         opacity: enabled ? 1 : 0.4
         Behavior on color { ColorAnimation { duration: 150 } }
-        layer.enabled: true
+        layer.enabled: !root.software
         layer.effect: DropShadow { horizontalOffset: 0; verticalOffset: 2; radius: 8; samples: 17; color: Qt.rgba(0,0,0,0.3) }
 
         MSymbol {

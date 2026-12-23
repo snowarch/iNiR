@@ -42,6 +42,16 @@ Item {
             view.source = Qt.resolvedUrl("../../dots/sddm/pixel/" + data.tag + ".qml")
             tryCompare(view, "status", Loader.Ready)
             const page = view.item
+            if (data.tag === "ClassicLogin") {
+                const field = page.editableParts.password
+                tryCompare(field, "width", 320)
+                compare(field.height, 54)
+                tryVerify(() => shows(field, "Password"))
+                waitForRendering(page)
+                const p = field.mapToItem(page, field.width - 20, 27)
+                const pixels = grabImage(page)
+                verify(Qt.colorEqual(pixels.pixel(p.x, p.y), page.colPrimary), "Submit button was not painted")
+            }
             if (page.core) page.core.signIn()
             else page.attemptLogin()
             const prompt = "Touch the fingerprint reader"
