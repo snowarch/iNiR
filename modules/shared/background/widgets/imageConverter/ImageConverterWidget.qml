@@ -206,7 +206,7 @@ AbstractBackgroundWidget {
             // Plate off, it still stands on one opaque body: a place to drop things can't float loose on a wallpaper.
             Rectangle {
                 anchors.fill: parent
-                visible: !root.widgetHasSurface
+                visible: !root.widgetHasSurface && !root.posing
                 radius: root.widgetCardRadius
                 color: root.bodyColor
             }

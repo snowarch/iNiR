@@ -112,6 +112,8 @@ Item {
         property string url: ""
         property string glyph: ""
         property color tint: "transparent"
+        // A picture of a widget's content alone (WidgetPortraits.posed) is carried on a plate.
+        property bool seated: false
         function take(tile: Item, from: rect): void {
             homeAnim.stop()
             ghostFade.stop()
@@ -123,6 +125,7 @@ Item {
             // A picture on disk is as big as its widget.
             ghost.logicalWidth = tile.live?.width ?? (ghostPicture.status === Image.Ready ? ghostPicture.implicitWidth : Math.round(180 * root.density))
             ghost.logicalHeight = tile.live?.height ?? (ghostPicture.status === Image.Ready ? ghostPicture.implicitHeight : Math.round(180 * root.density))
+            ghost.seated = tile.pictured && (tile.posed ?? false)
             ghost.glyph = tile.modelData.glyph
             ghost.tint = tile.modelData.tint
             ghost.x = from.x
@@ -162,6 +165,12 @@ Item {
         property real fade: 1
         opacity: (root.overCard || ghost.homing || ghostFade.running ? 1 : 0.8) * ghost.fade
 
+        Rectangle {
+            anchors.fill: parent
+            visible: ghost.seated
+            radius: Math.min(width, height) * 0.14
+            color: root.plate
+        }
         Image {
             id: ghostPicture
             anchors.fill: parent

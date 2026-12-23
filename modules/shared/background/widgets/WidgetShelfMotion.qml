@@ -12,6 +12,7 @@ Item {
     // Its own picture for the shelf, when arranging starts and after it changes size (a grab per second per widget
     // stalled the whole mode); held or carried it keeps the last one. It stays on disk when this goes.
     readonly property bool picturing: DesktopEditStage.hosted(root.widget.outputName) && root.widget.visible
+        && (!DesktopEditStage.chosenPictured || DesktopEditStage.chosen?.widget === root.widget)
         && root.widget.width > 0 && root.widget.height > 0 && root.widget.configEntryName.length > 0
     property var picture: null
     property int takes: 0
@@ -24,7 +25,9 @@ Item {
             return
         const w = Math.round(widget.width)
         const h = Math.round(widget.height)
-        widget.grabToImage(result => {
+        widget.sitting = true
+        const taken = widget.grabToImage(result => {
+            widget.sitting = false
             root.picture = result
             // On disk at once: the shelf reads a file at the size it shows it, sharp; a grab's own url can't be.
             const path = DesktopEditStage.savedPicture(widget.configEntryName)
@@ -32,6 +35,7 @@ Item {
             DesktopEditStage.setPicture(widget.configEntryName, root.saved
                 ? "file://" + path + "?" + (++root.takes) : result.url, w, h)
         }, Qt.size(w, h))
+        if (!taken) widget.sitting = false
     }
     Timer {
         id: pictureTimer

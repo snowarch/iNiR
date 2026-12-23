@@ -24,6 +24,13 @@ Item {
     property bool running: GlobalStates.widgetEditMode
     property int screenWidth: 1920
     property int screenHeight: 1080
+    // Every widget as its content alone, with no plate and in the scheme's own ink, for a gallery that stands them all on
+    // one plate of its own: each sits here once, those on the desktop too, and their live pictures are not used.
+    property bool posed: false
+    function fileFor(key: string): string {
+        const path = DesktopEditStage.savedPicture(key)
+        return root.posed ? path.replace(/\.png$/, "-posed.png") : path
+    }
 
     width: 0
     height: 0
@@ -31,11 +38,11 @@ Item {
     // key -> url: the live picture, else the one on disk; "" while there is none yet.
     function url(key: string): string {
         if (root.blank[key]) return ""
-        const live = DesktopEditStage.pictures[key]
+        const live = root.posed ? null : DesktopEditStage.pictures[key]
         if (live) return live.url
         const made = root.made[key + "@" + DesktopEditStage.pictureKey]
         if (made) return made.url
-        const path = DesktopEditStage.savedPicture(key)
+        const path = root.fileFor(key)
         return root.saved[path.slice(path.lastIndexOf("/") + 1)] ? "file://" + path : ""
     }
 
@@ -123,7 +130,7 @@ Item {
     function takenAt(key: string): real {
         const made = root.made[key + "@" + DesktopEditStage.pictureKey]
         if (made) return made.at
-        const path = DesktopEditStage.savedPicture(key)
+        const path = root.fileFor(key)
         return root.saved[path.slice(path.lastIndexOf("/") + 1)] ?? 0
     }
     readonly property var wanted: {
@@ -132,7 +139,7 @@ Item {
         DesktopEditStage.pictures
         const due = root.keys.filter(key => root.takenAt(key) < Math.max(1, root.colouredAt)
             && root.failed[key + "@" + DesktopEditStage.pictureKey] !== root.colouredAt
-            && (root.outputName.length === 0 || !root.onDesktop(key)) && root.fileOf(key).length > 0)
+            && (root.posed || root.outputName.length === 0 || !root.onDesktop(key)) && root.fileOf(key).length > 0)
         return [...due.filter(key => root.takenAt(key) === 0), ...due.filter(key => root.takenAt(key) > 0)]
     }
     property var sitting: ({})
@@ -189,7 +196,7 @@ Item {
             watchdog.restart()
             seat.setSource(root.fileOf(key), {
                 screenWidth: root.screenWidth, screenHeight: root.screenHeight,
-                scaledScreenWidth: root.screenWidth, scaledScreenHeight: root.screenHeight,
+                scaledScreenWidth: root.screenWidth, scaledScreenHeight: root.screenHeight, posing: root.posed,
                 backdropOutput: root.outputName || GlobalStates.focusedScreen?.name || (Quickshell.screens[0]?.name ?? "")
             })
         }
@@ -231,7 +238,7 @@ Item {
                 if (seat.key !== key) return
                 // The look or the colours changed while it sat: this picture is of the old one, and it sits again.
                 if (look !== DesktopEditStage.pictureKey || at !== root.colouredAt) { seat.release(); return }
-                const path = DesktopEditStage.savedPicture(key)
+                const path = root.fileFor(key)
                 if (!result.saveToFile(path)) { seat.giveUp(); return }
                 const now = Date.now()
                 root.made = Object.assign({}, root.made, { [key + "@" + look]: { url: "file://" + path + "?" + now, at: now } })
@@ -252,7 +259,7 @@ Item {
     property var livePictures: ({})
     Connections {
         target: DesktopEditStage
-        enabled: root.running
+        enabled: root.running && !root.posed
         function onPicturesChanged(): void {
             for (const key in DesktopEditStage.pictures) {
                 const url = DesktopEditStage.pictures[key].url

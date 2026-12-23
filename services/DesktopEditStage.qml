@@ -140,6 +140,8 @@ Singleton {
     // `look` names the look a family is wearing (scheme, Design): a picture from another look is not shown.
     // One at a time, a beat apart: every widget grabbing and writing its PNG on the same turn hitched the mode just after
     // it opened (11-02).
+    // A host whose gallery makes its own pictures asks for the chosen widget's alone.
+    property bool chosenPictured: false
     property var _pictureQueue: []
     function askPicture(taker: var): void {
         if (!taker || root._pictureQueue.includes(taker)) return
