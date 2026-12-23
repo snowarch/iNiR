@@ -42,6 +42,7 @@
   "Sort workspace names automatically or keep their creation order.": "Sort workspace names automatically or keep their creation order.",
   "Separator colour": "Separator colour",
   "Jay uses RGB or RGBA hex colours. Use #00000000 for invisible separators.": "Jay uses RGB or RGBA hex colours. Use #00000000 for invisible separators.",
+  "Inactive border colour": "Inactive border colour",
   "Focused border colour": "Focused border colour",
   "Colour around the focused window; alpha is written last in RGBA.": "Colour around the focused window; alpha is written last in RGBA.",
   "Draw Jay's own title bars. Turn off for a cleaner, minimal layout.": "Draw Jay's own title bars. Turn off for a cleaner, minimal layout.",

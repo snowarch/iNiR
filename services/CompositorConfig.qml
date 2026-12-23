@@ -633,6 +633,7 @@ Singleton {
         return entry.dash && typeof found === "string" ? found.replace(/_/g, "-") : found
     }
     function set(spec: var, next: var): void {
+        if (spec.accepts && !spec.accepts(next)) return
         if (spec.comp === "jay" && !root.jayActive) return
         if (root.jayActive && spec.comp !== "display") {
             if (spec.comp === "jay") root.jay.set(spec, next)

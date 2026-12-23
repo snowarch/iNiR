@@ -46,6 +46,7 @@
   "Sort workspace names automatically or keep their creation order.": "Urutkan nama ruang kerja secara otomatis atau pertahankan urutan pembuatannya.",
   "Separator colour": "Warna pemisah",
   "Jay uses RGB or RGBA hex colours. Use #00000000 for invisible separators.": "Jay menggunakan warna heksadesimal RGB atau RGBA. Gunakan #00000000 agar pemisah tidak terlihat.",
+  "Inactive border colour": "Warna bingkai tidak aktif",
   "Focused border colour": "Warna bingkai jendela fokus",
   "Colour around the focused window; alpha is written last in RGBA.": "Warna di sekeliling jendela fokus; nilai alfa ditulis terakhir pada RGBA.",
   "Draw Jay's own title bars. Turn off for a cleaner, minimal layout.": "Gambar bilah judul Jay sendiri. Nonaktifkan untuk tata letak yang lebih bersih dan minimalis.",

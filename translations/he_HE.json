@@ -46,6 +46,7 @@
   "Sort workspace names automatically or keep their creation order.": "מיון אוטומטי של שמות סביבות העבודה או שמירה על סדר יצירתן.",
   "Separator colour": "צבע מפרידים",
   "Jay uses RGB or RGBA hex colours. Use #00000000 for invisible separators.": "Jay משתמש בצבעי RGB או RGBA הקסדצימליים. יש להשתמש ב־#00000000 למפרידים בלתי נראים.",
+  "Inactive border colour": "צבע מסגרת לא פעילה",
   "Focused border colour": "צבע מסגרת החלון שבמיקוד",
   "Colour around the focused window; alpha is written last in RGBA.": "הצבע סביב החלון שבמיקוד; ב־RGBA ערך האלפא נכתב בסוף.",
   "Draw Jay's own title bars. Turn off for a cleaner, minimal layout.": "ציור שורות הכותרת של Jay עצמו. כיבוי יוצר פריסה נקייה ומינימלית יותר.",
