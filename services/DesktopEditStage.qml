@@ -221,6 +221,23 @@ Singleton {
     // px; DesktopArrange snaps it); each output's desktop draws the spot.
     property var carry: null
 
+    // ── Carrying a widget back to the shelf ──
+    // Where a family's gallery is on each output (screen px): a widget let go there comes off. `binned` is the output
+    // whose gallery one is held over now.
+    property var bins: ({})
+    property string binned: ""
+    function setBin(output: string, at: rect): void {
+        const next = Object.assign({}, root.bins)
+        if (at.width > 0 && at.height > 0) next[output] = at
+        else delete next[output]
+        root.bins = next
+        if (root.binned === output && !next[output]) root.binned = ""
+    }
+    function overBin(output: string, at: point): bool {
+        const bin = root.bins[output]
+        return bin !== undefined && at.x >= bin.x && at.x <= bin.x + bin.width && at.y >= bin.y && at.y <= bin.y + bin.height
+    }
+
     // ── Adding and taking away from the shelf ──
     // A widget taken from the shelf lands where it was dropped (`at`, desktop px, its centre) or on a free spot, and
     // grows out of the picture it was (`from`, screen px). One taken back shrinks into its picture before it goes.

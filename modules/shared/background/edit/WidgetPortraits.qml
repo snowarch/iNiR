@@ -214,7 +214,7 @@ Item {
         // A widget that draws nothing (hidden while it has nothing to show) is never painted, and its grab never answers.
         Timer { id: watchdog; interval: 3000; onTriggered: seat.giveUp() }
         // Its face loads and its data lands a moment after it is made.
-        Timer { id: settle; interval: 450; onTriggered: seat.take() }
+        Timer { id: settle; interval: 450; onTriggered: if (seat.item?.pictureReady ?? true) seat.take(); else settle.restart() }
         function take(): void {
             const key = seat.key
             const look = DesktopEditStage.pictureKey

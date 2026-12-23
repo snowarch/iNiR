@@ -381,6 +381,9 @@ AbstractWidget {
         return { x: Math.round(root.placement.clampX(plan.x)), y: Math.round(root.placement.clampY(plan.y)), guides: plan.guides, neighbours: plan.neighbours }
     }
 
+    // Whether what it shows has loaded: a gallery's photograph of it waits for this (WidgetPortraits).
+    property bool pictureReady: true
+
     // ── The shelf (a family that hosts arranging: DesktopEditStage) ──
     // Only while arranging: everything about the shelf is in here.
     Loader {
@@ -593,12 +596,21 @@ AbstractWidget {
         fontPixelSize: Appearance.font.pixelSize.smaller
     }
 
+    readonly property bool _overBin: root._arranging && root.isDragging && DesktopEditStage.overBin(root.outputName, root.dragPoint)
+    on_OverBinChanged: DesktopEditStage.binned = root._overBin ? root.outputName : ""
     onCanceled: {
         stacking.item?.clearDrop()
         if (root._arranging) DesktopArrange.cancel()
     }
     onReleased: {
         if (GlobalStates.screenLocked || !root.dragMoved) return;
+        // Carried back to the gallery, it goes.
+        if (root._arranging && DesktopEditStage.overBin(root.outputName, root.dragPoint)) {
+            stacking.item?.clearDrop()
+            DesktopArrange.cancel()
+            root.takeAway()
+            return
+        }
         if (root._dropKey.length > 0) {
             stacking.item?.drop()
             return
