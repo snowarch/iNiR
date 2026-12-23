@@ -5,6 +5,7 @@
   "icon": "today",
   "tint": "#ff3b30",
   "category": "today",
+  "about": "The day and its number",
   "keywords": "date day today",
   "sizes": ["small", "medium", "large"],
   "freeShape": true,

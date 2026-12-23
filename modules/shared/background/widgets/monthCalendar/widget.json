@@ -5,6 +5,7 @@
   "icon": "calendar_month",
   "tint": "#ff3b30",
   "category": "today",
+  "about": "The month at a glance",
   "keywords": "calendar month date days",
   "sizes": ["large", "small", "medium"],
   "freeShape": true,

@@ -1774,8 +1774,26 @@
             "outline": "auto",
             "brightWallpapers": false
         },
-        "edit": {
-            "colour": "wallpaper"
+        "album": {
+            "colour": "wallpaper",
+            "strength": 60,
+            "lyrics": false
+        },
+        "home": {
+            "order": [
+                "windows",
+                "wallpapers",
+                "day",
+                "apps",
+                "files",
+                "tools"
+            ],
+            "hidden": [],
+            "key": true
+        },
+        "faces": {
+            "worn": "iris",
+            "kept": {}
         },
         "desktopMenu": {
             "wallpaper": true,

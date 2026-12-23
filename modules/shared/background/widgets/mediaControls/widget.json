@@ -5,6 +5,7 @@
   "icon": "album",
   "tint": "#ff375f",
   "category": "media",
+  "about": "The song, with its controls",
   "keywords": "music player now playing song spotify cover",
   "sizes": ["medium", "small", "large"],
   "lock": true,

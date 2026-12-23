@@ -38,10 +38,18 @@ Singleton {
     }
 
     function has(id: string): bool { return !!root.manifests[id] }
+    // Parts a family draws another way under the look it wears now (`dress`), over its manifest's: { id: { part: file } }.
+    property var dressed: ({})
+    function dress(id: string, parts: var): void {
+        const next = Object.assign({}, root.dressed)
+        if (parts && Object.keys(parts).length > 0) next[id] = parts
+        else delete next[id]
+        root.dressed = next
+    }
     // The file a plugin draws a part with, or "" when it has none (the base keeps its own).
     function part(id: string, name: string): string {
         const manifest = root.manifests[id]
-        const file = String(manifest?.parts?.[name] ?? "")
+        const file = String(root.dressed[id]?.[name] ?? manifest?.parts?.[name] ?? "")
         // Resolved beside this file, so a part keeps the scheme the shell's own files load with: a file:// twin of a
         // root: folder breaks that folder's qmldir for every later import of it.
         return file.length > 0 ? Qt.resolvedUrl(`../${manifest.provides}/${file}`).toString() : ""

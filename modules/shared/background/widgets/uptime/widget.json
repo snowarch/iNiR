@@ -5,6 +5,7 @@
   "icon": "avg_pace",
   "tint": "#5e5ce6",
   "category": "system",
+  "about": "How long it has been on",
   "keywords": "boot session running",
   "sizes": ["small", "medium", "large"],
   "freeShape": true,

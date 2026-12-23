@@ -5,6 +5,7 @@
   "icon": "event",
   "tint": "#ff3b30",
   "category": "today",
+  "about": "Your next events",
   "keywords": "agenda events next up",
   "sizes": ["medium", "small", "large"],
   "freeShape": true,

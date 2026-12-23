@@ -5,6 +5,7 @@
   "icon": "cloud",
   "tint": "#0a84ff",
   "category": "today",
+  "about": "Forecast, wind and sun",
   "keywords": "forecast temperature rain sun wind climate",
   "sizes": ["small", "medium", "large"],
   "lock": true,

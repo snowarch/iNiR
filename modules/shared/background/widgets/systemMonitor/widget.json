@@ -5,6 +5,7 @@
   "icon": "monitor_heart",
   "tint": "#34c759",
   "category": "system",
+  "about": "Processor, memory and heat",
   "keywords": "vitals cpu gpu ram memory temperature performance",
   "sizes": ["medium", "small", "large"],
   "freeShape": true,

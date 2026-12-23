@@ -5,6 +5,7 @@
   "icon": "graphic_eq",
   "tint": "#bf5af2",
   "category": "media",
+  "about": "The sound as moving bars",
   "keywords": "audio cava spectrum equalizer sound",
   "sizes": ["medium", "small", "large"],
   "freeShape": true,

@@ -5,6 +5,7 @@
   "icon": "transform",
   "tint": "#30b0c7",
   "category": "decor",
+  "about": "Drop a file, change its format",
   "keywords": "picture convert image",
   "sizes": ["large", "medium"],
   "freeShape": true,

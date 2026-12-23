@@ -6,6 +6,7 @@
   "icon": "pets",
   "tint": "#ff375f",
   "category": "decor",
+  "about": "A character that keeps company",
   "keywords": "pet character companion",
   "sizes": ["large", "small"],
   "palette": true,

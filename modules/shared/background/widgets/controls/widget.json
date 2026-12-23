@@ -5,6 +5,7 @@
   "icon": "tune",
   "tint": "#0a84ff",
   "category": "system",
+  "about": "Wi-Fi, Bluetooth, sound and more",
   "keywords": "controls switches wifi bluetooth focus night volume brightness toggles",
   "sizes": ["small", "medium", "large"],
   "freeShape": true,

@@ -5,6 +5,7 @@
   "icon": "text_fields",
   "tint": "#5e5ce6",
   "category": "decor",
+  "about": "A phrase, set like a magazine",
   "keywords": "text typography quote",
   "sizes": ["large", "medium"],
   "freeShape": true,

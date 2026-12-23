@@ -5,6 +5,7 @@
   "icon": "account_circle",
   "tint": "#0a84ff",
   "category": "system",
+  "about": "Your name and picture",
   "keywords": "profile avatar account you",
   "sizes": ["medium", "small", "large"],
   "lock": true,

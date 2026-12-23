@@ -5,6 +5,7 @@
   "icon": "schedule",
   "tint": "#ff9f0a",
   "category": "today",
+  "about": "The time, large",
   "keywords": "time hour watch",
   "sizes": ["medium", "small", "large"],
   "defaultOn": true,

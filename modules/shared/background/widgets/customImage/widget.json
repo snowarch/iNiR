@@ -5,6 +5,7 @@
   "icon": "add_photo_alternate",
   "tint": "#30b0c7",
   "category": "decor",
+  "about": "A picture of yours",
   "keywords": "picture photo image",
   "sizes": ["medium", "small", "large"],
   "freeShape": true,

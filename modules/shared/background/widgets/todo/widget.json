@@ -5,6 +5,7 @@
   "icon": "checklist",
   "tint": "#ff9f0a",
   "category": "notes",
+  "about": "What is left to do",
   "keywords": "tasks checklist list",
   "sizes": ["large", "small", "medium"],
   "freeShape": true,

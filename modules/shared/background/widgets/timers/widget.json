@@ -5,6 +5,7 @@
   "icon": "timer",
   "tint": "#ff9f0a",
   "category": "today",
+  "about": "Countdown, stopwatch and focus",
   "keywords": "timer stopwatch countdown alarm pomodoro",
   "sizes": ["medium", "small", "large"],
   "lock": true,

@@ -5,6 +5,7 @@
   "icon": "lyrics",
   "tint": "#ff375f",
   "category": "media",
+  "about": "The words, line by line",
   "keywords": "lyrics words song sing karaoke music lines",
   "sizes": ["medium", "small", "large"],
   "freeShape": true,

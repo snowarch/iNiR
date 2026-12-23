@@ -5,6 +5,7 @@
   "icon": "view_carousel",
   "tint": "#ff2d55",
   "category": "media",
+  "about": "Covers of what is playing",
   "keywords": "music player cards cover volume mpris",
   "sizes": [
     "large",
