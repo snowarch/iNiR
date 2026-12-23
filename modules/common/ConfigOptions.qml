@@ -1269,8 +1269,21 @@ JsonAdapter {
                 property int widgetScale: 100
                 property int widgetOpacity: 100
                 property string colorMode: "auto"
+                property JsonObject palette: JsonObject {
+                    property string primary: "primary"
+                    property string secondary: "secondary"
+                    property string tertiary: "tertiary"
+                    property string signal: "signal"
+                    property string surface: "surface"
+                }
                 property int dim: 0
-                property bool showBackground: false
+                property bool showBackground: true
+                property bool useBlur: false
+                property bool showBorder: true
+                property real backgroundOpacity: 0.16
+                property real borderWidth: 1
+                property real borderOpacity: 0.20
+                property real cornerRadius: -1
                 property int x: 560
                 property int y: 300
                 property bool showProgress: true
@@ -1292,8 +1305,21 @@ JsonAdapter {
                 property int widgetScale: 100
                 property int widgetOpacity: 100
                 property string colorMode: "auto"
+                property JsonObject palette: JsonObject {
+                    property string primary: "primary"
+                    property string secondary: "secondary"
+                    property string tertiary: "tertiary"
+                    property string signal: "signal"
+                    property string surface: "surface"
+                }
                 property int dim: 0
-                property bool showBackground: false
+                property bool showBackground: true
+                property bool useBlur: false
+                property bool showBorder: true
+                property real backgroundOpacity: 0.16
+                property real borderWidth: 1
+                property real borderOpacity: 0.20
+                property real cornerRadius: -1
                 property int x: 960
                 property int y: 300
                 property string show: "all"

@@ -7,6 +7,7 @@ import qs.modules.shared.background.widgets.cards
 
 Item {
     id: deck
+    required property DeckFrame surface
     property real unit: 1
     property bool animate: true
     property bool live: true
@@ -43,10 +44,10 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         active: deck.count === 0
         sourceComponent: EmptyCard {
+            surface: deck.surface
             music: true
             size: deck.size
             unit: deck.unit
-            rounding: deck.rounding
         }
     }
 
@@ -54,6 +55,7 @@ Item {
         model: deck.count
         PlayerCard {
             id: card
+            surface: deck.surface
             required property int index
             // Shortest way round, so three or more players wrap to both sides.
             readonly property int offset: {
@@ -76,7 +78,7 @@ Item {
             size: deck.size
             backdrop: deck.backdrop
             rounding: deck.rounding
-            x: (deck.width - width) / 2 + side * (deck.size === "large" ? 106 : deck.size === "medium" ? 40 : 16) * deck.unit
+            x: (deck.width - width) / 2 + side * (deck.width + width) / 4
             y: 0
             z: 10 - Math.abs(offset)
             scale: front ? 1 : deck.size === "large" ? 0.82 : 0.86
@@ -107,7 +109,7 @@ Item {
                 width: (index === deck.current ? 18 : 6) * deck.unit
                 height: 6 * deck.unit
                 radius: height / 2
-                color: FamilyStyle.onMedia
+                color: deck.surface.ink
                 opacity: index === deck.current ? 1 : 0.45
                 Behavior on width { enabled: deck.animate; NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
                 MouseArea { anchors { fill: parent; margins: -5 } onClicked: deck.go(dot.index) }

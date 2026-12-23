@@ -36,6 +36,7 @@ QtObject {
     ].concat(root.faceDesigns.filter(face => face.family && face.family !== Plugins.active && Plugins.has(face.family))
         .map(face => ({ label: face.label, value: face.value, icon: face.glyph })))
     readonly property var instruments: ({
+        nowCards: { style: "instrument" }, recentCards: { style: "instrument" },
         clock: { style: "instrument" }, weather: { style: "dial" },
         systemMonitor: { displayMode: "instrument" }, battery: { displayMode: "instrument" },
         dayProgress: { style: "ring" }, notes: { style: "instrument" },
@@ -47,6 +48,7 @@ QtObject {
         screenTime: { style: "instrument" }, controls: { style: "instrument" }
     })
     readonly property var readouts: ({
+        nowCards: { style: "readout" }, recentCards: { style: "readout" },
         clock: { style: "digital" }, systemMonitor: { displayMode: "text", showBackground: false, showBorder: false },
         dayProgress: { style: "arc", comet: false, hourLabels: false },
         dateBadge: { style: "instrument", instrumentMarks: false },

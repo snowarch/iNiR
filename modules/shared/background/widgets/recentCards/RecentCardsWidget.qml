@@ -1,11 +1,11 @@
 import QtQuick
 import qs
 import qs.modules.shared.background.widgets
+import qs.modules.shared.background.widgets.cards
 
 AbstractBackgroundWidget {
     id: root
     configEntryName: "recentCards"
-    widgetSurfaceEnabled: false
     visible: opacity > 0 && (GlobalStates.widgetEditMode || !_readConfigKey("hideEmpty") || recent.files.length > 0)
     resizeMinWidth: 150
     resizeMinHeight: 150
@@ -19,14 +19,20 @@ AbstractBackgroundWidget {
         downloadsFolder: String(root._readConfigKey("downloadsFolder") ?? "")
     }
 
-    RecentDeck {
-        anchors.centerIn: parent
-        files: recent.files
-        size: root.sizeClass || "large"
-        unit: Math.max(0.4, Math.min(root.width / (root.isSmall ? 176 : 368), root.height / (root.isSmall || root.sizeClass === "medium" ? 176 : 368)))
-        animate: root.animationsActive
-        live: root.motionActive
-        sideCards: root._readConfigKey("sideCards") ?? true
-        rounding: Number(root._readConfigKey("rounding") ?? 26)
+    DeckFrame {
+        id: frame
+        widget: root
+        RecentDeck {
+            anchors.centerIn: parent
+            anchors.verticalCenterOffset: Math.round(frame.topInset / 2)
+            files: recent.files
+            size: root.sizeClass || "large"
+            unit: frame.unit
+            surface: frame
+            animate: root.animationsActive
+            live: root.motionActive
+            sideCards: root._readConfigKey("sideCards") ?? true
+            rounding: Number(root._readConfigKey("rounding") ?? 26)
+        }
     }
 }

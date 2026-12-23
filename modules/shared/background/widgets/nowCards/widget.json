@@ -11,7 +11,6 @@
     "medium",
     "small"
   ],
-  "plate": false,
   "defaultConfig": {
     "enable": false,
     "locked": false,
@@ -20,7 +19,6 @@
     "widgetOpacity": 100,
     "colorMode": "auto",
     "dim": 0,
-    "showBackground": false,
     "x": 560,
     "y": 300,
     "showProgress": true,
@@ -32,7 +30,12 @@
     "followPlaying": true,
     "backdrop": "cover",
     "rounding": 26,
-    "tilt": 46
+    "tilt": 46,
+    "useBlur": false,
+    "backgroundOpacity": 0.16,
+    "borderWidth": 1,
+    "borderOpacity": 0.2,
+    "cornerRadius": -1
   },
   "options": [
     {
@@ -92,7 +95,8 @@
           "Solid"
         ]
       ],
-      "page": "look"
+      "page": "look",
+      "when": "material"
     },
     {
       "key": "showGlow",
@@ -100,7 +104,8 @@
       "type": "switch",
       "default": true,
       "page": "look",
-      "tune": false
+      "tune": false,
+      "when": "material"
     },
     {
       "key": "rounding",
@@ -109,8 +114,7 @@
       "default": 26,
       "min": 8,
       "max": 36,
-      "step": 2,
-      "page": "look"
+      "step": 2
     },
     {
       "key": "tilt",
@@ -120,8 +124,9 @@
       "min": 0,
       "max": 60,
       "step": 2,
-      "unit": "°",
-      "page": "look"
+      "unit": "°"
     }
-  ]
+  ],
+  "face": "cards",
+  "palette": true
 }

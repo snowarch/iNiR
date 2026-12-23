@@ -7,9 +7,15 @@ import Quickshell.Widgets
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
+import qs.modules.shared.background.widgets.cards
 
 Item {
     id: card
+    required property DeckFrame surface
+    readonly property bool overImage: small && picture.length > 0
+    readonly property color ink: overImage ? FamilyStyle.onMedia : surface.ink
+    readonly property color secondary: overImage ? FamilyStyle.onMediaSecondary : surface.secondary
+    readonly property color fill: Qt.alpha(ink, 0.16)
     property var file: null
     property real unit: 1
     property string size: "large"
@@ -76,18 +82,18 @@ Item {
         MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: action.used() }
     }
 
+    CardEdge { card: parent; artwork: card.picture; glyph: card.symbol }
+
     ClippingRectangle {
         anchors.fill: parent
         radius: card.rounding * card.unit
-        color: FamilyStyle.inkOnLight
-        layer.enabled: true
-        layer.smooth: true
-        layer.effect: MultiEffect { shadowEnabled: true; shadowColor: FamilyStyle.shadow; shadowBlur: 1; shadowVerticalOffset: 8 * card.unit; autoPaddingEnabled: true }
+        color: "transparent"
+        visible: card.front
 
         Picture {
             anchors.fill: parent
-            visible: !card.small
-            opacity: 0.55
+            visible: card.surface.coverEffects && !card.small
+            opacity: 0.18
             layer.enabled: true
             layer.effect: MultiEffect { blurEnabled: true; blur: 1; blurMax: 64; brightness: -0.35 }
         }
@@ -98,19 +104,20 @@ Item {
             width: card.small ? card.width : (card.large ? 224 : 144) * card.unit
             height: card.small ? card.height : (card.large ? 244 : 144) * card.unit
             radius: card.small ? 0 : Math.max(0, card.rounding - 10) * card.unit
-            color: FamilyStyle.onMediaFill
+            color: card.surface.readout && !card.small ? "transparent" : card.fill
             MaterialSymbol {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: card.small ? -24 * card.unit : 0
                 visible: !card.picture
                 text: card.symbol
                 fill: 1
                 iconSize: 64 * card.unit
-                color: FamilyStyle.onMediaSecondary
+                color: card.secondary
             }
             Picture { anchors.fill: parent }
             Rectangle {
                 anchors.fill: parent
-                visible: card.small
+                visible: card.overImage
                 gradient: Gradient {
                     GradientStop { position: 0.4; color: "transparent" }
                     GradientStop { position: 1; color: FamilyStyle.inkOnLight }
@@ -124,7 +131,8 @@ Item {
             text: card.file?.name ?? Translation.tr("Nothing here yet")
             textFormat: Text.PlainText
             elide: Text.ElideMiddle
-            color: FamilyStyle.onMedia
+            color: card.ink
+            font.family: card.surface.typeface
             font.pixelSize: FamilyStyle.typeLabel * card.unit
             font.weight: Font.Bold
         }
@@ -132,8 +140,11 @@ Item {
             visible: card.file !== null && !card.small
             x: (card.large ? 16 : 164) * card.unit
             y: (card.large ? 286 : 46) * card.unit
+            width: card.width - x - 12 * card.unit
+            elide: Text.ElideRight
             text: card.age() + " · " + card.weight()
-            color: FamilyStyle.onMediaSecondary
+            color: card.secondary
+            font.family: card.surface.typeface
             font.pixelSize: FamilyStyle.typeFootnote * card.unit
         }
     }

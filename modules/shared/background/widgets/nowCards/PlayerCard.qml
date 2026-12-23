@@ -8,10 +8,16 @@ import Quickshell.Widgets
 import qs.services
 import qs.modules.common
 import qs.modules.shared.background.widgets.cards
+import qs.modules.shared.background.widgets.instrument
 import qs.modules.common.widgets
 
 Item {
     id: card
+    required property DeckFrame surface
+    readonly property bool overImage: small && art.length > 0
+    readonly property color ink: overImage ? FamilyStyle.onMedia : surface.ink
+    readonly property color secondary: overImage ? FamilyStyle.onMediaSecondary : surface.secondary
+    readonly property color fill: Qt.alpha(ink, 0.16)
     property var player: null
     property real unit: 1
     property bool front: false
@@ -80,37 +86,31 @@ Item {
         sourceSize: Qt.size(640, 640)
     }
 
-    // The cover's own colours spill under the card: that is what makes it float on any wallpaper.
+    // The optional cover glow belongs to the Material plate.
     Art {
         anchors.fill: parent
         anchors.margins: 16 * card.unit
         anchors.bottomMargin: -6 * card.unit
-        opacity: card.front && card.showGlow ? 0.75 : 0
+        opacity: card.front && card.showGlow && card.surface.coverEffects ? 0.32 : 0
         visible: opacity > 0
         layer.enabled: true
         layer.effect: MultiEffect { blurEnabled: true; blur: 1; blurMax: 64; autoPaddingEnabled: true; saturation: 0.3 }
         Behavior on opacity { NumberAnimation { duration: 400 } }
     }
 
+    CardEdge { card: parent; artwork: card.art; glyph: "music_note" }
+
     ClippingRectangle {
         id: body
         anchors.fill: parent
         radius: card.rounding * card.unit
-        color: FamilyStyle.inkOnLight
-        layer.enabled: true
-        layer.smooth: true
-        layer.effect: MultiEffect {
-            shadowEnabled: true
-            shadowColor: FamilyStyle.shadow
-            shadowBlur: 1
-            shadowVerticalOffset: 8 * card.unit
-            autoPaddingEnabled: true
-        }
+        color: "transparent"
+        visible: card.front
 
         Art {
             anchors.fill: parent
-            visible: card.backdrop === "cover" && !card.small
-            opacity: 0.55
+            visible: card.surface.coverEffects && card.backdrop === "cover" && !card.small
+            opacity: 0.18
             layer.enabled: true
             layer.effect: MultiEffect { blurEnabled: true; blur: 1; blurMax: 64; brightness: -0.35 }
         }
@@ -123,19 +123,19 @@ Item {
             width: card.small ? card.width : (card.large ? 224 : 140) * card.unit
             height: card.small ? card.height : width
             radius: card.small ? 0 : Math.max(0, card.rounding - 10) * card.unit
-            color: FamilyStyle.inkOnLight
+            color: card.surface.readout && !card.small ? "transparent" : card.fill
             MaterialSymbol {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: card.small ? -36 * card.unit : 0
                 visible: !card.art
                 text: "music_note"
                 iconSize: 56 * card.unit
-                color: FamilyStyle.onMediaSecondary
+                color: card.secondary
             }
             Art { anchors.fill: parent }
             Rectangle {
                 anchors.fill: parent
-                visible: card.small
+                visible: card.overImage
                 gradient: Gradient {
                     GradientStop { position: 0.35; color: "transparent" }
                     GradientStop { position: 1; color: FamilyStyle.inkOnLight }
@@ -158,17 +158,20 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
                 textFormat: Text.PlainText
-                color: FamilyStyle.onMedia
+                color: card.ink
             }
             Line {
                 text: MprisController.titleOf(card.player) || card.appName || Translation.tr("Nothing playing")
-                font.pixelSize: (card.small ? FamilyStyle.typeLabel : FamilyStyle.typeTitle * 0.95) * card.unit
+                font.family: card.surface.typeface
+                font.pixelSize: (card.small || (card.medium && (card.surface.readout || card.surface.instrument))
+                    ? FamilyStyle.typeLabel : FamilyStyle.typeTitle * 0.95) * card.unit
                 font.weight: Font.Bold
             }
             Line {
                 text: MprisController.artistOf(card.player)
                 visible: text.length > 0
-                color: FamilyStyle.onMediaSecondary
+                color: card.secondary
+                font.family: card.surface.typeface
                 font.pixelSize: FamilyStyle.typeMeta * card.unit
             }
         }
@@ -184,22 +187,34 @@ Item {
     // Progress: click to jump. A live stream has no end to show.
     Item {
         id: progress
-        visible: card.seekable && !card.small
+        visible: card.front && card.seekable && !card.small
         x: credits.x
         y: (card.large ? 286 : 78) * card.unit
         width: credits.width
         height: 24 * card.unit
+        Loader {
+            active: card.surface.instrument
+            width: parent.width
+            height: 8 * card.unit
+            sourceComponent: InstrumentScale {
+                ink: card.secondary
+                accent: card.surface.accent
+                fraction: card.length > 0 ? card.position / card.length : 0
+                animated: card.live
+            }
+        }
         Rectangle {
+            visible: !card.surface.instrument
             y: 3 * card.unit
             width: parent.width
             height: (seek.containsMouse ? 6 : 3) * card.unit
             radius: height / 2
-            color: FamilyStyle.onMediaFill
+            color: card.fill
             Rectangle {
                 width: parent.width * Math.min(1, card.length > 0 ? card.position / card.length : 0)
                 height: parent.height
                 radius: height / 2
-                color: FamilyStyle.onMedia
+                color: card.ink
             }
         }
         MouseArea {
@@ -214,14 +229,16 @@ Item {
         StyledText {
             y: 10 * card.unit
             text: card.time(card.position)
-            color: FamilyStyle.onMediaSecondary
+            color: card.secondary
+            font.family: card.surface.typeface
             font.pixelSize: FamilyStyle.typeFootnote * card.unit * 0.9
         }
         StyledText {
             y: 10 * card.unit
             anchors.right: parent.right
             text: card.time(card.length)
-            color: FamilyStyle.onMediaSecondary
+            color: card.secondary
+            font.family: card.surface.typeface
             font.pixelSize: FamilyStyle.typeFootnote * card.unit * 0.9
         }
     }
@@ -229,7 +246,7 @@ Item {
     // The app's mark brings its window forward, where the player allows it.
     IconImage {
         id: logo
-        visible: !card.small
+        visible: card.front && !card.small
         x: (card.large ? 14 : 160) * card.unit
         y: controls.y + (controls.height - height) / 2
         implicitSize: 20 * card.unit
@@ -248,8 +265,9 @@ Item {
         x: card.medium ? credits.x + (credits.width + 24 * card.unit - width) / 2 : (card.width - width) / 2
         y: card.height - height - (card.small ? 4 : card.large ? 4 : 8) * card.unit
         spacing: 2 * card.unit
-        CardKey { unit: card.unit; size: 28; anchors.verticalCenter: parent.verticalCenter; symbol: "skip_previous"; enabled: card.player?.canGoPrevious ?? false; onUsed: card.player.previous() }
+        CardKey { ink: card.ink; unit: card.unit; size: 28; anchors.verticalCenter: parent.verticalCenter; symbol: "skip_previous"; enabled: card.player?.canGoPrevious ?? false; onUsed: card.player.previous() }
         CardKey {
+            ink: card.ink
             unit: card.unit
             size: card.small ? 32 : 36
             active: true
@@ -257,7 +275,7 @@ Item {
             enabled: card.player?.canTogglePlaying ?? false
             onUsed: card.player.togglePlaying()
         }
-        CardKey { unit: card.unit; size: 28; anchors.verticalCenter: parent.verticalCenter; symbol: "skip_next"; enabled: card.player?.canGoNext ?? false; onUsed: card.player.next() }
+        CardKey { ink: card.ink; unit: card.unit; size: 28; anchors.verticalCenter: parent.verticalCenter; symbol: "skip_next"; enabled: card.player?.canGoNext ?? false; onUsed: card.player.next() }
     }
 
     Loader {

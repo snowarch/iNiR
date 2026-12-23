@@ -8,6 +8,7 @@ import qs.modules.common.widgets
 
 Item {
     id: deck
+    required property DeckFrame surface
     property var files: []
     property real unit: 1
     property string size: "large"
@@ -34,10 +35,10 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         active: deck.files.length === 0
         sourceComponent: EmptyCard {
+            surface: deck.surface
             music: false
             size: deck.size
             unit: deck.unit
-            rounding: deck.rounding
         }
     }
 
@@ -45,6 +46,7 @@ Item {
         model: deck.files.length
         FileCard {
             id: card
+            surface: deck.surface
             required property int index
             readonly property int offset: {
                 let d = index - deck.current
@@ -61,7 +63,7 @@ Item {
             rounding: deck.rounding
             now: deck.now
             front: offset === 0
-            x: (deck.width - width) / 2 + side * (deck.size === "large" ? 106 : deck.size === "medium" ? 24 : 12) * deck.unit
+            x: (deck.width - width) / 2 + side * (deck.width + width) / 4
             z: 10 - Math.abs(offset)
             scale: front ? 1 : 0.82
             opacity: front ? 1 : Math.abs(offset) > 1 || !deck.sideCards ? 0 : 0.72
@@ -82,16 +84,16 @@ Item {
     // Where you are in the list, and the way back to the newest.
     Rectangle {
         visible: deck.files.length > 1 && deck.size === "large"
-        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom }
+        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 14 * deck.unit }
         width: count.implicitWidth + 14 * deck.unit
         height: 16 * deck.unit
         radius: height / 2
-        color: Qt.alpha(FamilyStyle.inkOnLight, 0.62)
+        color: deck.surface.fill
         StyledText {
             id: count
             anchors.centerIn: parent
             text: (deck.current + 1) + " / " + deck.files.length
-            color: FamilyStyle.onMedia
+            color: deck.surface.ink
             font.pixelSize: FamilyStyle.typeFootnote * deck.unit * 0.9
         }
         MouseArea { anchors { fill: parent; margins: -4 } onClicked: deck.current = 0 }

@@ -5,23 +5,17 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.services
 
-Rectangle {
+Item {
     id: card
     required property bool music
     required property string size
     required property real unit
-    required property real rounding
+    required property DeckFrame surface
     readonly property bool wide: size === "medium"
     readonly property bool large: size === "large"
-    readonly property color tint: Qt.tint(FamilyStyle.onMedia, Qt.alpha(FamilyStyle.accent, 0.74))
+    readonly property color tint: surface.accent
     implicitWidth: Math.round((large ? 248 : wide ? 332 : music ? 152 : 160) * unit)
     implicitHeight: Math.round((large ? 348 : music ? 160 : 164) * unit)
-    radius: rounding * unit
-    gradient: Gradient {
-        GradientStop { position: 0; color: Qt.tint(FamilyStyle.inkOnLight, Qt.alpha(card.tint, 0.22)) }
-        GradientStop { position: 1; color: FamilyStyle.inkOnLight }
-    }
-
     Loader {
         id: art
         width: (card.large ? 184 : card.wide ? 114 : 82) * card.unit
@@ -29,7 +23,18 @@ Rectangle {
         x: card.wide ? 20 * card.unit : (card.width - width) / 2
         y: card.wide ? (card.height - height) / 2 : (card.height - height - label.height - gap) / 2
         readonly property real gap: (card.large ? 26 : 10) * card.unit
-        sourceComponent: card.music ? record : folder
+        sourceComponent: card.surface.readout ? glyph : card.music ? record : folder
+    }
+
+    Component {
+        id: glyph
+        MaterialSymbol {
+            text: card.music ? "music_note" : "folder_open"
+            color: card.surface.secondary
+            iconSize: art.width * 0.54
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+        }
     }
 
     StyledText {
@@ -43,7 +48,8 @@ Rectangle {
         elide: Text.ElideRight
         text: card.music ? Translation.tr("Nothing playing") : Translation.tr("Nothing here yet")
         textFormat: Text.PlainText
-        color: FamilyStyle.onMedia
+        color: card.surface.ink
+        font.family: card.surface.typeface
         font.pixelSize: (card.large ? FamilyStyle.typeTitle : card.wide ? FamilyStyle.typeLabel : FamilyStyle.typeMeta) * card.unit
         font.weight: Font.DemiBold
     }

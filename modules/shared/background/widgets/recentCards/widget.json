@@ -11,7 +11,6 @@
     "medium",
     "small"
   ],
-  "plate": false,
   "defaultConfig": {
     "enable": false,
     "locked": false,
@@ -20,7 +19,6 @@
     "widgetOpacity": 100,
     "colorMode": "auto",
     "dim": 0,
-    "showBackground": false,
     "x": 960,
     "y": 300,
     "show": "all",
@@ -28,7 +26,12 @@
     "downloadsFolder": "",
     "hideEmpty": false,
     "sideCards": true,
-    "rounding": 26
+    "rounding": 26,
+    "useBlur": false,
+    "backgroundOpacity": 0.16,
+    "borderWidth": 1,
+    "borderOpacity": 0.2,
+    "cornerRadius": -1
   },
   "options": [
     {
@@ -84,8 +87,9 @@
       "default": 26,
       "min": 8,
       "max": 36,
-      "step": 2,
-      "page": "look"
+      "step": 2
     }
-  ]
+  ],
+  "face": "cards",
+  "palette": true
 }
