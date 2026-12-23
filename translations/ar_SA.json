@@ -4473,5 +4473,8 @@
   "Instant replay": "إعادة فورية",
   "Refresh interval (seconds)": "الفاصل الزمني للتحديث (ثواني)",
   "Connections": "الاتصالات",
-  "Previous page": "الصفحة السابقة"
+  "Previous page": "الصفحة السابقة",
+  "Hide when empty": "إخفاء عند الفراغ",
+  "Now Cards": "بطاقات المشغلات",
+  "Recent Cards": "الملفات الأخيرة"
 }

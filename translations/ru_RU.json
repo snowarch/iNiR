@@ -4473,5 +4473,8 @@
   "Instant replay": "Мгновенный повтор",
   "Refresh interval (seconds)": "Интервал обновления (секунды)",
   "Connections": "Подключения",
-  "Previous page": "Предыдущая страница"
+  "Previous page": "Предыдущая страница",
+  "Hide when empty": "Скрывать, если пусто",
+  "Now Cards": "Карточки плееров",
+  "Recent Cards": "Недавние файлы"
 }

@@ -4473,5 +4473,8 @@
   "Instant replay": "Anında tekrar",
   "Refresh interval (seconds)": "Yenileme aralığı (saniye)",
   "Connections": "Bağlantılar",
-  "Previous page": "Önceki sayfa"
+  "Previous page": "Önceki sayfa",
+  "Hide when empty": "Boşken gizle",
+  "Now Cards": "Oynatıcı kartları",
+  "Recent Cards": "Son dosyalar"
 }

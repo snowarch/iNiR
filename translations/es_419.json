@@ -4473,5 +4473,22 @@
   "Instant replay": "Repetición instantánea",
   "Refresh interval (seconds)": "Intervalo de actualización (segundos)",
   "Connections": "Conexiones",
-  "Previous page": "Página anterior"
+  "Previous page": "Página anterior",
+  "Now Cards": "Tarjetas de reproducción",
+  "Recent Cards": "Archivos recientes",
+  "Side cards": "Tarjetas laterales",
+  "Volume strip": "Barra de volumen",
+  "Progress bar": "Barra de progreso",
+  "Page dots": "Puntos de página",
+  "Jump to what starts playing": "Saltar a lo que empieza a sonar",
+  "Hide when empty": "Ocultar si está vacío",
+  "Card background": "Fondo de la tarjeta",
+  "Blurred cover": "Portada desenfocada",
+  "Glow from the cover": "Resplandor de la portada",
+  "Corner rounding": "Redondeo de esquinas",
+  "Side card tilt": "Inclinación lateral",
+  "Other files": "Otros archivos",
+  "Downloads folder": "Carpeta de descargas",
+  "Just now": "Recién",
+  "%1 d ago": "hace %1 d"
 }

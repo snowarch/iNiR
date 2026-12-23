@@ -4473,5 +4473,8 @@
   "Instant replay": "Replay istantaneo",
   "Refresh interval (seconds)": "Intervallo di aggiornamento (secondi)",
   "Connections": "Connessioni",
-  "Previous page": "Pagina precedente"
+  "Previous page": "Pagina precedente",
+  "Hide when empty": "Nascondi se vuoto",
+  "Now Cards": "Schede lettori",
+  "Recent Cards": "File recenti"
 }

@@ -1,0 +1,5 @@
+module qs.modules.shared.background.widgets.nowCards
+NowCardsWidget 1.0 NowCardsWidget.qml
+CardDeck 1.0 CardDeck.qml
+PlayerCard 1.0 PlayerCard.qml
+AudioRail 1.0 AudioRail.qml
