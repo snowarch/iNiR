@@ -104,6 +104,8 @@ Item {
     // Keys drawn straight on the wallpaper, with no card of their own: their ink is made for it, so a shelf puts the
     // wallpaper's colour behind their picture.
     property var bare: ({})
+    // Those of them whose ink is light: a widget reads the wallpaper under its own place, whatever the scheme is.
+    property var pale: ({})
     function setBlank(key: string, on: bool): void {
         if (Boolean(root.blank[key]) === on) return
         const next = Object.assign({}, root.blank)
@@ -302,13 +304,19 @@ Item {
             ctx.drawImage(canvas.entry.url, 0, 0, canvas.width, canvas.height)
             const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data
             let alpha = 0
-            for (let i = 3; i < data.length; i += 4) alpha += data[i]
+            let light = 0
+            for (let i = 3; i < data.length; i += 4) {
+                alpha += data[i]
+                light += data[i] * (0.2126 * data[i - 3] + 0.7152 * data[i - 2] + 0.0722 * data[i - 1])
+            }
             ctx.clearRect(0, 0, canvas.width, canvas.height)
             const covered = alpha / (data.length / 4 * 255)
             const empty = covered < 0.008
             root.setBlank(canvas.entry.key, empty)
             const bare = covered < 0.5
             if (root.bare[canvas.entry.key] !== bare) root.bare = Object.assign({}, root.bare, { [canvas.entry.key]: bare })
+            const pale = light > alpha * 128
+            if (root.pale[canvas.entry.key] !== pale) root.pale = Object.assign({}, root.pale, { [canvas.entry.key]: pale })
             if (empty) Quickshell.execDetached(["rm", "-f", decodeURIComponent(canvas.entry.url.replace(/^file:\/\//, "").replace(/\?.*$/, ""))])
             canvas.done()
         }

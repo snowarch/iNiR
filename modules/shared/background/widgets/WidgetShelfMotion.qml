@@ -18,7 +18,9 @@ Item {
     property bool saved: false
     function takePicture(): void {
         const widget = root.widget
-        if (widget._editEngaged || widget.editHovered || widget.isDragging || widget._isResizing || root.moving || !root.Window.window?.visible)
+        // Chosen, it wears its host's outfit outside itself (DesktopEditStage.hostsSheet): it can still be photographed.
+        const worn = widget._editEngaged && !DesktopEditStage.hostsSheet(widget.outputName)
+        if (worn || widget.containsPress || widget.editHovered || widget.isDragging || widget._isResizing || root.moving || !root.Window.window?.visible)
             return
         const w = Math.round(widget.width)
         const h = Math.round(widget.height)
@@ -44,6 +46,13 @@ Item {
         target: DesktopEditStage
         function onPictureKeyChanged(): void { root.retake() }
         function onRepainted(): void { root.retake() }
+    }
+    // While its page of controls shows its picture, a change made there is seen in it.
+    readonly property bool inspected: DesktopEditStage.inspected?.widget === root.widget
+    Connections {
+        target: Config
+        enabled: root.inspected
+        function onRevisionChanged(): void { root.retake() }
     }
     // One the pointer rested on wore its size grip, and was passed over: its turn comes once the pointer leaves.
     Connections {
