@@ -39,7 +39,7 @@ QtObject {
     }
     function resolved(widget: string, outputName: var): var {
         Config.revision
-        const own = String(root.value(widget, DesktopWidgetDesign.spec.key, "auto", outputName))
+        const own = String(root.value(widget, DesktopWidgetDesign.spec.key, DesktopWidgetDesign.defaultFor(widget), outputName))
         const hasFace = root.faced.includes(widget) || (widget.startsWith("custom.")
             && DesktopWidgetRegistry.customFace(widget, DesktopWidgetDesign.faceDesign).length > 0)
         return DesktopWidgetDesign.resolve(widget, own, hasFace)
@@ -48,10 +48,13 @@ QtObject {
     // The widget's own Material drawing, with no design laid over it: its style rows mean something.
     function material(widget: string, outputName: var): bool {
         const design = root.resolved(widget, outputName)
-        return root.onOutput(widget, outputName) && !design.face && design.design === "individual"
+        return root.onOutput(widget, outputName) && !design.face && (design.design === "individual" || design.design === "original")
     }
     // Not the face (Material, iNstrument or Readout): the shared card and its plate.
-    function plain(widget: string, outputName: var): bool { return root.onOutput(widget, outputName) && !root.resolved(widget, outputName).face }
+    function plain(widget: string, outputName: var): bool {
+        const design = root.resolved(widget, outputName)
+        return root.onOutput(widget, outputName) && !design.face && design.design !== "original"
+    }
     // What iNstrument or Readout lays over the widget's own keys, or the keys a face design draws its own way
     // (`ignores` in its `faces` entry): those rows have nothing to change while it does.
     function overlay(widget: string, outputName: var): var {
@@ -147,6 +150,8 @@ QtObject {
     }
     function closing(widget: string, plate: bool): var {
         const designs = [["auto", "Same as every widget"]]
+        const initial = DesktopWidgetDesign.defaultFor(widget)
+        if (initial === "original") designs.unshift(["original", "Original"])
         if (root.faced.includes(widget) && DesktopWidgetDesign.faceDesign) {
             designs.push([DesktopWidgetDesign.faceDesign, DesktopWidgetDesign.spec.faceLabel])
         }
@@ -158,10 +163,10 @@ QtObject {
             designs.push([DesktopWidgetDesign.spec.plain, "Material"])
         if (DesktopWidgetDesign.supports(widget)) designs.push(["instrument", "iNstrument"], ["readout", "Readout"])
         const out = [
-            root.row(widget, DesktopWidgetDesign.spec.key, "Design", "choice", "auto", { page: "look", tune: true, scope: "instance", choices: root.choices(designs),
+            root.row(widget, DesktopWidgetDesign.spec.key, "Design", "choice", initial, { page: "look", tune: true, scope: "instance", choices: root.choices(designs),
                 when: () => designs.length > 2, keywords: ["design", "look", "style", "material", "instrument", "readout"] })
         ]
-        const plated = output => plate || root.face(widget, output)
+        const plated = output => (plate && root.resolved(widget, output).design !== "original") || root.face(widget, output)
         out.push(
             root.row(widget, "showBackground", "Background", "switch", root.bareDefault(widget), { page: "look", tune: false, when: plated,
                 apply: (next, output) => root.plateValues(next, root.value(widget, "backgroundOpacity", 0.16, output)),

@@ -127,6 +127,7 @@
       "unit": "°"
     }
   ],
+  "originalDesign": true,
   "face": "cards",
   "palette": true
 }

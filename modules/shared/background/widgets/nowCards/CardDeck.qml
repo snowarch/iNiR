@@ -45,6 +45,7 @@ Item {
         active: deck.count === 0
         sourceComponent: EmptyCard {
             surface: deck.surface
+            rounding: deck.rounding
             music: true
             size: deck.size
             unit: deck.unit
@@ -78,7 +79,9 @@ Item {
             size: deck.size
             backdrop: deck.backdrop
             rounding: deck.rounding
-            x: (deck.width - width) / 2 + side * (deck.width + width) / 4
+            x: (deck.width - width) / 2 + side * (deck.surface.original
+                ? (deck.size === "large" ? 106 : deck.size === "medium" ? 40 : 16) * deck.unit
+                : (deck.width + width) / 4)
             y: 0
             z: 10 - Math.abs(offset)
             scale: front ? 1 : deck.size === "large" ? 0.82 : 0.86

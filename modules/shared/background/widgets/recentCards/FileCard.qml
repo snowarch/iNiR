@@ -15,7 +15,7 @@ Item {
     readonly property bool overImage: small && picture.length > 0
     readonly property color ink: overImage ? FamilyStyle.onMedia : surface.ink
     readonly property color secondary: overImage ? FamilyStyle.onMediaSecondary : surface.secondary
-    readonly property color fill: Qt.alpha(ink, 0.16)
+    readonly property color fill: surface.original ? FamilyStyle.onMediaFill : Qt.alpha(ink, 0.16)
     property var file: null
     property real unit: 1
     property string size: "large"
@@ -87,13 +87,22 @@ Item {
     ClippingRectangle {
         anchors.fill: parent
         radius: card.rounding * card.unit
-        color: "transparent"
-        visible: card.front
+        color: card.surface.original ? FamilyStyle.inkOnLight : "transparent"
+        visible: card.front || card.surface.original
+        layer.enabled: card.surface.original
+        layer.smooth: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: FamilyStyle.shadow
+            shadowBlur: 1
+            shadowVerticalOffset: 8 * card.unit
+            autoPaddingEnabled: true
+        }
 
         Picture {
             anchors.fill: parent
             visible: card.surface.coverEffects && !card.small
-            opacity: 0.18
+            opacity: card.surface.original ? 0.55 : 0.18
             layer.enabled: true
             layer.effect: MultiEffect { blurEnabled: true; blur: 1; blurMax: 64; brightness: -0.35 }
         }
@@ -117,7 +126,7 @@ Item {
             Picture { anchors.fill: parent }
             Rectangle {
                 anchors.fill: parent
-                visible: card.overImage
+                visible: card.small && (card.surface.original || card.overImage)
                 gradient: Gradient {
                     GradientStop { position: 0.4; color: "transparent" }
                     GradientStop { position: 1; color: FamilyStyle.inkOnLight }

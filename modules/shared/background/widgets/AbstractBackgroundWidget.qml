@@ -667,7 +667,7 @@ AbstractWidget {
 
     // Read a possibly-nested key from configEntry (e.g. "cookie.size" → configEntry.cookie.size)
     readonly property var _designResolved: DesktopWidgetDesign.resolve(root.configEntryName,
-        String(root._storedConfigKey(DesktopWidgetDesign.spec.key) ?? "auto"), root.hasFamilyFace)
+        String(root._storedConfigKey(DesktopWidgetDesign.spec.key) ?? DesktopWidgetDesign.defaultFor(root.configEntryName)), root.hasFamilyFace)
     readonly property string widgetSharedDesign: root._designResolved.design
     readonly property var widgetDesignValues: DesktopWidgetDesign.values(root.configEntryName, root.widgetSharedDesign)
     function _readConfigKey(key: string): var {
@@ -715,6 +715,8 @@ AbstractWidget {
             if (option.key && option.default !== undefined && !option.shell) updates[option.key] = option.default
         Object.assign(updates, { sizeClass: root.sizes[0] ?? "", freeWidth: 0, freeHeight: 0 })
         Object.assign(updates, root.look.resetValues(root))
+        if (DesktopWidgetDesign.defaultFor(root.configEntryName) === "original")
+            updates[DesktopWidgetDesign.spec.key] = "original"
         root._setOutputValues(updates);
         root.placement.syncFree();
         root.placement.refresh();
@@ -909,6 +911,8 @@ AbstractWidget {
     readonly property var designChoices: {
         const list = []
         const spec = DesktopWidgetDesign.spec
+        if (DesktopWidgetDesign.defaultFor(root.configEntryName) === "original")
+            list.push({ value: "original", icon: DesktopWidgetRegistry.glyph(root.configEntryName), label: Translation.tr("Original") })
         if (root.hasFamilyFace && spec.face) list.push({ value: spec.face, icon: "auto_awesome", label: Translation.tr(spec.faceLabel) })
         for (const entry of DesktopWidgetDesign.faceDesigns) {
             if (DesktopWidgetDesign.drawsIn(root.configEntryName, entry.value))
@@ -925,7 +929,7 @@ AbstractWidget {
         : root.widgetSharedDesign === "individual" ? "material" : root.widgetSharedDesign
     // A widget the shared design has nothing for follows it all the same (it keeps the family's face meanwhile).
     readonly property bool widgetDesignShared: root.widgetDesign === DesktopWidgetDesign.current || root._designResolved.fallback === true
-    readonly property bool widgetDesignMatchable: !root.widgetDesignShared || DesktopWidgetDesign.exceptionCount > 0
+    readonly property bool widgetDesignMatchable: root.widgetDesign !== "original" && (!root.widgetDesignShared || DesktopWidgetDesign.exceptionCount > 0)
     function useDesignEverywhere(): void { DesktopWidgetDesign.apply(root.widgetDesign) }
     function pickDesign(value: string): void {
         if (root.stacked)

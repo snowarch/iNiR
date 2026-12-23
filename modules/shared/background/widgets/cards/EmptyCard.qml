@@ -7,6 +7,16 @@ import qs.services
 
 Item {
     id: card
+    required property real rounding
+    Rectangle {
+        anchors.fill: parent
+        visible: card.surface.original
+        radius: card.rounding * card.unit
+        gradient: Gradient {
+            GradientStop { position: 0; color: Qt.tint(FamilyStyle.inkOnLight, Qt.alpha(card.tint, 0.22)) }
+            GradientStop { position: 1; color: FamilyStyle.inkOnLight }
+        }
+    }
     required property bool music
     required property string size
     required property real unit

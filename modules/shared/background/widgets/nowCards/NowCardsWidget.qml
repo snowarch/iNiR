@@ -6,6 +6,7 @@ import qs.modules.shared.background.widgets.cards
 AbstractBackgroundWidget {
     id: root
     configEntryName: "nowCards"
+    widgetSurfaceEnabled: root.widgetDesign !== "original"
     visible: opacity > 0 && (GlobalStates.widgetEditMode || !_readConfigKey("hideEmpty") || deck.count > 0)
     resizeMinWidth: 150
     resizeMinHeight: 150

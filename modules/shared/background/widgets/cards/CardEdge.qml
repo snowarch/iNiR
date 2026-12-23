@@ -11,7 +11,7 @@ ClippingRectangle {
     required property string artwork
     required property string glyph
     anchors.centerIn: parent
-    visible: !card.front
+    visible: !card.surface.original && !card.front
     width: (card.large ? 52 : card.medium ? 12 : 7) * card.unit
     height: card.height
     radius: Math.min(width / 2, card.rounding * card.unit)

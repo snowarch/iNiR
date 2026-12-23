@@ -90,6 +90,7 @@
       "step": 2
     }
   ],
+  "originalDesign": true,
   "face": "cards",
   "palette": true
 }

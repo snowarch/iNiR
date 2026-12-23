@@ -17,7 +17,7 @@ Item {
     readonly property bool overImage: small && art.length > 0
     readonly property color ink: overImage ? FamilyStyle.onMedia : surface.ink
     readonly property color secondary: overImage ? FamilyStyle.onMediaSecondary : surface.secondary
-    readonly property color fill: Qt.alpha(ink, 0.16)
+    readonly property color fill: surface.original ? FamilyStyle.onMediaFill : Qt.alpha(ink, 0.16)
     property var player: null
     property real unit: 1
     property bool front: false
@@ -86,12 +86,12 @@ Item {
         sourceSize: Qt.size(640, 640)
     }
 
-    // The optional cover glow belongs to the Material plate.
+    // The original cover casts a stronger glow than the shared Material plate.
     Art {
         anchors.fill: parent
         anchors.margins: 16 * card.unit
         anchors.bottomMargin: -6 * card.unit
-        opacity: card.front && card.showGlow && card.surface.coverEffects ? 0.32 : 0
+        opacity: card.front && card.showGlow && card.surface.coverEffects ? (card.surface.original ? 0.75 : 0.32) : 0
         visible: opacity > 0
         layer.enabled: true
         layer.effect: MultiEffect { blurEnabled: true; blur: 1; blurMax: 64; autoPaddingEnabled: true; saturation: 0.3 }
@@ -104,13 +104,22 @@ Item {
         id: body
         anchors.fill: parent
         radius: card.rounding * card.unit
-        color: "transparent"
-        visible: card.front
+        color: card.surface.original ? FamilyStyle.inkOnLight : "transparent"
+        visible: card.front || card.surface.original
+        layer.enabled: card.surface.original
+        layer.smooth: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: FamilyStyle.shadow
+            shadowBlur: 1
+            shadowVerticalOffset: 8 * card.unit
+            autoPaddingEnabled: true
+        }
 
         Art {
             anchors.fill: parent
             visible: card.surface.coverEffects && card.backdrop === "cover" && !card.small
-            opacity: 0.18
+            opacity: card.surface.original ? 0.55 : 0.18
             layer.enabled: true
             layer.effect: MultiEffect { blurEnabled: true; blur: 1; blurMax: 64; brightness: -0.35 }
         }
@@ -123,7 +132,7 @@ Item {
             width: card.small ? card.width : (card.large ? 224 : 140) * card.unit
             height: card.small ? card.height : width
             radius: card.small ? 0 : Math.max(0, card.rounding - 10) * card.unit
-            color: card.surface.readout && !card.small ? "transparent" : card.fill
+            color: card.surface.original ? FamilyStyle.inkOnLight : card.surface.readout && !card.small ? "transparent" : card.fill
             MaterialSymbol {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: card.small ? -36 * card.unit : 0
@@ -135,7 +144,7 @@ Item {
             Art { anchors.fill: parent }
             Rectangle {
                 anchors.fill: parent
-                visible: card.overImage
+                visible: card.small && (card.surface.original || card.overImage)
                 gradient: Gradient {
                     GradientStop { position: 0.35; color: "transparent" }
                     GradientStop { position: 1; color: FamilyStyle.inkOnLight }
@@ -187,7 +196,7 @@ Item {
     // Progress: click to jump. A live stream has no end to show.
     Item {
         id: progress
-        visible: card.front && card.seekable && !card.small
+        visible: (card.front || card.surface.original) && card.seekable && !card.small
         x: credits.x
         y: (card.large ? 286 : 78) * card.unit
         width: credits.width
@@ -246,7 +255,7 @@ Item {
     // The app's mark brings its window forward, where the player allows it.
     IconImage {
         id: logo
-        visible: card.front && !card.small
+        visible: (card.front || card.surface.original) && !card.small
         x: (card.large ? 14 : 160) * card.unit
         y: controls.y + (controls.height - height) / 2
         implicitSize: 20 * card.unit

@@ -11,19 +11,20 @@ Item {
     required property var widget
     anchors.fill: parent
     z: 1
+    readonly property bool original: widget.widgetDesign === "original"
     readonly property var face: widget.familyFaced ? widget.faceView : null
     opacity: widget.familyFaced ? (face?.opacity ?? 0) : 1
     readonly property real topInset: face?.deckInset ?? 0
     readonly property real unit: Math.max(0.4, Math.min(width / (widget.isSmall ? 176 : 368),
         (height - topInset) / (widget.isSmall || widget.sizeClass === "medium" ? 176 : 368)))
-    readonly property color ink: face?.ink ?? face?.foreground ?? widget.widgetInk
-    readonly property color secondary: face?.inkSecondary ?? face?.foregroundSecondary ?? widget.widgetInkMuted
-    readonly property color accent: face?.accent ?? widget.widgetAccentVisible
-    readonly property color fill: Qt.alpha(ink, 0.13)
+    readonly property color ink: original ? FamilyStyle.onMedia : face?.ink ?? face?.foreground ?? widget.widgetInk
+    readonly property color secondary: original ? FamilyStyle.onMediaSecondary : face?.inkSecondary ?? face?.foregroundSecondary ?? widget.widgetInkMuted
+    readonly property color accent: original ? Qt.tint(FamilyStyle.onMedia, Qt.alpha(FamilyStyle.accent, 0.74)) : face?.accent ?? widget.widgetAccentVisible
+    readonly property color fill: original ? Qt.alpha(FamilyStyle.inkOnLight, 0.62) : Qt.alpha(ink, 0.13)
     readonly property bool instrument: widget._readConfigKey("style") === "instrument"
     readonly property bool readout: widget._readConfigKey("style") === "readout"
     readonly property string typeface: readout || instrument ? Appearance.font.family.monospace : (face?.fontMain ?? Appearance.font.family.main)
-    readonly property bool coverEffects: !widget.familyFaced && widget.widgetHasSurface && !instrument && !readout
+    readonly property bool coverEffects: original || (!widget.familyFaced && widget.widgetHasSurface && !instrument && !readout)
 
     Rectangle {
         visible: frame.readout && frame.widget.sizeClass === "large"
@@ -38,7 +39,7 @@ Item {
         z: -1
         anchors.fill: parent
         widget: frame.widget
-        visible: !frame.widget.familyFaced
+        visible: !frame.original && !frame.widget.familyFaced
     }
 
     InstrumentBrackets {

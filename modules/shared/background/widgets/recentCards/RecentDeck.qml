@@ -36,6 +36,7 @@ Item {
         active: deck.files.length === 0
         sourceComponent: EmptyCard {
             surface: deck.surface
+            rounding: deck.rounding
             music: false
             size: deck.size
             unit: deck.unit
@@ -63,7 +64,9 @@ Item {
             rounding: deck.rounding
             now: deck.now
             front: offset === 0
-            x: (deck.width - width) / 2 + side * (deck.width + width) / 4
+            x: (deck.width - width) / 2 + side * (deck.surface.original
+                ? (deck.size === "large" ? 106 : deck.size === "medium" ? 24 : 12) * deck.unit
+                : (deck.width + width) / 4)
             z: 10 - Math.abs(offset)
             scale: front ? 1 : 0.82
             opacity: front ? 1 : Math.abs(offset) > 1 || !deck.sideCards ? 0 : 0.72
@@ -84,7 +87,7 @@ Item {
     // Where you are in the list, and the way back to the newest.
     Rectangle {
         visible: deck.files.length > 1 && deck.size === "large"
-        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 14 * deck.unit }
+        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: deck.surface.original ? 0 : 14 * deck.unit }
         width: count.implicitWidth + 14 * deck.unit
         height: 16 * deck.unit
         radius: height / 2

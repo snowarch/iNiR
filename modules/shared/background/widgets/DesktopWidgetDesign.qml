@@ -71,6 +71,11 @@ QtObject {
     }
     function drawsIn(widget: string, design: string): bool { return root.partOf(widget, design).length > 0 }
 
+    // A widget with its own design starts there until a user chooses a shared or per-widget look.
+    function defaultFor(widget: string): string {
+        return DesktopWidgetRegistry.entry(widget)?.originalDesign ? "original" : "auto"
+    }
+
     function supports(widget: string): bool { return root.instruments[widget] !== undefined }
     function values(widget: string, design: string): var {
         if (design === "instrument") return root.instruments[widget] ?? ({})
@@ -81,6 +86,8 @@ QtObject {
     // What one widget draws: `face` is the family's face, `design` the overlay on the base drawing, `wear` which of the
     // family's face designs draws it, `fallback` when the chosen design has nothing for this widget.
     function resolve(widget: string, own: string, hasFace: bool): var {
+        if (own === "original" && root.defaultFor(widget) === "original")
+            return { face: false, design: "original", wear: "", fallback: false }
         const requested = own === "material" ? root.spec.plain : own
         const design = root.spec.choices.includes(requested) ? requested : root.shared
         const overlaid = ["instrument", "readout"].includes(design)
