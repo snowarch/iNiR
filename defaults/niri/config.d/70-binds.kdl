@@ -77,7 +77,7 @@ binds {
     Mod+Shift+W { spawn "inir" "panelFamily" "cycle"; }
 
     // Session and power menu
-    Mod+Shift+Q { spawn "inir" "session" "toggle"; }
+    Mod+Shift+Q repeat=false { spawn "inir" "session" "toggle"; }
 
     // EasyEffects equalizer, once it is on in Settings › Modules › Optional
     Ctrl+Alt+F { spawn "inir" "equalizer" "toggle"; }
