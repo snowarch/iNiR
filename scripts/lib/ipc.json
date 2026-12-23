@@ -1529,6 +1529,18 @@
      ]
     },
     {
+     "name": "home",
+     "args": [
+      "action"
+     ],
+     "description": "`open`, `close` or `toggle` Home, the page of shelves over the desktop (windows, wallpapers, the day, apps, files and tools), and say whether it is open",
+     "values": [
+      "open",
+      "close",
+      "toggle"
+     ]
+    },
+    {
      "name": "focus",
      "args": [
       "action"
