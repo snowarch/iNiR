@@ -3,6 +3,7 @@ import QtTest
 
 // Exercise the real theme with an inert SDDM adapter. No system login or PAM.
 Item {
+    id: screen
     width: 1280
     height: 720
     Loader {
@@ -39,12 +40,20 @@ Item {
             return ["ClassicLogin","LoginCover","LoginFrame","LoginLens","WaffleLogin","NihilLogin"].map(name => ({tag:name}))
         }
         function test_login(data) {
+            // SDDM can create Classic before assigning the screen size (#408).
+            if (data.tag === "ClassicLogin") {
+                screen.width = 0
+                screen.height = 0
+            }
             view.source = Qt.resolvedUrl("../../dots/sddm/pixel/" + data.tag + ".qml")
             tryCompare(view, "status", Loader.Ready)
             const page = view.item
             if (data.tag === "ClassicLogin") {
                 const field = page.editableParts.password
-                tryCompare(field, "width", 320)
+                waitForRendering(page, 500)
+                screen.width = 1280
+                screen.height = 720
+                tryCompare(field, "width", 320, 1000)
                 compare(field.height, 54)
                 tryVerify(() => shows(field, "Password"))
                 waitForRendering(page)
