@@ -144,7 +144,13 @@ Singleton {
         }
     }
 
+    Timer {
+        id: settling
+        interval: 4000
+    }
+
     function enable() {
+        settling.restart();
         root.active = true;
         if (CompositorService.isNiri) {
             // Kill first, then start after kill completes
@@ -155,6 +161,7 @@ Singleton {
     }
 
     function disable() {
+        settling.restart();
         root.active = false;
         if (CompositorService.isNiri) {
             wlsunsetKillProc.running = true;
@@ -228,7 +235,9 @@ Singleton {
             fi;
             pidof wlsunset >/dev/null`]
         onExited: (exitCode, exitStatus) => {
-            root.active = (exitCode === 0);
+            // An answer from the middle of a switch saw the old process gone and the new one not up yet.
+            if (!settling.running)
+                root.active = (exitCode === 0);
         }
     }
 
