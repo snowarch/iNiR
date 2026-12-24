@@ -40,6 +40,8 @@ AbstractBackgroundWidget {
     readonly property real cardRadius: root.widgetCardRadius
     // Where a family face that draws its own head wants the text to start (-1: the family's usual gutter).
     property real faceTextTop: -1
+    // ...and its margin, so the page starts where the face's own header does.
+    property real faceTextSide: -1
     // A family face's inks for the text on its plate (transparent: the widget's own), and whether its head carries the
     // key that ends editing.
     property color faceInk: "transparent"
@@ -203,7 +205,7 @@ AbstractBackgroundWidget {
     Flickable {
         id: editorFlick
         anchors.fill: parent
-        anchors.margins: root.familyFaced ? root.sizeGutter : Math.round(14 * root.scaleFactor)
+        anchors.margins: root.familyFaced ? (root.faceTextSide >= 0 ? Math.round(root.faceTextSide) : root.sizeGutter) : Math.round(14 * root.scaleFactor)
         anchors.topMargin: root.familyFaced ? (root.faceTextTop >= 0 ? Math.round(root.faceTextTop) : Math.round(root.sizeGutter * 2.75))
             : noteHeading.visible ? noteHeading.y + noteHeading.height + 10 * root.scaleFactor : anchors.margins
         clip: true
