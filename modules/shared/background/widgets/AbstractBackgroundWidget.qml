@@ -478,7 +478,8 @@ AbstractWidget {
     readonly property string _outfitPart: Plugins.part(Plugins.active, "widgetOutfit")
     readonly property bool _outfitted: GlobalStates.widgetEditMode && root._outfitPart.length > 0
     Loader {
-        z: 200
+        // Over the widget, or under it when all it draws there is what the widget stands on (`under`).
+        z: item?.under === true ? -1 : 200
         anchors.fill: parent
         active: root._outfitted
         source: root._outfitPart

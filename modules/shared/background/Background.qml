@@ -2397,15 +2397,6 @@ Scope {
                 closeOnHoverLostDelay: 700
             }
 
-            // What a family paints over the picture and under everything that stands on it (its part `wallpaper.foot`).
-            FamilyPart {
-                z: 18
-                anchors.fill: parent
-                when: bgRoot._familyOwnsScreen && Plugins.part(Plugins.active, "wallpaper.foot").length > 0
-                part: "wallpaper.foot"
-                props: ({ output: bgRoot.screenName })
-            }
-
             OrganicEdgeWidget {
                 id: organicEdge
                 Component.onCompleted: backgroundScope.organicEdgeHosts[screenName] = organicEdge

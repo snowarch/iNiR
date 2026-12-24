@@ -24,10 +24,13 @@ Item {
     readonly property real safeTop: root._work.top ?? 0
     readonly property real safeRight: root._work.right ?? root.widget.scaledScreenWidth
     readonly property real safeBottom: root._work.bottom ?? root.widget.scaledScreenHeight
-    readonly property real zoneLeft: root.safeLeft
-    readonly property real zoneTop: root.safeTop
-    readonly property real zoneRight: root.safeRight
-    readonly property real zoneBottom: root.safeBottom
+    // A corner someone asked for is a corner of what the bar and the Dock leave, never the one under them.
+    readonly property var _zoneWork: ShellLayoutController.desktopZoneWorkArea(
+        root.widget.outputName, root.widget.scaledScreenWidth, root.widget.scaledScreenHeight)
+    readonly property real zoneLeft: root._zoneWork.left ?? root.safeLeft
+    readonly property real zoneTop: root._zoneWork.top ?? root.safeTop
+    readonly property real zoneRight: root._zoneWork.right ?? root.safeRight
+    readonly property real zoneBottom: root._zoneWork.bottom ?? root.safeBottom
     readonly property int _zoneMargin: 16
 
     function pixel(value: real): real {
