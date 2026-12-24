@@ -218,7 +218,7 @@ Item {
                         }
                     }
                     Behavior on color {
-                        enabled: Appearance.animationsEnabled && root.motion
+                        enabled: Appearance.colourFades && root.motion
                         ColorAnimation {
                             duration: Appearance.animation.elementMoveFast.duration
                             easing.type: Appearance.animation.elementMoveFast.type

@@ -74,7 +74,7 @@ Item {
                 }
 
                 Behavior on color {
-                    enabled: Appearance.animationsEnabled
+                    enabled: Appearance.colourFades
                     ColorAnimation { duration: Appearance.regalia.stateDuration; easing.type: Easing.OutCubic }
                 }
             }

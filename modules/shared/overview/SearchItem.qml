@@ -269,7 +269,7 @@ RippleButton {
         border.color: root.isHighlighted ? Appearance.zzz.accent : Appearance.zzz.hairline
 
         Behavior on border.color {
-            enabled: Appearance.animationsEnabled
+            enabled: Appearance.colourFades
             ColorAnimation {
                 duration: Appearance.animation.elementMoveFast.duration
                 easing.type: Appearance.animation.elementMoveFast.type
@@ -311,7 +311,7 @@ RippleButton {
                 iconSize: 30
                 color: root.isHighlighted ? root.selectedTextColor : root.normalTextColor
                 Behavior on color {
-                    enabled: Appearance.animationsEnabled
+                    enabled: Appearance.colourFades
                     ColorAnimation {
                         duration: Appearance.animation.elementMoveFast.duration
                         easing.type: Appearance.animation.elementMoveFast.type
@@ -328,7 +328,7 @@ RippleButton {
                 font.pixelSize: Appearance.font.pixelSize.larger
                 color: root.isHighlighted ? root.selectedTextColor : root.normalTextColor
                 Behavior on color {
-                    enabled: Appearance.animationsEnabled
+                    enabled: Appearance.colourFades
                     ColorAnimation {
                         duration: Appearance.animation.elementMoveFast.duration
                         easing.type: Appearance.animation.elementMoveFast.type
@@ -394,7 +394,7 @@ RippleButton {
                     elide: Text.ElideRight
                     text: `${root.displayContent}`
                     Behavior on color {
-                        enabled: Appearance.animationsEnabled
+                        enabled: Appearance.colourFades
                         ColorAnimation {
                             duration: Appearance.animation.elementMoveFast.duration
                             easing.type: Appearance.animation.elementMoveFast.type
@@ -431,7 +431,7 @@ RippleButton {
             horizontalAlignment: Text.AlignRight
             text: root.itemClickActionName
             Behavior on color {
-                enabled: Appearance.animationsEnabled
+                enabled: Appearance.colourFades
                 ColorAnimation {
                     duration: Appearance.animation.elementMoveFast.duration
                     easing.type: Appearance.animation.elementMoveFast.type
@@ -470,7 +470,7 @@ RippleButton {
                                 font.pixelSize: Appearance.font.pixelSize.hugeass
                                 color: root.normalTextColor
                                 Behavior on color {
-                                    enabled: Appearance.animationsEnabled
+                                    enabled: Appearance.colourFades
                                     ColorAnimation {
                                         duration: Appearance.animation.elementMoveFast.duration
                                         easing.type: Appearance.animation.elementMoveFast.type

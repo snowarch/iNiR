@@ -128,6 +128,8 @@ Singleton {
 
     // Master switches for effects and animations
     property bool effectsEnabled: !Config.options?.performance?.lowPower && !_gameModeDisablesEffects
+    /// A colour a control fades by itself: not while the whole palette travels (Recolour), or it would trail behind it.
+    readonly property bool colourFades: root.animationsEnabled && !Recolour.moving
     property bool animationsEnabled: !_gameModeDisablesAnimations && !(Config.options?.performance?.reduceAnimations ?? false)
     property bool _niriBlurSupported: false
     property bool _niriBlurEnabled: false

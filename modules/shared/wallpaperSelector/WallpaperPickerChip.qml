@@ -39,7 +39,7 @@ Item {
         radius: root.editorial ? Appearance.rounding.small : height / 2
         color: root.fillColor
         Behavior on color {
-            enabled: Appearance.animationsEnabled
+            enabled: Appearance.colourFades
             ColorAnimation {
                 duration: Appearance.animation.elementMoveFast.duration
                 easing.type: Appearance.animation.elementMoveFast.type

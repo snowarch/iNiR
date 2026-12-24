@@ -2206,7 +2206,7 @@ Scope {
                     return Qt.rgba(0, 0, 0, total / 100);
                 }
                 Behavior on color {
-                    enabled: Appearance.animationsEnabled
+                    enabled: Appearance.colourFades
                     animation: ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                 }
             }
@@ -2430,9 +2430,7 @@ Scope {
             }
 
             // Where the shell's own bodies rest (the frame, the Island, the Dock, a bar), drawn by the family under
-            // the widgets while arranging: the card is the screen as it will be, and they stay clear of them. Beside the
-            // canvas and not in it: it may hold the wallpaper melting into the page, which turns with the wallpaper, and
-            // the canvas's PaletteFade would keep a picture of the old one over the new.
+            // the widgets while arranging: the card is the screen as it will be, and they stay clear of them. Beside the canvas and not in it.
             Loader {
                 anchors.fill: parent
                 z: 19.5
@@ -3337,7 +3335,6 @@ Scope {
                 }
 
                 // The wallpaper changes by its own transition; what stands on it dissolves with the shell.
-                PaletteFade {}
             }
         }
         Loader {
