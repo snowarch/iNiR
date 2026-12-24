@@ -417,8 +417,8 @@ Singleton {
         result.wCode = root._wmoToWttr(current.weather_code)
         result.description = root.describeWeather(result.wCode, result.isNight)
         result.city = root.location.name || "Unknown"
-        result.temp = current.temperature_2m + tempUnit
-        result.tempFeelsLike = root._degrees(current.apparent_temperature, "--") + tempUnit
+        result.temp = Math.round(current.temperature_2m) + tempUnit
+        result.tempFeelsLike = (Number.isFinite(current.apparent_temperature) ? Math.round(current.apparent_temperature) : "--") + tempUnit
         result.wind = root._degrees(current.wind_speed_10m, "--") + (us ? " mph" : " km/h")
         result.precip = root._degrees(current.precipitation, "--") + (us ? " in" : " mm")
         result.precipIntervalSeconds = current.interval
