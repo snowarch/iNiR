@@ -1778,7 +1778,7 @@
             "colour": "wallpaper",
             "strength": 20,
             "lyrics": false,
-            "glow": false
+            "glow": true
         },
         "home": {
             "order": [
