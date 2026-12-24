@@ -157,7 +157,7 @@ Item {
 
     function _startShaderTransitionIfReady(): void {
         if (!root._shaderRequestedActive || !shaderTransition.shaderReady
-                || !shaderTransition.shaderPresented || transitionAnim.running)
+                || !shaderTransition.shaderPresented || transitionAnim.running || transitionHurry.running)
             return
         transitionAnim.restart()
     }
@@ -315,6 +315,23 @@ Item {
         onFinished: root._onTransitionEnd()
     }
 
+    // Another picture tried while one is still arriving: this one is let in at once and the next follows, instead of
+    // playing a picture nobody is looking at any more to its end.
+    NumberAnimation {
+        id: transitionHurry
+        target: transitionState
+        property: "progress"
+        to: 1
+        duration: Appearance.calcEffectiveDuration(200)
+        easing.type: Easing.OutCubic
+        onFinished: root._onTransitionEnd()
+    }
+    function _hurry(): void {
+        if (transitionHurry.running) return
+        transitionAnim.stop()
+        transitionHurry.start()
+    }
+
     QtObject {
         id: internal
         property int activeIndex: 0
@@ -338,6 +355,7 @@ Item {
 
         function resetTransition(): void {
             transitionAnim.stop()
+            transitionHurry.stop()
             root._cancelShaderTexturePrime()
             transitionState.progress = 0
             transitionFromIndex = -1
@@ -371,8 +389,9 @@ Item {
             }
 
             if (root._transitioning) {
-                // Keep the current animation intact and coalesce rapid source
-                // changes into the latest pending wallpaper.
+                // Coalesce rapid source changes into the latest pending wallpaper.
+                if (root.previewBlend && newSource !== inactiveImage().entry)
+                    root._hurry()
                 return
             }
 
@@ -478,6 +497,7 @@ Item {
 
     function _onTransitionEnd(): void {
         transitionAnim.stop()
+        transitionHurry.stop()
         const fromIndex = internal.transitionFromIndex
         if (internal.transitionToIndex >= 0)
             internal.activeIndex = internal.transitionToIndex

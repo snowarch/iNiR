@@ -1285,7 +1285,8 @@ Scope {
                     visible: !bgRoot.wallpaperIsVideo && !bgRoot.wallpaperIsGif
                     source: (!bgRoot.wallpaperIsVideo && !bgRoot.wallpaperIsGif) ? bgRoot.wallpaperPath : ""
                     enableTransitions: Config.options?.background?.transition?.enable ?? true
-                    transitionType: Config.options?.background?.transition?.type ?? "crossfade"
+                    // Going through a row of them quickly each one blends in; the long effects are for the one that stays.
+                    transitionType: bgRoot.previewing && Wallpapers.previewHurried ? "crossfade" : Config.options?.background?.transition?.type ?? "crossfade"
                     transitionDirection: Config.options?.background?.transition?.direction ?? "right"
                     transitionBaseDuration: bgRoot.mediaDuration
                     fillMode: Wallpapers.imageFillFor(bgRoot.fillMode)
@@ -1737,12 +1738,15 @@ Scope {
                 // The picture a video replaces stays until the video has something to show. A GIF keeps its first frame
                 // under it: changing it or leaving it starts from that.
                 readonly property bool liveCovers: bgRoot.wallpaperIsVideo && videoWallpaper.opacity === 1
+                // From the moment another wallpaper is asked for until the swap to it takes over: let go in between, the
+                // picture was gone when the swap looked for it, and a video came in as a cut.
+                readonly property bool handingOver: handoff.busy || (handoff.managed && bgRoot.wallpaperPathRaw !== handoff.target)
                 readonly property bool needsStaticTexture: !bgRoot.backdropActive
-                    && (!wallpaperContainer.liveCovers || bgRoot.editStaged || handoff.busy)
+                    && (!wallpaperContainer.liveCovers || bgRoot.editStaged || wallpaperContainer.handingOver)
                     && !bgRoot.rinBackgroundLayerActive
                     && (showInternalStaticWallpaper || localBlurNeedsStaticTexture
                         || lockBlurNeedsStaticTexture
-                        || bgRoot.internalShaderTransitionRequested || handoff.busy)
+                        || bgRoot.internalShaderTransitionRequested || wallpaperContainer.handingOver)
                 readonly property real panOffsetX: bgRoot.effectiveHasPan ? (bgRoot.panX * (bgRoot.parallaxTotalX / 2)) : 0
                 readonly property real panOffsetY: bgRoot.effectiveHasPan ? (bgRoot.panY * (bgRoot.parallaxTotalY / 2)) : 0
                 readonly property real targetX: bgRoot.spanning ? Wallpapers.spanArea.x - bgRoot.screen.x
@@ -1870,7 +1874,8 @@ Scope {
                     source: (bgRoot.webWallpaperActive || bgRoot.wallpaperSafetyTriggered || !wallpaperContainer.needsStaticTexture
                         || (!bgRoot.editStaged && glyphsLoader.active && glyphsLoader.ownSubject))
                         ? "" : handoff.stillPath
-                    hold: handoff.busy ? !handoff.fromVideo : (bgRoot.wallpaperIsVideo && !bgRoot.editStaged)
+                    // On its way out to a video its source stays the picture it leaves, which it may still have to read.
+                    hold: !handoff.busy && (bgRoot.wallpaperIsVideo && !bgRoot.editStaged)
                         || (bgRoot._blurHoldsPicture && !wallpaperContainer.showInternalStaticWallpaper)
                     // NEVER use crossfader transitions when awww is active — awww handles all transitions.
                     // When parallax is on, the crossfader fades out to reveal awww's native transition.
@@ -1880,7 +1885,8 @@ Scope {
                             || bgRoot.textureWallpaperActive
                             || !AwwwBackend.supportsFillMode(bgRoot.fillMode))
                         && (Config.options?.background?.transition?.enable ?? true)
-                    transitionType: Config.options?.background?.transition?.type ?? "crossfade"
+                    // Going through a row of them quickly each one blends in; the long effects are for the one that stays.
+                    transitionType: bgRoot.previewing && Wallpapers.previewHurried ? "crossfade" : Config.options?.background?.transition?.type ?? "crossfade"
                     transitionDirection: Config.options?.background?.transition?.direction ?? "right"
                     transitionBaseDuration: bgRoot.mediaDuration
                     fillMode: Wallpapers.imageFillFor(bgRoot.fillMode)
@@ -2010,7 +2016,7 @@ Scope {
                     publishOutput: bgRoot.screenName
                     visible: (opacity > 0 || handoff.busy) && !blurLoader.active && !bgRoot.backdropActive && !bgRoot.rinLiveVideoLayer
                     z: handoff.busy && handoff.fromVideo ? 1 : 0
-                    opacity: videoWallpaper.presents && !bgRoot.rinLiveVideoLayer ? 1 : 0
+                    opacity: videoWallpaper.presents && !bgRoot.rinLiveVideoLayer && !handoff.videoWaits ? 1 : 0
                     Behavior on opacity {
                         enabled: bgRoot.blendMedia && !handoff.managed
                         animation: NumberAnimation { duration: bgRoot.previewing ? bgRoot.wallpaperTransitionMs : Appearance.animation.elementMoveFast.duration; easing.type: Easing.InOutCubic }
@@ -2421,6 +2427,27 @@ Scope {
                 active: LivePins.supported && LivePins.pins.some(pin => !pin.onTop)
                 visible: !GlobalStates.shellLayoutEditMode
                 sourceComponent: LivePinDesk { screenName: bgRoot.screenName }
+            }
+
+            // Where the shell's own bodies rest (the frame, the Island, the Dock, a bar), drawn by the family under
+            // the widgets while arranging: the card is the screen as it will be, and they stay clear of them. Beside the
+            // canvas and not in it: it may hold the wallpaper melting into the page, which turns with the wallpaper, and
+            // the canvas's PaletteFade would keep a picture of the old one over the new.
+            Loader {
+                anchors.fill: parent
+                z: 19.5
+                visible: widgetCanvas.visible
+                // One that melts the desktop's picture gives it back on the way out.
+                active: (GlobalStates.widgetEditMode || (bgRoot.editPictured && bgRoot.editCard.p > 0)) && bgRoot.editStagePart.length > 0
+                source: bgRoot.editStagePart
+                onLoaded: {
+                    item.side = "inside"
+                    item.output = bgRoot.screenName
+                    item.still = Qt.binding(() => Wallpapers.stillUrlFor(bgRoot.wallpaperPathRaw))
+                    bgRoot.lendPicture(item)
+                    item.card = Qt.binding(() => bgRoot.editCard)
+                    item.room = Qt.binding(() => widgetCanvas.arrangeRoom)
+                }
             }
 
             WidgetCanvas {
@@ -3027,24 +3054,6 @@ Scope {
                     Behavior on opacity {
                         enabled: Appearance.animationsEnabled
                         NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
-                    }
-                }
-
-                // Where the shell's own bodies rest (the frame, the Island, the Dock, a bar), drawn by the family under
-                // the widgets while arranging: the card is the screen as it will be, and they stay clear of them.
-                Loader {
-                    anchors.fill: parent
-                    z: -1
-                    // One that melts the desktop's picture gives it back on the way out.
-                    active: (GlobalStates.widgetEditMode || (bgRoot.editPictured && bgRoot.editCard.p > 0)) && bgRoot.editStagePart.length > 0
-                    source: bgRoot.editStagePart
-                    onLoaded: {
-                        item.side = "inside"
-                        item.output = bgRoot.screenName
-                        item.still = Qt.binding(() => Wallpapers.stillUrlFor(bgRoot.wallpaperPathRaw))
-                        bgRoot.lendPicture(item)
-                        item.card = Qt.binding(() => bgRoot.editCard)
-                        item.room = Qt.binding(() => widgetCanvas.arrangeRoom)
                     }
                 }
 

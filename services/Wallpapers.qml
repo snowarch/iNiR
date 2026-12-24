@@ -60,13 +60,14 @@ Singleton {
     readonly property int pickerPreviewDelay: 800 // earlier Hub galleries
     property double _lastPreviewAt: 0
     property int _previewBudget: 0
+    // Pictures are being tried one right after another.
+    readonly property bool previewHurried: root.internalPreviewActive && root._previewBudget > 0
     function previewDuration(path: string, normal: int): int {
-        // Cinematic shaders and manual timing keep their full duration.
-        // Glyph owns its reveal; only its underlying media blend and rapid
-        // navigation through ordinary effects may be shortened.
+        // Manual timing keeps its duration, and so does an effect while one
+        // picture is looked at. Glyph owns its reveal; only its underlying
+        // media blend and rapid navigation are shortened.
         if (!root.internalPreviewActive || !root._previewMatchesPath(path)
-                || root.configuredTransitionDuration > 0 || root._previewBudget <= 0
-                || (!root.glyphs && TransitionPolicy.isShader(root.transitionType))) return normal
+                || root.configuredTransitionDuration > 0 || root._previewBudget <= 0) return normal
         return Math.min(normal, root._previewBudget)
     }
     function previewConfiguredDuration(path: string): int {
