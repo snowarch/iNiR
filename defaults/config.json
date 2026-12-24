@@ -1777,7 +1777,8 @@
         "album": {
             "colour": "wallpaper",
             "strength": 20,
-            "lyrics": false
+            "lyrics": false,
+            "glow": true
         },
         "home": {
             "order": [
