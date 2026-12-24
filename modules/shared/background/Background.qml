@@ -2804,7 +2804,8 @@ Scope {
 
                     const previousGeometry = geometryChanged
                         ? DesktopWidgetLayout.outputGeometry(outputName) : null
-                    const work = bgRoot.desktopFreeWorkArea
+                    // The shell picks these places itself, so they are clear of the bar and the Dock.
+                    const work = ShellLayoutController.desktopZoneWorkArea(outputName, outputWidth, outputHeight)
                     const ordered = widgets.slice().sort((a, b) => {
                         const aLocal = DesktopWidgetLayout.hasValue(
                             outputName, a.configEntryName, "x") ? 1 : 0
