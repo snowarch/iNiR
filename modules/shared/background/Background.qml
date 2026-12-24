@@ -472,6 +472,13 @@ Scope {
                 size: { width: Math.round(item.width), height: Math.round(item.height) }, guides: plan.guides })
         }
 
+        /// Line up every unlocked widget on the focused screen in columns at its sides
+        function tidyWidgets(): string {
+            const screen = GlobalStates.focusedScreen ?? Quickshell.screens[0]
+            const canvas = backgroundScope.widgetCanvases[screen?.name ?? ""]
+            return canvas ? canvas.tidyWidgets() + " widgets lined up" : "no desktop on the focused output"
+        }
+
         /// Move a desktop widget to the top of the persistent layer order
         function promoteWidget(widgetName: string): string {
             const name = String(widgetName ?? "").trim()
@@ -2695,6 +2702,28 @@ Scope {
                 onArrangeRoomChanged: {
                     DesktopArrange.setRoom(bgRoot.screenName, widgetCanvas.arrangeRoom)
                     if (widgetCanvas.settled) outputLayoutTimer.restart()
+                }
+
+                // Every free widget into columns at the screen's sides, on the margins the factory desktops use. The locked ones
+                // and the stacks stay where they are and are worked round.
+                function tidyWidgets(): int {
+                    const cell = DesktopPresets.cellOf()
+                    const room = widgetCanvas.arrangeRoom
+                    const frame = { left: Math.max(cell.side, room.left + cell.g), right: Math.min(room.w - cell.side, room.right - cell.g),
+                        top: Math.max(cell.top, room.top + cell.g), bottom: room.bottom - cell.g }
+                    const all = widgetCanvas.arrangeNeighbours("")
+                    const rect = n => ({ id: n.key, x: n.x, y: n.y, w: n.width, h: n.height })
+                    const moving = all.filter(n => !n.locked && !n.item.stacked)
+                    const spots = ArrangeMath.tidy(moving.map(rect), all.filter(n => !moving.includes(n)).map(rect), frame, cell.g)
+                    for (const n of moving) {
+                        const spot = spots[n.key]
+                        if (spot) n.item._setOutputValues({ x: spot.x, y: spot.y, placementStrategy: "free" })
+                    }
+                    return Object.keys(spots).length
+                }
+                Connections {
+                    target: DesktopArrange
+                    function onTidyAsked(output: string): void { if (output === bgRoot.screenName) widgetCanvas.tidyWidgets() }
                 }
 
                 // A widget that grew (resized, a larger size class) moves the neighbours it now covers aside, each to

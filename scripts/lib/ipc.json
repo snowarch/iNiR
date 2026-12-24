@@ -510,6 +510,12 @@
      ]
     },
     {
+     "name": "tidyWidgets",
+     "args": [],
+     "description": "Line up every unlocked widget on the focused screen in columns at its sides",
+     "values": []
+    },
+    {
      "name": "promoteWidget",
      "args": [
       "widgetName"
@@ -1533,7 +1539,7 @@
      "args": [
       "action"
      ],
-     "description": "`open`, `close` or `toggle` Home, the page of shelves over the desktop (windows, wallpapers, the day, apps, files and tools), and say whether it is open",
+     "description": "`open`, `close` or `toggle` Home, Album's launcher and page over the desktop (iRiS's own face opens Spotlight), and say whether it is open",
      "values": [
       "open",
       "close",
@@ -1592,12 +1598,14 @@
      "args": [
       "name"
      ],
-     "description": "How the Island sits on its edge: `island`, `left`, `right`, `full` or `menubar` (top or bottom)",
+     "description": "How the Island sits on its edge: `island`, `left`, `right`, `full`, `capsule`, or `pods` and `menubar` (top or bottom)",
      "values": [
       "island",
       "left",
       "right",
       "full",
+      "capsule",
+      "pods",
       "menubar"
      ]
     },
