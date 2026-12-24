@@ -1434,6 +1434,9 @@ ShellRoot {
                 root._familyPanelsSuspended = false
                 return
             }
+            // A destroyed Binding leaves its last value behind: the family that set these is already gone.
+            ThemeService.appsSurfaceSeed = ""
+            ThemeService.appsRoleGeneration = ""
             Config.setNestedValue("panelFamily", root._familySwapTarget)
             root._ensureFamilyPanels(root._familySwapTarget)
             familyLoadSettleTimer.restart()
