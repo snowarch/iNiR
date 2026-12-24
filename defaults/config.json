@@ -1763,7 +1763,7 @@
             "opacity": 100,
             "tint": "wallpaper",
             "legibleAlways": false,
-            "design": "iris",
+            "design": "auto",
             "prism": "quiet",
             "prismLight": "white",
             "prismGrain": 100,
@@ -1777,7 +1777,21 @@
         "album": {
             "colour": "wallpaper",
             "strength": 60,
+            "picture": "melt",
+            "melt": 50,
+            "grain": 0,
             "lyrics": false
+        },
+        "looks": {
+            "island": "auto",
+            "dock": "auto",
+            "controls": "auto",
+            "cards": "auto",
+            "home": "auto",
+            "edit": "auto",
+            "session": "auto",
+            "lock": "auto",
+            "settings": "auto"
         },
         "home": {
             "order": [
@@ -1926,7 +1940,7 @@
                 }
             },
             "expandedRadius": 22,
-            "factoryLook": 5,
+            "factoryLook": 6,
             "preset": "iris",
             "morph": "direct",
             "tint": 0,
