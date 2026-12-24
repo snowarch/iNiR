@@ -49,7 +49,7 @@ Rectangle {
         : Appearance.inirEverywhere ? Appearance.inir.colBorderMuted : Appearance.colors.colSurfaceContainerHigh
 
     Behavior on color {
-        enabled: Appearance.animationsEnabled
+        enabled: Appearance.colourFades
         animation: ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
     }
     Behavior on radius {
@@ -74,7 +74,7 @@ Rectangle {
         radius: borderRadius - borderWidth
 
         Behavior on color {
-            enabled: Appearance.animationsEnabled
+            enabled: Appearance.colourFades
             animation: ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
         }
         Behavior on radius {

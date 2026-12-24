@@ -119,7 +119,7 @@ Item {
     }
 
     Behavior on color {
-        enabled: Appearance.animationsEnabled
+        enabled: Appearance.colourFades
         ColorAnimation {
             duration: Appearance?.animation.elementMoveFast.duration ?? 200
             easing.type: Appearance?.animation.elementMoveFast.type ?? Easing.BezierSpline

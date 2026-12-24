@@ -4,95 +4,71 @@ import Quickshell
 import qs.modules.common
 
 /**
- * Recolour - one owner for every change of colour the shell makes: a new wallpaper's palette, a song's, a scheme, a theme,
- * a Design. A palette reaches hundreds of bindings, so animating it repaints every surface on every frame, and letting it
- * land where it falls snaps the desktop in waves. Here it turns as one: whoever changes a palette asks for a turn, each
- * visible surface takes a picture of itself (PaletteFade), the new colours land once underneath, the late ones have a
- * moment to join them, and the pictures dissolve. The surfaces pay for one repaint and a fade the graphics card draws.
+ * Recolour - one owner for every change of colour the shell makes: a new wallpaper's palette, a song's, a scheme, a theme.
+ * The colours themselves travel from the old palette to the new one, all together and in a breath; nothing is covered,
+ * frozen or faded, so what is on screen stays sharp and answers the hand while it turns.
  *
- *     Recolour.turn("family.role", () => root.palette = next)
+ * Whoever holds a palette keeps where it was when a turn begins and shows the way between (`shade`):
+ *
+ *     property var held: null
+ *     readonly property var shown: Recolour.shade(root.held, root.wanted, Recolour.way)
+ *     Connections { target: Recolour; function onTurning(): void { root.held = root.shown } }
+ *     Recolour.turn("family.role", () => root.wanted = next)
  */
 Singleton {
     id: root
 
-    /// How long the old colours take to dissolve: with the wallpaper when it moves, a breath of its own otherwise.
-    readonly property int duration: Math.max(460, Math.min(900, Wallpapers.transitionMs))
-    /// What a surface needs to join: nothing turns before the desktop has arrived, or with motion off.
+    /// How long the colours travel. A change of colour is an answer, not a scene.
+    readonly property int duration: 260
+    /// Nothing travels before the desktop has arrived, or with motion off.
     readonly property bool armed: root.arrived && Appearance.animationsEnabled
     property bool arrived: false
     Timer { running: Config.ready && !root.arrived; interval: 2500; onTriggered: root.arrived = true }
 
-    /// Take your picture now, and call hold() while you do.
-    signal taking()
-    /// The colours are in: let the picture go.
-    signal dissolving()
+    /// Keep the palette you show now: the next one is about to land. Then it has, and `way` sets off.
+    signal turning()
+    signal landed()
+    /// 0 the palette it left, 1 the one it goes to.
+    property real way: 1
+    readonly property bool moving: root.way < 1
 
-    // "rest", "taking" (pictures being made), "landing" (colours going in, pictures still whole), "dissolving"
-    property string phase: "rest"
-    readonly property bool turning: root.phase !== "rest"
     property var waiting: ({})
-    property int holds: 0
-
-    /// Change colours: `apply` runs once every surface is covered. The last ask under a key wins.
+    /// Change colours. What asks in the same moment travels together; the last ask under a key wins.
     function turn(key: string, apply: var): void {
-        if (!root.armed || root.phase === "landing") {
-            delete root.waiting[key]
-            apply()
-            return
-        }
+        if (!root.armed) { apply(); return }
         root.waiting[key] = apply
-        if (root.phase === "rest") root.begin()
+        gather.restart()
     }
-    /// Colours no surface on screen wears (a palette the family only hands to its apps): no picture is taken, and they wait
-    /// for a turn to end, whose dissolve they would hold up with a repaint.
-    property var quiet: ({})
-    function quietly(key: string, apply: var): void {
-        if (!root.turning) apply()
-        else root.quiet[key] = apply
-    }
-    function run(asked: var): void {
+    // One palette arrives in steps (the picture's, then what is solved from it), some a frame apart.
+    Timer { id: gather; interval: 24; onTriggered: root.land() }
+    function land(): void {
+        const asked = root.waiting
+        root.waiting = ({})
+        root.turning()
+        travel.stop()
+        root.way = 0
         for (const key in asked) {
             try { asked[key]() } catch (e) { console.warn("[Recolour]", key, e) }
         }
+        root.landed()
+        travel.start()
     }
-    function begin(): void {
-        root.phase = "taking"
-        root.holds = 0
-        root.taking()
-        if (root.holds === 0) {
-            root.land()
-            if (root.phase === "landing") root.rest()
-        } else patience.restart()
+    NumberAnimation { id: travel; target: root; property: "way"; from: 0; to: 1; duration: root.duration; easing.type: Easing.InOutSine }
+
+    /// Two palettes, or two colours, `way` between them: maps are walked, colours are mixed, anything else is already the new one.
+    function shade(from: var, to: var, way: real): var {
+        if (way >= 1 || from === null || from === undefined || from === to) return to
+        if (typeof to === "string") return to[0] === "#" && (from[0] === "#" || from.hslHue !== undefined) ? root.mixed(Qt.color(String(from)), Qt.color(to), way).toString() : to
+        if (typeof to !== "object" || to === null || Array.isArray(to)) return to
+        if (to.hslHue !== undefined) return typeof from === "string" ? from[0] === "#" ? root.mixed(Qt.color(from), to, way) : to
+            : from.hslHue === undefined || Qt.colorEqual(from, to) ? to : root.mixed(from, to, way)
+        if (typeof from !== "object") return to
+        const out = {}
+        // What the family hands its apps is not on this screen.
+        for (const key in to) out[key] = key === "apps" ? to[key] : root.shade(from[key], to[key], way)
+        return out
     }
-    function hold(): void { root.holds++ }
-    function release(): void {
-        if (root.phase !== "taking") return
-        root.holds = Math.max(0, root.holds - 1)
-        if (root.holds === 0) root.land()
+    function mixed(from: color, to: color, way: real): color {
+        return Qt.rgba(from.r + (to.r - from.r) * way, from.g + (to.g - from.g) * way, from.b + (to.b - from.b) * way, from.a + (to.a - from.a) * way)
     }
-    function land(): void {
-        patience.stop()
-        root.phase = "landing"
-        const asked = root.waiting
-        root.waiting = ({})
-        root.run(asked)
-        settle.restart()
-    }
-    function rest(): void {
-        settle.stop()
-        root.phase = "rest"
-        const quiet = root.quiet
-        root.quiet = ({})
-        root.run(quiet)
-        if (Object.keys(root.waiting).length > 0) root.begin()
-    }
-    // A hidden window never answers: the colours do not wait for it.
-    Timer { id: patience; interval: 160; onTriggered: root.land() }
-    // One palette arrives in steps (the picture's, then what is solved from it): they share the turn.
-    Timer {
-        id: settle
-        interval: 140
-        onTriggered: { root.phase = "dissolving"; root.dissolving(); over.restart() }
-    }
-    Timer { id: over; interval: root.duration + 32; onTriggered: root.rest() }
 }

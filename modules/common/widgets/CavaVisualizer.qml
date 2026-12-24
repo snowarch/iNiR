@@ -76,7 +76,7 @@ Item {
                             NumberAnimation { duration: 80; easing.type: Easing.OutQuad }
                         }
                         Behavior on color {
-                            enabled: Appearance.animationsEnabled
+                            enabled: Appearance.colourFades
                             ColorAnimation { duration: 100 }
                         }
                     }
@@ -94,7 +94,7 @@ Item {
                             NumberAnimation { duration: 80; easing.type: Easing.OutQuad }
                         }
                         Behavior on color {
-                            enabled: Appearance.animationsEnabled
+                            enabled: Appearance.colourFades
                             ColorAnimation { duration: 100 }
                         }
                     }

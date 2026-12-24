@@ -254,7 +254,7 @@ Scope {
                                      : Appearance.inirEverywhere ? Appearance.inir.colLayer1
                                      : Appearance.auroraEverywhere ? Appearance.aurora.colPopupSurface
                                      : Appearance.colors.colLayer0
-                                Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
+                                Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
                                 radius: root.popupRounding
                                 border.width: Appearance.zzzEverywhere ? Appearance.zzz.borderThick
                                     : Appearance.inirEverywhere || Appearance.auroraEverywhere || mediaControlsRoot.nativeBlurActive ? 1 : 0
@@ -267,7 +267,7 @@ Scope {
                                             : Appearance.glassBorder(Appearance.auroraEverywhere
                                                 ? Appearance.aurora.colTooltipBorder : "transparent", mediaControlsRoot.nativeBlurActive)
                                 Behavior on border.color {
-                                    enabled: Appearance.animationsEnabled
+                                    enabled: Appearance.colourFades
                                     ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                                 }
                                 property real padding: 20
@@ -299,7 +299,7 @@ Scope {
                                         color: Appearance.zzzEverywhere ? Appearance.zzz.ink
                                             : Appearance.inirEverywhere ? Appearance.inir.colText : Appearance.colors.colOnLayer0
                                         Behavior on color {
-                                            enabled: Appearance.animationsEnabled
+                                            enabled: Appearance.colourFades
                                             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                                         }
                                     }
@@ -307,7 +307,7 @@ Scope {
                                         color: Appearance.zzzEverywhere ? Appearance.zzz.inkMuted
                                             : Appearance.inirEverywhere ? Appearance.inir.colTextSecondary : Appearance.colors.colSubtext
                                         Behavior on color {
-                                            enabled: Appearance.animationsEnabled
+                                            enabled: Appearance.colourFades
                                             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                                         }
                                         text: Translation.tr("Make sure your player has MPRIS support\nor try turning off duplicate player filtering")

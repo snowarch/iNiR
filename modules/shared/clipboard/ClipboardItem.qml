@@ -189,7 +189,7 @@ RippleButton {
                 color: Appearance.zzzEverywhere ? Appearance.zzz.ink
                     : Appearance.inirEverywhere ? Appearance.inir.colText : Appearance.colors.colOnSurface
                 Behavior on color {
-                    enabled: Appearance.animationsEnabled
+                    enabled: Appearance.colourFades
                     ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                 }
             }
@@ -203,7 +203,7 @@ RippleButton {
                 color: Appearance.zzzEverywhere ? Appearance.zzz.ink
                     : Appearance.inirEverywhere ? Appearance.inir.colText : Appearance.colors.colOnSurface
                 Behavior on color {
-                    enabled: Appearance.animationsEnabled
+                    enabled: Appearance.colourFades
                     ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                 }
             }
@@ -236,7 +236,7 @@ RippleButton {
                         Behavior on radius { enabled: Appearance.animationsEnabled; NumberAnimation { duration: Appearance.animation.elementResize.duration; easing.type: Appearance.animation.elementResize.type; easing.bezierCurve: Appearance.animation.elementResize.bezierCurve } }
                         color: Appearance.zzzEverywhere ? Appearance.zzz.sticker
                             : Appearance.inirEverywhere ? Appearance.inir.colPrimary : Appearance.colors.colPrimary
-                        Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
+                        Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
                         MaterialSymbol {
                             id: activeText
                             anchors.centerIn: parent
@@ -245,7 +245,7 @@ RippleButton {
                             color: Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker
                                 : Appearance.inirEverywhere ? Appearance.inir.colOnPrimary : Appearance.colors.colOnPrimary
                             Behavior on color {
-                                enabled: Appearance.animationsEnabled
+                                enabled: Appearance.colourFades
                                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                             }
                         }
@@ -301,7 +301,7 @@ RippleButton {
             color: Appearance.zzzEverywhere ? Appearance.zzz.inkMuted
                 : Appearance.inirEverywhere ? Appearance.inir.colOnSelection : Appearance.colors.colOnPrimaryContainer
             Behavior on color {
-                enabled: Appearance.animationsEnabled
+                enabled: Appearance.colourFades
                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
             }
             horizontalAlignment: Text.AlignRight
@@ -348,7 +348,7 @@ RippleButton {
                                 color: Appearance.zzzEverywhere ? Appearance.zzz.ink
                                     : Appearance.inirEverywhere ? Appearance.inir.colText : Appearance.colors.colOnSurface
                                 Behavior on color {
-                                    enabled: Appearance.animationsEnabled
+                                    enabled: Appearance.colourFades
                                     ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                                 }
                             }

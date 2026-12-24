@@ -37,7 +37,7 @@ Item {
             implicitWidth: 45 * rectLoader.opacity
             implicitHeight: 30 * rectLoader.opacity
             Behavior on color {
-                enabled: Appearance.animationsEnabled
+                enabled: Appearance.colourFades
                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
             }
         }

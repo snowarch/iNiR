@@ -138,7 +138,7 @@ AbstractBackgroundWidget {
                     NumberAnimation { duration: Appearance.animation.elementMoveFast.duration }
                 }
                 Behavior on border.color {
-                    enabled: Appearance.animationsEnabled
+                    enabled: Appearance.colourFades
                     ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                 }
             }

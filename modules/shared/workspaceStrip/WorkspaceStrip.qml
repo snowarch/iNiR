@@ -1136,11 +1136,11 @@ Scope {
                                             ? PillTheme.border
                                             : ColorUtils.transparentize(Appearance.colors.colOutlineVariant, 0.2))
                                     Behavior on color {
-                                        enabled: Appearance.animationsEnabled
+                                        enabled: Appearance.colourFades
                                         ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                                     }
                                     Behavior on border.color {
-                                        enabled: Appearance.animationsEnabled
+                                        enabled: Appearance.colourFades
                                         ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                                     }
                                 }

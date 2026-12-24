@@ -65,7 +65,7 @@ PanelSurface {
             font.pixelSize: 15
             color: skipArea.containsMouse ? PillTheme.cream : PillTheme.dim
             Behavior on color {
-                enabled: Appearance.animationsEnabled
+                enabled: Appearance.colourFades
                 ColorAnimation { duration: PillMotion.fast }
             }
         }

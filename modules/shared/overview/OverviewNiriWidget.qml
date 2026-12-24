@@ -1229,7 +1229,7 @@ Item {
                                     : "transparent"
 
                             Behavior on color {
-                                enabled: Appearance.animationsEnabled
+                                enabled: Appearance.colourFades
                                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                             }
                         }
@@ -1506,7 +1506,7 @@ Item {
                         }
                     }
                     Behavior on color {
-                        enabled: Appearance.animationsEnabled
+                        enabled: Appearance.colourFades
                         ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                     }
 
@@ -1576,7 +1576,7 @@ Item {
                         }
                     }
                     Behavior on color {
-                        enabled: Appearance.animationsEnabled
+                        enabled: Appearance.colourFades
                         ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                     }
 

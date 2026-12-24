@@ -232,7 +232,7 @@ AbstractBackgroundWidget {
                     }
 
                     Behavior on color {
-                        enabled: Appearance.animationsEnabled
+                        enabled: Appearance.colourFades
                         ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
                     }
 

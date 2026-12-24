@@ -184,10 +184,44 @@ Singleton {
         if (Appearance.m3colors.darkmode !== dark)
             anyChanged = true
         // The first palette lands at once; from then on every change turns with the rest of the shell.
-        // A family with a palette of its own shows none of these: it only hands them to the apps.
-        if (anyChanged && root.ready && Plugins.flag(Plugins.active, "appsPalette")) Recolour.quietly("material", () => root._commitColors(next, dark))
-        else if (anyChanged && root.ready) Recolour.turn("material", () => root._commitColors(next, dark))
+        if (anyChanged && root.ready) Recolour.turn("material", () => root._commitColors(next, dark))
         else root._commitColors(next, dark)
+    }
+
+    // The turn of these colours (Recolour): from what they showed to what landed. A family with a palette of its own shows
+    // none of them, it only hands them to the apps, so there they land at once.
+    readonly property bool seen: !Plugins.flag(Plugins.active, "appsPalette")
+    property var _left: null
+    property var _landed: null
+    function _shown(): var {
+        const out = {}
+        for (const key in Appearance.m3colors)
+            if (key.startsWith("m3") && Appearance.m3colors[key]?.hslHue !== undefined) out[key] = Appearance.m3colors[key]
+        return out
+    }
+    function _wear(colours: var): void {
+        for (const key in colours) Appearance.m3colors[key] = colours[key]
+    }
+    Connections {
+        target: Recolour
+        enabled: root.ready
+        function onTurning(): void {
+            root._left = root.seen ? root._shown() : null
+            if (root._landed) root._wear(root._landed)
+            root._landed = null
+        }
+        function onLanded(): void {
+            if (!root._left) return
+            const next = root._shown(), changed = {}
+            for (const key in next) if (!Qt.colorEqual(next[key], root._left[key])) changed[key] = next[key]
+            root._landed = Object.keys(changed).length > 0 ? changed : null
+            root._wear(Recolour.shade(root._left, root._landed ?? ({}), Recolour.way))
+        }
+        function onWayChanged(): void {
+            if (!root._landed || !root._left) return
+            root._wear(Recolour.shade(root._left, root._landed, Recolour.way))
+            if (Recolour.way >= 1) { root._left = null; root._landed = null }
+        }
     }
 
     function _commitColors(next, dark) {

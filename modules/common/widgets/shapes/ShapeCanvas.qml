@@ -54,7 +54,7 @@ Canvas {
     // hover/selected colours while every rectangular surface in the shell eased
     // into them. Match the shell.
     Behavior on color {
-        enabled: Appearance.animationsEnabled
+        enabled: Appearance.colourFades
         animation: ColorAnimation {
             duration: Appearance.animation.elementMoveFast.duration
             easing.type: Appearance.animation.elementMoveFast.type

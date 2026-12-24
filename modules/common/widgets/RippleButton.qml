@@ -225,11 +225,11 @@ Button {
             ? (root.buttonHovered ? Appearance.angel.colBorderHover : "transparent")
             : "transparent"
         Behavior on border.color {
-            enabled: Appearance.animationsEnabled && root.stateTransitionsEnabled
+            enabled: Appearance.colourFades && root.stateTransitionsEnabled
             animation: ColorAnimation { duration: Appearance.animation.stateChange.duration; easing.type: Appearance.animation.stateChange.type; easing.bezierCurve: Appearance.animation.stateChange.bezierCurve }
         }
         Behavior on color {
-            enabled: Appearance.animationsEnabled && root.stateTransitionsEnabled
+            enabled: Appearance.colourFades && root.stateTransitionsEnabled
             animation: ColorAnimation { duration: Appearance.animation.stateChange.duration; easing.type: Appearance.animation.stateChange.type; easing.bezierCurve: Appearance.animation.stateChange.bezierCurve }
         }
         readonly property real _pressScale: {
