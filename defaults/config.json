@@ -1776,7 +1776,7 @@
         },
         "album": {
             "colour": "wallpaper",
-            "strength": 60,
+            "strength": 20,
             "lyrics": false
         },
         "home": {
@@ -1939,16 +1939,16 @@
             "settingsHost": "overlay",
             "settingsRail": "auto",
             "settingsNav": [
-                "hub",
                 "look",
-                "notifications",
-                "compositor",
                 "islandDock",
                 "desk",
-                "devices",
-                "lockLogin",
                 "tools",
                 "media",
+                "notifications",
+                "devices",
+                "lockLogin",
+                "compositor",
+                "hub",
                 "foot"
             ],
             "settingsAside": [
