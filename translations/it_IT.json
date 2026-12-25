@@ -1593,7 +1593,6 @@
   "Footer font": "Carattere piè di pagina",
   "Footer label": "Etichetta piè di pagina",
   "Footer weight": "Spessore piè di pagina",
-  "Framed": "Incorniciato",
   "Free": "Gratuito",
   "Free-floating": "Fluttuante",
   "French": "Francese",
@@ -4573,5 +4572,6 @@
   "Pin to dock": "Fissa nel dock",
   "Freeform": "Forma libera",
   "Recognize text": "Riconosci testo",
-  "Visual search": "Ricerca visiva"
+  "Visual search": "Ricerca visiva",
+  "Cells": "Celle"
 }

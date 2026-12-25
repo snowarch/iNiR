@@ -1593,7 +1593,6 @@
   "Footer font": "Schrift der Fußzeile",
   "Footer label": "Beschriftung der Fußzeile",
   "Footer weight": "Schriftstärke der Fußzeile",
-  "Framed": "Gerahmt",
   "Free": "Kostenlos",
   "Free-floating": "Frei schwebend",
   "French": "Französisch",
@@ -4573,5 +4572,6 @@
   "Pin to dock": "Ans Dock heften",
   "Freeform": "Freiform",
   "Recognize text": "Text erkennen",
-  "Visual search": "Visuelle Suche"
+  "Visual search": "Visuelle Suche",
+  "Cells": "Zellen"
 }

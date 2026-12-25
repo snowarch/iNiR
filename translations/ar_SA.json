@@ -1593,7 +1593,6 @@
   "Footer font": "خط التذييل",
   "Footer label": "تسمية التذييل",
   "Footer weight": "وزن التذييل",
-  "Framed": "مؤطّر",
   "Free": "مجاني",
   "Free-floating": "عائم حر",
   "French": "الفرنسية",
@@ -4573,5 +4572,6 @@
   "Pin to dock": "تثبيت في الشريط",
   "Freeform": "شكل حر",
   "Recognize text": "التعرف على النص",
-  "Visual search": "بحث بصري"
+  "Visual search": "بحث بصري",
+  "Cells": "الخلايا"
 }

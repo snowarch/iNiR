@@ -1593,7 +1593,6 @@
   "Footer font": "Footer font-i",
   "Footer label": "Footer label-i",
   "Footer weight": "Footer weight-i",
-  "Framed": "Frame-ilik",
   "Free": "Akeqanngitsoq",
   "Free-floating": "Nammineerluni floating",
   "French": "Fransk",
@@ -4571,5 +4570,6 @@
   "Pin to dock": "Dockimut ikkuguk",
   "Freeform": "Kiffaanngissuseq",
   "Recognize text": "Text ilisariuk",
-  "Visual search": "Isikkua search"
+  "Visual search": "Isikkua search",
+  "Cells": "Immikkoortut"
 }

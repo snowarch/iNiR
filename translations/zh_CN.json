@@ -1593,7 +1593,6 @@
   "Footer font": "页脚字体",
   "Footer label": "页脚标签",
   "Footer weight": "页脚字重",
-  "Framed": "带框",
   "Free": "免费",
   "Free-floating": "自由漂浮",
   "French": "法语",
@@ -4573,5 +4572,6 @@
   "Pin to dock": "固定到程序坞",
   "Freeform": "自由形式",
   "Recognize text": "识别文字",
-  "Visual search": "视觉搜索"
+  "Visual search": "视觉搜索",
+  "Cells": "单元格"
 }

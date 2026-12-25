@@ -1593,7 +1593,6 @@
   "Footer font": "फ़ुटर फ़ॉन्ट",
   "Footer label": "पाद लेख लेबल",
   "Footer weight": "फ़ुटर वज़न",
-  "Framed": "फ़्रेमयुक्त",
   "Free": "निःशुल्क",
   "Free-floating": "फ्री-फ्लोटिंग",
   "French": "फ़्रेंच",
@@ -4573,5 +4572,6 @@
   "Pin to dock": "डॉक में पिन करें",
   "Freeform": "मुक्तरूप",
   "Recognize text": "पाठ को पहचानें",
-  "Visual search": "दृश्य खोज"
+  "Visual search": "दृश्य खोज",
+  "Cells": "कोशिकाएँ"
 }

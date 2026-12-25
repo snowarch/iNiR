@@ -1593,7 +1593,6 @@
   "Footer font": "Footer font",
   "Footer label": "Footer label",
   "Footer weight": "Footer weight",
-  "Framed": "Framed",
   "Free": "Free",
   "Free-floating": "Free-floating",
   "French": "French",
@@ -4587,5 +4586,6 @@
   "Pin to dock": "Pin to dock",
   "Freeform": "Freeform",
   "Recognize text": "Recognize text",
-  "Visual search": "Visual search"
+  "Visual search": "Visual search",
+  "Cells": "Cells"
 }

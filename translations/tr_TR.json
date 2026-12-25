@@ -1593,7 +1593,6 @@
   "Footer font": "Alt bilgi yazı tipi",
   "Footer label": "Alt bilgi etiketi",
   "Footer weight": "Alt bilgi kalınlığı",
-  "Framed": "Çerçeveli",
   "Free": "Ücretsiz",
   "Free-floating": "Serbest yüzer",
   "French": "Fransızca",
@@ -4573,5 +4572,6 @@
   "Pin to dock": "Dock'a sabitle",
   "Freeform": "Serbest biçim",
   "Recognize text": "Metni tanı",
-  "Visual search": "Görsel arama"
+  "Visual search": "Görsel arama",
+  "Cells": "Hücreler"
 }

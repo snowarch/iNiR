@@ -1593,7 +1593,6 @@
   "Footer font": "Fuente del pie",
   "Footer label": "Etiqueta del pie",
   "Footer weight": "Grosor del pie",
-  "Framed": "Enmarcado",
   "Free": "Gratis",
   "Free-floating": "Flotante libre",
   "French": "Francés",
@@ -4587,5 +4586,6 @@
   "Pin to dock": "Fijar en el dock",
   "Freeform": "Forma libre",
   "Recognize text": "Reconocer texto",
-  "Visual search": "Búsqueda visual"
+  "Visual search": "Búsqueda visual",
+  "Cells": "Celdas"
 }

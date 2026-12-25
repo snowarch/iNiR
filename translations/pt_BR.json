@@ -1593,7 +1593,6 @@
   "Footer font": "Fonte do rodapé",
   "Footer label": "Rótulo do rodapé",
   "Footer weight": "Peso do rodapé",
-  "Framed": "Emoldurado",
   "Free": "Grátis",
   "Free-floating": "Flutuando livre",
   "French": "Francês",
@@ -4573,5 +4572,6 @@
   "Pin to dock": "Fixar no dock",
   "Freeform": "Forma livre",
   "Recognize text": "Reconhecer texto",
-  "Visual search": "Busca visual"
+  "Visual search": "Busca visual",
+  "Cells": "Células"
 }

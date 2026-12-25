@@ -1593,7 +1593,6 @@
   "Footer font": "바닥글 글꼴",
   "Footer label": "바닥글 라벨",
   "Footer weight": "바닥글 무게",
-  "Framed": "액자",
   "Free": "무료",
   "Free-floating": "자유롭게 떠다님",
   "French": "프랑스어",
@@ -4573,5 +4572,6 @@
   "Pin to dock": "독에 고정",
   "Freeform": "자유형",
   "Recognize text": "텍스트 인식",
-  "Visual search": "시각적 검색"
+  "Visual search": "시각적 검색",
+  "Cells": "칸"
 }

@@ -1593,7 +1593,6 @@
   "Footer font": "Font footer",
   "Footer label": "Label footer",
   "Footer weight": "Ketebalan footer",
-  "Framed": "Berbingkai",
   "Free": "Gratis",
   "Free-floating": "Mengambang bebas",
   "French": "Prancis",
@@ -4573,5 +4572,6 @@
   "Pin to dock": "Sematkan ke dock",
   "Freeform": "Bentuk bebas",
   "Recognize text": "Kenali teks",
-  "Visual search": "Pencarian visual"
+  "Visual search": "Pencarian visual",
+  "Cells": "Sel"
 }

@@ -1593,7 +1593,6 @@
   "Footer font": "フッターのフォント",
   "Footer label": "フッターのラベル",
   "Footer weight": "フッターの太さ",
-  "Framed": "枠つき",
   "Free": "無料",
   "Free-floating": "自由に浮かぶ",
   "French": "フランス語",
@@ -4573,5 +4572,6 @@
   "Pin to dock": "Dock に固定",
   "Freeform": "フリーフォーム",
   "Recognize text": "文字を認識する",
-  "Visual search": "画像検索"
+  "Visual search": "画像検索",
+  "Cells": "セル"
 }

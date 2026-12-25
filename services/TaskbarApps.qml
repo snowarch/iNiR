@@ -82,6 +82,18 @@ Singleton {
         Config.setNestedValue(["apps", "pinned"], next)
     }
 
+    // Puts a pinned app before another pinned one, or after them all when `beforeId` is empty.
+    function movePin(appId: string, beforeId: string): void {
+        const pinned = Array.from(Config.options?.apps?.pinned ?? [])
+        const find = id => pinned.findIndex(p => String(p).toLowerCase() === id.toLowerCase())
+        const from = find(appId)
+        if (from < 0) return
+        const moved = pinned.splice(from, 1)[0]
+        const to = beforeId.length > 0 ? find(beforeId) : -1
+        pinned.splice(to < 0 ? pinned.length : to, 0, moved)
+        Config.setNestedValue(["apps", "pinned"], pinned)
+    }
+
     function _buildApps(): var {
         const identityRulesRevision = root._identityRulesRevision;
         var map = new Map();

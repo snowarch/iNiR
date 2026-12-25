@@ -1593,7 +1593,6 @@
   "Footer font": "גופן תחתונה",
   "Footer label": "תווית כותרת תחתונה",
   "Footer weight": "משקל כותרת תחתונה",
-  "Framed": "ממוסגר",
   "Free": "חינם",
   "Free-floating": "צפים חופשיים",
   "French": "צרפתית",
@@ -4573,5 +4572,6 @@
   "Pin to dock": "הצמדה למעגן",
   "Freeform": "צורה חופשית",
   "Recognize text": "זיהוי טקסט",
-  "Visual search": "חיפוש חזותי"
+  "Visual search": "חיפוש חזותי",
+  "Cells": "תאים"
 }
