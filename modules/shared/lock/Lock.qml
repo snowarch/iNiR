@@ -392,6 +392,7 @@ Scope {
             Idle.notifyResumed();
             if (GlobalStates.screenLocked && !root.receding)
                 lockContext.reset();
+            lockContext.resumeFingerprint();
             lockContext.shouldReFocus();
         }
     }

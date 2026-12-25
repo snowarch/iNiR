@@ -25,6 +25,9 @@ Scope {
     property int fingerprintProbeAttempts: 0
     property int fingerprintFailures: 0
     property bool fingerprintUnavailable: false
+    // The reader refused the finger too many times: the password is what is left for this lock.
+    property bool fingerprintRefused: false
+    property double fingerprintStarted: 0
 
     function startFingerprintSession() {
         fingerprintProbeTimer.stop();
@@ -32,8 +35,15 @@ Scope {
         fingerprintProbeAttempts = 0;
         fingerprintFailures = 0;
         fingerprintUnavailable = false;
+        fingerprintRefused = false;
         fingerprintsConfigured = false;
         fingerprintCheckProc.running = true;
+    }
+
+    // Back from sleep, a reader that failed on the way is asked again.
+    function resumeFingerprint() {
+        if (GlobalStates.screenLocked && !root.fingerprintRefused && !root.fingerprintsConfigured)
+            startFingerprintSession();
     }
 
     function disableFingerprint(reason) {
@@ -145,6 +155,7 @@ Scope {
         if (!GlobalStates.screenLocked || root.authenticationAccepted || root.unlockInProgress || pam.active || !root.fingerprintsConfigured || fingerPam.active)
             return;
         fingerprintRetryTimer.stop();
+        root.fingerprintStarted = Date.now();
         if (!fingerPam.start())
             root.disableFingerprint("PAM service inir-fprintd could not start; check /etc/pam.d/inir-fprintd");
     }
@@ -231,7 +242,13 @@ Scope {
                 passwordClearTimer.stop();
                 root.authenticationAccepted = root.targetAction === LockContext.ActionEnum.Unlock;
                 root.unlocked(root.targetAction);
-            } else if (result === PamResult.Error || result === PamResult.MaxTries || ++root.fingerprintFailures >= 3) {
+                return;
+            }
+            // pam_fprintd gives up after 30 s with nobody at the reader, and PAM reports that as an error like any other.
+            // An error at once is the reader's.
+            const waited = result === PamResult.Error && Date.now() - root.fingerprintStarted > 5000;
+            if (result === PamResult.MaxTries || (!waited && ++root.fingerprintFailures >= 3)) {
+                root.fingerprintRefused = result !== PamResult.Error;
                 root.disableFingerprint("PAM result " + result + "; use your password");
             } else if (root.fingerprintsConfigured) {
                 fingerprintRetryTimer.restart();
