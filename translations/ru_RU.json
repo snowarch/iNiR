@@ -4511,5 +4511,13 @@
   "Task": "Задача",
   "Edit Mode": "Режим редактирования",
   "Wallpaper Cards": "Карточки обоев",
-  "Type Cards": "Карточки шрифтов"
+  "Type Cards": "Карточки шрифтов",
+  "Favourites and folder": "Избранное и папка",
+  "Favourites only": "Только избранное",
+  "Every installed font": "Все установленные шрифты",
+  "Copy colour %1": "Копировать цвет %1",
+  "Figures": "Цифры",
+  "Use for text": "Использовать для текста",
+  "Use for titles": "Использовать для заголовков",
+  "Use for figures": "Использовать для цифр"
 }

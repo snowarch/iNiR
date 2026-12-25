@@ -4511,5 +4511,13 @@
   "Task": "Görev",
   "Edit Mode": "Düzenleme Modu",
   "Wallpaper Cards": "Duvar kâğıdı kartları",
-  "Type Cards": "Yazı tipi kartları"
+  "Type Cards": "Yazı tipi kartları",
+  "Favourites and folder": "Favoriler ve klasör",
+  "Favourites only": "Yalnızca favoriler",
+  "Every installed font": "Yüklü tüm yazı tipleri",
+  "Copy colour %1": "%1 rengini kopyala",
+  "Figures": "Rakamlar",
+  "Use for text": "Metin için kullan",
+  "Use for titles": "Başlıklar için kullan",
+  "Use for figures": "Rakamlar için kullan"
 }

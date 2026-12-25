@@ -4511,5 +4511,13 @@
   "Task": "Aufgabe",
   "Edit Mode": "Bearbeitungsmodus",
   "Wallpaper Cards": "Hintergrundkarten",
-  "Type Cards": "Schriftkarten"
+  "Type Cards": "Schriftkarten",
+  "Favourites and folder": "Favoriten und Ordner",
+  "Favourites only": "Nur Favoriten",
+  "Every installed font": "Alle installierten Schriften",
+  "Copy colour %1": "Farbe %1 kopieren",
+  "Figures": "Ziffern",
+  "Use for text": "Für Text verwenden",
+  "Use for titles": "Für Titel verwenden",
+  "Use for figures": "Für Ziffern verwenden"
 }

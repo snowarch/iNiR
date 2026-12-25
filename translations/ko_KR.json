@@ -4511,5 +4511,13 @@
   "Task": "할 일",
   "Edit Mode": "편집 모드",
   "Wallpaper Cards": "배경화면 카드",
-  "Type Cards": "글꼴 카드"
+  "Type Cards": "글꼴 카드",
+  "Favourites and folder": "즐겨찾기와 폴더",
+  "Favourites only": "즐겨찾기만",
+  "Every installed font": "설치된 모든 글꼴",
+  "Copy colour %1": "색상 %1 복사",
+  "Figures": "숫자",
+  "Use for text": "본문에 사용",
+  "Use for titles": "제목에 사용",
+  "Use for figures": "숫자에 사용"
 }

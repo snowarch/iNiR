@@ -4511,5 +4511,13 @@
   "Task": "مهمة",
   "Edit Mode": "وضع التحرير",
   "Wallpaper Cards": "بطاقات الخلفيات",
-  "Type Cards": "بطاقات الخطوط"
+  "Type Cards": "بطاقات الخطوط",
+  "Favourites and folder": "المفضلة والمجلد",
+  "Favourites only": "المفضلة فقط",
+  "Every installed font": "كل الخطوط المثبتة",
+  "Copy colour %1": "نسخ اللون %1",
+  "Figures": "الأرقام",
+  "Use for text": "استخدام للنص",
+  "Use for titles": "استخدام للعناوين",
+  "Use for figures": "استخدام للأرقام"
 }

@@ -27,27 +27,27 @@ AbstractBackgroundWidget {
         return names.map(face => ({ family: face, picture: "" }))
     }
 
-    // Each family keeps its faces under its own keys; `current` is what is on screen now.
-    readonly property bool iris: Plugins.active === "iris"
+    // Only the roles the active look lets a person set; `current` is what is on screen now.
     readonly property var roles: [
-        { label: Translation.tr("Text"), action: Translation.tr("Use for text"),
-            path: iris ? "iris.appearance.fontFamily" : "appearance.typography.mainFont", current: FamilyStyle.fontMain },
-        { label: Translation.tr("Titles"), action: Translation.tr("Use for titles"),
-            path: iris ? "iris.appearance.titleFontFamily" : "appearance.typography.titleFont", current: FamilyStyle.fontTitle }
-    ].concat(iris ? [{ label: Translation.tr("Figures"), action: Translation.tr("Use for figures"),
-        path: "iris.appearance.numbersFontFamily", current: FamilyStyle.fontNumbers }] : [])
+        { label: Translation.tr("Text"), action: Translation.tr("Use for text"), path: FamilyStyle.fontKeys.text, current: FamilyStyle.fontMain },
+        { label: Translation.tr("Titles"), action: Translation.tr("Use for titles"), path: FamilyStyle.fontKeys.title, current: FamilyStyle.fontTitle },
+        { label: Translation.tr("Figures"), action: Translation.tr("Use for figures"), path: FamilyStyle.fontKeys.numbers, current: FamilyStyle.fontNumbers }
+    ].filter(role => role.path)
 
     property var history: []
     readonly property bool canUndo: history.length > 0
     function assign(role: var, face: string): void {
-        history = history.concat([{ path: role.path, value: String(Config.getNestedValue(role.path, "")) }])
-        Config.setNestedValue(role.path, face)
+        const writes = Object.assign({}, FamilyStyle.fontWear, { [role.path]: face })
+        const before = {}
+        for (const path in writes) before[path] = Config.getNestedValue(path, "")
+        history = history.concat([before])
+        for (const path in writes) Config.setNestedValue(path, writes[path])
     }
     function undo(): void {
         if (!history.length) return
         const last = history[history.length - 1]
         history = history.slice(0, -1)
-        Config.setNestedValue(last.path, last.value)
+        for (const path in last) Config.setNestedValue(path, last[path])
     }
 
     DeckFrame {

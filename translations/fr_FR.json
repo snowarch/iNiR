@@ -4511,5 +4511,13 @@
   "Task": "Tâche",
   "Edit Mode": "Mode édition",
   "Wallpaper Cards": "Cartes de fonds d’écran",
-  "Type Cards": "Cartes de polices"
+  "Type Cards": "Cartes de polices",
+  "Favourites and folder": "Favoris et dossier",
+  "Favourites only": "Favoris uniquement",
+  "Every installed font": "Toutes les polices installées",
+  "Copy colour %1": "Copier la couleur %1",
+  "Figures": "Chiffres",
+  "Use for text": "Utiliser pour le texte",
+  "Use for titles": "Utiliser pour les titres",
+  "Use for figures": "Utiliser pour les chiffres"
 }
