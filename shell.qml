@@ -1506,8 +1506,8 @@ ShellRoot {
         }
     }
 
-    /// Switch between the three shell families: Material ii (default), Waffle (Windows 11-like), and iRiS (the Island
-    /// family).
+    /// Switch between the shell families: Material ii (default), Waffle (Windows 11-like), iRiS (the Island family),
+    /// NiHiL (one glass dashboard) and ANSi (a terminal).
     ///
     /// ```kdl
     /// Mod+Shift+W { spawn "inir" "panelFamily" "cycle"; }
