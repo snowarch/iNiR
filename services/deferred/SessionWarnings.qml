@@ -33,7 +33,8 @@ Singleton {
 
     Process {
         id: detectDownloadProc
-        command: ["pidof", "curl", "wget", "aria2c", "yt-dlp"]
+        // The shell's own requests are over in a moment: only one that has been running for a while is a download.
+        command: ["pgrep", "-x", "-O", "5", "curl|wget|aria2c|yt-dlp"]
         onExited: (exitCode, exitStatus) => {
             root.downloadRunning = (exitCode === 0);
         }

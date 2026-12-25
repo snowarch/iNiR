@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import qs
 import qs.services
 import qs.services.deferred
@@ -5,427 +6,291 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
 import Quickshell
-import Quickshell.Io
 import Quickshell.Wayland
 
+// Leaving, in Material: one sheet over the blurred wallpaper. The ways out are shapes with their names under them, and the
+// chosen one takes the accent; the two that are not ways out wait at the foot, beside how long the computer has been up.
 Scope {
     id: root
-    property bool _presentedOpen: false
-    readonly property bool editorial: Appearance.editorialEverywhere
-    Component.onCompleted: if (GlobalStates.sessionOpen)
-        Qt.callLater(() => { root._presentedOpen = GlobalStates.sessionOpen })
-    readonly property var focusedScreen: GlobalStates.focusedScreen
-    readonly property bool packageManagerRunning: SessionWarnings.packageManagerRunning
-    readonly property bool downloadRunning: SessionWarnings.downloadRunning
 
-    component DescriptionLabel: Rectangle {
-        id: descriptionLabel
-        property string text
-        property color textColor: Appearance.zzzEverywhere ? Appearance.zzz.ink
-            : root.editorial ? Appearance.editorial.ink
-            : Appearance.colors.colOnTooltip
-        color: Appearance.zzzEverywhere ? Appearance.zzz.paperAlt
-            : root.editorial ? Appearance.editorial.paper
-            : Appearance.colors.colTooltip
-        clip: true
-        radius: Appearance.zzzEverywhere ? Appearance.zzz.controlRadius
-            : root.editorial ? Appearance.rounding.small
-            : Appearance.rounding.normal
-        border.width: (Appearance.zzzEverywhere || root.editorial) ? 1 : 0
-        border.color: Appearance.zzzEverywhere ? Appearance.zzz.hairlineStrong
-            : root.editorial ? Appearance.editorial.rule
-            : "transparent"
-        Behavior on radius { enabled: Appearance.animationsEnabled; NumberAnimation { duration: Appearance.animation.elementResize.duration; easing.type: Appearance.animation.elementResize.type; easing.bezierCurve: Appearance.animation.elementResize.bezierCurve } }
-        Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
-        Behavior on border.width { enabled: Appearance.animationsEnabled; NumberAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
-        Behavior on border.color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
-        implicitHeight: descriptionLabelText.implicitHeight + 10 * 2
-        implicitWidth: descriptionLabelText.implicitWidth + 15 * 2
+    property bool closing: false
+    // The first frame builds the page and its picture; it starts to move once that one is drawn.
+    property bool drawn: false
+    readonly property bool shown: GlobalStates.sessionOpen && root.drawn
+    property int current: 0
 
-        Behavior on implicitWidth {
-            animation: NumberAnimation { duration: Appearance.animation.elementMove.duration; easing.type: Appearance.animation.elementMove.type; easing.bezierCurve: Appearance.animation.elementMove.bezierCurve }
+    readonly property var ways: [
+        { icon: "lock", label: Translation.tr("Lock"), run: () => Session.lock() },
+        { icon: "dark_mode", label: Translation.tr("Sleep"), run: () => Session.suspend() }
+    ].concat(Session.showHibernateAction ? [{ icon: "mode_cool", label: Translation.tr("Hibernate"), run: () => Session.hibernate() }] : [], [
+        { icon: "logout", label: Translation.tr("Logout"), run: () => Session.logout() },
+        { icon: "restart_alt", label: Translation.tr("Reboot"), run: () => Session.reboot() },
+        { icon: "power_settings_new", label: Translation.tr("Shutdown"), run: () => Session.poweroff() }
+    ])
+    readonly property var others: [
+        { icon: "browse_activity", label: Translation.tr("Task Manager"), run: () => Session.launchTaskManager() },
+        { icon: "settings_applications", label: Translation.tr("Reboot to firmware settings"), run: () => Session.rebootToFirmware() }
+    ]
+    readonly property int count: root.ways.length + root.others.length
+    readonly property string warning: SessionWarnings.packageManagerRunning ? Translation.tr("Your package manager is running")
+        : SessionWarnings.downloadRunning ? Translation.tr("There might be a download in progress") : ""
+
+    function hide(): void { GlobalStates.sessionOpen = false }
+    function choose(index: int): void {
+        const action = root.ways.concat(root.others)[index]
+        // Once chosen it fades out: a second click or Enter in that time must not run it again.
+        if (!action || !root.shown) return
+        action.run()
+        root.hide()
+    }
+    function present(): void {
+        closeTimer.stop()
+        root.closing = false
+        root.current = 0
+        SessionWarnings.refresh()
+    }
+
+    Component.onCompleted: if (GlobalStates.sessionOpen) root.present()
+    Connections {
+        target: GlobalStates
+        function onSessionOpenChanged(): void {
+            if (GlobalStates.sessionOpen) root.present()
+            else {
+                root.closing = true
+                closeTimer.restart()
+            }
         }
-
-        StyledText {
-            id: descriptionLabelText
-            anchors.centerIn: parent
-            color: descriptionLabel.textColor
-            text: descriptionLabel.text
-        }
+        function onScreenLockedChanged(): void { if (GlobalStates.screenLocked) root.hide() }
+    }
+    Timer {
+        id: closeTimer
+        interval: 250
+        onTriggered: root.closing = false
     }
 
     Loader {
-        id: sessionLoader
-        active: true
-
-        property bool _sessionClosing: false
-
-        Connections {
-            target: GlobalStates
-            function onSessionOpenChanged() {
-                if (GlobalStates.sessionOpen) {
-                    Qt.callLater(() => { root._presentedOpen = GlobalStates.sessionOpen })
-                    _sessionCloseTimer.stop()
-                    sessionLoader._sessionClosing = false
-                    SessionWarnings.refresh()
-                } else {
-                    root._presentedOpen = false
-                    sessionLoader._sessionClosing = true
-                    _sessionCloseTimer.restart()
-                }
-            }
-        }
-
-        Timer {
-            id: _sessionCloseTimer
-            interval: 250
-            onTriggered: sessionLoader._sessionClosing = false
-        }
-        Connections {
-            target: GlobalStates
-            function onScreenLockedChanged() {
-                if (GlobalStates.screenLocked) {
-                    GlobalStates.sessionOpen = false;
-                }
-            }
-        }
-
-        sourceComponent: PanelWindow { // Session menu
-            id: sessionRoot
-            visible: GlobalStates.sessionOpen || sessionLoader._sessionClosing
-            property string subtitle
-            
-            function hide() {
-                GlobalStates.sessionOpen = false;
-            }
-
+        active: GlobalStates.sessionOpen || root.closing
+        onActiveChanged: if (!active) root.drawn = false
+        sourceComponent: PanelWindow {
+            id: win
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.namespace: "quickshell:session"
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: PolkitService.active ? WlrKeyboardFocus.None : visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: PolkitService.active ? WlrKeyboardFocus.None
+                : GlobalStates.sessionOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
             color: "transparent"
+            anchors { top: true; bottom: true; left: true; right: true }
 
-            anchors {
-                top: true
-                bottom: true
-                left: true
-                right: true
-            }
-
-            readonly property string _monitorName: root.focusedScreen?.name ?? ""
-            readonly property real _screenScale: root.focusedScreen?.scale ?? 1
-            readonly property string _wallpaperSource: Wallpapers.currentThemingWallpaperPath(_monitorName)
-            readonly property string _wallpaperPath: Wallpapers.stillUrlFor(_wallpaperSource)
-            
-            // Background wallpaper with blur (like lock screen)
-            Image {
-                id: backgroundWallpaper
+            Item {
+                id: page
                 anchors.fill: parent
-                source: sessionRoot._wallpaperPath
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                cache: false
-                smooth: true
-                mipmap: true
-                sourceSize.width: Math.round((root.focusedScreen?.width ?? 1920) * sessionRoot._screenScale)
-                sourceSize.height: Math.round((root.focusedScreen?.height ?? 1080) * sessionRoot._screenScale)
-                
-                readonly property real blurRadius: 64
-                readonly property real blurZoom: 1.1
-                
-                layer.enabled: true
-                layer.effect: FastBlur {
-                    radius: backgroundWallpaper.blurRadius
-                }
-                
-                transform: Scale {
-                    origin.x: backgroundWallpaper.width / 2
-                    origin.y: backgroundWallpaper.height / 2
-                    xScale: backgroundWallpaper.blurZoom
-                    yScale: backgroundWallpaper.blurZoom
-                }
-            }
-            
-            // Dim overlay for better readability
-            Rectangle {
-                anchors.fill: parent
-                color: Appearance.zzzEverywhere
-                    ? ColorUtils.applyAlpha(Appearance.zzz.bg0, 0.62)
-                    : root.editorial ? ColorUtils.applyAlpha(Appearance.editorial.paper, 0.48)
-                    : Qt.rgba(0, 0, 0, 0.4)
-            }
+                focus: true
 
-            ZzzGhostMark {
-                anchors.centerIn: parent
-                visible: Appearance.zzzEverywhere
-                width: Math.min(parent.width * 0.72, 980)
-                height: width * 0.42
-            }
-
-            ZzzBurst {
-                visible: Appearance.zzzEverywhere
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                anchors.margins: 96
-                width: 220
-                height: 220
-            }
-
-            ZzzTechFrame {
-                anchors.fill: parent
-                visible: Appearance.zzzEverywhere
-                label: "SESSION"
-                index: "SYS"
-                accentColor: Appearance.zzz.secondary
-                margin: 42
-                showTicks: true
-            }
-
-            implicitWidth: root.focusedScreen?.width ?? 0
-            implicitHeight: root.focusedScreen?.height ?? 0
-
-            MouseArea {
-                id: sessionMouseArea
-                anchors.fill: parent
-                onClicked: {
-                    sessionRoot.hide()
-                }
-            }
-
-            Rectangle {
-                visible: root.editorial
-                anchors.centerIn: parent
-                width: contentColumn.implicitWidth + 72
-                height: contentColumn.implicitHeight + 64
-                radius: Appearance.editorial.radius
-                color: Appearance.editorial.ink
-                border.width: 1
-                border.color: ColorUtils.applyAlpha(Appearance.editorial.paperOnInk, 0.18)
-
-                MaterialShape {
-                    visible: Appearance.editorial.ornaments
-                    anchors.top: parent.top
-                    anchors.right: parent.right
-                    anchors.margins: 18
-                    implicitSize: 18
-                    shape: MaterialShape.Shape.Flower
-                    color: Appearance.editorial.paperOnInk
-                    opacity: 0.72
-                }
-            }
-
-            ColumnLayout { // Content column
-                id: contentColumn
-                anchors.centerIn: parent
-                spacing: root.editorial ? Math.round(12 * Appearance.editorial.spacing) : 15
-
-                // Subtle open animation for the session dialog
-                transformOrigin: Item.Center
-                scale: root._presentedOpen ? 1.0 : 0.97
-                opacity: root._presentedOpen ? 1.0 : 0.0
-                Behavior on scale {
-                    animation: NumberAnimation { duration: Appearance.animation.elementMoveEnter.duration; easing.type: Appearance.animation.elementMoveEnter.type; easing.bezierCurve: Appearance.animation.elementMoveEnter.bezierCurve }
-                }
-                Behavior on opacity {
-                    animation: NumberAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
-                }
-
-                Keys.onPressed: (event) => {
-                    if (event.key === Qt.Key_Escape) {
-                        sessionRoot.hide();
+                // A pointer resting where the sheet opens leaves the keys' choice alone.
+                property bool pointed: false
+                property point rest: Qt.point(-1, -1)
+                HoverHandler {
+                    onPointChanged: {
+                        const at = point.scenePosition
+                        if (page.pointed || !hovered) return
+                        if (page.rest.x < 0) page.rest = at
+                        else if (Math.abs(at.x - page.rest.x) + Math.abs(at.y - page.rest.y) > 2) page.pointed = true
                     }
                 }
 
-                MascotImage {
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.preferredWidth: root.editorial ? 72 : 110
-                    Layout.preferredHeight: root.editorial ? 72 : 110
-                    surface: "session"
-                    pose: "goodbye-wave"
+                Connections {
+                    target: page.Window.window
+                    enabled: !root.drawn
+                    function onFrameSwapped(): void { if (backdrop.ready) root.drawn = true }
+                }
+                // Without a wallpaper there is no picture to wait for.
+                Timer { interval: 160; running: !root.drawn; onTriggered: root.drawn = true }
+
+                Keys.onPressed: event => {
+                    const first = root.ways.length
+                    const step = by => { root.current = (root.current + by + root.count) % root.count }
+                    if (event.key === Qt.Key_Escape) root.hide()
+                    else if (event.key === Qt.Key_Right || event.key === Qt.Key_Tab) step(1)
+                    else if (event.key === Qt.Key_Left || event.key === Qt.Key_Backtab) step(-1)
+                    else if (event.key === Qt.Key_Down && root.current < first)
+                        root.current = first + (root.current < first / 2 ? 0 : 1)
+                    else if (event.key === Qt.Key_Up && root.current >= first)
+                        root.current = root.current === first ? 0 : first - 1
+                    else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) root.choose(root.current)
+                    else return
+                    event.accepted = true
                 }
 
-                ColumnLayout {
-                    Layout.alignment: Qt.AlignHCenter
-                    spacing: 0
-                    StyledText { // Title
-                        Layout.alignment: Qt.AlignHCenter
-                        horizontalAlignment: Text.AlignHCenter
-                        font {
-                            family: root.editorial ? Appearance.editorial.displayFamily : Appearance.font.family.title
-                            pixelSize: root.editorial
-                                ? Math.round(34 * Appearance.editorial.titleScale * Appearance.fontSizeScale)
-                                : Appearance.font.pixelSize.title
-                            variableAxes: Appearance.font.variableAxes.title
-                        }
-                        font.weight: Appearance.zzzEverywhere ? Font.Black
-                            : root.editorial ? Appearance.editorial.titleWeight
-                            : Font.Normal
-                        font.italic: Appearance.zzzEverywhere
-                        font.letterSpacing: root.editorial ? Appearance.editorial.titleTracking : 0
-                        text: Translation.tr("Session")
-                        color: Appearance.zzzEverywhere ? Appearance.zzz.ink
-                            : root.editorial ? Appearance.editorial.paperOnInk
-                            : Appearance.colors.colOnLayer0
-                        Behavior on color {
-                            enabled: Appearance.colourFades
-                            ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
-                        }
+                Item {
+                    anchors.fill: parent
+                    opacity: root.shown ? 1 : root.drawn ? 0 : 0.004
+                    Behavior on opacity {
+                        enabled: Appearance.animationsEnabled
+                        NumberAnimation { duration: root.shown ? 260 : 200; easing.type: Easing.OutCubic }
                     }
-
-                    StyledText { // Small instruction
-                        Layout.alignment: Qt.AlignHCenter
-                        horizontalAlignment: Text.AlignHCenter
-                        font.pixelSize: root.editorial ? Appearance.font.pixelSize.small : Appearance.font.pixelSize.normal
-                        font.family: root.editorial ? Appearance.editorial.displayFamily : Appearance.font.family.main
-                        font.weight: root.editorial ? Font.DemiBold : Font.Normal
-                        font.letterSpacing: root.editorial ? 0.7 : 0
-                        color: Appearance.zzzEverywhere ? Appearance.zzz.inkMuted
-                            : root.editorial ? Appearance.editorial.paperOnInk
-                            : Appearance.colors.colOnLayer0
-                        opacity: root.editorial ? 0.72 : 1
-                        Behavior on color {
-                            enabled: Appearance.colourFades
-                            ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
-                        }
-                        text: Translation.tr("Arrow keys to navigate, Enter to select\nEsc or click anywhere to cancel")
+                    WallpaperFrostView {
+                        id: backdrop
+                        anchors.fill: parent
                     }
-                }
-
-                GridLayout {
-                    columns: 4
-                    columnSpacing: root.editorial ? 10 : 15
-                    rowSpacing: root.editorial ? 10 : 15
-
-                    SessionActionButton {
-                        id: sessionLock
-                        focus: sessionRoot.visible
-                        buttonIcon: "lock"
-                        buttonText: Translation.tr("Lock")
-                        onClicked:  { Session.lock(); sessionRoot.hide() }
-                        onFocusChanged: { if (focus) sessionRoot.subtitle = buttonText }
-                        KeyNavigation.right: sessionSleep
-                        KeyNavigation.down: Session.showHibernateAction ? sessionHibernate : sessionShutdown
+                    Rectangle {
+                        anchors.fill: parent
+                        color: Appearance.zzzEverywhere ? ColorUtils.applyAlpha(Appearance.zzz.bg0, 0.62)
+                            : ColorUtils.applyAlpha(Appearance.m3colors.m3scrim, Appearance.m3colors.darkmode ? 0.4 : 0.2)
                     }
-                    SessionActionButton {
-                        id: sessionSleep
-                        buttonIcon: "dark_mode"
-                        buttonText: Translation.tr("Sleep")
-                        onClicked:  { 
-                            Session.suspend();
-                            sessionRoot.hide();
-                        }
-                        onFocusChanged: { if (focus) sessionRoot.subtitle = buttonText }
-                        KeyNavigation.left: sessionLock
-                        KeyNavigation.right: sessionLogout
-                        KeyNavigation.down: Session.showHibernateAction ? sessionShutdown : sessionReboot
-                    }
-                    SessionActionButton {
-                        id: sessionLogout
-                        buttonIcon: "logout"
-                        buttonText: Translation.tr("Logout")
-                        onClicked: { Session.logout(); sessionRoot.hide() }
-                        onFocusChanged: { if (focus) sessionRoot.subtitle = buttonText }
-                        KeyNavigation.left: sessionSleep
-                        KeyNavigation.right: sessionTaskManager
-                        KeyNavigation.down: Session.showHibernateAction ? sessionReboot : sessionFirmwareReboot
-                    }
-                    SessionActionButton {
-                        id: sessionTaskManager
-                        buttonIcon: "browse_activity"
-                        buttonText: Translation.tr("Task Manager")
-                        onClicked:  { Session.launchTaskManager(); sessionRoot.hide() }
-                        onFocusChanged: { if (focus) sessionRoot.subtitle = buttonText }
-                        KeyNavigation.left: sessionLogout
-                        KeyNavigation.down: sessionFirmwareReboot
-                    }
-
-                    SessionActionButton {
-                        id: sessionHibernate
-                        visible: Session.showHibernateAction
-                        buttonIcon: "downloading"
-                        buttonText: Translation.tr("Hibernate")
-                        onClicked:  { Session.hibernate(); sessionRoot.hide() }
-                        onFocusChanged: { if (focus) sessionRoot.subtitle = buttonText }
-                        KeyNavigation.up: sessionLock
-                        KeyNavigation.right: sessionShutdown
-                    }
-                    SessionActionButton {
-                        id: sessionShutdown
-                        buttonIcon: "power_settings_new"
-                        buttonText: Translation.tr("Shutdown")
-                        onClicked:  { Session.poweroff(); sessionRoot.hide() }
-                        onFocusChanged: { if (focus) sessionRoot.subtitle = buttonText }
-                        KeyNavigation.left: Session.showHibernateAction ? sessionHibernate : null
-                        KeyNavigation.right: sessionReboot
-                        KeyNavigation.up: Session.showHibernateAction ? sessionSleep : sessionLock
-                    }
-                    SessionActionButton {
-                        id: sessionReboot
-                        buttonIcon: "restart_alt"
-                        buttonText: Translation.tr("Reboot")
-                        onClicked:  { Session.reboot(); sessionRoot.hide() }
-                        onFocusChanged: { if (focus) sessionRoot.subtitle = buttonText }
-                        KeyNavigation.left: sessionShutdown
-                        KeyNavigation.right: sessionFirmwareReboot
-                        KeyNavigation.up: Session.showHibernateAction ? sessionLogout : sessionSleep
-                    }
-                    SessionActionButton {
-                        id: sessionFirmwareReboot
-                        buttonIcon: "settings_applications"
-                        buttonText: Translation.tr("Reboot to firmware settings")
-                        onClicked:  { Session.rebootToFirmware(); sessionRoot.hide() }
-                        onFocusChanged: { if (focus) sessionRoot.subtitle = buttonText }
-                        KeyNavigation.up: Session.showHibernateAction ? sessionTaskManager : sessionLogout
-                        KeyNavigation.left: sessionReboot
-                    }
-                }
-
-                DescriptionLabel {
-                    Layout.alignment: Qt.AlignHCenter
-                    text: sessionRoot.subtitle
-                }
-            }
-
-            RowLayout {
-                anchors {
-                    top: contentColumn.bottom
-                    topMargin: 10
-                    horizontalCenter: contentColumn.horizontalCenter
-                }
-                spacing: 10
-
-                Loader {
-                    active: root.packageManagerRunning
-                    visible: active
-                    sourceComponent: DescriptionLabel {
-                        text: Translation.tr("Your package manager is running")
-                        textColor: Appearance.zzzEverywhere ? Appearance.zzz.inkOnSecondary : Appearance.colors.colOnErrorContainer
-                        color: Appearance.zzzEverywhere ? Appearance.zzz.secondary : Appearance.colors.colErrorContainer
-                        Behavior on color {
-                            enabled: Appearance.colourFades
-                            ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
+                    Loader {
+                        anchors.fill: parent
+                        active: Appearance.zzzEverywhere
+                        sourceComponent: Item {
+                            ZzzGhostMark {
+                                anchors.centerIn: parent
+                                width: Math.min(parent.width * 0.72, 980)
+                                height: width * 0.42
+                            }
+                            ZzzBurst {
+                                anchors { right: parent.right; bottom: parent.bottom; margins: 96 }
+                                width: 220
+                                height: 220
+                            }
+                            ZzzTechFrame {
+                                anchors.fill: parent
+                                label: "SESSION"
+                                index: "SYS"
+                                accentColor: Appearance.zzz.secondary
+                                margin: 42
+                                showTicks: true
+                            }
                         }
                     }
                 }
-                Loader {
-                    active: root.downloadRunning
-                    visible: active
-                    sourceComponent: DescriptionLabel {
-                        text: Translation.tr("There might be a download in progress")
-                        textColor: Appearance.zzzEverywhere ? Appearance.zzz.inkOnSecondary : Appearance.colors.colOnErrorContainer
-                        color: Appearance.zzzEverywhere ? Appearance.zzz.secondary : Appearance.colors.colErrorContainer
-                        Behavior on color {
-                            enabled: Appearance.colourFades
-                            ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: root.hide()
+                }
+
+                Item {
+                    id: sheet
+                    readonly property int pad: 28
+                    width: body.width + 2 * pad
+                    height: body.implicitHeight + 2 * pad
+                    x: Math.round((page.width - width) / 2)
+                    y: Math.round((page.height - height) / 2) + (root.shown ? 0 : 28)
+                    opacity: root.shown ? 1 : root.drawn ? 0 : 0.004
+                    Behavior on y {
+                        enabled: Appearance.animationsEnabled && root.shown
+                        NumberAnimation { duration: Appearance.animation.elementMoveEnter.duration; easing.type: Appearance.animation.elementMoveEnter.type; easing.bezierCurve: Appearance.animation.elementMoveEnter.bezierCurve }
+                    }
+                    Behavior on opacity {
+                        enabled: Appearance.animationsEnabled
+                        NumberAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
+                    }
+
+                    MascotImage {
+                        anchors.bottom: parent.top
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: 110
+                        height: 110
+                        surface: "session"
+                        pose: "goodbye-wave"
+                    }
+                    PanelSurface {
+                        anchors.fill: parent
+                        elevation: 1
+                        wallpaperBackdrop: true
+                        radiusOverride: Appearance.angelEverywhere ? -1 : Appearance.rounding.extralarge
+                    }
+                    MouseArea { anchors.fill: parent }
+
+                    Column {
+                        id: body
+                        anchors.centerIn: parent
+                        spacing: 20
+
+                        Grid {
+                            id: tiles
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            readonly property int room: page.width - 2 * sheet.pad - 32
+                            readonly property int cell: 120
+                            columns: tiles.room >= root.ways.length * (tiles.cell + spacing) ? root.ways.length : Math.ceil(root.ways.length / 2)
+                            spacing: 8
+                            Repeater {
+                                model: root.ways
+                                SessionActionButton {
+                                    required property var modelData
+                                    required property int index
+                                    width: tiles.cell
+                                    icon: modelData.icon
+                                    label: modelData.label
+                                    chosen: root.current === index
+                                    onPointed: if (page.pointed) root.current = index
+                                    onClicked: root.choose(index)
+                                }
+                            }
+                        }
+
+                        RowLayout {
+                            width: Math.min(tiles.room, Math.max(tiles.width, implicitWidth))
+                            spacing: 4
+                            MaterialSymbol {
+                                visible: root.warning.length > 0
+                                Layout.leftMargin: 8
+                                text: "warning"
+                                fill: 1
+                                iconSize: Appearance.font.pixelSize.larger
+                                color: Appearance.colors.colError
+                            }
+                            StyledText {
+                                Layout.fillWidth: true
+                                Layout.leftMargin: root.warning.length > 0 ? 2 : 8
+                                text: root.warning || Translation.tr("Up %1").arg(DateTime.uptimeDisplay ?? DateTime.uptime)
+                                color: root.warning ? Appearance.colors.colError : Appearance.colors.colOnSurfaceVariant
+                                font.pixelSize: Appearance.font.pixelSize.small
+                                elide: Text.ElideRight
+                            }
+                            Repeater {
+                                model: root.others
+                                RippleButton {
+                                    id: other
+                                    required property var modelData
+                                    required property int index
+                                    readonly property int slot: root.ways.length + index
+                                    readonly property bool chosen: root.current === other.slot
+                                    readonly property color ink: other.chosen ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSurfaceVariant
+                                    focusPolicy: Qt.NoFocus
+                                    implicitHeight: 36
+                                    implicitWidth: said.implicitWidth + 24
+                                    buttonRadius: Appearance.rounding.full
+                                    colBackground: other.chosen ? Appearance.colors.colPrimary : "transparent"
+                                    colBackgroundHover: other.chosen ? Appearance.colors.colPrimary : Appearance.colors.colLayer2Hover
+                                    Accessible.name: other.modelData.label
+                                    onHoveredChanged: if (hovered && page.pointed) root.current = other.slot
+                                    onClicked: root.choose(other.slot)
+                                    contentItem: Item {
+                                        Row {
+                                            id: said
+                                            anchors.centerIn: parent
+                                            spacing: 6
+                                            MaterialSymbol {
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                text: other.modelData.icon
+                                                iconSize: Appearance.font.pixelSize.larger
+                                                color: other.ink
+                                            }
+                                            StyledText {
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                text: other.modelData.label
+                                                font.pixelSize: Appearance.font.pixelSize.small
+                                                color: other.ink
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
             }
         }
     }
-
 }
