@@ -2,32 +2,25 @@ name: Bug report
 description: Report a reproducible iNiR defect
 labels: ["bug"]
 body:
-  - type: markdown
-    attributes:
-      value: |
-        Search existing issues and check your version first. Stable (main) receives tested releases; prerelease receives newer fixes and is a testing channel. If your installed CLI supports it, `inir channel prerelease` switches channels; `inir update` updates that channel. You do not need to switch channels to report a bug.
-        If startup broke after a system update, try `inir doctor`. For setup or usage questions, use [Discussions](https://github.com/snowarch/iNiR/discussions) or Discord.
-        Remove secrets and personal information from logs and configuration snippets.
   - type: textarea
     id: behavior
     attributes:
-      label: Actual and expected behavior
-      description: What is broken, and what should happen instead?
+      label: What happens
+      description: What you see, and what you expected instead.
     validations:
       required: true
   - type: textarea
     id: reproduction
     attributes:
-      label: Steps to reproduce
-      description: Minimal steps, frequency and any relevant workaround. If intermittent, describe what happened immediately beforehand.
+      label: How to get there
+      description: The steps, or what you were doing if it comes and goes.
     validations:
       required: true
   - type: textarea
     id: environment
     attributes:
-      label: Environment
-      description: Paste `inir version`; include distro, compositor and its version, and GPU/driver or display scale/refresh when relevant. If a command fails, include its error instead.
-      render: shell
+      label: Your setup
+      description: Paste `inir version`, then your distro and compositor. Add the GPU and scale if it draws wrong, and any other shell or local patch you run.
     validations:
       required: true
   - type: dropdown
@@ -42,22 +35,8 @@ body:
         - Not applicable / cannot start
     validations:
       required: true
-  - type: dropdown
-    id: setup
-    attributes:
-      label: Installation and configuration
-      description: Other shells or local overrides can affect shared compositor, Qt and service settings; this is diagnostic context, not a restriction.
-      options:
-        - iNiR only, no relevant local changes
-        - iNiR with custom configuration or patches
-        - Multiple shells / previous shell configuration
-        - Other / unsure
-    validations:
-      required: true
   - type: textarea
     id: evidence
     attributes:
-      label: Relevant evidence
-      description: Paste relevant `inir logs --issues` or `inir logs --lines 50`, a minimal config excerpt or a screenshot if useful. If no errors appear, say so; logs alone are not required for a visual or behavioral defect.
-    validations:
-      required: true
+      label: Logs or screenshots
+      description: "`inir logs --issues` right after it happens, or a picture. Leave out secrets and private paths. If iNiR broke after a system update, `inir doctor` may already fix it."

@@ -1,31 +1,41 @@
-name: Issue maintenance
+name: Issue follow-up
+# `waiting-for-reporter` means one question is open. An answer takes the label off; two quiet weeks close the issue.
 on:
   schedule:
     - cron: '37 9 * * *'
   issue_comment:
     types: [created]
-  issues:
-    types: [edited]
   workflow_dispatch:
 permissions:
   contents: read
   issues: write
-concurrency:
-  group: issue-maintenance
-  cancel-in-progress: false
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
 jobs:
-  follow-up:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (!github.event.issue.pull_request && contains(github.event.issue.labels.*.name, 'waiting-for-reporter'))
+  answered:
+    if: >-
+      github.event_name == 'issue_comment' && !github.event.issue.pull_request
+      && contains(github.event.issue.labels.*.name, 'waiting-for-reporter')
+      && github.event.comment.user.type != 'Bot'
+      && !contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ISSUE: ${{ github.event.issue.number }}
+      STATE: ${{ github.event.issue.state }}
+    steps:
+      - run: |
+          gh issue edit "$ISSUE" --remove-label waiting-for-reporter
+          [ "$STATE" = open ] || gh issue reopen "$ISSUE"
+  quiet:
+    if: github.event_name != 'issue_comment'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - name: Maintain explicitly waiting reports
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          python3 .github/scripts/test_issue_maintenance.py
-          python3 .github/scripts/issue_maintenance.py
+      - run: |
+          for issue in $(gh issue list --label waiting-for-reporter --search "updated:<$(date -u -d '14 days ago' +%F)" --json number --jq '.[].number'); do
+            gh issue close "$issue" --reason "not planned" --comment "Closing this for now, since we could not go further without that detail. If it still happens, just answer here and it opens again.
+
+          — Hikari (AI assistant)"
+          done

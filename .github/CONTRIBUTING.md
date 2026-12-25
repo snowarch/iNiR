@@ -13,9 +13,11 @@ without that pass.
 
 ## Reporting issues
 
-Stable (`main`) is for everyday use. `prerelease` is the testing channel and can contain fixes that are not in stable yet. On a CLI that supports channels, `inir channel prerelease` switches to it and `inir update` installs available updates. Staying on stable is fine.
+Tell us what happened, how to get there and what `inir version` prints. Say so if you run other shells or local patches, and leave out secrets. Setup questions go to Discussions or Discord.
 
-Use the bug form and provide exact versions, reproduction steps and relevant evidence. Mention local patches, multiple shell installations or inherited compositor settings when relevant. Do not post secrets or entire private configurations. Setup questions belong in Discussions or Discord. A confirmed defect is not closed for inactivity. If a maintainer explicitly requests missing information, we allow 14 days for a reply; an unanswered report may be closed as not planned and revisited with new evidence. Proposals outside the roadmap may be closed without implying the idea is invalid. Hardware-specific fixes are qualified by what was actually tested.
+If we need one more detail we ask for it. After two weeks without an answer the issue closes, and answering opens it again. A confirmed bug stays open until it is fixed, also when nobody here has that hardware: we fix it from the driver's and protocol's documentation and tell you what we could not try.
+
+Fixes reach `prerelease`, the testing channel, before stable. `inir channel prerelease` and then `inir update` take you there; staying on stable is fine.
 
 ## How to Contribute
 
@@ -51,7 +53,7 @@ supervised systemd service, and raw quickshell commands leave it unmanaged.
 - Subject `type(scope): what changed`, lowercase, no period, under 60 characters: `fix(bar): no crash when the weather widget is off`
 - Be specific: not "fix bug" or "update code"
 - One logical change per commit (one feature, one fix, one refactor)
-- When addressing a GitHub issue, include `Refs owner/repo#number` in the body; use `Fixes owner/repo#number` for a complete, tested fix. GitHub closes it when that commit reaches the default branch. A maintainer may close earlier for a verified, distributed prerelease fix with the channel clearly identified.
+- For a GitHub issue, write `Refs owner/repo#number` in the body, or `Fixes owner/repo#number` when the fix is complete and tried
 - Body (optional): the **why**, in three short lines at most. No measurements, no history, no list of what you touched
 
 ## Comments

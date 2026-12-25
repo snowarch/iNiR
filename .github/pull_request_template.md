@@ -1,31 +1,9 @@
-<!-- PRs target the `prerelease` branch (development). `main` is the stable branch users install from. -->
+<!-- PRs go to `prerelease`, the development branch. `main` is what people install. -->
 
-## Summary
+**What and why:**
 
-What this changes and why.
+**How you tried it:** what you ran and what you saw, with a screenshot if it shows. Say which part you could not try (other hardware, another compositor).
 
-## Testing
+**AI help:** the tool, if you used one. That is fine; read and understand every line before you send it.
 
-Describe what you ran and what you observed, not just "it works".
-
-- [ ] `inir restart && inir logs`: no new errors
-- [ ] Exercised the exact flow that changed
-- [ ] Both panel families checked (if shared code changed)
-- [ ] Screenshots or a recording attached (if the change is visual)
-
-## Code
-
-- [ ] Comments only where a constraint needs one (no narration, no history), commits follow [CONTRIBUTING.md](CONTRIBUTING.md#commit-conventions)
-
-## AI usage
-
-Most of us use AI tools now, that's fine, just be upfront so review can
-focus on the right things:
-
-- [ ] AI-assisted (tool/model: <!-- e.g. Claude Code / Cursor / Copilot -->)
-- [ ] I removed AI attributions and boilerplate (co-author trailers, "generated with" footers, narrating comments)
-- [ ] I reviewed and understand every line of this diff myself
-
-## Notes
-
-Closes #
+Refs #

@@ -25,7 +25,7 @@ jobs:
             qml6-module-qtquick qml6-module-qtqml qml6-module-qtqml-workerscript qt6-svg-plugins \
             qml6-module-qt5compat-graphicaleffects qml6-module-qtquick-effects \
             qml6-module-qtquick-layouts qml6-module-qtquick-window qml6-module-qtquick-shapes
-      - name: Check setup, manifests and maintenance
+      - name: Check setup and manifests
         run: |
           bash -n setup
           find sdata scripts -name '*.sh' -type f -print0 | xargs -0 -n1 bash -n
@@ -35,7 +35,6 @@ jobs:
               json.loads(pathlib.Path(name).read_bytes())
           tomllib.loads(pathlib.Path("sdata/deps.toml").read_text())
           PY
-          python3 .github/scripts/test_issue_maintenance.py
       - name: Load six login layouts and exercise PAM messages
         env:
           QT_QPA_PLATFORM: offscreen
