@@ -185,8 +185,9 @@ Scope {
                 Connections {
                     target: contentLoader.item
                     ignoreUnknownSignals: true
-                    function onConfirm(): void { root.confirmClose() }
-                    function onCancel(): void { root.cancel() }
+                    // Once the press is over: the answer unloads the button that is still handling it.
+                    function onConfirm(): void { Qt.callLater(root.confirmClose) }
+                    function onCancel(): void { Qt.callLater(root.cancel) }
                 }
 
                 Component {

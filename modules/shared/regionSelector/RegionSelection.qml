@@ -698,8 +698,7 @@ PanelWindow {
 
                 Loader {
                     id: controlsLoader
-                    sourceComponent: (regionSelectionControls.useWaffle || root.useIris)
-                        && Plugins.part(Plugins.active, "regionToolbar").length > 0 ? familyControls : materialControls
+                    sourceComponent: Plugins.part(Plugins.active, "regionToolbar").length > 0 ? familyControls : materialControls
                 }
 
                 // The family's own toolbar (its part `regionToolbar`); Material's below otherwise.
