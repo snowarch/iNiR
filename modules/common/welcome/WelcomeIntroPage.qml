@@ -108,6 +108,8 @@ Flickable {
                         readonly property var manifest: Plugins.manifests[modelData] ?? ({})
                         Layout.preferredHeight: welcomeFlickable.tileHeight
                         Layout.preferredWidth: 1
+                        // Two to a row, an odd last one takes the whole row.
+                        Layout.columnSpan: families.columns === 2 && index === cards.count - 1 && index % 2 === 0 ? 2 : 1
                         title: String(manifest.name ?? modelData)
                         form: String(manifest.art ?? "bloom")
                         selected: welcomeFlickable.root.family === modelData

@@ -480,7 +480,7 @@ QtObject {
         return !spec.shell && (spec.scope === "instance"
             || ["widgetOpacity", "dim", "showBackground", "showBorder", "borderOpacity", "borderWidth",
                 "backgroundOpacity", "useBlur", "blurStrength", "cornerRadius", "colorMode"].includes(spec.key)
-            || spec.key?.startsWith("iris.") || spec.key?.startsWith("nihil."))
+            || Plugins.families.includes(String(spec.key ?? "").split(".")[0]))
     }
     function optionId(spec: var, outputName: var): string {
         if (spec.batchKey) return root.batchId(spec.batchKey)

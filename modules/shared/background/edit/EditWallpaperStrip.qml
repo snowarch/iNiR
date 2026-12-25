@@ -25,6 +25,21 @@ Item {
     property int feedbackEasing: Easing.OutCubic
     property var durationFor: value => Appearance.calcEffectiveDuration(value)
     property var pressScaleFor: value => value
+    // How the row draws its small signs; a family without the icon font brings its own, reading `symbol` and `ink`.
+    property Component mark: MaterialSymbol {
+        text: parent?.symbol ?? ""
+        fill: parent?.filled ? 1 : 0
+        iconSize: Math.round((parent?.size ?? 20) * root.d)
+        color: parent?.ink ?? "transparent"
+    }
+    component Mark: Loader {
+        property string symbol: ""
+        property real size: 20
+        property bool filled: false
+        property color ink: root.palette.onMedia
+        anchors.centerIn: parent
+        sourceComponent: root.mark
+    }
     property var screenData: null
     property real panelReserve: 0
     property real presentation: 0
@@ -176,12 +191,7 @@ Item {
                     scale: galleryMouse.pressed ? root.pressScaleFor(0.94) : 1
                     Behavior on scale { NumberAnimation { duration: root.durationFor(120); easing.type: root.feedbackEasing } }
                     Behavior on color { ColorAnimation { duration: root.durationFor(110); easing.type: root.feedbackEasing } }
-                    MaterialSymbol {
-                        anchors.centerIn: parent
-                        text: "photo_library"
-                        iconSize: Math.round(22 * root.d)
-                        color: root.palette.onMedia
-                    }
+                    Mark { symbol: "photo_library"; size: 22 }
                     MouseArea {
                         id: galleryMouse
                         anchors.fill: parent
@@ -265,13 +275,7 @@ Item {
                             height: Math.round(18 * root.d)
                             radius: width / 2
                             color: root.palette.veilStrong
-                            MaterialSymbol {
-                                anchors.centerIn: parent
-                                text: "play_arrow"
-                                fill: 1
-                                iconSize: Math.round(12 * root.d)
-                                color: root.palette.onMedia
-                            }
+                            Mark { symbol: "play_arrow"; size: 12; filled: true }
                         }
                     }
 
@@ -300,12 +304,7 @@ Item {
                         scale: tile.current ? 1 : 0.6
                         Behavior on opacity { NumberAnimation { duration: root.durationFor(160); easing.type: root.feedbackEasing } }
                         Behavior on scale { NumberAnimation { duration: root.durationFor(200); easing.type: Easing.OutBack } }
-                        MaterialSymbol {
-                            anchors.centerIn: parent
-                            text: tile.drafted ? "visibility" : "check"
-                            iconSize: Math.round(13 * root.d)
-                            color: root.palette.inkOnAccent
-                        }
+                        Mark { symbol: tile.drafted ? "visibility" : "check"; size: 13; ink: root.palette.inkOnAccent }
                     }
                 }
 
@@ -349,12 +348,7 @@ Item {
         scale: arrowMouse.pressed ? root.pressScaleFor(0.9) : 1
         Behavior on opacity { NumberAnimation { duration: root.durationFor(160); easing.type: root.feedbackEasing } }
         Behavior on scale { NumberAnimation { duration: root.durationFor(110); easing.type: root.feedbackEasing } }
-        MaterialSymbol {
-            anchors.centerIn: parent
-            text: arrow.forward ? "chevron_right" : "chevron_left"
-            iconSize: Math.round(20 * root.d)
-            color: root.palette.onMedia
-        }
+        Mark { symbol: arrow.forward ? "chevron_right" : "chevron_left" }
         MouseArea {
             id: arrowMouse
             anchors.fill: parent

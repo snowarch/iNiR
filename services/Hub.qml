@@ -158,9 +158,9 @@ Singleton {
     }
     function familiesOf(item: var): var {
         const families = Array.from(item?.families ?? [])
-        // Older catalogues omitted NiHiL even though its desktop loads the shared widget entry point.
-        if (families.length > 0 && item?.kind === "widget" && Array.from(item.surfaces ?? []).includes("desktop") && !families.includes("nihil"))
-            families.push("nihil")
+        // Older catalogues omitted NiHiL and ANSi even though their desktops load the shared widget entry point.
+        if (families.length > 0 && item?.kind === "widget" && Array.from(item.surfaces ?? []).includes("desktop"))
+            for (const id of ["nihil", "ansi"]) if (!families.includes(id)) families.push(id)
         return families
     }
 
@@ -228,7 +228,7 @@ Singleton {
         return root.fits(item, family) ? root.whereText(item, family) : Translation.tr("For %1").arg(root.familyNames(item))
     }
     function familyNames(item: var): string {
-        const names = { material: "Material", iris: "iRiS", waffle: "Waffle", nihil: "NiHiL" }
+        const names = { material: "Material", iris: "iRiS", waffle: "Waffle", nihil: "NiHiL", ansi: "ANSi" }
         const families = root.familiesOf(item)
         return (families.length > 0 ? families : Object.keys(names)).map(family => names[family] ?? family).join(" · ")
     }

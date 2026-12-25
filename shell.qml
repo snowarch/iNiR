@@ -1517,7 +1517,7 @@ ShellRoot {
         /// Switch to the next family in the switch list (`familyCycle`, in its order; all three by default, set in
         /// any family's Settings)
         function cycle(): void { root.cyclePanelFamily() }
-        /// Set specific family ("ii", "waffle", or "iris")
+        /// Set specific family ("ii", "waffle", "iris", "nihil" or "ansi")
         function set(family: string): void { root.setPanelFamily(family) }
         /// Change to a family at once, without the full-screen transition (the welcome wizard, whose own window dissolves)
         function wear(family: string): void { root.wearPanelFamily(family) }

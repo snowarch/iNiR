@@ -130,12 +130,31 @@ vec2 panes(vec2 p) {
     return sum;
 }
 
+// A screen of character cells, each as full as the light that crosses it.
+vec2 cells(vec2 p) {
+    vec2 cell = vec2(0.132, 0.27);
+    vec2 id = floor(p / cell);
+    vec2 at = (id + 0.5) * cell;
+    vec2 q = p - at;
+    float wave = 0.5 + 0.5 * sin(at.x * 3.1 + at.y * 2.3 + 1.6 * noise(at * 1.7 + 4.0));
+    float lit = wave * exp(-dot(at, at) * 0.62) * (0.55 + 0.75 * hash(id + 3.0));
+    float level = floor(clamp(lit * 1.5, 0.0, 1.0) * 4.0 + 0.5) / 4.0;
+    // A dot, a line at the foot, half a block, a whole one.
+    vec2 half_ = level < 0.2 ? vec2(0.012) : cell * vec2(0.41, level < 0.4 ? 0.05 : level < 0.7 ? 0.2 : 0.42);
+    q.y -= level < 0.2 ? 0.0 : cell.y * 0.42 - half_.y;
+    vec2 d = abs(q) - half_;
+    float inside = smoothstep(0.005, -0.005, max(d.x, d.y));
+    float screen = smoothstep(1.32, 1.05, max(abs(at.x), abs(at.y)));
+    return vec2(inside * screen * (0.12 + lit * 1.5), lit * screen * 0.3 * exp(-max(max(d.x, d.y), 0.0) * 9.0));
+}
+
 vec2 shine(vec2 p) {
     float kind = u.lean.z;
     if (kind < 0.5) return bloom(p);
     if (kind < 1.5) return iris(p);
     if (kind < 2.5) return eclipse(p);
-    return panes(p);
+    if (kind < 3.5) return panes(p);
+    return cells(p);
 }
 
 void main() {

@@ -2712,6 +2712,8 @@ JsonAdapter {
 
     property JsonObject nihil
 
+    property JsonObject ansi
+
     property JsonObject material
     property JsonObject workSafety: JsonObject {
         property JsonObject enable: JsonObject {

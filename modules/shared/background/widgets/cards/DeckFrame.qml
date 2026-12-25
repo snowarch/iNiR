@@ -24,6 +24,8 @@ Item {
     readonly property bool instrument: widget._readConfigKey("style") === "instrument"
     readonly property bool readout: widget._readConfigKey("style") === "readout"
     readonly property string typeface: readout || instrument ? Appearance.font.family.monospace : (face?.fontMain ?? Appearance.font.family.main)
+    // A face with corners of its own cuts the cards to them.
+    readonly property real corner: (original ? null : face?.deckCorner) ?? Number(widget._readConfigKey("rounding") ?? 26)
     readonly property bool coverEffects: original || (!widget.familyFaced && widget.widgetHasSurface && !instrument && !readout)
 
     Rectangle {

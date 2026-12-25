@@ -91,7 +91,7 @@ AbstractBackgroundWidget {
                 unit: frame.unit
                 animate: root.animationsActive
                 sideCards: root._readConfigKey("sideCards") ?? true
-                rounding: Number(root._readConfigKey("rounding") ?? 26)
+                rounding: frame.corner
                 card: Component {
                     WallCard {
                         monitor: root.monitor

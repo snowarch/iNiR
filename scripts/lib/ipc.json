@@ -110,6 +110,58 @@
    ]
   },
   {
+   "name": "ansi",
+   "family": "ansi",
+   "description": "ANSi's surfaces: `board`, `launcher`, `power`, and every module by its name (`clock`, `calendar`, `agenda`, `day`, `weather`, `media`, `visualizer`, `lyrics`, `audio`, `system`, `processes`, `network`, `bluetooth`, `battery`, `controls`, `notices`, `workspaces`, `clipboard`, `wallpapers`, `todo`, `notes`, `timer`, `news`, `world`, `screentime`, `fetch`, and your commands as `cmd:ID`).",
+   "notes": "```kdl\nMod+D { spawn \"inir\" \"ansi\" \"toggle\" \"board\"; }\n```",
+   "example": "Mod+D { spawn \"inir\" \"ansi\" \"toggle\" \"board\"; }",
+   "functions": [
+    {
+     "name": "toggle",
+     "args": [
+      "name"
+     ],
+     "description": "Open or close the board, the launcher, the power menu or one module by name",
+     "values": []
+    },
+    {
+     "name": "close",
+     "args": [],
+     "description": "Close whatever is open",
+     "values": []
+    },
+    {
+     "name": "page",
+     "args": [
+      "number"
+     ],
+     "description": "Go to a page of the board by its number, and open it",
+     "values": []
+    },
+    {
+     "name": "arrange",
+     "args": [],
+     "description": "Open the board ready to be arranged",
+     "values": []
+    },
+    {
+     "name": "preset",
+     "args": [
+      "id"
+     ],
+     "description": "Wear a preset (`box`, `monitor`, `commander`, `teletype`, `tube`, `quiet`)",
+     "values": [
+      "box",
+      "monitor",
+      "commander",
+      "teletype",
+      "tube",
+      "quiet"
+     ]
+    }
+   ]
+  },
+  {
    "name": "appCatalog",
    "family": "shared",
    "description": "App catalog service. Browse, search, and install curated applications.",
@@ -3304,7 +3356,7 @@
      "args": [
       "family"
      ],
-     "description": "Set specific family (\"ii\", \"waffle\", or \"iris\")",
+     "description": "Set specific family (\"ii\", \"waffle\", \"iris\", \"nihil\" or \"ansi\")",
      "values": []
     },
     {

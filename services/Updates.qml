@@ -43,6 +43,11 @@ Singleton {
                 && (zonedUpdates || Array.from(bar?.pieces ?? []).includes("updates")
                     || options?.iris?.bubbles?.extras?.updates?.enable === true)
         }
+        case "ansi": {
+            const bar = options?.ansi?.bar
+            return panels.includes("aBar") && [bar?.top, bar?.bottom].some(line => line?.enable === true
+                && [line.start, line.center, line.end].some(zone => Array.from(zone ?? []).includes("updates")))
+        }
         default:
             return false
         }

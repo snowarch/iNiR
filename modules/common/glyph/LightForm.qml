@@ -19,7 +19,7 @@ Item {
     property Item tracker: root
     property string hand: ""
 
-    readonly property var kinds: ["bloom", "iris", "eclipse", "panes"]
+    readonly property var kinds: ["bloom", "iris", "eclipse", "panes", "cells"]
     property real wake: root.awake ? 1 : 0
     property real leanX: root.awake && root.motion ? root.pointer.x - 0.5 : 0
     property real leanY: root.awake && root.motion ? root.pointer.y - 0.5 : 0

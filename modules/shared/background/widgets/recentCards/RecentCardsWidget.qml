@@ -33,7 +33,7 @@ AbstractBackgroundWidget {
             animate: root.animationsActive
             live: root.motionActive
             sideCards: root._readConfigKey("sideCards") ?? true
-            rounding: Number(root._readConfigKey("rounding") ?? 26)
+            rounding: frame.corner
         }
     }
 }

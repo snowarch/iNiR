@@ -10,10 +10,12 @@ import qs.modules.common.glyph
 Flickable {
     id: page
     readonly property var root: WelcomeHost.wizard
-    readonly property int columns: width < 560 ? 2 : width < 760 ? 4 : 5
+    // A family may say how many looks go to a row; otherwise its first one takes two places of five.
+    readonly property int asked: Number(root.familyWelcome?.styleColumns ?? 0)
+    readonly property int columns: width < 560 ? 2 : page.asked > 0 ? page.asked : width < 760 ? 4 : 5
     readonly property int gap: root.compact ? 8 : 10
     readonly property bool styled: root.stylePresets.length > 0
-    readonly property int rows: page.styled ? Math.ceil((root.stylePresets.length + 1) / page.columns) : 0
+    readonly property int rows: page.styled ? Math.ceil((root.stylePresets.length + (page.asked > 0 ? 0 : 1)) / page.columns) : 0
     readonly property real stripHeight: page.styled ? (root.compact ? 88 : 104)
         : Math.max(180, height - topMargin - bottomMargin - header.implicitHeight - column.spacing)
     width: root.stepWidth
@@ -70,21 +72,21 @@ Flickable {
                     id: preset
                     required property var modelData
                     required property int index
-                    readonly property bool broad: index === 0
+                    readonly property bool broad: index === 0 && page.asked === 0
                     Layout.fillWidth: false
                     Layout.columnSpan: preset.broad ? 2 : 1
                     Layout.preferredWidth: preset.broad ? 2 * styles.cell + page.gap : styles.cell
-                    Layout.preferredHeight: page.columns < 5 ? 160 : Math.max(136, Math.floor((page.height - page.topMargin
+                    Layout.preferredHeight: page.columns < 5 && page.asked === 0 || page.width < 560 ? 160 : Math.max(136, Math.floor((page.height - page.topMargin
                         - page.bottomMargin - page.stripHeight - header.implicitHeight - 2 * column.spacing
                         - page.gap * (page.rows - 1)) / page.rows))
                     title: modelData.name
                     detail: page.root.familyWelcome?.styleLine(modelData.id) ?? ""
-                    badge: preset.broad ? Translation.tr("Recommended") : ""
+                    badge: index === 0 ? Translation.tr("Recommended") : ""
                     selected: page.root.effectiveStylePreset === modelData.id
                     onClicked: page.root.applyStylePreset(modelData.id)
                     art: Component {
                         Loader {
-                            readonly property string look: preset.modelData.globalStyle
+                            readonly property string look: preset.modelData.globalStyle ?? preset.modelData.id
                             readonly property real head: preset.wordsBottom + 10
                             readonly property real radius: preset.buttonRadius
                             sourceComponent: page.root.familyWelcome?.styleArt ?? null

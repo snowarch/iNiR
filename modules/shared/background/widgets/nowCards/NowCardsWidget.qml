@@ -32,7 +32,7 @@ AbstractBackgroundWidget {
             followPlaying: root._readConfigKey("followPlaying") ?? true
             backdrop: root._readConfigKey("backdrop") ?? "cover"
             showGlow: root._readConfigKey("showGlow") ?? true
-            rounding: Number(root._readConfigKey("rounding") ?? 26)
+            rounding: frame.corner
             tilt: Number(root._readConfigKey("tilt") ?? 46)
         }
     }

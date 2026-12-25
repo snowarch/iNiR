@@ -57,10 +57,10 @@ RippleButton {
                 ground: poster.ground
                 awake: poster.awake
                 radius: poster.buttonRadius
-                reach: [0.74, 0.78, 0.6, 0.64][kind] * poster.presence
-                angle: [0.5, 0, 0, -0.24][kind]
+                reach: [0.74, 0.78, 0.6, 0.64, 0.7][kind] * poster.presence
+                angle: [0.5, 0, 0, -0.24, 0][kind]
                 centre: poster.wide ? Qt.point(0.8, 0.66)
-                    : Qt.point([0.66, 0.7, 0.72, 0.68][kind], [0.76, 0.78, 0.76, 0.75][kind])
+                    : Qt.point([0.66, 0.7, 0.72, 0.68, 0.66][kind], [0.76, 0.78, 0.76, 0.75, 0.74][kind])
                 tracker: poster
             }
         }
