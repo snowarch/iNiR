@@ -5,6 +5,7 @@
   "icon": "photo_library",
   "tint": "#0a84ff",
   "category": "system",
+  "about": "The last files and captures",
   "keywords": "recent files screenshots downloads clipboard",
   "sizes": [
     "large",

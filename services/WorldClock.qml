@@ -26,6 +26,8 @@ Singleton {
         const asked = Object.assign({}, root._asked)
         asked[zone] = (asked[zone] ?? 0) + 1
         root._asked = asked
+        if (!root.widgetOn)
+            root.now = new Date()
     }
     function release(tz: string): void {
         const zone = String(tz ?? "")

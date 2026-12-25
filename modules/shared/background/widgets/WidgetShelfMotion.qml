@@ -12,17 +12,22 @@ Item {
     // Its own picture for the shelf, when arranging starts and after it changes size (a grab per second per widget
     // stalled the whole mode); held or carried it keeps the last one. It stays on disk when this goes.
     readonly property bool picturing: DesktopEditStage.hosted(root.widget.outputName) && root.widget.visible
+        && (!DesktopEditStage.chosenPictured || DesktopEditStage.chosen?.widget === root.widget)
         && root.widget.width > 0 && root.widget.height > 0 && root.widget.configEntryName.length > 0
     property var picture: null
     property int takes: 0
     property bool saved: false
     function takePicture(): void {
         const widget = root.widget
-        if (widget._editEngaged || widget.isDragging || widget._isResizing || root.moving || !root.Window.window?.visible)
+        // Chosen, it wears its host's outfit outside itself (DesktopEditStage.hostsSheet): it can still be photographed.
+        const worn = widget._editEngaged && !DesktopEditStage.hostsSheet(widget.outputName)
+        if (worn || widget.containsPress || widget.editHovered || widget.isDragging || widget._isResizing || root.moving || !root.Window.window?.visible)
             return
         const w = Math.round(widget.width)
         const h = Math.round(widget.height)
-        widget.grabToImage(result => {
+        widget.sitting = true
+        const taken = widget.grabToImage(result => {
+            widget.sitting = false
             root.picture = result
             // On disk at once: the shelf reads a file at the size it shows it, sharp; a grab's own url can't be.
             const path = DesktopEditStage.savedPicture(widget.configEntryName)
@@ -30,6 +35,7 @@ Item {
             DesktopEditStage.setPicture(widget.configEntryName, root.saved
                 ? "file://" + path + "?" + (++root.takes) : result.url, w, h)
         }, Qt.size(w, h))
+        if (!taken) widget.sitting = false
     }
     Timer {
         id: pictureTimer
@@ -44,6 +50,18 @@ Item {
         target: DesktopEditStage
         function onPictureKeyChanged(): void { root.retake() }
         function onRepainted(): void { root.retake() }
+    }
+    // While its page of controls shows its picture, a change made there is seen in it.
+    readonly property bool inspected: DesktopEditStage.inspected?.widget === root.widget
+    Connections {
+        target: Config
+        enabled: root.inspected
+        function onRevisionChanged(): void { root.retake() }
+    }
+    // One the pointer rested on wore its size grip, and was passed over: its turn comes once the pointer leaves.
+    Connections {
+        target: root.widget
+        function onEditHoveredChanged(): void { if (!root.widget.editHovered && !root.picture) root.retake() }
     }
     // takePicture wrote it to disk when it took it; only a write that failed is tried again on the way out (one PNG
     // encode per widget there stalled leaving the mode).

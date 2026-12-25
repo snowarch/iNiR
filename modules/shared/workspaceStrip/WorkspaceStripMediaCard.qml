@@ -72,7 +72,7 @@ Item {
         radius: card._radius
         color: card.selected ? Appearance.colors.colLayer2Hover : Appearance.colors.colLayer2
         Behavior on color {
-            enabled: Appearance.animationsEnabled
+            enabled: Appearance.colourFades
             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
         }
     }
@@ -243,7 +243,7 @@ Item {
         border.width: card.isPlaying ? 2 : (card.selected ? 1.5 : 1)
         border.color: card._ringColor
         Behavior on border.color {
-            enabled: Appearance.animationsEnabled
+            enabled: Appearance.colourFades
             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
         }
     }

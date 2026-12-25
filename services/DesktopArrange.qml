@@ -47,6 +47,8 @@ Singleton {
     // `stack`: the pages of one stack move together and never pull each other. `auto`: it places itself on the
     // wallpaper's quietest or busiest spot.
     signal moved(string output, string key)
+    // Line every widget of a screen up in columns at its sides (the canvas that holds them answers).
+    signal tidyAsked(string output)
     function report(output: string, key: string, x: real, y: real, w: real, h: real, present: bool, stack: string, auto: bool): void {
         if (output.length === 0 || key.length === 0)
             return

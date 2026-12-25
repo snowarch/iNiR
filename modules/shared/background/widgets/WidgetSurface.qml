@@ -10,7 +10,8 @@ Item {
     property var widget: parent?.look ? parent : null
     property bool shown: true
     opacity: shown ? 1 : 0
-    visible: opacity > 0
+    // Sitting for a gallery, the gallery's plate is under it.
+    visible: opacity > 0 && !(root.widget?.posing ?? false)
     Behavior on opacity {
         enabled: FamilyStyle.motionEnabled && root.powerActive
         NumberAnimation { duration: plate.item?.moveDuration ?? FamilyStyle.revealDuration }

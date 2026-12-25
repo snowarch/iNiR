@@ -295,7 +295,7 @@ AbstractBackgroundWidget {
                                 opacity: battBar.filled ? (battBar.isThreshold ? 0.6 : 0.85) : 0.3
 
                                 Behavior on color {
-                                    enabled: Appearance.animationsEnabled
+                                    enabled: Appearance.colourFades
                                     ColorAnimation {
                                         duration: Appearance.animation.elementMoveFast.duration
                                         easing.type: Appearance.animation.elementMoveFast.type

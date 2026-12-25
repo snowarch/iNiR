@@ -180,74 +180,22 @@ Item {
     onPageChanged: publishTimer.restart()
     Component.onDestruction: {
         DesktopEditStage.setTiles(root.outputName, null)
-        if (DesktopEditStage.carry?.output === root.outputName) DesktopEditStage.carry = null
     }
 
     // ── Carrying a picture onto the card ──
-    property Item carried: null
-    readonly property bool carrying: root.carried !== null
-    property point carryAt: Qt.point(0, 0)
-    readonly property var card: DesktopEditStage.cardFor(root.outputName, root.ghostLayer.width, root.ghostLayer.height)
-    readonly property rect cardRect: Qt.rect(root.card.x, root.card.y, root.ghostLayer.width * root.card.s, root.ghostLayer.height * root.card.s)
-    readonly property bool overCard: root.carrying && !root.contains(root.mapFromItem(root.ghostLayer, root.carryAt.x, root.carryAt.y))
-        && root.carryAt.x >= root.cardRect.x && root.carryAt.x <= root.cardRect.x + root.cardRect.width
-        && root.carryAt.y >= root.cardRect.y && root.carryAt.y <= root.cardRect.y + root.cardRect.height
-    function lift(tile: Item, at: point): void {
-        root.carried = tile
-        DesktopArrange.begin(root.outputName, root.outputName + "::" + tile.key)
-        root.carryAt = at
-        const r = root.screenRect(tile.picture)
-        ghost.place(r.x, r.y, r.width, r.height, false)
-        ghost.ride = true
-    }
-    function carry(at: point): void { root.carryAt = at }
-    // Over the card the picture is pulled onto the desktop's lines like a widget carried there, and the desktop draws
-    // where it will land; it lands exactly there.
-    property var carryPlan: null
-    function planCarry(): void {
-        if (!root.overCard) {
-            if (root.carryPlan !== null) {
-                root.carryPlan = null
-                DesktopEditStage.carry = null
-            }
-            return
-        }
-        const tile = root.carried
-        const w = ghost.logicalWidth
-        const h = ghost.logicalHeight
-        const p = DesktopArrange.snap(root.outputName, root.outputName + "::" + tile.key, (root.carryAt.x - root.card.x) / root.card.s - w / 2,
-            (root.carryAt.y - root.card.y) / root.card.s - h / 2, w, h, false, "")
-        root.carryPlan = { x: p.x, y: p.y, width: w, height: h }
-        DesktopEditStage.carry = { output: root.outputName, key: tile.key, width: w, height: h, plan: root.carryPlan }
-    }
-    onCarryAtChanged: root.planCarry()
-    onOverCardChanged: root.planCarry()
-    function drop(): void {
-        const tile = root.carried
-        if (root.overCard) {
-            const ghostRect = Qt.rect(ghost.x, ghost.y, ghost.width, ghost.height)
-            const plan = root.carryPlan
-            const spot = plan ? DesktopArrange.end(root.outputName, root.outputName + "::" + tile.key, plan.x, plan.y, plan.width, plan.height, false, "") : null
-            const at = spot ? { x: spot.x, y: spot.y, exact: true }
-                : { x: (root.carryAt.x - root.card.x) / root.card.s, y: (root.carryAt.y - root.card.y) / root.card.s }
-            root.carryPlan = null
-            DesktopEditStage.carry = null
-            // One already out slides from its place to the drop while the picture in hand dissolves over it.
-            const glide = tile.on
-            ghost.ride = false
-            root.carried = null
-            if (glide) ghostFade.restart()
-            else ghost.visible = false
-            DesktopEditStage.arrive(root.outputName, tile.key, at, glide ? null : ghostRect, glide)
-            return
-        }
-        // Back onto its shelf.
-        DesktopArrange.cancel()
-        ghost.ride = false
-        root.carried = null
-        const r = root.screenRect(tile.picture)
-        ghost.place(r.x, r.y, r.width, r.height, true)
-        ghost.homing = true
+    readonly property Item carried: carrier.tile
+    readonly property bool carrying: carrier.carrying
+    WidgetCarry {
+        id: carrier
+        outputName: root.outputName
+        ghostLayer: root.ghostLayer
+        density: root.d
+        durationFor: value => root.face.duration(value)
+        morphCurve: root.face.morphCurve
+        feedbackEasing: root.face.feedbackEasing
+        plate: root.face.raised
+        line: root.face.hairlineStrong
+        overShelf: at => root.contains(root.mapFromItem(root.ghostLayer, at.x, at.y))
     }
 
     // ── Head: the family's aisles, search and settings ──
@@ -414,13 +362,13 @@ Item {
                                 const dy = mouse.y - tilePress.pressAt.y
                                 if (Math.abs(dx) > 6 * root.d && Math.abs(dx) >= Math.abs(dy) * 0.6) {
                                     tilePress.lifted = true
-                                    root.lift(tile, at)
+                                    carrier.lift(tile, at)
                                 }
                             }
-                            if (root.carried === tile) root.carry(at)
+                            if (root.carried === tile) carrier.carry(at)
                         }
-                        onReleased: { if (root.carried === tile) root.drop() }
-                        onCanceled: { if (root.carried === tile) root.drop() }
+                        onReleased: { if (root.carried === tile) carrier.drop() }
+                        onCanceled: { if (root.carried === tile) carrier.drop() }
                         onClicked: mouse => {
                             if (tilePress.lifted) return
                             if (mouse.button === Qt.RightButton) root.putBack(tile)
@@ -460,96 +408,6 @@ Item {
         color: root.face.muted
         font.family: root.face.fontMain
         font.pixelSize: root.face.typeBody
-    }
-
-    // The picture in hand: the size it will have on the card, a tile's size back over the shelf.
-    Item {
-        id: ghost
-        parent: root.ghostLayer
-        z: 100
-        visible: false
-        property bool ride: false
-        property bool homing: false
-        readonly property real targetWidth: root.overCard ? ghost.logicalWidth * root.card.s : ghost.tileWidth
-        readonly property real targetHeight: root.overCard ? ghost.logicalHeight * root.card.s : ghost.tileHeight
-        property real logicalWidth: 0
-        property real logicalHeight: 0
-        property real tileWidth: 0
-        property real tileHeight: 0
-        property string url: ""
-        property string glyph: ""
-        property color tint: "transparent"
-        function place(x: real, y: real, w: real, h: real, home: bool): void {
-            if (!home) {
-                const tile = root.carried
-                ghost.tileWidth = w
-                ghost.tileHeight = h
-                ghost.url = tile.pictured ? tile.pictureUrl : ""
-                // A picture on disk is as big as its widget.
-                ghost.logicalWidth = tile.live?.width ?? (ghostPicture.status === Image.Ready ? ghostPicture.implicitWidth : Math.round(180 * root.d))
-                ghost.logicalHeight = tile.live?.height ?? (ghostPicture.status === Image.Ready ? ghostPicture.implicitHeight : Math.round(180 * root.d))
-                ghost.glyph = tile.modelData.glyph
-                ghost.tint = tile.modelData.tint
-                ghost.x = x
-                ghost.y = y
-                ghost.width = w
-                ghost.height = h
-                ghost.visible = true
-                return
-            }
-            homeX.to = x
-            homeY.to = y
-            homeW.to = w
-            homeH.to = h
-            homeAnim.restart()
-        }
-        // Follows the pointer, its centre on it, and changes size as it crosses from the shelf to the card.
-        Binding { target: ghost; property: "x"; value: root.carryAt.x - ghost.width / 2; when: ghost.ride; restoreMode: Binding.RestoreNone }
-        Binding { target: ghost; property: "y"; value: root.carryAt.y - ghost.height / 2; when: ghost.ride; restoreMode: Binding.RestoreNone }
-        Binding { target: ghost; property: "width"; value: ghost.targetWidth; when: ghost.ride; restoreMode: Binding.RestoreNone }
-        Binding { target: ghost; property: "height"; value: ghost.targetHeight; when: ghost.ride; restoreMode: Binding.RestoreNone }
-        Behavior on width { enabled: ghost.ride; NumberAnimation { duration: root.face.duration(180); easing.type: Easing.BezierSpline; easing.bezierCurve: root.face.morphCurve } }
-        Behavior on height { enabled: ghost.ride; NumberAnimation { duration: root.face.duration(180); easing.type: Easing.BezierSpline; easing.bezierCurve: root.face.morphCurve } }
-        ParallelAnimation {
-            id: homeAnim
-            NumberAnimation { id: homeX; target: ghost; property: "x"; duration: root.face.duration(220); easing.type: Easing.BezierSpline; easing.bezierCurve: root.face.morphCurve }
-            NumberAnimation { id: homeY; target: ghost; property: "y"; duration: root.face.duration(220); easing.type: Easing.BezierSpline; easing.bezierCurve: root.face.morphCurve }
-            NumberAnimation { id: homeW; target: ghost; property: "width"; duration: root.face.duration(220); easing.type: Easing.BezierSpline; easing.bezierCurve: root.face.morphCurve }
-            NumberAnimation { id: homeH; target: ghost; property: "height"; duration: root.face.duration(220); easing.type: Easing.BezierSpline; easing.bezierCurve: root.face.morphCurve }
-            onFinished: { ghost.visible = false; ghost.homing = false }
-        }
-        SequentialAnimation {
-            id: ghostFade
-            NumberAnimation { target: ghost; property: "fade"; from: 1; to: 0; duration: root.face.duration(200); easing.type: root.face.feedbackEasing }
-            ScriptAction { script: { ghost.visible = false; ghost.fade = 1 } }
-        }
-        property real fade: 1
-        opacity: (root.overCard || ghost.homing || ghostFade.running ? 1 : 0.8) * ghost.fade
-
-        Image {
-            id: ghostPicture
-            anchors.fill: parent
-            visible: ghost.url.length > 0
-            source: ghost.url
-            cache: false
-            fillMode: Image.PreserveAspectFit
-            smooth: true
-        }
-        Rectangle {
-            anchors.fill: parent
-            visible: ghost.url.length === 0
-            radius: Math.min(width, height) * 0.18
-            color: root.face.raised
-            border.width: 1
-            border.color: root.face.hairlineStrong
-            MaterialSymbol {
-                anchors.centerIn: parent
-                text: ghost.glyph
-                iconSize: Math.round(Math.min(parent.width, parent.height) * 0.36)
-                fill: 1
-                color: ghost.tint
-            }
-        }
     }
 
     // ── Saved desktops: save this one, wear one (Undo takes it back), rename or remove it in place. ──

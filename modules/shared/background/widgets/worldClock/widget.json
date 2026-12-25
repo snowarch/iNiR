@@ -5,6 +5,7 @@
   "icon": "public",
   "tint": "#ff9f0a",
   "category": "today",
+  "about": "The time in your cities",
   "keywords": "time zones cities timezone",
   "sizes": ["medium", "small", "large"],
   "lock": true,

@@ -5,6 +5,7 @@
   "icon": "category",
   "tint": "#bf5af2",
   "category": "decor",
+  "about": "A plain shape of colour",
   "keywords": "decoration decorative",
   "sizes": ["small", "medium", "large"],
   "freeShape": true,

@@ -230,7 +230,7 @@ Item {
                                     : Translation.tr("Alphabetical index")
                                 font.pixelSize: Appearance.font.pixelSize.smaller
                                 color: root.zzzEverywhere ? Appearance.zzz.inkMuted : Appearance.colors.colSubtext
-                                Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
+                                Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
                                 opacity: 0.85
                             }
                         }
@@ -239,7 +239,7 @@ Item {
                             text: Translation.tr("%1 apps").arg(root.appList.length)
                             font.pixelSize: Appearance.font.pixelSize.smaller
                             color: root.zzzEverywhere ? Appearance.zzz.inkMuted : Appearance.colors.colSubtext
-                            Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
+                            Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
                             opacity: 0.7
                         }
                     }
@@ -328,11 +328,11 @@ Item {
                         border.color: root.surfaceBorderColor
 
                         Behavior on color {
-                            enabled: Appearance.animationsEnabled
+                            enabled: Appearance.colourFades
                             animation: ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                         }
                         Behavior on border.color {
-                            enabled: Appearance.animationsEnabled
+                            enabled: Appearance.colourFades
                             animation: ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                         }
 
@@ -365,14 +365,14 @@ Item {
                                     font.pixelSize: Appearance.font.pixelSize.normal
                                     font.weight: root.editorial ? Appearance.editorial.titleWeight : Font.DemiBold
                                     color: root.zzzEverywhere ? Appearance.zzz.ink : Appearance.colors.colOnLayer1
-                                    Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
+                                    Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
                                 }
 
                                 StyledText {
                                     text: String(catCard.modelData.apps.length)
                                     font.pixelSize: Appearance.font.pixelSize.smaller
                                     color: root.zzzEverywhere ? Appearance.zzz.inkMuted : Appearance.colors.colSubtext
-                                    Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
+                                    Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
                                     opacity: 0.7
                                 }
                             }
@@ -502,7 +502,7 @@ Item {
                 color: root.editorial && (appBtn.hovered || appBtn.down) ? Appearance.editorial.fieldInk : root.zzzEverywhere ? Appearance.zzz.ink : Appearance.colors.colOnLayer1
 
                 Behavior on color {
-                    enabled: Appearance.animationsEnabled
+                    enabled: Appearance.colourFades
                     animation: ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                 }
             }

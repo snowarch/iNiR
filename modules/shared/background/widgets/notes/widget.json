@@ -5,6 +5,7 @@
   "icon": "sticky_note_2",
   "tint": "#ffcc00",
   "category": "notes",
+  "about": "Text you leave on the desktop",
   "keywords": "sticky memo text write",
   "sizes": ["medium", "small", "large"],
   "freeShape": true,

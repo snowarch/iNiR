@@ -108,7 +108,7 @@ Item {
             radius: shadow.targetRadius
 
             Behavior on color {
-                enabled: Appearance.animationsEnabled
+                enabled: Appearance.colourFades
                 ColorAnimation { duration: 150 }
             }
         }

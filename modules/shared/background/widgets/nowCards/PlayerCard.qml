@@ -34,6 +34,28 @@ Item {
     signal picked()
 
     readonly property string art: MprisController.artUrlOf(player)
+    // The card wears its song: the cover's own strongest colour, dark enough for the words, under a cover with no edge.
+    readonly property bool worn: surface.original && art.length > 0 && backdrop === "cover"
+    readonly property bool bleeds: worn && large
+    readonly property color hue: {
+        let best = null, lead = -1
+        for (const c of palette.colors ?? []) {
+            const vivid = c.hslSaturation * (1 - Math.abs(2 * c.hslLightness - 1)) + 0.05 * c.hslLightness
+            if (vivid > lead) { best = c; lead = vivid }
+        }
+        return best ?? FamilyStyle.inkOnLight
+    }
+    readonly property real chroma: Math.min(0.62, hue.hslSaturation)
+    property color ground: worn ? Qt.hsla(Math.max(0, hue.hslHue), chroma, 0.14, 1) : FamilyStyle.inkOnLight
+    property color crown: worn ? Qt.hsla(Math.max(0, hue.hslHue), chroma, 0.3, 1) : FamilyStyle.inkOnLight
+    Behavior on ground { ColorAnimation { duration: 700; easing.type: Easing.InOutQuad } }
+    Behavior on crown { ColorAnimation { duration: 700; easing.type: Easing.InOutQuad } }
+    ColorQuantizer {
+        id: palette
+        source: card.worn ? card.art : ""
+        depth: 3
+        rescaleSize: 48
+    }
     width: Math.round((large ? 248 : medium ? 332 : 152) * unit)
     height: Math.round((large ? 348 : 160) * unit)
 
@@ -104,7 +126,7 @@ Item {
         id: body
         anchors.fill: parent
         radius: card.rounding * card.unit
-        color: card.surface.original ? FamilyStyle.inkOnLight : "transparent"
+        color: card.surface.original ? card.ground : "transparent"
         visible: card.front || card.surface.original
         layer.enabled: card.surface.original
         layer.smooth: true
@@ -116,9 +138,17 @@ Item {
             autoPaddingEnabled: true
         }
 
+        Rectangle {
+            anchors.fill: parent
+            visible: card.worn
+            gradient: Gradient {
+                GradientStop { position: card.bleeds ? 0.713 : 0; color: card.crown }
+                GradientStop { position: 1; color: card.ground }
+            }
+        }
         Art {
             anchors.fill: parent
-            visible: card.surface.coverEffects && card.backdrop === "cover" && !card.small
+            visible: !card.worn && card.surface.coverEffects && card.backdrop === "cover" && !card.small
             opacity: card.surface.original ? 0.55 : 0.18
             layer.enabled: true
             layer.effect: MultiEffect { blurEnabled: true; blur: 1; blurMax: 64; brightness: -0.35 }
@@ -127,11 +157,11 @@ Item {
         // Small: the cover is the card, shaded where the words sit.
         ClippingRectangle {
             id: cover
-            x: card.small ? 0 : (card.large ? 12 : 10) * card.unit
+            x: card.small || card.bleeds ? 0 : (card.large ? 12 : 10) * card.unit
             y: x
-            width: card.small ? card.width : (card.large ? 224 : 140) * card.unit
+            width: card.small || card.bleeds ? card.width : (card.large ? 224 : 140) * card.unit
             height: card.small ? card.height : width
-            radius: card.small ? 0 : Math.max(0, card.rounding - 10) * card.unit
+            radius: card.small || card.bleeds ? 0 : Math.max(0, card.rounding - 10) * card.unit
             color: card.surface.original ? FamilyStyle.inkOnLight : card.surface.readout && !card.small ? "transparent" : card.fill
             MaterialSymbol {
                 anchors.centerIn: parent
@@ -144,10 +174,10 @@ Item {
             Art { anchors.fill: parent }
             Rectangle {
                 anchors.fill: parent
-                visible: card.small && (card.surface.original || card.overImage)
+                visible: card.bleeds || (card.small && (card.surface.original || card.overImage))
                 gradient: Gradient {
-                    GradientStop { position: 0.35; color: "transparent" }
-                    GradientStop { position: 1; color: FamilyStyle.inkOnLight }
+                    GradientStop { position: card.bleeds ? 0.52 : 0.35; color: Qt.alpha(card.bleeds ? card.crown : card.ground, 0) }
+                    GradientStop { position: 1; color: card.bleeds ? card.crown : card.ground }
                 }
             }
         }
@@ -157,7 +187,7 @@ Item {
             id: credits
             x: card.medium ? 160 * card.unit : (card.large ? 14 : 10) * card.unit
             width: card.medium ? card.width - x - (rail.active ? 48 : 12) * card.unit : card.width - 2 * x
-            readonly property real topEdge: card.large ? cover.y + cover.height : 0
+            readonly property real topEdge: card.bleeds ? 234 * card.unit : card.large ? cover.y + cover.height : 0
             readonly property real bottomEdge: progress.visible ? progress.y : controls.y
             y: Math.round(card.small ? bottomEdge - height - 3 * card.unit : (topEdge + bottomEdge - height) / 2)
             spacing: card.small ? 0 : card.unit

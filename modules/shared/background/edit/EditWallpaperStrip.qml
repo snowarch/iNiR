@@ -36,12 +36,15 @@ Item {
     readonly property bool shown: root.p > 0.002
 
     readonly property real roomW: Math.max(240, root.width - root.panelReserve)
-    readonly property real aspect: root.height > 0 ? Math.max(1.2, Math.min(2.4, root.width / root.height)) : 16 / 9
-    readonly property int thumbH: Math.round(Math.max(48 * root.d, Math.min(82 * root.d, root.height * 0.085)))
+    property real aspect: root.height > 0 ? Math.max(1.2, Math.min(2.4, root.width / root.height)) : 16 / 9
+    // A host with a place of its own for the row sets these; left alone, it hangs under the screen's top edge.
+    property int thumbH: Math.round(Math.max(48 * root.d, Math.min(82 * root.d, root.height * 0.085)))
     readonly property int thumbW: Math.round(root.thumbH * root.aspect)
     readonly property int gap: Math.round(12 * root.d)
-    readonly property int sidePad: Math.round(24 * root.d)
-    readonly property int marginTop: Math.round(16 * root.d)
+    property int sidePad: Math.round(24 * root.d)
+    property int marginTop: Math.round(16 * root.d)
+    // Where its tips open: over the row, for a host with keys under it.
+    property string tooltipPosition: "bottom"
     // Room around a tile for its ring and its hover lift, inside the row: the row clips there, never through a ring.
     readonly property int ringPad: Math.round(8 * root.d)
     readonly property int arrowSize: Math.round(30 * root.d)
@@ -186,7 +189,7 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: GlobalStates.wallpaperSelectorOpen = true
                     }
-                    StyledToolTip { text: Translation.tr("Open wallpaper gallery") }
+                    StyledToolTip { text: Translation.tr("Open wallpaper gallery"); position: root.tooltipPosition }
                 }
             }
 
@@ -323,7 +326,7 @@ Item {
                         if (left < strip.contentX) root.slideTo(left)
                         else if (right > strip.contentX) root.slideTo(right)
                     }
-                    StyledToolTip { text: Translation.tr("Preview: Done applies it"); visible: tile.drafted && tileMouse.containsMouse }
+                    StyledToolTip { text: Translation.tr("Preview: Done applies it"); position: root.tooltipPosition; visible: tile.drafted && tileMouse.containsMouse }
                 }
             }
         }

@@ -179,7 +179,7 @@ Item {
              : Appearance.auroraEverywhere ? "transparent"
              : (blendedColors?.colLayer0 ?? Appearance.colors.colLayer0)
         Behavior on color {
-            enabled: Appearance.animationsEnabled
+            enabled: Appearance.colourFades
             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
         }
         border.width: Appearance.zzzEverywhere ? Appearance.zzz.borderThick
@@ -193,7 +193,7 @@ Item {
                     : Appearance.inirEverywhere ? Appearance.inir.colBorder
                     : Appearance.glassBorder(Appearance.auroraEverywhere ? Appearance.aurora.colTooltipBorder : "transparent", root.nativeBlur)
         Behavior on border.color {
-            enabled: Appearance.animationsEnabled
+            enabled: Appearance.colourFades
             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
         }
         clip: true
@@ -344,7 +344,7 @@ Item {
                         color: Appearance.zzzEverywhere ? Appearance.zzz.ink
                             : Appearance.inirEverywhere ? root.inirText : (blendedColors?.colOnLayer0 ?? Appearance.colors.colOnLayer0)
                         Behavior on color {
-                            enabled: Appearance.animationsEnabled
+                            enabled: Appearance.colourFades
                             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                         }
                         elide: Text.ElideRight
@@ -395,7 +395,7 @@ Item {
                     color: Appearance.zzzEverywhere ? Appearance.zzz.inkMuted
                         : Appearance.inirEverywhere ? root.inirTextSecondary : (blendedColors?.colSubtext ?? Appearance.colors.colSubtext)
                     Behavior on color {
-                        enabled: Appearance.animationsEnabled
+                        enabled: Appearance.colourFades
                         ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                     }
                     elide: Text.ElideRight
@@ -441,7 +441,7 @@ Item {
                         color: Appearance.zzzEverywhere ? Appearance.zzz.ink
                             : Appearance.inirEverywhere ? root.inirText : (blendedColors?.colOnLayer0 ?? Appearance.colors.colOnLayer0)
                         Behavior on color {
-                            enabled: Appearance.animationsEnabled
+                            enabled: Appearance.colourFades
                             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                         }
                     }
@@ -472,7 +472,7 @@ Item {
                                     : Appearance.auroraEverywhere ? Appearance.colors.colOnLayer0
                                     : (blendedColors?.colOnLayer0 ?? Appearance.colors.colOnLayer0)
                                 Behavior on color {
-                                    enabled: Appearance.animationsEnabled
+                                    enabled: Appearance.colourFades
                                     ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                                 }
                             }
@@ -506,7 +506,7 @@ Item {
                                     : Appearance.auroraEverywhere ? Appearance.colors.colOnLayer0
                                     : Appearance.colors.colOnLayer1
                                 Behavior on color {
-                                    enabled: Appearance.animationsEnabled
+                                    enabled: Appearance.colourFades
                                     animation: ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                                 }
                             }
@@ -538,7 +538,7 @@ Item {
                                     : Appearance.auroraEverywhere ? Appearance.colors.colOnLayer0
                                     : (blendedColors?.colOnLayer0 ?? Appearance.colors.colOnLayer0)
                                 Behavior on color {
-                                    enabled: Appearance.animationsEnabled
+                                    enabled: Appearance.colourFades
                                     ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                                 }
                             }
@@ -559,7 +559,7 @@ Item {
                         color: Appearance.zzzEverywhere ? Appearance.zzz.ink
                             : Appearance.inirEverywhere ? root.inirText : (blendedColors?.colOnLayer0 ?? Appearance.colors.colOnLayer0)
                         Behavior on color {
-                            enabled: Appearance.animationsEnabled
+                            enabled: Appearance.colourFades
                             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                         }
                     }

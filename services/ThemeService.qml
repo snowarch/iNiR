@@ -31,6 +31,9 @@ Singleton {
     // `appsSurface`): both are read by switchwall.sh, so a change regenerates.
     readonly property string familySchemeChoice: String(Plugins.setting(panelFamily, "scheme", "auto"))
     readonly property bool familyAppsSurface: Boolean(Plugins.setting(panelFamily, "appsSurface", false))
+    // "dark" or "light" while the family's own surfaces take it from a picture (iRiS's Album): the apps and the shared
+    // panels follow it instead of the saved preference, which stays as it was. Empty: the scheme decides.
+    property string familyMode: ""
     property string appsSurfaceSeed: ""
     property string appsRoleGeneration: ""
     // A scheme the person picks is also their saved preference, so Auto keeps what they last saw instead of an older toggle.
@@ -70,6 +73,7 @@ Singleton {
         preferredDarkMode: root.familySchemeChoice === "auto" && !(wallpaperThemingCfg?.autoDarkLightMode ?? false)
             ? (Config.options?.appearance?.customTheme?.darkmode ?? true) : null,
         familyAppsSurface: root.familyAppsSurface,
+        familyMode: root.familyMode,
     })
     property string _lastLiveRegenSignature: ""
     property string _lastPanelFamily: ""
@@ -333,6 +337,8 @@ Singleton {
                 command.push("--type", paletteType)
             if (themingPath && themingPath.length > 0)
                 command.push("--image", themingPath)
+            if (root.familyMode.length > 0)
+                command.push("--mode", root.familyMode)
             autoRegenProc.exec(command)
         } else {
             // For manual presets, re-apply (variant-aware)

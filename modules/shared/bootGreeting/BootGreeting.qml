@@ -285,7 +285,7 @@ Scope {
                     : root.editorial ? Appearance.editorial.paperOnInk
                     : Appearance.colors.colOnLayer0
                 Behavior on color {
-                    enabled: Appearance.animationsEnabled
+                    enabled: Appearance.colourFades
                     ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                 }
 
@@ -383,7 +383,7 @@ Scope {
                     : root.editorial ? Appearance.editorial.paperOnInk
                     : Appearance.colors.colPrimary
                 Behavior on color {
-                    enabled: Appearance.animationsEnabled
+                    enabled: Appearance.colourFades
                     ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                 }
 
@@ -426,7 +426,7 @@ Scope {
                     : ColorUtils.transparentize(Appearance.colors.colOnLayer0, 0.2)
                 opacity: root._cascade >= 3 ? (root.editorial ? 0.72 : 1.0) : 0.0
                 Behavior on color {
-                    enabled: Appearance.animationsEnabled
+                    enabled: Appearance.colourFades
                     ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                 }
 
@@ -483,7 +483,7 @@ Scope {
                         : root.editorial ? Appearance.editorial.paperOnInk
                         : Appearance.colors.colOnLayer0
                     Behavior on color {
-                        enabled: Appearance.animationsEnabled
+                        enabled: Appearance.colourFades
                         ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                     }
                 }
@@ -496,7 +496,7 @@ Scope {
                         : root.editorial ? Appearance.editorial.paperOnInk
                         : Appearance.colors.colOnLayer0
                     Behavior on color {
-                        enabled: Appearance.animationsEnabled
+                        enabled: Appearance.colourFades
                         ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                     }
                 }
@@ -509,7 +509,7 @@ Scope {
                         : ColorUtils.transparentize(Appearance.colors.colOnLayer0, 0.3)
                     opacity: root.editorial ? 0.72 : 1
                     Behavior on color {
-                        enabled: Appearance.animationsEnabled
+                        enabled: Appearance.colourFades
                         ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                     }
                 }
@@ -530,7 +530,7 @@ Scope {
                     : root.editorial ? Appearance.editorial.paperOnInk
                     : ColorUtils.transparentize(Appearance.colors.colOnLayer0, 0.5)
                 Behavior on color {
-                    enabled: Appearance.animationsEnabled
+                    enabled: Appearance.colourFades
                     ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                 }
 

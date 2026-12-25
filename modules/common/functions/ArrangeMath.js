@@ -127,6 +127,57 @@ function snap(rect, others, room, grid, gap) {
     return { x: c.x, y: c.y, kindX: c.x === sx.pos ? sx.kind : "", kindY: c.y === sy.pos ? sy.kind : "" }
 }
 
+// Tidying a whole desktop: every rect of `items` into columns down the side of the room it is nearer to, in the order
+// it had from the top, flush with that side. Two that fit side by side in their column's width share a row; a full
+// column goes on in the next one inward. `fixed` are never moved nor covered. `frame` is where columns start and end
+// ({ left, top, right, bottom }). Answers { id: { x, y } } with the ones that found a place.
+function tidy(items, fixed, frame, gap) {
+    var placed = fixed.slice()
+    var out = {}
+    var middle = (frame.left + frame.right) / 2
+    function free(r) {
+        for (var i = 0; i < placed.length; i++)
+            if (overlaps(r, placed[i], gap - 1)) return false
+        return true
+    }
+    var sides = [false, true]
+    for (var s = 0; s < 2; s++) {
+        var right = sides[s]
+        var mine = items.filter(function (r) { return (r.x + r.w / 2 > middle) === right })
+            .sort(function (a, b) { return a.y - b.y || a.x - b.x })
+        if (mine.length === 0) continue
+        var wide = mine.reduce(function (most, r) { return Math.max(most, r.w) }, 0)
+        for (var i = 0; i < mine.length; i++) {
+            var r = mine[i]
+            var spot = null
+            for (var col = 0; spot === null; col++) {
+                var start = col * (wide + gap)
+                if (frame.left + start + wide > frame.right) break
+                // From the top of the column down, on its outer side first, then beside what is there.
+                var ys = [frame.top], xs = [0]
+                for (var k = 0; k < placed.length; k++) {
+                    ys.push(placed[k].y + placed[k].h + gap)
+                    xs.push(right ? frame.right - start - placed[k].x + gap : placed[k].x + placed[k].w + gap - frame.left - start)
+                }
+                ys.sort(function (a, b) { return a - b })
+                xs.sort(function (a, b) { return a - b })
+                for (var yi = 0; yi < ys.length && spot === null; yi++) {
+                    if (ys[yi] < frame.top || ys[yi] + r.h > frame.bottom) continue
+                    for (var xi = 0; xi < xs.length && spot === null; xi++) {
+                        if (xs[xi] < 0 || xs[xi] + r.w > wide) continue
+                        var at = { id: r.id, x: Math.round(right ? frame.right - start - xs[xi] - r.w : frame.left + start + xs[xi]), y: Math.round(ys[yi]), w: r.w, h: r.h }
+                        if (free(at)) spot = at
+                    }
+                }
+            }
+            if (spot === null) spot = r
+            else out[r.id] = { x: spot.x, y: spot.y }
+            placed.push(spot)
+        }
+    }
+    return out
+}
+
 function near(a, b) {
     return Math.abs(a - b) <= TOL
 }

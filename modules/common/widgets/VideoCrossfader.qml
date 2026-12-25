@@ -50,10 +50,18 @@ Item {
     property string publishOutput: ""
     property string mirrorOutput: ""
     readonly property bool relayAvailable: SystemInfo.runtimeHas(["video-frame-relay"])
-    readonly property var frameSinkA: outputA.videoSink
-    readonly property var frameSinkB: outputB.videoSink
-    readonly property real frameOpacityA: outputA.opacity
-    readonly property real frameOpacityB: outputB.opacity
+    // The first VideoOutput or MediaPlayer starts the FFmpeg backend, which opens every hardware decoder on the
+    // GUI thread: a holder that never gets a video must not create them.
+    property bool _decodersWanted: false
+    onMediaChanged: if (root.media) root._decodersWanted = true
+    readonly property var playerA: decoders.item?.playerA ?? null
+    readonly property var playerB: decoders.item?.playerB ?? null
+    readonly property var outputA: decoders.item?.outputA ?? null
+    readonly property var outputB: decoders.item?.outputB ?? null
+    readonly property var frameSinkA: root.outputA?.videoSink ?? null
+    readonly property var frameSinkB: root.outputB?.videoSink ?? null
+    readonly property real frameOpacityA: root.outputA?.opacity ?? 0
+    readonly property real frameOpacityB: root.outputB?.opacity ?? 0
     property string transitionType: Config.options?.background?.transition?.type ?? "crossfade"
     property string frameShader: ""
     readonly property real frameShaderProgress: root._blend
@@ -186,8 +194,8 @@ Item {
     readonly property bool posterReady: poster.status === Image.Ready
     readonly property bool mediaFailed: root.media.length > 0 && root._unplayable === root.media
 
-    function _activePlayer(): var { return root.activeSlot === 0 ? playerA : playerB }
-    function _inactivePlayer(): var { return root.activeSlot === 0 ? playerB : playerA }
+    function _activePlayer(): var { return root.activeSlot === 0 ? root.playerA : root.playerB }
+    function _inactivePlayer(): var { return root.activeSlot === 0 ? root.playerB : root.playerA }
 
     // Deferred: on creation the decode height settles a moment after the source (0, "play the file", then the
     // real height), and applying each step opened the full video only to cancel it ("Immediate exit requested",
@@ -211,7 +219,10 @@ Item {
         }
         applySource.restart()
     }
-    Component.onCompleted: { applySource.restart(); publishTimer.restart(); copyRequest.restart() }
+    Component.onCompleted: {
+        if (root.media) root._decodersWanted = true
+        applySource.restart(); publishTimer.restart(); copyRequest.restart()
+    }
     onShouldPlayChanged: root._syncPlayback()
 
     Timer {
@@ -245,6 +256,7 @@ Item {
     }
 
     function _applySource(): void {
+        if (!root.playerA) return
         const next = root._wanted
         root._relapping = false
         if (root.mirrored) {
@@ -254,8 +266,8 @@ Item {
             cleanupTimer.stop()
             stall.stop()
             root._blend = 1
-            playerA.entry = ""
-            playerB.entry = ""
+            root.playerA.entry = ""
+            root.playerB.entry = ""
             return
         }
         if (!root.media || root._unplayable === root.media) {
@@ -264,8 +276,8 @@ Item {
             root._blend = 1
             root.frameShader = ""
             root._cancelPendingLoad()
-            playerA.entry = ""
-            playerB.entry = ""
+            root.playerA.entry = ""
+            root.playerB.entry = ""
             return
         }
 
@@ -278,8 +290,8 @@ Item {
                 blendAnimation.stop()
                 cleanupTimer.stop()
                 root._blend = 1
-                playerA.entry = ""
-                playerB.entry = ""
+                root.playerA.entry = ""
+                root.playerB.entry = ""
             }
             return
         }
@@ -346,7 +358,7 @@ Item {
         interval: 8000
         onTriggered: {
             const waiting = root._loadingSource ? root._inactivePlayer() : root._activePlayer()
-            if (!(waiting === playerA ? root._slotAHasFrame : root._slotBHasFrame)) root._slotFailed(waiting)
+            if (!(waiting === root.playerA ? root._slotAHasFrame : root._slotBHasFrame)) root._slotFailed(waiting)
         }
     }
 
@@ -436,9 +448,9 @@ Item {
     function _syncPlayback(): void {
         // The outgoing slot keeps playing through the fade. When playback is
         // suspended, a slot without a frame is briefly played only to prime it.
-        for (const player of [playerA, playerB]) {
-            if (!player.entry) continue
-            const hasFrame = player === playerA
+        for (const player of [root.playerA, root.playerB]) {
+            if (!player?.entry) continue
+            const hasFrame = player === root.playerA
                 ? root._slotAHasFrame : root._slotBHasFrame
             // Pause in place: a covered wallpaper resumes where it was, not from the start.
             if (root.shouldPlay || !hasFrame)
@@ -515,53 +527,107 @@ Item {
         onStatusChanged: root.presentationChanged()
     }
 
-    VideoOutput {
-        id: outputA
+    Loader {
+        id: decoders
         anchors.fill: parent
-        endOfStreamPolicy: (root.releaseOnCover || root.glyphPlayback) ? VideoOutput.KeepLastFrame : VideoOutput.ClearOutput
-        fillMode: root.fillMode
-        visible: !root.mirrored && opacity > 0
-        z: root.activeSlot === 0 ? 1 : 0
-        opacity: root.slotOpacity(0)
-    }
+        active: root._decodersWanted
+        onLoaded: applySource.restart()
+        sourceComponent: Item {
+            readonly property alias playerA: mediaA
+            readonly property alias playerB: mediaB
+            readonly property alias outputA: frameA
+            readonly property alias outputB: frameB
 
-    VideoOutput {
-        id: outputB
-        anchors.fill: parent
-        endOfStreamPolicy: (root.releaseOnCover || root.glyphPlayback) ? VideoOutput.KeepLastFrame : VideoOutput.ClearOutput
-        fillMode: root.fillMode
-        visible: !root.mirrored && opacity > 0
-        z: root.activeSlot === 1 ? 1 : 0
-        opacity: root.slotOpacity(1)
-    }
+            VideoOutput {
+                id: frameA
+                anchors.fill: parent
+                endOfStreamPolicy: (root.releaseOnCover || root.glyphPlayback) ? VideoOutput.KeepLastFrame : VideoOutput.ClearOutput
+                fillMode: root.fillMode
+                visible: !root.mirrored && opacity > 0
+                z: root.activeSlot === 0 ? 1 : 0
+                opacity: root.slotOpacity(0)
+            }
 
-    Connections {
-        target: outputA.videoSink
-        enabled: !root._slotAHasFrame
-        function onVideoFrameChanged(): void {
-            const size = outputA.videoSink.videoSize
-            if (size.width > 0 && size.height > 0)
-                root._handleFrame(0, playerA)
-        }
-    }
+            VideoOutput {
+                id: frameB
+                anchors.fill: parent
+                endOfStreamPolicy: (root.releaseOnCover || root.glyphPlayback) ? VideoOutput.KeepLastFrame : VideoOutput.ClearOutput
+                fillMode: root.fillMode
+                visible: !root.mirrored && opacity > 0
+                z: root.activeSlot === 1 ? 1 : 0
+                opacity: root.slotOpacity(1)
+            }
 
-    Connections {
-        target: outputB.videoSink
-        enabled: !root._slotBHasFrame
-        function onVideoFrameChanged(): void {
-            const size = outputB.videoSink.videoSize
-            if (size.width > 0 && size.height > 0)
-                root._handleFrame(1, playerB)
-        }
-    }
+            Connections {
+                target: frameA.videoSink
+                enabled: !root._slotAHasFrame
+                function onVideoFrameChanged(): void {
+                    const size = frameA.videoSink.videoSize
+                    if (size.width > 0 && size.height > 0)
+                        root._handleFrame(0, mediaA)
+                }
+            }
 
-    Connections {
-        target: root.activeSlot === 0 ? outputA.videoSink : outputB.videoSink
-        enabled: root.reportFrames && !root.mirrored
-        function onVideoFrameChanged(): void {
-            if (root._paced && root._blend < 1)
-                root._blend = Math.min(1, (Date.now() - root._swapAt) / Math.max(1, root._fade))
-            root.frameShown()
+            Connections {
+                target: frameB.videoSink
+                enabled: !root._slotBHasFrame
+                function onVideoFrameChanged(): void {
+                    const size = frameB.videoSink.videoSize
+                    if (size.width > 0 && size.height > 0)
+                        root._handleFrame(1, mediaB)
+                }
+            }
+
+            Connections {
+                target: root.activeSlot === 0 ? frameA.videoSink : frameB.videoSink
+                enabled: root.reportFrames && !root.mirrored
+                function onVideoFrameChanged(): void {
+                    if (root._paced && root._blend < 1)
+                        root._blend = Math.min(1, (Date.now() - root._swapAt) / Math.max(1, root._fade))
+                    root.frameShown()
+                }
+            }
+
+            // No audioOutput is assigned, so wallpapers stay silent.
+            MediaPlayer {
+                id: mediaA
+                property string entry: ""
+                property string mediaPath: ""
+                source: FileUtils.fileUrl(entry.split("\n")[0])
+                function show(next: string): void {
+                    if (entry !== next && entry.split("\n")[0] === next.split("\n")[0]) entry = ""
+                    mediaPath = root.media
+                    entry = next
+                    stall.restart()
+                }
+                videoOutput: frameA
+                loops: MediaPlayer.Infinite
+                onErrorOccurred: root._playerError(mediaA)
+                onSourceChanged: {
+                    root._slotAHasFrame = false
+                    root._syncPlayback()
+                }
+            }
+
+            MediaPlayer {
+                id: mediaB
+                property string entry: ""
+                property string mediaPath: ""
+                source: FileUtils.fileUrl(entry.split("\n")[0])
+                function show(next: string): void {
+                    if (entry !== next && entry.split("\n")[0] === next.split("\n")[0]) entry = ""
+                    mediaPath = root.media
+                    entry = next
+                    stall.restart()
+                }
+                videoOutput: frameB
+                loops: MediaPlayer.Infinite
+                onErrorOccurred: root._playerError(mediaB)
+                onSourceChanged: {
+                    root._slotBHasFrame = false
+                    root._syncPlayback()
+                }
+            }
         }
     }
 
@@ -572,8 +638,8 @@ Item {
         active: root.shaderCompositing
         sourceComponent: WallpaperVideoTransition {
             shaderName: root.frameShader || "softWarp"
-            outgoing: root.activeSlot === 0 ? outputB : outputA
-            incoming: root.activeSlot === 0 ? outputA : outputB
+            outgoing: root.activeSlot === 0 ? root.outputB : root.outputA
+            incoming: root.activeSlot === 0 ? root.outputA : root.outputB
             progress: root.frameShaderProgress
             captureHeight: root.glyphPlayback ? root._decodeHeight : 0
             liveFrames: root.shouldPlay
@@ -603,46 +669,5 @@ Item {
     Connections {
         target: root.mirrorProvider
         function onPresentationChanged(): void { if (root.mirrored) root.presentationChanged() }
-    }
-
-    // No audioOutput is assigned, so wallpapers stay silent.
-    MediaPlayer {
-        id: playerA
-        property string entry: ""
-        property string mediaPath: ""
-        source: FileUtils.fileUrl(entry.split("\n")[0])
-        function show(next: string): void {
-            if (entry !== next && entry.split("\n")[0] === next.split("\n")[0]) entry = ""
-            mediaPath = root.media
-            entry = next
-            stall.restart()
-        }
-        videoOutput: outputA
-        loops: MediaPlayer.Infinite
-        onErrorOccurred: root._playerError(playerA)
-        onSourceChanged: {
-            root._slotAHasFrame = false
-            root._syncPlayback()
-        }
-    }
-
-    MediaPlayer {
-        id: playerB
-        property string entry: ""
-        property string mediaPath: ""
-        source: FileUtils.fileUrl(entry.split("\n")[0])
-        function show(next: string): void {
-            if (entry !== next && entry.split("\n")[0] === next.split("\n")[0]) entry = ""
-            mediaPath = root.media
-            entry = next
-            stall.restart()
-        }
-        videoOutput: outputB
-        loops: MediaPlayer.Infinite
-        onErrorOccurred: root._playerError(playerB)
-        onSourceChanged: {
-            root._slotBHasFrame = false
-            root._syncPlayback()
-        }
     }
 }

@@ -30,7 +30,7 @@
 "Mod+Comma" = "spawn inir settings"
 "Mod+Slash" = "spawn inir cheatsheet toggle"
 "Mod+Shift+W" = "spawn inir panelFamily cycle"
-"Mod+Shift+Q" = "spawn inir session toggle"
+"Mod+Shift+Q" = { action = "spawn inir session toggle", repeat = false }
 "Ctrl+Alt+F" = "spawn inir equalizer toggle"
 "Alt+Tab" = "spawn inir altSwitcher next"
 "Alt+Shift+Tab" = "spawn inir altSwitcher previous"

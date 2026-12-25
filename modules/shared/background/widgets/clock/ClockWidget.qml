@@ -306,7 +306,7 @@ AbstractBackgroundWidget {
                     styleColor: root.colHalo
                     text: String(root._readConfigKey("quote.text") ?? "")
                     Behavior on color {
-                        enabled: Appearance.animationsEnabled
+                        enabled: Appearance.colourFades
                         ColorAnimation {
                             duration: Appearance.animation.elementMoveFast.duration
                             easing.type: Easing.BezierSpline
@@ -767,7 +767,7 @@ AbstractBackgroundWidget {
         styleColor: root.colHalo
         animateChange: Boolean(root._readConfigKey("digital.animateChange") ?? false)
         Behavior on color {
-            enabled: Appearance.animationsEnabled
+            enabled: Appearance.colourFades
             animation: ColorAnimation {
                 duration: Appearance.animation.elementMoveFast.duration
                 easing.type: Easing.BezierSpline
@@ -798,7 +798,7 @@ AbstractBackgroundWidget {
             style: root.showShadow ? Text.Raised : Text.Normal
             styleColor: root.colHalo
             Behavior on color {
-                enabled: Appearance.animationsEnabled
+                enabled: Appearance.colourFades
                 ColorAnimation {
                     duration: Appearance.animation.elementMoveFast.duration
                     easing.type: Easing.BezierSpline

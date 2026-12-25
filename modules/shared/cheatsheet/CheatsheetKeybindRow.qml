@@ -45,7 +45,7 @@ Item {
               : Appearance.rounding.verysmall
         Behavior on radius { enabled: Appearance.animationsEnabled; NumberAnimation { duration: Appearance.animation.elementResize.duration; easing.type: Appearance.animation.elementResize.type; easing.bezierCurve: Appearance.animation.elementResize.bezierCurve } }
         Behavior on color {
-            enabled: Appearance.animationsEnabled
+            enabled: Appearance.colourFades
             animation: ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
         }
     }
@@ -75,7 +75,7 @@ Item {
                  : Appearance.inirEverywhere ? Appearance.inir.colTextSecondary
                  : Appearance.colors.colSubtext
             Behavior on color {
-                enabled: Appearance.animationsEnabled
+                enabled: Appearance.colourFades
                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
             }
             elide: Text.ElideRight
@@ -105,7 +105,7 @@ Item {
                      : Appearance.inirEverywhere ? Appearance.inir.colTextSecondary
                      : Appearance.colors.colSubtext
                 Behavior on color {
-                    enabled: Appearance.animationsEnabled
+                    enabled: Appearance.colourFades
                     ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                 }
                 anchors.verticalCenter: parent.verticalCenter
@@ -127,7 +127,7 @@ Item {
                  : Appearance.inirEverywhere ? Appearance.inir.colText
                  : Appearance.colors.colOnLayer1
             Behavior on color {
-                enabled: Appearance.animationsEnabled
+                enabled: Appearance.colourFades
                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
             }
             text: root.description
@@ -151,7 +151,7 @@ Item {
              : Appearance.inirEverywhere ? Appearance.inir.colBorderSubtle
              : Appearance.colors.colOutlineVariant
         Behavior on color {
-            enabled: Appearance.animationsEnabled
+            enabled: Appearance.colourFades
             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
         }
         opacity: Appearance.zzzEverywhere ? 1.0 : 0.3

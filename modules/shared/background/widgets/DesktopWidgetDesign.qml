@@ -20,13 +20,15 @@ QtObject {
     // Design that brings its widgets' faces): `{ family, design }`, set by that family. It counts only while that family
     // is the active one, so nothing clears it on the way out (a write while a reload tore the shell down redrew every
     // face over a look already gone). Their key is never written: taking the Design off gives their pick back.
+    // `offered` instead of worn: what their "auto" means under it, and any design they pick wins.
     property var worn: null
-    readonly property string wornDesign: root.worn?.family === Plugins.active ? String(root.worn?.design ?? "") : ""
+    readonly property bool wornHere: root.worn?.family === Plugins.active && root.spec.choices.includes(String(root.worn?.design ?? ""))
+    readonly property string wornDesign: root.wornHere ? String(root.worn.design) : ""
     readonly property string shared: {
-        if (root.spec.choices.includes(root.wornDesign)) return root.wornDesign
+        if (root.wornHere && !root.worn.offered) return root.wornDesign
         void Config.revision
         const own = String(Config.getNestedValue(root.spec.shared, ""))
-        return root.spec.choices.includes(own) ? own : root.faceDesign || root.spec.plain
+        return own !== "auto" && root.spec.choices.includes(own) ? own : root.wornDesign || root.faceDesign || root.spec.plain
     }
     readonly property string current: root.shared === "individual" ? "material" : root.shared
     readonly property var choices: [
@@ -60,16 +62,21 @@ QtObject {
     // Other designs the family's own faces draw (`faces` in `widgetDesign`: value, label, glyph, part, ignores, family):
     // each lists its faces as parts `<part>.<face>`; a widget it has no face for keeps the family's face. `ignores` names
     // the widget keys it draws its own way, whose rows hide while it draws. `family`: the installed family whose parts
-    // draw it, when the family wears another one's faces (the active family by default).
+    // draw it, when the family wears another one's faces (the active family by default). `dresses`: it has no faces of its
+    // own files, the family's faces draw it (they read `widget.familyFaceDesign`).
     readonly property var faceDesigns: Array.from(root.spec.faces ?? [])
     function faceDesignOf(design: string): var { return root.faceDesigns.find(entry => entry.value === design) ?? null }
     function partOf(widget: string, design: string): string {
         const entry = root.faceDesignOf(design)
         const face = DesktopWidgetRegistry.entry(widget)?.face ?? ""
-        if (!entry) return ""
+        if (!entry || entry.dresses) return ""
         return face.length > 0 ? Plugins.part(entry.family ?? Plugins.active, entry.part + "." + face) : DesktopWidgetRegistry.customFace(widget, design)
     }
-    function drawsIn(widget: string, design: string): bool { return root.partOf(widget, design).length > 0 }
+    function drawsIn(widget: string, design: string): bool {
+        if (root.faceDesignOf(design)?.dresses)
+            return DesktopWidgetRegistry.hasFace(widget, Plugins.active) || DesktopWidgetRegistry.customFace(widget, root.faceDesign).length > 0
+        return root.partOf(widget, design).length > 0
+    }
 
     // A widget with its own design starts there until a user chooses a shared or per-widget look.
     function defaultFor(widget: string): string {
@@ -89,7 +96,7 @@ QtObject {
         if (own === "original" && root.defaultFor(widget) === "original")
             return { face: false, design: "original", wear: "", fallback: false }
         const requested = own === "material" ? root.spec.plain : own
-        const design = root.spec.choices.includes(requested) ? requested : root.shared
+        const design = requested !== "auto" && root.spec.choices.includes(requested) ? requested : root.shared
         const overlaid = ["instrument", "readout"].includes(design)
         if (overlaid && !root.supports(widget) && hasFace) return { face: true, design: "individual", wear: root.faceDesign, fallback: true }
         const alternative = root.faceDesignOf(design) !== null

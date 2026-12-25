@@ -25,7 +25,7 @@ RippleButton {
             font.weight: Appearance.editorialEverywhere ? Font.Medium : Font.Normal
             color: buttonWithIconRoot.contentColor
             Behavior on color {
-                enabled: Appearance.animationsEnabled
+                enabled: Appearance.colourFades
                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
             }
         }
@@ -42,7 +42,7 @@ RippleButton {
             iconSize: Appearance.font.pixelSize.larger
             color: buttonWithIconRoot.contentColor
             Behavior on color {
-                enabled: Appearance.animationsEnabled
+                enabled: Appearance.colourFades
                 ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
             }
             fill: buttonWithIconRoot.materialIconFill ? 1 : 0

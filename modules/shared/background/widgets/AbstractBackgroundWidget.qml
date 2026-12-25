@@ -381,6 +381,12 @@ AbstractWidget {
         return { x: Math.round(root.placement.clampX(plan.x)), y: Math.round(root.placement.clampY(plan.y)), guides: plan.guides, neighbours: plan.neighbours }
     }
 
+    // Whether what it shows has loaded: a gallery's photograph of it waits for this (WidgetPortraits).
+    property bool pictureReady: true
+    // Sitting for a gallery that gives every widget one plate: a family's face draws its content without its own, in the
+    // scheme's ink, since the plate and not the wallpaper is under it.
+    property bool posing: false
+
     // ── The shelf (a family that hosts arranging: DesktopEditStage) ──
     // Only while arranging: everything about the shelf is in here.
     Loader {
@@ -472,7 +478,8 @@ AbstractWidget {
     readonly property string _outfitPart: Plugins.part(Plugins.active, "widgetOutfit")
     readonly property bool _outfitted: GlobalStates.widgetEditMode && root._outfitPart.length > 0
     Loader {
-        z: 200
+        // Over the widget, or under it when all it draws there is what the widget stands on (`under`).
+        z: item?.under === true ? -1 : 200
         anchors.fill: parent
         active: root._outfitted
         source: root._outfitPart
@@ -542,11 +549,13 @@ AbstractWidget {
         z: 202
         when: GlobalStates.widgetEditMode && (root.sizeChoices.length > 1 || root.freeAllowed) && root.sized && !root.locked
         part: "widget.sizeGrip"
-        props: ({ widget: root, visible: root.editSelected || root._gripHover || root._sizing })
+        props: ({ widget: root, visible: !root.sitting && (root.editSelected || root._gripHover || root._sizing) })
     }
     // The grip reads the hover a tick late: hiding it under the pointer re-delivers hover at once and
     // re-entered its own visibility (a binding loop while editing).
     property bool _gripHover: false
+    // Its picture is being taken: the grip steps out of it.
+    property bool sitting: false
     Timer { id: gripHoverSettle; interval: 0; onTriggered: root._gripHover = widgetEditHover.hovered }
     Connections {
         target: root.sized ? widgetEditHover : null
@@ -593,12 +602,21 @@ AbstractWidget {
         fontPixelSize: Appearance.font.pixelSize.smaller
     }
 
+    readonly property bool _overBin: root._arranging && root.isDragging && DesktopEditStage.overBin(root.outputName, root.dragPoint)
+    on_OverBinChanged: DesktopEditStage.binned = root._overBin ? root.outputName : ""
     onCanceled: {
         stacking.item?.clearDrop()
         if (root._arranging) DesktopArrange.cancel()
     }
     onReleased: {
         if (GlobalStates.screenLocked || !root.dragMoved) return;
+        // Carried back to the gallery, it goes.
+        if (root._arranging && DesktopEditStage.overBin(root.outputName, root.dragPoint)) {
+            stacking.item?.clearDrop()
+            DesktopArrange.cancel()
+            root.takeAway()
+            return
+        }
         if (root._dropKey.length > 0) {
             stacking.item?.drop()
             return
@@ -727,7 +745,7 @@ AbstractWidget {
     // (his 10-30: light ink vanished on a white wallpaper with adaptation off). The switches keep their colours. A
     // widget with no plate reads it whether it asked or not: the image converter's captions took the scheme's ink and
     // went dark on a dark mountain in light mode.
-    readonly property bool _regionSampling: root.needsColText || root.look.readsRegion(root) || (!root.widgetHasSurface && !root.familyFaced)
+    readonly property bool _regionSampling: !root.posing && (root.needsColText || root.look.readsRegion(root) || (!root.widgetHasSurface && !root.familyFaced))
     readonly property bool positionColorAdaptationEnabled: root.look.adaptsToWallpaper
     property color dominantColor: Appearance.colors.colPrimary
     // Wallpaper region brightness (0-1, gamma-encoded luma). -1 = not yet analyzed.
@@ -805,7 +823,7 @@ AbstractWidget {
     readonly property bool _schemeInk: root.look.schemeInk
     readonly property bool inkOnLight: root.forceDarkInk ? true : root.forceLightInk ? false
         : root._onBlurredLock ? false
-        : root._schemeInk ? FamilyStyle.light
+        : root._schemeInk || root.posing ? FamilyStyle.light
         : root._hasBrightness && root.backdropIsLight
     // The same for content on glass (iRiS faces).
     readonly property bool glassInkOnLight: root.forceDarkInk ? true : root.forceLightInk ? false
@@ -816,7 +834,7 @@ AbstractWidget {
     property color colText: {
         if (root.forceLightInk) return root._inkLight
         if (root.forceDarkInk) return root._inkDark
-        if (root._schemeInk)
+        if (root._schemeInk || root.posing)
             return root.inkOnLight ? root._inkDark : root._inkLight
         if (root._onBlurredLock || !root._hasBrightness)
             return root.look.unreadInk
@@ -1199,7 +1217,7 @@ AbstractWidget {
     readonly property bool widgetHasSurface: root.widgetSurfaceEnabled
         && (root.backgroundOpacity > 0 || root.effectiveBlur)
     readonly property bool regionIsBright: root._hasBrightness
-        ? root.backdropIsLight : root._unreadIsLight
+        ? root.backdropIsLight : root.posing ? FamilyStyle.light : root._unreadIsLight
 
     // Surfaces use semantic containers directly. This removes the old HSL
     // wallpaper-region re-toning that could turn generated warm palettes muddy.
@@ -1248,6 +1266,7 @@ AbstractWidget {
     readonly property real widgetCardRadius: root.look.cardRadius(root)
 
     property color accentBackdrop: root.widgetHasSurface ? root.widgetPlateColor
+        : root.posing ? (FamilyStyle.light ? root._inkLight : root._inkDark)
         : root._hasBrightness ? root._regionBg
         : root.look.restBackdrop
 

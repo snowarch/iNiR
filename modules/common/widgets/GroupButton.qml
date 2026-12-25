@@ -200,7 +200,7 @@ Button {
             NumberAnimation { duration: Appearance.regalia.pressDuration; easing.type: Easing.OutCubic }
         }
         Behavior on color {
-            enabled: Appearance.animationsEnabled
+            enabled: Appearance.colourFades
             animation: ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
         }
 
@@ -243,7 +243,7 @@ Button {
                     ? (root.toggled ? Appearance.editorial.accentInk : Appearance.editorial.ink)
                 : Appearance.colors.colOnLayer0
         Behavior on color {
-            enabled: Appearance.animationsEnabled
+            enabled: Appearance.colourFades
             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
         }
     }

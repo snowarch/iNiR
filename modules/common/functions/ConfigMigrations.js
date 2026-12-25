@@ -275,7 +275,7 @@ function _widgetSizes(obj, fromV2) {
 // Moves the keys of a parsed config.json to their owners in place; true when anything moved.
 // iRiS's factory look moved (one form, a lit card, glass on, then flat again). A file carries the old factory values as written defaults,
 // so those alone change, once (glass turned off later must stay off), and a value someone chose stays.
-const factoryLook = 5;
+const factoryLook = 6;
 // [since, path, old factory value, new one, only from]: each step runs once, so a value picked after it stays; a step
 // with "only from" moves only files that already took that step, whose value came from our own factory.
 const factoryValues = [
@@ -294,6 +294,9 @@ const factoryValues = [
     [4, "iris.bar.activities.micGlow", true, false],
     [5, "iris.desktopMenu.items", ["widgets", "customize", "screenshot", "terminal", "settings", "restart"],
         ["widgets", "customize", "screenshot", "terminal", "settings", "restart", "poweroff", "reboot", "logout"]],
+    // The widgets follow the Design on, and Album takes its picture's colour whole: at 20 every page was a grey.
+    [6, "iris.widgets.design", "iris", "auto"],
+    [6, "iris.album.strength", 20, 60],
 ];
 function _factoryLook(obj) {
     if (!_isObject(_get(obj, "iris.appearance"))) return false;
@@ -310,6 +313,12 @@ function _factoryLook(obj) {
         const width = _get(obj, "iris.appearance.glass.edgeWidth");
         if (typeof width === "number" && width !== 1.5) _set(obj, "iris.appearance.theme.rimWidth", Math.max(1, Math.round(width)));
         _remove(obj, "iris.appearance.glass.edgeWidth");
+    }
+    if (at < 6) {
+        // Album drew its own widgets whatever was picked, and now the pick wins: what was seen stays.
+        if (_get(obj, "iris.faces.worn") === "album") _set(obj, "iris.widgets.design", "auto");
+        if (_get(obj, "iris.faces.kept.album.widgets.design") !== undefined) _set(obj, "iris.faces.kept.album.widgets.design", "auto");
+        if (_get(obj, "iris.faces.kept.iris.widgets.design") === "iris") _set(obj, "iris.faces.kept.iris.widgets.design", "auto");
     }
     _set(obj, "iris.appearance.factoryLook", factoryLook);
     return true;

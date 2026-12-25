@@ -63,6 +63,7 @@ CompositorHyprland 1.0 CompositorHyprland.qml
 CompositorJay 1.0 CompositorJay.qml
 singleton PowerProfilePersistence 1.0 PowerProfilePersistence.qml
 singleton Privacy 1.0 Privacy.qml
+singleton Recolour 1.0 Recolour.qml
 singleton RecorderStatus 1.0 RecorderStatus.qml
 singleton ResourceUsage 1.0 ResourceUsage.qml
 singleton ScreenTime 1.0 ScreenTime.qml

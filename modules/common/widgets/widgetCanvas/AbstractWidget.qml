@@ -26,6 +26,8 @@ Item {
     readonly property bool isDragging: _dragArea.drag.active
     // Keys held while carrying (a host lets Alt place freely, past its magnets).
     property int dragModifiers: Qt.NoModifier
+    // Where the pointer is while it is held, in the window.
+    property point dragPoint: Qt.point(0, 0)
 
     signal pressed()
     signal released()
@@ -53,7 +55,10 @@ Item {
         drag.smoothed: !root.dragAboveContent
         cursorShape: root.draggable && drag.active ? Qt.ClosedHandCursor
             : root.draggable && root.grabCursor ? Qt.OpenHandCursor : Qt.ArrowCursor
-        onPositionChanged: mouse => root.dragModifiers = mouse.modifiers
+        onPositionChanged: mouse => {
+            root.dragModifiers = mouse.modifiers
+            root.dragPoint = _dragArea.mapToItem(null, mouse.x, mouse.y)
+        }
         onPressed: mouse => {
             root.dragModifiers = mouse.modifiers
             root._dragSessionActive = true

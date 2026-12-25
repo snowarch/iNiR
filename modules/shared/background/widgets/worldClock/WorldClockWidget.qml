@@ -23,6 +23,19 @@ AbstractBackgroundWidget {
     readonly property color surfaceInk: root.widgetInk
     readonly property string localCity: Weather.visibleCity
     readonly property var cities: WorldClock.entries
+    // Its zones are read while it exists, not only while it is out: a gallery photographs it before that, and with no
+    // offset every city showed the hour in UTC.
+    pictureReady: WorldClock.timezones.every(tz => WorldClock.offsetOf(tz) !== undefined)
+    property var _heldZones: []
+    function _holdZones(zones: var): void {
+        const gone = root._heldZones
+        root._heldZones = zones.slice()
+        for (const tz of zones) WorldClock.want(tz)
+        for (const tz of gone) WorldClock.release(tz)
+    }
+    readonly property var _zones: WorldClock.timezones
+    on_ZonesChanged: root._holdZones(root._zones)
+    Component.onDestruction: root._holdZones([])
     readonly property bool instrument: String(root._readConfigKey("style") ?? "cards") === "instrument"
     readonly property string instrumentLayout: String(root._readConfigKey("instrumentLayout") ?? "grid")
     readonly property bool instrumentHero: root.isLarge
@@ -533,7 +546,7 @@ AbstractBackgroundWidget {
                             color: cityCell.cellColor
 
                             Behavior on color {
-                                enabled: Appearance.animationsEnabled
+                                enabled: Appearance.colourFades
                                 ColorAnimation {
                                     duration: Appearance.animation.elementMoveFast.duration
                                     easing.type: Appearance.animation.elementMoveFast.type

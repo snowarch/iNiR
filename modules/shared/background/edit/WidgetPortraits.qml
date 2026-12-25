@@ -24,6 +24,13 @@ Item {
     property bool running: GlobalStates.widgetEditMode
     property int screenWidth: 1920
     property int screenHeight: 1080
+    // Every widget as its content alone, with no plate and in the scheme's own ink, for a gallery that stands them all on
+    // one plate of its own: each sits here once, those on the desktop too, and their live pictures are not used.
+    property bool posed: false
+    function fileFor(key: string): string {
+        const path = DesktopEditStage.savedPicture(key)
+        return root.posed ? path.replace(/\.png$/, "-posed.png") : path
+    }
 
     width: 0
     height: 0
@@ -31,11 +38,11 @@ Item {
     // key -> url: the live picture, else the one on disk; "" while there is none yet.
     function url(key: string): string {
         if (root.blank[key]) return ""
-        const live = DesktopEditStage.pictures[key]
+        const live = root.posed ? null : DesktopEditStage.pictures[key]
         if (live) return live.url
         const made = root.made[key + "@" + DesktopEditStage.pictureKey]
         if (made) return made.url
-        const path = DesktopEditStage.savedPicture(key)
+        const path = root.fileFor(key)
         return root.saved[path.slice(path.lastIndexOf("/") + 1)] ? "file://" + path : ""
     }
 
@@ -104,6 +111,8 @@ Item {
     // Keys drawn straight on the wallpaper, with no card of their own: their ink is made for it, so a shelf puts the
     // wallpaper's colour behind their picture.
     property var bare: ({})
+    // Those of them whose ink is light: a widget reads the wallpaper under its own place, whatever the scheme is.
+    property var pale: ({})
     function setBlank(key: string, on: bool): void {
         if (Boolean(root.blank[key]) === on) return
         const next = Object.assign({}, root.blank)
@@ -121,7 +130,7 @@ Item {
     function takenAt(key: string): real {
         const made = root.made[key + "@" + DesktopEditStage.pictureKey]
         if (made) return made.at
-        const path = DesktopEditStage.savedPicture(key)
+        const path = root.fileFor(key)
         return root.saved[path.slice(path.lastIndexOf("/") + 1)] ?? 0
     }
     readonly property var wanted: {
@@ -130,7 +139,7 @@ Item {
         DesktopEditStage.pictures
         const due = root.keys.filter(key => root.takenAt(key) < Math.max(1, root.colouredAt)
             && root.failed[key + "@" + DesktopEditStage.pictureKey] !== root.colouredAt
-            && (root.outputName.length === 0 || !root.onDesktop(key)) && root.fileOf(key).length > 0)
+            && (root.posed || root.outputName.length === 0 || !root.onDesktop(key)) && root.fileOf(key).length > 0)
         return [...due.filter(key => root.takenAt(key) === 0), ...due.filter(key => root.takenAt(key) > 0)]
     }
     property var sitting: ({})
@@ -187,7 +196,7 @@ Item {
             watchdog.restart()
             seat.setSource(root.fileOf(key), {
                 screenWidth: root.screenWidth, screenHeight: root.screenHeight,
-                scaledScreenWidth: root.screenWidth, scaledScreenHeight: root.screenHeight,
+                scaledScreenWidth: root.screenWidth, scaledScreenHeight: root.screenHeight, posing: root.posed,
                 backdropOutput: root.outputName || GlobalStates.focusedScreen?.name || (Quickshell.screens[0]?.name ?? "")
             })
         }
@@ -214,7 +223,7 @@ Item {
         // A widget that draws nothing (hidden while it has nothing to show) is never painted, and its grab never answers.
         Timer { id: watchdog; interval: 3000; onTriggered: seat.giveUp() }
         // Its face loads and its data lands a moment after it is made.
-        Timer { id: settle; interval: 450; onTriggered: seat.take() }
+        Timer { id: settle; interval: 450; onTriggered: if (seat.item?.pictureReady ?? true) seat.take(); else settle.restart() }
         function take(): void {
             const key = seat.key
             const look = DesktopEditStage.pictureKey
@@ -229,7 +238,7 @@ Item {
                 if (seat.key !== key) return
                 // The look or the colours changed while it sat: this picture is of the old one, and it sits again.
                 if (look !== DesktopEditStage.pictureKey || at !== root.colouredAt) { seat.release(); return }
-                const path = DesktopEditStage.savedPicture(key)
+                const path = root.fileFor(key)
                 if (!result.saveToFile(path)) { seat.giveUp(); return }
                 const now = Date.now()
                 root.made = Object.assign({}, root.made, { [key + "@" + look]: { url: "file://" + path + "?" + now, at: now } })
@@ -240,7 +249,8 @@ Item {
         }
     }
 
-    // A picture with nothing in it is no picture: read back at 8x8, one at a time, when it is taken.
+    // A picture with nothing in it is no picture: read back on a grid, one at a time, when it is taken. The grid is fine
+    // enough to land on small text: on 8x8 a calendar with no card behind it read as empty, and lost its picture.
     property var probes: []
     function probe(key: string, url: string): void {
         root.probes = [...root.probes.filter(entry => entry.key !== key), { key: key, url: url }]
@@ -249,7 +259,7 @@ Item {
     property var livePictures: ({})
     Connections {
         target: DesktopEditStage
-        enabled: root.running
+        enabled: root.running && !root.posed
         function onPicturesChanged(): void {
             for (const key in DesktopEditStage.pictures) {
                 const url = DesktopEditStage.pictures[key].url
@@ -261,11 +271,22 @@ Item {
     Canvas {
         id: canvas
         x: -100000
-        width: 8
-        height: 8
+        width: 96
+        height: 96
         property var entry: null
+        // An image that never answers (its file was replaced meanwhile) goes back to the end of the line, once.
+        Timer {
+            id: probeWatch
+            interval: 2000
+            onTriggered: {
+                if (!canvas.entry) return
+                if (!canvas.entry.again) root.probes = [...root.probes, Object.assign({}, canvas.entry, { again: true })]
+                canvas.done()
+            }
+        }
         function next(): void {
             if (canvas.entry || root.probes.length === 0) return
+            probeWatch.restart()
             canvas.entry = root.probes[0]
             root.probes = root.probes.slice(1)
             canvas.loadImage(canvas.entry.url)
@@ -273,6 +294,7 @@ Item {
             else if (canvas.isImageError(canvas.entry.url)) canvas.done()
         }
         function done(): void {
+            probeWatch.stop()
             canvas.unloadImage(canvas.entry.url)
             canvas.entry = null
             canvas.next()
@@ -285,16 +307,23 @@ Item {
         onPaint: {
             if (!canvas.entry || !canvas.isImageLoaded(canvas.entry.url)) return
             const ctx = canvas.getContext("2d")
-            ctx.clearRect(0, 0, 8, 8)
-            ctx.drawImage(canvas.entry.url, 0, 0, 8, 8)
-            const data = ctx.getImageData(0, 0, 8, 8).data
+            ctx.clearRect(0, 0, canvas.width, canvas.height)
+            ctx.drawImage(canvas.entry.url, 0, 0, canvas.width, canvas.height)
+            const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data
             let alpha = 0
-            for (let i = 3; i < data.length; i += 4) alpha += data[i]
-            ctx.clearRect(0, 0, 8, 8)
-            const empty = alpha < 64 * 6
+            let light = 0
+            for (let i = 3; i < data.length; i += 4) {
+                alpha += data[i]
+                light += data[i] * (0.2126 * data[i - 3] + 0.7152 * data[i - 2] + 0.0722 * data[i - 1])
+            }
+            ctx.clearRect(0, 0, canvas.width, canvas.height)
+            const covered = alpha / (data.length / 4 * 255)
+            const empty = covered < 0.008
             root.setBlank(canvas.entry.key, empty)
-            const bare = alpha < 64 * 255 * 0.5
+            const bare = covered < 0.5
             if (root.bare[canvas.entry.key] !== bare) root.bare = Object.assign({}, root.bare, { [canvas.entry.key]: bare })
+            const pale = light > alpha * 128
+            if (root.pale[canvas.entry.key] !== pale) root.pale = Object.assign({}, root.pale, { [canvas.entry.key]: pale })
             if (empty) Quickshell.execDetached(["rm", "-f", decodeURIComponent(canvas.entry.url.replace(/^file:\/\//, "").replace(/\?.*$/, ""))])
             canvas.done()
         }

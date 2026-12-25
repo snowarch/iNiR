@@ -5,6 +5,7 @@
   "icon": "newspaper",
   "tint": "#30b0c7",
   "category": "media",
+  "about": "Headlines from your sources",
   "keywords": "news feed rss headlines",
   "sizes": ["medium", "small", "large"],
   "freeShape": true,

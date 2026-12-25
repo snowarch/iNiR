@@ -252,14 +252,14 @@ Item {
                         font.family: Appearance.font.family.monospace
                         color: root.zzzEverywhere ? Appearance.zzz.accent
                             : Appearance.inirEverywhere ? Appearance.inir.colPrimary : Appearance.colors.colPrimary
-                        Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
+                        Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
                         opacity: root.zzzEverywhere ? 1 : 0.7
                     }
                     StyledText {
                         text: modelData.desc
                         font.pixelSize: Appearance.font.pixelSize.smallest
                         color: root.zzzEverywhere ? Appearance.zzz.inkMuted : Appearance.colors.colSubtext
-                        Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
+                        Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
                         opacity: root.zzzEverywhere ? 1 : 0.5
                     }
                 }
@@ -418,7 +418,7 @@ Item {
                     border.color: delegateBtn.isHighlighted ? Appearance.zzz.accent : Appearance.zzz.hairline
 
                     Behavior on border.color {
-                        enabled: Appearance.animationsEnabled
+                        enabled: Appearance.colourFades
                         ColorAnimation {
                             duration: Appearance.animation.elementMoveFast.duration
                             easing.type: Appearance.animation.elementMoveFast.type
@@ -475,7 +475,7 @@ Item {
                         }
 
                         Behavior on color {
-                            enabled: Appearance.animationsEnabled
+                            enabled: Appearance.colourFades
                             ColorAnimation {
                                 duration: Appearance.animation.elementMoveFast.duration
                                 easing.type: Appearance.animation.elementMoveFast.type
@@ -510,7 +510,7 @@ Item {
                                     : delegateBtn.normalTextColor
                             }
                             Behavior on color {
-                                enabled: Appearance.animationsEnabled
+                                enabled: Appearance.colourFades
                                 ColorAnimation {
                                     duration: Appearance.animation.elementMoveFast.duration
                                     easing.type: Appearance.animation.elementMoveFast.type
@@ -542,7 +542,7 @@ Item {
                             color: delegateBtn.isHighlighted ? delegateBtn.selectedTextColor : delegateBtn.normalTextColor
                             elide: Text.ElideRight
                             Behavior on color {
-                                enabled: Appearance.animationsEnabled
+                                enabled: Appearance.colourFades
                                 ColorAnimation {
                                     duration: Appearance.animation.elementMoveFast.duration
                                     easing.type: Appearance.animation.elementMoveFast.type
@@ -573,7 +573,7 @@ Item {
                             font.pixelSize: Appearance.font.pixelSize.smallest
                             font.family: Appearance.font.family.monospace
                             color: root.zzzEverywhere ? Appearance.zzz.inkMuted : Appearance.colors.colSubtext
-                            Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
+                            Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
                         }
 
                         Rectangle {
@@ -607,7 +607,7 @@ Item {
                             radius: height / 2
                             color: root.zzzEverywhere ? Appearance.zzz.signal : ColorUtils.transparentize(
                                 Appearance.inirEverywhere ? Appearance.inir.colPrimary : Appearance.colors.colPrimary, 0.2)
-                            Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
+                            Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
 
                             StyledText {
                                 id: installedText
@@ -636,7 +636,7 @@ Item {
                         font.weight: Font.DemiBold
                         color: delegateBtn.isHighlighted ? delegateBtn.selectedTextColor : delegateBtn.normalTextColor
                         Behavior on color {
-                            enabled: Appearance.animationsEnabled
+                            enabled: Appearance.colourFades
                             ColorAnimation {
                                 duration: Appearance.animation.elementMoveFast.duration
                                 easing.type: Appearance.animation.elementMoveFast.type
@@ -671,7 +671,7 @@ Item {
                 text: Translation.tr("Searching packages...")
                 font.pixelSize: Appearance.font.pixelSize.small
                 color: root.zzzEverywhere ? Appearance.zzz.inkMuted : Appearance.colors.colSubtext
-                Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
+                Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
             }
         }
 
@@ -694,7 +694,7 @@ Item {
                 text: "search_off"
                 iconSize: 28
                 color: root.zzzEverywhere ? Appearance.zzz.inkMuted : Appearance.colors.colSubtext
-                Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
+                Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
             }
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
@@ -732,7 +732,7 @@ Item {
                             : Appearance.inirEverywhere ? Appearance.inir.colLayer2
                             : Appearance.angelEverywhere ? Appearance.angel.colGlassCard
                             : Appearance.colors.colSecondaryContainer
-                        Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
+                        Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
                         StyledText {
                             id: keyLabel
                             anchors.centerIn: parent
@@ -740,14 +740,14 @@ Item {
                             font.pixelSize: Appearance.font.pixelSize.smallest
                             font.family: Appearance.font.family.monospace
                             color: root.zzzEverywhere ? Appearance.zzz.ink : Appearance.colors.colOnLayer1
-                            Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
+                            Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
                         }
                     }
                     StyledText {
                         text: modelData.hint
                         font.pixelSize: Appearance.font.pixelSize.smallest
                         color: root.zzzEverywhere ? Appearance.zzz.inkMuted : Appearance.colors.colSubtext
-                        Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
+                        Behavior on color { enabled: Appearance.colourFades; ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve } }
                     }
                 }
             }

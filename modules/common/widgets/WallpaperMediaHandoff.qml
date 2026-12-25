@@ -24,8 +24,11 @@ Item {
         : Wallpapers.isVideoFile(target) ? target : ""
     readonly property bool incomingReady: busy && (fromVideo
         ? still.showingRequested && still.source === swap.to
-        : video.media === swap.to && (video.currentFrame || (video.mediaFailed && video.posterReady)))
+        // The wallpaper daemon may be the one showing the picture: the shell's own copy of it is read first.
+        : still.ready && still.settled && video.media === swap.to && (video.currentFrame || (video.mediaFailed && video.posterReady)))
     readonly property bool visualTransition: animating
+    // A video on its way in, with the picture it replaces still on show: nothing of the video is seen yet.
+    readonly property bool videoWaits: busy && !fromVideo && !animating
     visible: busy
     z: 40
 
@@ -36,7 +39,10 @@ Item {
             stop(next)
             return
         }
-        if (animating) return
+        if (animating) {
+            if (next !== swap.to && !hurry.running) { animation.stop(); hurry.start() }
+            return
+        }
         if (busy) {
             if (Wallpapers.isVideoFile(next) === fromVideo) {
                 stop(next)
@@ -49,7 +55,7 @@ Item {
         }
         if (next === target) return
         const oldVideo = Wallpapers.isVideoFile(target)
-        if (oldVideo === Wallpapers.isVideoFile(next) || !(oldVideo ? video.covers : still.ready)) {
+        if (oldVideo === Wallpapers.isVideoFile(next) || oldVideo && !video.covers) {
             target = next
             return
         }
@@ -66,6 +72,7 @@ Item {
     }
     function stop(next): void {
         animation.stop()
+        hurry.stop()
         deadline.stop()
         startCheck.stop()
         target = next
@@ -107,6 +114,16 @@ Item {
         duration: root.swap?.duration ?? 0
         easing.type: TransitionPolicy.isStudio(root.swap?.shader ?? "") ? Easing.Linear : Easing.BezierSpline
         easing.bezierCurve: [...(Config.options?.background?.transition?.bezier ?? [0.54, 0, 0.34, 0.99]), 1, 1]
+        onFinished: root.finish()
+    }
+    // Asked for another one midway: this one lands at once and the next begins.
+    NumberAnimation {
+        id: hurry
+        target: root
+        property: "progress"
+        to: 1
+        duration: Appearance.calcEffectiveDuration(200)
+        easing.type: Easing.OutCubic
         onFinished: root.finish()
     }
     Loader {

@@ -472,6 +472,13 @@ Scope {
                 size: { width: Math.round(item.width), height: Math.round(item.height) }, guides: plan.guides })
         }
 
+        /// Line up every unlocked widget on the focused screen in columns at its sides
+        function tidyWidgets(): string {
+            const screen = GlobalStates.focusedScreen ?? Quickshell.screens[0]
+            const canvas = backgroundScope.widgetCanvases[screen?.name ?? ""]
+            return canvas ? canvas.tidyWidgets() + " widgets lined up" : "no desktop on the focused output"
+        }
+
         /// Move a desktop widget to the top of the persistent layer order
         function promoteWidget(widgetName: string): string {
             const name = String(widgetName ?? "").trim()
@@ -1278,7 +1285,8 @@ Scope {
                     visible: !bgRoot.wallpaperIsVideo && !bgRoot.wallpaperIsGif
                     source: (!bgRoot.wallpaperIsVideo && !bgRoot.wallpaperIsGif) ? bgRoot.wallpaperPath : ""
                     enableTransitions: Config.options?.background?.transition?.enable ?? true
-                    transitionType: Config.options?.background?.transition?.type ?? "crossfade"
+                    // Going through a row of them quickly each one blends in; the long effects are for the one that stays.
+                    transitionType: bgRoot.previewing && Wallpapers.previewHurried ? "crossfade" : Config.options?.background?.transition?.type ?? "crossfade"
                     transitionDirection: Config.options?.background?.transition?.direction ?? "right"
                     transitionBaseDuration: bgRoot.mediaDuration
                     fillMode: Wallpapers.imageFillFor(bgRoot.fillMode)
@@ -1595,6 +1603,12 @@ Scope {
         // frame already has everything: nothing pops in on the way and no frame on it builds a part.
         readonly property bool editAsked: GlobalStates.widgetEditMode && DesktopEditStage.card && bgRoot.editStagePart.length > 0
         readonly property bool editStaged: bgRoot.editCard.p > 0 || bgRoot.editAsked
+        // A stage that goes on with the desktop's own picture (`carriesPicture`) reads it where the desktop draws it, and
+        // owns how dark it is while arranging.
+        readonly property bool editPictured: editUnderLoader.item?.carriesPicture ?? false
+        function lendPicture(stage: Item): void {
+            if (stage.carriesPicture) stage.picture = Qt.binding(() => bgRoot.rinBackgroundLayerActive ? null : bgRoot.wallpaperLayer)
+        }
         // Never hold the zoom waiting on slow blur/still decodes: animate on frame 0.
         readonly property bool editMaking: false
         onEditMakingChanged: DesktopEditStage.setPreparing(bgRoot.screenName, false)
@@ -1611,7 +1625,9 @@ Scope {
             source: bgRoot.editStagePart
             onLoaded: {
                 item.side = "under"
+                item.output = bgRoot.screenName
                 item.card = Qt.binding(() => bgRoot.editCard)
+                bgRoot.lendPicture(item)
                 item.waiting = Qt.binding(() => editStill.visible && editStill.status !== Image.Ready)
                 item.still = Qt.binding(() => Wallpapers.stillUrlFor(bgRoot.wallpaperPathRaw))
             }
@@ -1722,12 +1738,15 @@ Scope {
                 // The picture a video replaces stays until the video has something to show. A GIF keeps its first frame
                 // under it: changing it or leaving it starts from that.
                 readonly property bool liveCovers: bgRoot.wallpaperIsVideo && videoWallpaper.opacity === 1
+                // From the moment another wallpaper is asked for until the swap to it takes over: let go in between, the
+                // picture was gone when the swap looked for it, and a video came in as a cut.
+                readonly property bool handingOver: handoff.busy || (handoff.managed && bgRoot.wallpaperPathRaw !== handoff.target)
                 readonly property bool needsStaticTexture: !bgRoot.backdropActive
-                    && (!wallpaperContainer.liveCovers || bgRoot.editStaged || handoff.busy)
+                    && (!wallpaperContainer.liveCovers || bgRoot.editStaged || wallpaperContainer.handingOver)
                     && !bgRoot.rinBackgroundLayerActive
                     && (showInternalStaticWallpaper || localBlurNeedsStaticTexture
                         || lockBlurNeedsStaticTexture
-                        || bgRoot.internalShaderTransitionRequested || handoff.busy)
+                        || bgRoot.internalShaderTransitionRequested || wallpaperContainer.handingOver)
                 readonly property real panOffsetX: bgRoot.effectiveHasPan ? (bgRoot.panX * (bgRoot.parallaxTotalX / 2)) : 0
                 readonly property real panOffsetY: bgRoot.effectiveHasPan ? (bgRoot.panY * (bgRoot.parallaxTotalY / 2)) : 0
                 readonly property real targetX: bgRoot.spanning ? Wallpapers.spanArea.x - bgRoot.screen.x
@@ -1855,7 +1874,8 @@ Scope {
                     source: (bgRoot.webWallpaperActive || bgRoot.wallpaperSafetyTriggered || !wallpaperContainer.needsStaticTexture
                         || (!bgRoot.editStaged && glyphsLoader.active && glyphsLoader.ownSubject))
                         ? "" : handoff.stillPath
-                    hold: handoff.busy ? !handoff.fromVideo : (bgRoot.wallpaperIsVideo && !bgRoot.editStaged)
+                    // On its way out to a video its source stays the picture it leaves, which it may still have to read.
+                    hold: !handoff.busy && (bgRoot.wallpaperIsVideo && !bgRoot.editStaged)
                         || (bgRoot._blurHoldsPicture && !wallpaperContainer.showInternalStaticWallpaper)
                     // NEVER use crossfader transitions when awww is active — awww handles all transitions.
                     // When parallax is on, the crossfader fades out to reveal awww's native transition.
@@ -1865,7 +1885,8 @@ Scope {
                             || bgRoot.textureWallpaperActive
                             || !AwwwBackend.supportsFillMode(bgRoot.fillMode))
                         && (Config.options?.background?.transition?.enable ?? true)
-                    transitionType: Config.options?.background?.transition?.type ?? "crossfade"
+                    // Going through a row of them quickly each one blends in; the long effects are for the one that stays.
+                    transitionType: bgRoot.previewing && Wallpapers.previewHurried ? "crossfade" : Config.options?.background?.transition?.type ?? "crossfade"
                     transitionDirection: Config.options?.background?.transition?.direction ?? "right"
                     transitionBaseDuration: bgRoot.mediaDuration
                     fillMode: Wallpapers.imageFillFor(bgRoot.fillMode)
@@ -1995,7 +2016,7 @@ Scope {
                     publishOutput: bgRoot.screenName
                     visible: (opacity > 0 || handoff.busy) && !blurLoader.active && !bgRoot.backdropActive && !bgRoot.rinLiveVideoLayer
                     z: handoff.busy && handoff.fromVideo ? 1 : 0
-                    opacity: videoWallpaper.presents && !bgRoot.rinLiveVideoLayer ? 1 : 0
+                    opacity: videoWallpaper.presents && !bgRoot.rinLiveVideoLayer && !handoff.videoWaits ? 1 : 0
                     Behavior on opacity {
                         enabled: bgRoot.blendMedia && !handoff.managed
                         animation: NumberAnimation { duration: bgRoot.previewing ? bgRoot.wallpaperTransitionMs : Appearance.animation.elementMoveFast.duration; easing.type: Easing.InOutCubic }
@@ -2185,7 +2206,7 @@ Scope {
                     return Qt.rgba(0, 0, 0, total / 100);
                 }
                 Behavior on color {
-                    enabled: Appearance.animationsEnabled
+                    enabled: Appearance.colourFades
                     animation: ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
                 }
             }
@@ -2406,6 +2427,25 @@ Scope {
                 active: LivePins.supported && LivePins.pins.some(pin => !pin.onTop)
                 visible: !GlobalStates.shellLayoutEditMode
                 sourceComponent: LivePinDesk { screenName: bgRoot.screenName }
+            }
+
+            // Where the shell's own bodies rest (the frame, the Island, the Dock, a bar), drawn by the family under
+            // the widgets while arranging: the card is the screen as it will be, and they stay clear of them. Beside the canvas and not in it.
+            Loader {
+                anchors.fill: parent
+                z: 19.5
+                visible: widgetCanvas.visible
+                // One that melts the desktop's picture gives it back on the way out.
+                active: (GlobalStates.widgetEditMode || (bgRoot.editPictured && bgRoot.editCard.p > 0)) && bgRoot.editStagePart.length > 0
+                source: bgRoot.editStagePart
+                onLoaded: {
+                    item.side = "inside"
+                    item.output = bgRoot.screenName
+                    item.still = Qt.binding(() => Wallpapers.stillUrlFor(bgRoot.wallpaperPathRaw))
+                    bgRoot.lendPicture(item)
+                    item.card = Qt.binding(() => bgRoot.editCard)
+                    item.room = Qt.binding(() => widgetCanvas.arrangeRoom)
+                }
             }
 
             WidgetCanvas {
@@ -2689,6 +2729,28 @@ Scope {
                     if (widgetCanvas.settled) outputLayoutTimer.restart()
                 }
 
+                // Every free widget into columns at the screen's sides, on the margins the factory desktops use. The locked ones
+                // and the stacks stay where they are and are worked round.
+                function tidyWidgets(): int {
+                    const cell = DesktopPresets.cellOf()
+                    const room = widgetCanvas.arrangeRoom
+                    const frame = { left: Math.max(cell.side, room.left + cell.g), right: Math.min(room.w - cell.side, room.right - cell.g),
+                        top: Math.max(cell.top, room.top + cell.g), bottom: room.bottom - cell.g }
+                    const all = widgetCanvas.arrangeNeighbours("")
+                    const rect = n => ({ id: n.key, x: n.x, y: n.y, w: n.width, h: n.height })
+                    const moving = all.filter(n => !n.locked && !n.item.stacked)
+                    const spots = ArrangeMath.tidy(moving.map(rect), all.filter(n => !moving.includes(n)).map(rect), frame, cell.g)
+                    for (const n of moving) {
+                        const spot = spots[n.key]
+                        if (spot) n.item._setOutputValues({ x: spot.x, y: spot.y, placementStrategy: "free" })
+                    }
+                    return Object.keys(spots).length
+                }
+                Connections {
+                    target: DesktopArrange
+                    function onTidyAsked(output: string): void { if (output === bgRoot.screenName) widgetCanvas.tidyWidgets() }
+                }
+
                 // A widget that grew (resized, a larger size class) moves the neighbours it now covers aside, each to
                 // its nearest free spot. When one of them cannot move (locked, held by a zone), the grown one steps off.
                 function makeRoom(instanceKey: string): void {
@@ -2747,7 +2809,8 @@ Scope {
                         }
                     }
                     if (Object.keys(updates).length === 0) return false
-                    return DesktopWidgetLayout.initializeOutputLayout(outputName, outputWidth, outputHeight, updates, null)
+                    return DesktopEditHistory.tidy(() =>
+                        DesktopWidgetLayout.initializeOutputLayout(outputName, outputWidth, outputHeight, updates, null))
                 }
 
                 function initializeOutputWidgetLayout(): void {
@@ -2795,7 +2858,8 @@ Scope {
 
                     const previousGeometry = geometryChanged
                         ? DesktopWidgetLayout.outputGeometry(outputName) : null
-                    const work = bgRoot.desktopFreeWorkArea
+                    // The shell picks these places itself, so they are clear of the bar and the Dock.
+                    const work = ShellLayoutController.desktopZoneWorkArea(outputName, outputWidth, outputHeight)
                     const ordered = widgets.slice().sort((a, b) => {
                         const aLocal = DesktopWidgetLayout.hasValue(
                             outputName, a.configEntryName, "x") ? 1 : 0
@@ -2921,8 +2985,8 @@ Scope {
                     }
 
                     widgetCanvas._outputLayoutAttempts = 0
-                    DesktopWidgetLayout.initializeOutputLayout(
-                        outputName, outputWidth, outputHeight, updates, geometryChanged ? leaving : null)
+                    DesktopEditHistory.tidy(() => DesktopWidgetLayout.initializeOutputLayout(
+                        outputName, outputWidth, outputHeight, updates, geometryChanged ? leaving : null))
                     DesktopWidgetStacks.clearSplits()
                 }
 
@@ -2970,7 +3034,7 @@ Scope {
                     anchors.fill: parent
                     z: -2
                     visible: opacity > 0
-                    opacity: GlobalStates.widgetEditMode ? 1 : 0
+                    opacity: GlobalStates.widgetEditMode && !bgRoot.editPictured ? 1 : 0
                     color: Qt.rgba(0, 0, 0, 0.15)
                     Behavior on opacity {
                         enabled: Appearance.animationsEnabled
@@ -2988,21 +3052,6 @@ Scope {
                     Behavior on opacity {
                         enabled: Appearance.animationsEnabled
                         NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
-                    }
-                }
-
-                // Where the shell's own bodies rest (the frame, the Island, the Dock, a bar), drawn by the family under
-                // the widgets while arranging: the card is the screen as it will be, and they stay clear of them.
-                Loader {
-                    anchors.fill: parent
-                    z: -1
-                    active: GlobalStates.widgetEditMode && bgRoot.editStagePart.length > 0
-                    source: bgRoot.editStagePart
-                    onLoaded: {
-                        item.side = "inside"
-                        item.output = bgRoot.screenName
-                        item.card = Qt.binding(() => bgRoot.editCard)
-                        item.room = Qt.binding(() => widgetCanvas.arrangeRoom)
                     }
                 }
 
@@ -3285,6 +3334,7 @@ Scope {
                     }
                 }
 
+                // The wallpaper changes by its own transition; what stands on it dissolves with the shell.
             }
         }
         Loader {
@@ -3292,7 +3342,7 @@ Scope {
             anchors.fill: parent
             active: bgRoot.editStaged && bgRoot.editStagePart.length > 0
             source: bgRoot.editStagePart
-            onLoaded: { item.side = "over"; item.card = Qt.binding(() => bgRoot.editCard) }
+            onLoaded: { item.side = "over"; item.output = bgRoot.screenName; item.card = Qt.binding(() => bgRoot.editCard) }
         }
     }
     }

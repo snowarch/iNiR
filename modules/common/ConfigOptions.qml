@@ -537,9 +537,9 @@ JsonAdapter {
                 property int dateScale: 100
                 property int widgetScale: 100
                 property int widgetOpacity: 100
-                property bool showBackground: false
+                property var showBackground: null
                 property bool useBlur: false
-                property bool showBorder: false
+                property var showBorder: null
                 property real backgroundOpacity: 0
                 property real borderWidth: 0
                 property real borderOpacity: 0.08
@@ -1096,9 +1096,9 @@ JsonAdapter {
                 property bool showHundredths: true
                 property int widgetScale: 100
                 property int widgetOpacity: 100
-                property bool showBackground: false
+                property var showBackground: null
                 property bool useBlur: false
-                property bool showBorder: false
+                property var showBorder: null
                 property real backgroundOpacity: 0
                 property real borderWidth: 0
                 property real borderOpacity: 0.16
@@ -1125,9 +1125,9 @@ JsonAdapter {
                 property string placementStrategy: "free"
                 property int widgetScale: 100
                 property int widgetOpacity: 100
-                property bool showBackground: false
+                property var showBackground: null
                 property bool useBlur: false
-                property bool showBorder: false
+                property var showBorder: null
                 property real backgroundOpacity: 0
                 property real borderWidth: 0
                 property real borderOpacity: 0.20
@@ -1195,9 +1195,9 @@ JsonAdapter {
                 property string set: "connect"
                 property int widgetScale: 100
                 property int widgetOpacity: 100
-                property bool showBackground: false
+                property var showBackground: null
                 property bool useBlur: false
-                property bool showBorder: false
+                property var showBorder: null
                 property real backgroundOpacity: 0.16
                 property real borderWidth: 1
                 property real borderOpacity: 0.20
@@ -1398,9 +1398,9 @@ JsonAdapter {
                 property bool idleFade: true
                 property int widgetScale: 100
                 property int widgetOpacity: 100
-                property bool showBackground: false
+                property var showBackground: null
                 property bool useBlur: false
-                property bool showBorder: false
+                property var showBorder: null
                 property real backgroundOpacity: 0.16
                 property real borderWidth: 1
                 property real borderOpacity: 0.20

@@ -5,6 +5,7 @@
   "icon": "timelapse",
   "tint": "#ff9f0a",
   "category": "today",
+  "about": "How much of the day is left",
   "keywords": "day sun hours",
   "sizes": ["small", "medium", "large"],
   "freeShape": true,

@@ -116,7 +116,7 @@ Item {
         // at the same layer the two solid surfaces stack and neither reads.
         color: card.selected ? Appearance.colors.colLayer1Hover : Appearance.colors.colLayer1
         Behavior on color {
-            enabled: Appearance.animationsEnabled
+            enabled: Appearance.colourFades
             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
         }
         Behavior on radius {
@@ -374,11 +374,11 @@ Item {
             : card.isActiveWs ? 2 : (card.selected ? 1.5 : 1)
         border.color: card._ringColor
         Behavior on color {
-            enabled: Appearance.animationsEnabled
+            enabled: Appearance.colourFades
             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
         }
         Behavior on border.color {
-            enabled: Appearance.animationsEnabled
+            enabled: Appearance.colourFades
             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration }
         }
     }

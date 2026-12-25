@@ -200,23 +200,25 @@ Singleton {
         root.sourceStatuses = statuses
     }
 
-    // Query: get external events for a specific date
+    // An iCalendar DTEND is exclusive, including date-only events. Treat an
+    // entry without an end (including local reminders) as an instant.
+    function lastInstant(event: var): real {
+        const start = new Date(event.dateTime ?? event.startDate).getTime()
+        const end = new Date(event.endDate ?? NaN).getTime()
+        return end > start ? end - 1 : start
+    }
+
+    // Include every civil day an event intersects, without marking the next
+    // day for a midnight end. Use civil midnight, not a fixed 24-hour interval.
     function getEventsForDate(date: var): var {
         const target = new Date(date)
         target.setHours(0, 0, 0, 0)
-        const targetTime = target.getTime()
-
+        const next = new Date(target)
+        next.setDate(next.getDate() + 1)
+        const from = target.getTime(), until = next.getTime()
         return root.events.filter(event => {
-            if (event.allDay) {
-                const start = new Date(event.startDate)
-                start.setHours(0, 0, 0, 0)
-                const end = event.endDate ? new Date(event.endDate) : new Date(start)
-                end.setHours(0, 0, 0, 0)
-                return targetTime >= start.getTime() && targetTime <= end.getTime()
-            }
-            const evtDate = new Date(event.startDate)
-            evtDate.setHours(0, 0, 0, 0)
-            return evtDate.getTime() === targetTime
+            const start = new Date(event.startDate).getTime()
+            return start < until && root.lastInstant(event) >= from
         })
     }
 

@@ -339,7 +339,7 @@ PanelSurface {
                                     : Appearance.colors.colLayer2Hover)
                                 : "transparent"
                             Behavior on color {
-                                enabled: Appearance.animationsEnabled
+                                enabled: Appearance.colourFades
                                 ColorAnimation { duration: PillMotion.fast }
                             }
                             border.width: row.winFocused && !detail._zzz ? 1 : 0

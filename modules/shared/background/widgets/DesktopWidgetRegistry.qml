@@ -11,8 +11,8 @@ import qs.services
 // Adding a widget:
 //   1. Its folder here, named as its key, with a qmldir and `<Name>Widget.qml` (an AbstractBackgroundWidget with
 //      `configEntryName: "<key>"`), and its line in `widgets.list`.
-//   2. Its `widget.json`. `main` is that file. `defaultConfig`: what a fresh instance starts with. `name` is what people call it (shelf, gallery), `group` its Settings
-//      heading; both go to every catalogue in translations/. `lock`: offered on the lock screen and in the iRiS gallery.
+//   2. Its `widget.json`. `main` is that file. `defaultConfig`: what a fresh instance starts with. `name` is what people call it (shelf, gallery), `about` what it shows in a few words, `group` its Settings
+//      heading; they go to every catalogue in translations/. `lock`: offered on the lock screen and in the iRiS gallery.
 //   `palette`: it has the semantic palette roles (`background.widgets.<key>.palette`). `sizes`: default first.
 //      `face`: the name of the family faces that draw it (a family's part `widgetFace.<face>`). `faceOnly`: it draws
 //      nothing of its own, so only a family with that part offers it.
@@ -109,6 +109,11 @@ Singleton {
     function defaultOn(key: string): bool { return root.byKey[key]?.defaultOn ?? false }
     function glyph(key: string): string { return root.byKey[key]?.icon ?? "widgets" }
     function keywordsOf(key: string): string { return root.byKey[key]?.keywords ?? "" }
+    // What it shows, in a few words; a person's own widget says it in its manifest.
+    function aboutOf(key: string): string {
+        const said = key.startsWith("custom.") ? root.customEntry(key)?.description : Translation.tr(root.byKey[key]?.about ?? "")
+        return String(said ?? "")
+    }
     function categoryOf(key: string): string { return root.byKey[key]?.category ?? "decor" }
     // A hub widget's aisle from its manifest (the hub says "time" where the shelf says "today").
     function customCategory(custom: var): string {
