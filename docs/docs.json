@@ -85,7 +85,7 @@
 	],
 	"shots": {
 		"families": {
-			"alt": "The desktop in each of the four families",
+			"alt": "The desktop in each of the five families",
 			"choose": {
 				"label": "Family",
 				"options": [
@@ -112,6 +112,12 @@
 						"wallpaper": "wallhaven-vpyqm8.jpg",
 						"label": "NiHiL",
 						"family": "nihil"
+					},
+					{
+						"key": "ansi",
+						"wallpaper": "wallhaven-k8r7o6.png",
+						"label": "ANSi",
+						"family": "ansi"
 					}
 				]
 			}

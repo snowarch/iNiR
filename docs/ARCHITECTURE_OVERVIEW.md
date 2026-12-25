@@ -21,7 +21,7 @@ The core native runtime, accelerator and CLI are distributed as pinned prebuilt 
 | Piece | Job | Reaches you through |
 |---|---|---|
 | iNiR (this repo) | The base, in QML, plus setup and update | `git clone` + `./setup install`, then `inir update` |
-| [inir-hub](https://github.com/snowarch/inir-hub) | Every plugin: the four families, components, themes, widgets, web apps | [inir.space/hub](https://inir.space/hub); setup and update install the families your config uses |
+| [inir-hub](https://github.com/snowarch/inir-hub) | Every plugin: the five families, components, themes, widgets, web apps | [inir.space/hub](https://inir.space/hub); setup and update install the families your config uses |
 | [qs-rs](https://github.com/snowarch/qs-rs) | The runtime: Quickshell rewritten in Rust, bundled with its own Qt | A release bundle, pinned by sha256 in `sdata/prebuilt.json` |
 | [inir-accel](https://github.com/snowarch/inir-accel) | What the shell runs in the background: colours, thumbnails, sensors, search | A release binary, pinned the same way |
 | [inir-cli](https://github.com/snowarch/inir-cli) | The `inir` command: IPC, doctor, update, `inir hub` | A release binary, pinned the same way |
@@ -38,6 +38,7 @@ As of 2026-12-13 the prerelease base pins Files 0.2.4 and qs-rs 0.1.18. Files ru
 - **Waffle**: Windows 11 layouts, with a taskbar at the bottom.
 - **iRiS**: one Island that sits on any edge or becomes a full-width bar, plus a Dock.
 - **NiHiL**: its own panel, dashboard and settings, with distinct typography and controls.
+- **ANSi**: status lines, a tiled board and a command line, all on one grid of characters.
 
 Only one family runs at a time; Super+Shift+W cycles them. A plugin is a folder with a `plugin.json`, installed to
 `~/.local/share/inir/plugins/<id>` and linked at its `provides` path (a family at `modules/<id>`).
@@ -57,7 +58,7 @@ Config                -> Plugins.part(family, "config")        the schema of its
 
 The base never names a family. What it honours for one is declared in that family's `plugin.json` or answered by the
 family's verbs (`GlobalStates.familyVerb`). A family may use `modules/shared`, `modules/common` and `services`;
-nothing uses a family. Each family's config subtree (`material.*`, `waffles.*`, `iris.*`, `nihil.*`) ships with it and stays
+nothing uses a family. Each family's config subtree (`material.*`, `waffles.*`, `iris.*`, `nihil.*`, `ansi.*`) ships with it and stays
 untouched while it is not installed; the shell's own sections hold what every family shares. See
 [Panel Families](PANEL_FAMILIES.md) and [Hub](HUB.md).
 
@@ -116,7 +117,7 @@ Wallpaper
   -> inir-accel switchwall-native -> material-colors
   -> colors.json
   -> MaterialThemeLoader
-  -> each family's tokens (Appearance, Lattice, IrisStyle, NihilStyle)
+  -> each family's tokens (Appearance, Lattice, IrisStyle, NihilStyle, Tui)
   -> every surface, then external apps (inir-accel applycolor-native)
 ```
 

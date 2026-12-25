@@ -43,7 +43,7 @@ Shortcuts to apps, files and links live on the desktop too: [Desktop items](DESK
 
 ## The whole look
 
-- **Super+Shift+W** switches the family: Material, Waffle, iRiS or NiHiL. See [Panel families](PANEL_FAMILIES.md).
+- **Super+Shift+W** switches the family: Material, Waffle, iRiS, NiHiL or ANSi. See [Panel families](PANEL_FAMILIES.md).
 - Material: **Settings › Themes › Global Style** has ten styles: Material, Cards, Aurora, Liquid, Inir, Angel, Regalia,
   ZZZ, Cookie and [Editorial](EDITORIAL_STYLE.md).
 - Waffle: **Waffle Settings › Themes › Global Style** takes the same styles' colours and type and keeps Waffle's
@@ -71,7 +71,7 @@ default.
 ## More from the Hub
 
 Widgets, colour themes, iRiS themes and web apps made by people who use iNiR, one click to install and one to remove.
-The four families come from there too. See [Hub](HUB.md).
+The five families come from there too. See [Hub](HUB.md).
 
 ## Your own shortcuts
 
