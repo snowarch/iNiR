@@ -1330,6 +1330,64 @@ JsonAdapter {
                 property int rounding: 26
             }
 
+            property JsonObject wallCards: JsonObject {
+                property bool enable: false
+                property bool locked: false
+                property string placementStrategy: "free"
+                property int widgetScale: 100
+                property int widgetOpacity: 100
+                property string colorMode: "auto"
+                property JsonObject palette: JsonObject {
+                    property string primary: "primary"
+                    property string secondary: "secondary"
+                    property string tertiary: "tertiary"
+                    property string signal: "signal"
+                    property string surface: "surface"
+                }
+                property int dim: 0
+                property bool showBackground: true
+                property bool useBlur: false
+                property bool showBorder: true
+                property real backgroundOpacity: 0.16
+                property real borderWidth: 1
+                property real borderOpacity: 0.20
+                property real cornerRadius: -1
+                property int x: 420
+                property int y: 120
+                property string show: "all"
+                property bool sideCards: true
+                property int rounding: 26
+            }
+
+            property JsonObject typeCards: JsonObject {
+                property bool enable: false
+                property bool locked: false
+                property string placementStrategy: "free"
+                property int widgetScale: 100
+                property int widgetOpacity: 100
+                property string colorMode: "auto"
+                property JsonObject palette: JsonObject {
+                    property string primary: "primary"
+                    property string secondary: "secondary"
+                    property string tertiary: "tertiary"
+                    property string signal: "signal"
+                    property string surface: "surface"
+                }
+                property int dim: 0
+                property bool showBackground: true
+                property bool useBlur: false
+                property bool showBorder: true
+                property real backgroundOpacity: 0.16
+                property real borderWidth: 1
+                property real borderOpacity: 0.20
+                property real cornerRadius: -1
+                property int x: 800
+                property int y: 120
+                property string show: "picks"
+                property bool sideCards: true
+                property int rounding: 26
+            }
+
             property JsonObject lyrics: JsonObject {
                 property bool enable: false
                 property bool locked: false
