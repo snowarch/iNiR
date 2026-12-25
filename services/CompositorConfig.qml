@@ -1783,9 +1783,20 @@ Singleton {
     Process {
         id: cursorReader
         environment: ({ INIR_SHELL: Directories.shellRootPath })
-        command: [root.accelRun, "niri-config", "list-cursor-themes"]
+        // Cursor themes only: icon themes may also live under */icons, but pickers must not mix them.
+        command: ["bash", "-lc",
+            "find /usr/share/icons \"$HOME/.local/share/icons\" -maxdepth 1 -mindepth 1 -type d -printf '%f\\n' 2>/dev/null | sort -u | while IFS= read -r name; do " +
+            "case \"$name\" in icons|default|hicolor|locolor) continue ;; esac; " +
+            "ok=0; for base in /usr/share/icons \"$HOME/.local/share/icons\"; do d=\"$base/$name\"; " +
+            "[ -d \"$d/cursors\" ] && { ok=1; break; }; " +
+            "[ -f \"$d/cursor.theme\" ] && { ok=1; break; }; " +
+            "done; [ \"$ok\" -eq 1 ] && echo \"$name\"; done; true"
+        ]
         stdout: StdioCollector {
-            onStreamFinished: root.parse(text, value => { root.cursorThemes = Array.isArray(value) ? value : [] })
+            onStreamFinished: {
+                const names = text.split("\n").map(s => s.trim()).filter(Boolean)
+                root.cursorThemes = Array.from(new Set(names))
+            }
         }
     }
     Process {

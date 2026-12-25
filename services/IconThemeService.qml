@@ -357,39 +357,40 @@ Singleton {
 
     Process {
         id: listThemesProc
-        command: [
-            "find",
-            "/usr/share/icons",
-            `${FileUtils.trimFileProtocol(Directories.home)}/.local/share/icons`,
-            "-maxdepth",
-            "1",
-            "-type",
-            "d"
+        // Emit icon-theme names only. Dirs under */icons can be icon themes, cursor themes, or both;
+        // a cursor-only theme has cursors/ (or cursor.theme) but no icon dirs, so keep it out of the icon list.
+        command: ["bash", "-lc",
+            "find /usr/share/icons \"$HOME/.local/share/icons\" -maxdepth 1 -mindepth 1 -type d -printf '%f\\n' 2>/dev/null | sort -u | while IFS= read -r name; do " +
+            "case \"$name\" in icons|default|hicolor|locolor|cursors) continue ;; esac; " +
+            "icon=0; cursor=0; " +
+            "for base in /usr/share/icons \"$HOME/.local/share/icons\"; do d=\"$base/$name\"; " +
+            "[ -d \"$d/cursors\" ] && cursor=1; " +
+            "[ -f \"$d/cursor.theme\" ] && cursor=1; " +
+            "for s in scalable 16x16 22x22 24x24 32x32 48x48 64x64 128x128 256x256 symbolic apps actions places status devices categories emblems; do " +
+            "[ -d \"$d/$s\" ] && { icon=1; break; }; done; " +
+            "done; " +
+            "if [ \"$icon\" -eq 1 ]; then echo \"$name\"; continue; fi; " +
+            "if [ \"$cursor\" -eq 1 ]; then continue; fi; " +
+            "for base in /usr/share/icons \"$HOME/.local/share/icons\"; do [ -f \"$base/$name/index.theme\" ] && { echo \"$name\"; break; }; done; " +
+            "done; true"
         ]
-        
+
         property var themes: []
-        
+
         stdout: SplitParser {
             onRead: line => {
-                const p = line.trim()
-                if (!p)
-                    return
-                const parts = p.split("/")
-                const name = parts[parts.length - 1]
-                if (!name)
-                    return
-                if (["icons", "default", "hicolor", "locolor"].includes(name))
-                    return
-                if (name === "cursors")
-                    return
-                listThemesProc.themes.push(name)
+                const name = line.trim()
+                if (name)
+                    listThemesProc.themes.push(name)
             }
         }
-        
+
         onRunningChanged: {
-            if (!running && themes.length > 0) {
-                const uniqueSorted = Array.from(new Set(themes)).sort()
-                root.availableThemes = uniqueSorted
+            if (!running) {
+                if (themes.length > 0 || root.availableThemes.length === 0) {
+                    const uniqueSorted = Array.from(new Set(themes)).sort()
+                    root.availableThemes = uniqueSorted
+                }
                 themes = []
             }
         }
