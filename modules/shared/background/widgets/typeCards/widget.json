@@ -1,0 +1,70 @@
+{
+  "name": "Type Cards",
+  "group": "Type Cards",
+  "main": "TypeCardsWidget.qml",
+  "icon": "match_case",
+  "tint": "#af52de",
+  "category": "system",
+  "keywords": "font typeface typography text titles",
+  "sizes": [
+    "large",
+    "medium",
+    "small"
+  ],
+  "defaultConfig": {
+    "enable": false,
+    "locked": false,
+    "placementStrategy": "free",
+    "widgetScale": 100,
+    "widgetOpacity": 100,
+    "colorMode": "auto",
+    "dim": 0,
+    "x": 800,
+    "y": 120,
+    "sideCards": true,
+    "rounding": 26,
+    "useBlur": false,
+    "backgroundOpacity": 0.16,
+    "borderWidth": 1,
+    "borderOpacity": 0.2,
+    "cornerRadius": -1,
+    "show": "picks"
+  },
+  "options": [
+    {
+      "key": "show",
+      "label": "Shows",
+      "type": "choice",
+      "default": "picks",
+      "choices": [
+        [
+          "picks",
+          "Recommended"
+        ],
+        [
+          "all",
+          "Every installed font"
+        ]
+      ]
+    },
+    {
+      "key": "sideCards",
+      "label": "Side cards",
+      "type": "switch",
+      "default": true,
+      "tune": false
+    },
+    {
+      "key": "rounding",
+      "label": "Corner rounding",
+      "type": "range",
+      "default": 26,
+      "min": 8,
+      "max": 36,
+      "step": 2
+    }
+  ],
+  "originalDesign": true,
+  "face": "cards",
+  "palette": true
+}

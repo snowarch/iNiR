@@ -85,7 +85,7 @@ QtObject {
         { caption: "Time", groups: ["Clock", "World clock", "Month Calendar", "Upcoming Events", "Date badge", "Day progress", "Timers", "System uptime"] },
         { caption: "Music", groups: ["Media Controls", "Now Cards", "Lyrics", "Visualizer"] },
         { caption: "System", groups: ["System Monitor", "Battery", "Controls", "Screen time", "Weather", "News"] },
-        { caption: "Yours", groups: ["Notes", "Todo", "User card", "Palette", "Custom image", "Image converter", "Recent Cards"] },
+        { caption: "Yours", groups: ["Notes", "Todo", "User card", "Palette", "Custom image", "Image converter", "Recent Cards", "Wallpaper Cards", "Type Cards"] },
         { caption: "Art", groups: ["Decorative shape", "Japanese Typography", "Editorial", "Mascot"] }
     ]
     readonly property var order: root.clusters.reduce((all, cluster) => all.concat(cluster.groups), [])

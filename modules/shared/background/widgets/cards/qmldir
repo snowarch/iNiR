@@ -4,3 +4,5 @@ CardWheel 1.0 CardWheel.qml
 EmptyCard 1.0 EmptyCard.qml
 DeckFrame 1.0 DeckFrame.qml
 CardEdge 1.0 CardEdge.qml
+FanDeck 1.0 FanDeck.qml
+CardBody 1.0 CardBody.qml

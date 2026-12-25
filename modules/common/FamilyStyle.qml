@@ -67,6 +67,10 @@ Singleton {
     readonly property string fontMain: root.p ? root.p.fontMain : Appearance.font.family.main
     readonly property string fontNumbers: root.p ? root.p.fontNumbers : Appearance.font.family.numbers
     readonly property string fontTitle: root.p ? root.p.fontTitle : Appearance.font.family.title
+    // Where each role's face is kept (text, title, numbers; a role the look fixes is absent), and what else must be set
+    // for a chosen face to show.
+    readonly property var fontKeys: root.p?.fontKeys ?? ({ text: "appearance.typography.mainFont", title: "appearance.typography.titleFont" })
+    readonly property var fontWear: root.p?.fontWear ?? ({})
     readonly property real typeScale: root.p ? root.p.typeScale : root._scale
     readonly property int typeFootnote: root.p ? root.p.typeFootnote : Math.round(11 * root._scale)
     readonly property int typeMeta: root.p ? root.p.typeMeta : Math.round(12 * root._scale)
