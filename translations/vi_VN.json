@@ -4564,5 +4564,10 @@
   "Whole side": "Cả cạnh",
   "Searching": "Đang tìm",
   "What the bar holds": "Những gì thanh chứa",
-  "Dependencies": "Phụ thuộc"
+  "Dependencies": "Phụ thuộc",
+  "As it is": "Giữ nguyên",
+  "Only the backdrop on the desktop": "Chỉ hiển thị phông nền trên màn hình",
+  "Animate in the overview": "Chuyển động trong màn tổng quan",
+  "Overview backdrop": "Nền màn tổng quan",
+  "Wallpaper behind the overview": "Hình nền sau màn tổng quan"
 }

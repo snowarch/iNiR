@@ -4564,5 +4564,10 @@
   "Whole side": "Уся сторона",
   "Searching": "Пошук",
   "What the bar holds": "Що є на панелі",
-  "Dependencies": "Залежності"
+  "Dependencies": "Залежності",
+  "As it is": "Як є",
+  "Only the backdrop on the desktop": "Лише тло огляду на робочому столі",
+  "Animate in the overview": "Анімувати в огляді",
+  "Overview backdrop": "Тло огляду",
+  "Wallpaper behind the overview": "Шпалери за оглядом"
 }

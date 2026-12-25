@@ -4564,5 +4564,10 @@
   "Whole side": "辺いっぱい",
   "Searching": "検索中",
   "What the bar holds": "バーに置くもの",
-  "Dependencies": "依存関係"
+  "Dependencies": "依存関係",
+  "As it is": "そのまま",
+  "Only the backdrop on the desktop": "デスクトップにはバックドロップのみ",
+  "Animate in the overview": "オーバービューでアニメーション",
+  "Overview backdrop": "オーバービューの背景",
+  "Wallpaper behind the overview": "オーバービューの背後の壁紙"
 }

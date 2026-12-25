@@ -427,9 +427,26 @@ Singleton {
 
     // Family switches and accent changes also affect apps when the Material
     // palette stays unchanged. Use the same debounce as the generator.
-    readonly property var _familyAppPalette: root.isAutoTheme ? FamilyStyle.appPalette : null
+    readonly property var _familyAppPalette: root.isAutoTheme || FamilyStyle.overTheme ? FamilyStyle.appPalette : null
     on_FamilyAppPaletteChanged: {
         if (Config.ready && root.defaultApplyExternal) root.requestExternalApply()
+    }
+
+    // A family's own sixteen stand in terminal.json, signed with its name, over the generated ones: colors.json keeps
+    // those, and they go back once no family asks.
+    readonly property var _familyTerminal: FamilyStyle.terminalPalette
+    on_FamilyTerminalChanged: {
+        if (Config.ready && root.defaultApplyExternal) root.requestExternalApply()
+    }
+    function _terminalDocument(): string {
+        if (terminalView.path.toString().length === 0) return ""
+        const held = JSON.parse(terminalView.text() || "{}")
+        if (root._familyTerminal) return JSON.stringify(Object.assign({}, root._familyTerminal, { family: Plugins.active }), null, 2)
+        if (held.family === undefined) return ""
+        const generated = JSON.parse(themeFileView.text() || "{}")
+        const back = {}
+        for (let i = 0; i < 16; i++) back["term" + i] = generated["term" + i]
+        return back.term0 ? JSON.stringify(back, null, 2) : ""
     }
 
     // The effective surface ramp of the active global style, in the shape
@@ -672,13 +689,23 @@ Singleton {
 
     // iRiS can finish its terminal palette after colors.json, or without a
     // Material palette change. Coalesce both events through the same timer.
+    property var _heldCommand: null
     FileView {
+        id: terminalView
         path: root.defaultApplyExternal && Config.options?.appearance?.wallpaperTheming?.enableTerminal
             ? `${Directories.stateUserPath}/generated/terminal.json` : ""
         watchChanges: true
         preload: false
+        blockLoading: true
         printErrors: false
-        onFileChanged: root.requestExternalApply()
+        onFileChanged: { reload(); root.requestExternalApply() }
+        onSaved: root._applyHeld()
+        onSaveFailed: root._applyHeld()
+    }
+    function _applyHeld(): void {
+        if (!root._heldCommand) return
+        Quickshell.execDetached(root._heldCommand)
+        root._heldCommand = null
     }
 
     function _applyExternalTheming(surfaceWaitOver = false): void {
@@ -702,7 +729,11 @@ Singleton {
         const overlay = root._styleAppPaletteOverlay()
         if (overlay)
             command.push("--overlay", JSON.stringify(overlay))
-        Quickshell.execDetached(command)
+        // The apps read the terminals' colours from the file: they start once it is written.
+        const terminal = root._terminalDocument()
+        root._heldCommand = command
+        if (terminal.length > 0 && terminal !== terminalView.text().trim()) terminalView.setText(terminal + "\n")
+        else root._applyHeld()
     }
 
     // Debounce file-change notifications: theme pipeline writes the JSON

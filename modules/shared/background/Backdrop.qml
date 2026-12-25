@@ -422,6 +422,14 @@ Variants {
         }
 
         // The glyph wallpaper is the wallpaper here too: the overview's backdrop is the same picture, drawn the same way.
+        // The family's own writing of the picture (its part `wallpaper.<name>`), as on the desktop.
+        FamilyPart {
+            id: written
+            anchors.fill: backdropMedia
+            when: FamilyStyle.backdropTexture.length > 0 && !backdropWindow.useAuroraStyle
+            part: "wallpaper." + FamilyStyle.backdropTexture
+            props: ({ source: backdropMedia, picture: backdropWindow.wallpaperPathRaw, live: backdropWindow.wallpaperIsGif || backdropWindow.wallpaperIsVideo })
+        }
         WallpaperGlyphs {
             id: glyphs
             cacheWhileIdle: false
@@ -429,7 +437,7 @@ Variants {
             pictureTransitioning: backdropVideo.visualTransition
             framed: backdropVideo.visible && backdropVideo.shouldPlay
             anchors.fill: backdropMedia
-            picture: backdropWindow.useAuroraStyle ? null : backdropMedia
+            picture: backdropWindow.useAuroraStyle ? null : written.item ?? backdropMedia
             path: backdropWindow.wallpaperPathRaw
             output: WallpaperListener.getMonitorName(backdropWindow.modelData)
             // Seen only through the overview: elsewhere it is drawn once and waits.

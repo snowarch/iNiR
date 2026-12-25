@@ -4564,5 +4564,10 @@
   "Whole side": "Tout le côté",
   "Searching": "Recherche…",
   "What the bar holds": "Ce que porte la barre",
-  "Dependencies": "Dépendances"
+  "Dependencies": "Dépendances",
+  "As it is": "Tel quel",
+  "Only the backdrop on the desktop": "Seulement l'arrière-plan sur le bureau",
+  "Animate in the overview": "Animer dans la vue d'ensemble",
+  "Overview backdrop": "Arrière-plan de la vue d'ensemble",
+  "Wallpaper behind the overview": "Fond d'écran derrière la vue d'ensemble"
 }

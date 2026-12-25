@@ -4578,5 +4578,10 @@
   "Whole side": "Todo el lado",
   "Searching": "Buscando",
   "What the bar holds": "Lo que lleva la barra",
-  "Dependencies": "Dependencias"
+  "Dependencies": "Dependencias",
+  "As it is": "Tal como es",
+  "Only the backdrop on the desktop": "Solo el fondo de la vista general en el escritorio",
+  "Animate in the overview": "Animar en la vista general",
+  "Overview backdrop": "Fondo de la vista general",
+  "Wallpaper behind the overview": "Fondo detrás de la vista general"
 }

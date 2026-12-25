@@ -4564,5 +4564,10 @@
   "Whole side": "Tüm kenar",
   "Searching": "Aranıyor",
   "What the bar holds": "Çubukta neler var",
-  "Dependencies": "Bağımlılıklar"
+  "Dependencies": "Bağımlılıklar",
+  "As it is": "Olduğu gibi",
+  "Only the backdrop on the desktop": "Masaüstünde yalnızca genel bakış arka planı",
+  "Animate in the overview": "Genel bakışta canlandır",
+  "Overview backdrop": "Genel bakış arka planı",
+  "Wallpaper behind the overview": "Genel bakışın arkasındaki duvar kağıdı"
 }

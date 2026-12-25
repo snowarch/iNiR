@@ -4564,5 +4564,10 @@
   "Whole side": "الجانب كله",
   "Searching": "جارٍ البحث",
   "What the bar holds": "ما يحمله الشريط",
-  "Dependencies": "التبعيات"
+  "Dependencies": "التبعيات",
+  "As it is": "كما هي",
+  "Only the backdrop on the desktop": "الخلفية العامة فقط على سطح المكتب",
+  "Animate in the overview": "التحريك في النظرة العامة",
+  "Overview backdrop": "خلفية النظرة العامة",
+  "Wallpaper behind the overview": "الخلفية خلف النظرة العامة"
 }

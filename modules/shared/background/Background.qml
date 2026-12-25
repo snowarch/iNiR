@@ -542,7 +542,7 @@ Scope {
         id: bgRoot
 
         required property var modelData
-        // An iRiS texture filter (Afterglow's grade, Light leak's exposure) draws the container (and hides it): glass copies
+        // A family's texture draws the container (and hides it): glass copies
         // what is seen. While awww shows the picture the container draws nothing, and a glass copying it was empty: the
         // wallpaper came through unblurred. Then there is no layer and the glass reads the picture itself.
         // The glyph wallpaper is what is seen whenever it is on: the glass copies it, never the picture under it.
@@ -863,19 +863,14 @@ Scope {
             && !bgRoot.effectiveHasPan
             && !bgRoot.internalShaderTransitionRequested
             && !textureHandoff.running
-        // An iRiS texture over the wallpaper (Afterglow's grade, Light leak's exposure) filters whatever is drawn here
-        // (still, transition, preview, video, GIF), so the picture is drawn here, not by awww; leaving it, the picture
-        // stays drawn here until awww shows it.
-        readonly property string irisTexture: (Config.options?.panelFamily ?? "ii") === "iris"
-            ? String(Config.options?.iris?.appearance?.texture ?? "solid") : "solid"
-        readonly property bool textureWallpaperActive: bgRoot.irisTextureActive || bgRoot.glyphsActive
+        // The family's texture over the wallpaper (FamilyStyle.wallpaperTexture) filters whatever is drawn here (still,
+        // transition, preview, video, GIF), so the picture is drawn here, not by awww; leaving it, the picture stays
+        // drawn here until awww shows it.
+        readonly property bool textureWallpaperActive: bgRoot.familyTextureActive || bgRoot.glyphsActive
         // Glyphs read whatever is drawn here, like a family's texture: the picture is drawn here, not by awww.
         readonly property bool glyphsActive: Wallpapers.glyphs && bgRoot.wallpaperPathRaw.length > 0
             && !bgRoot.webWallpaperActive && !bgRoot.wallpaperSafetyTriggered && !bgRoot.backdropActive
-        readonly property bool irisTextureActive: (bgRoot.irisTexture === "afterglow"
-                ? (Config.options?.iris?.appearance?.afterglow?.wallpaper ?? true)
-                : bgRoot.irisTexture === "leak" && (Number(Config.options?.iris?.appearance?.leak?.wallpaper ?? 50) > 0
-                    || Config.options?.iris?.appearance?.leak?.backdrop === "light"))
+        readonly property bool familyTextureActive: FamilyStyle.wallpaperTexture.length > 0
             && bgRoot.wallpaperPathRaw.length > 0
             && !bgRoot.webWallpaperActive && !bgRoot.wallpaperSafetyTriggered && !bgRoot.backdropActive
         Timer {
@@ -1894,18 +1889,14 @@ Scope {
                 }
             }
 
-            // The family's texture over the wallpaper (its parts `wallpaper.leak`, `wallpaper.afterglow`).
+            // The family's texture over the wallpaper (its part `wallpaper.<name>`).
             FamilyPart {
                 id: textureLoader
                 z: 0.5
                 anchors.fill: wallpaperContainer
-                when: bgRoot.irisTextureActive && bgRoot._familyOwnsScreen
-                readonly property bool leak: bgRoot.irisTexture === "leak"
-                part: leak ? "wallpaper.leak" : "wallpaper.afterglow"
-                // The light alone never shows the picture: a video under it needs no redraw.
-                props: leak ? ({ source: wallpaperContainer, picture: bgRoot.wallpaperPathRaw,
-                        live: (bgRoot.wallpaperIsVideo || bgRoot.wallpaperIsGif) && Config.options?.iris?.appearance?.leak?.backdrop !== "light" })
-                    : ({ source: wallpaperContainer, live: bgRoot.wallpaperIsVideo || bgRoot.wallpaperIsGif })
+                when: bgRoot.familyTextureActive && bgRoot._familyOwnsScreen
+                part: "wallpaper." + FamilyStyle.wallpaperTexture
+                props: ({ source: wallpaperContainer, picture: bgRoot.wallpaperPathRaw, live: bgRoot.wallpaperIsVideo || bgRoot.wallpaperIsGif })
                 Connections {
                     target: textureLoader.item
                     ignoreUnknownSignals: true

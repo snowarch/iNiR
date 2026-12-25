@@ -15,6 +15,14 @@ Singleton {
     FamilyPartLoader { id: provider; part: "style" }
     readonly property QtObject p: provider.item?.style ?? null
     readonly property var appPalette: root.p?.appPalette ?? null
+    // The sixteen colours its terminals wear in place of the generated ones ({ term0: "#rrggbb", …, term15 }), or null.
+    readonly property var terminalPalette: root.p?.terminalPalette ?? null
+    // Its colours were chosen in the family, so they stand over a colour theme too.
+    readonly property bool overTheme: root.p?.overTheme ?? false
+    // What it draws the desktop's wallpaper in: its part `wallpaper.<name>`, or "" for the picture itself.
+    readonly property string wallpaperTexture: String(root.p?.wallpaperTexture ?? "")
+    // The one the overview's backdrop wears, when the family writes it too.
+    readonly property string backdropTexture: String(root.p?.backdropTexture ?? "")
     // Which desktop widgets the family's worn Design prints its own face for.
     readonly property var facePrints: provider.item?.prints ?? ({})
     // The glyph set the family draws every glyph from (a Material Symbols cut); empty keeps Appearance's.
@@ -99,6 +107,9 @@ Singleton {
     readonly property var recedeCurve: root.p ? root.p.recedeCurve : Appearance.animationCurves.emphasizedFirstHalf
     readonly property int feedbackEasing: root.p ? root.p.feedbackEasing : Easing.OutCubic
     readonly property string morphName: root.p ? root.p.morphName : ""
+
+    // What is left of a sample of the wallpaper (services/Lume.qml) once its texture is over it.
+    function textured(sample: var): var { return root.wallpaperTexture.length > 0 && root.p?.textured ? root.p.textured(sample) : sample }
 
     // The room the family's own chrome takes: at one edge of its frame, and on a screen ({ left, top, right, bottom }).
     function frameInset(edge: string): real { return provider.item?.frameInset ? provider.item.frameInset(edge) : 0 }

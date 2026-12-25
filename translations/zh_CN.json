@@ -4564,5 +4564,10 @@
   "Whole side": "整条边",
   "Searching": "正在搜索",
   "What the bar holds": "栏中的内容",
-  "Dependencies": "依赖项"
+  "Dependencies": "依赖项",
+  "As it is": "保持原样",
+  "Only the backdrop on the desktop": "桌面只显示背景幕",
+  "Animate in the overview": "在概览中播放动画",
+  "Overview backdrop": "概览背景",
+  "Wallpaper behind the overview": "概览背后的壁纸"
 }

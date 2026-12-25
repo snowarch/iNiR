@@ -4564,5 +4564,10 @@
   "Whole side": "पूरी भुजा",
   "Searching": "खोज रहे हैं",
   "What the bar holds": "बार में क्या है",
-  "Dependencies": "निर्भरताएँ"
+  "Dependencies": "निर्भरताएँ",
+  "As it is": "जैसा है वैसा",
+  "Only the backdrop on the desktop": "डेस्कटॉप पर केवल बैकड्रॉप",
+  "Animate in the overview": "ओवरव्यू में एनिमेट करें",
+  "Overview backdrop": "ओवरव्यू पृष्ठभूमि",
+  "Wallpaper behind the overview": "ओवरव्यू के पीछे का वॉलपेपर"
 }
