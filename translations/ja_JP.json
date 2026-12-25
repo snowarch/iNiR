@@ -4569,5 +4569,6 @@
   "Only the backdrop on the desktop": "デスクトップにはバックドロップのみ",
   "Animate in the overview": "オーバービューでアニメーション",
   "Overview backdrop": "オーバービューの背景",
-  "Wallpaper behind the overview": "オーバービューの背後の壁紙"
+  "Wallpaper behind the overview": "オーバービューの背後の壁紙",
+  "Pin to dock": "Dock に固定"
 }
