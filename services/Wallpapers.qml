@@ -620,16 +620,6 @@ Singleton {
             console.log("[Wallpapers] effectiveWallpaperPath=", root.effectiveWallpaperPath)
             console.log("[Wallpapers] effectiveWallpaperUrl=", root.effectiveWallpaperUrl)
         }
-        // Schedule a deferred GC pass to reclaim orphaned pixmaps/textures
-        // from the previous wallpaper.  The delay gives the scene graph one
-        // frame to drop references before we collect.
-        _gcTimer.restart()
-    }
-
-    Timer {
-        id: _gcTimer
-        interval: 2000
-        onTriggered: gc()
     }
 
     // Whether a live wallpaper may animate on an output: "never" pauses nothing,
