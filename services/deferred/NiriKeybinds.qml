@@ -17,13 +17,12 @@ import "../UmbrielToml.js" as Toml
  * Falls back to defaults if parsing fails.
  *
  * Under Umbriel it reads ~/.config/umbriel/config.d/70-binds.toml, 90-user-extra.toml and Settings'
- * 95-settings.toml instead, in the same shape (UmbrielModel.bindListFrom). Under Rin it reads every file of
- * ~/.config/rin/binds.d, as CompositorConfig reads them (rinBindFiles).
+ * 95-settings.toml instead, in the same shape (UmbrielModel.bindListFrom).
  *
  * Read/write support: setBind() and removeBind() write back to the keybinds KDL file via
- * inir-accel niri-config under Niri, to Settings' own 95-settings.toml under Umbriel and Rin (CompositorConfig.bind).
+ * inir-accel niri-config under Niri, to Settings' own 95-settings.toml under Umbriel (CompositorConfig.bind).
  *
- * inir-accel words Niri's binds as UmbrielModel words Rin's and Umbriel's, so one catalog key serves all three. Its
+ * inir-accel words Niri's binds as UmbrielModel words Umbriel's, so one catalog key serves both. Its
  * Niri-only words keep their keys through this line: "Niri overview", "Quit Niri", "Niri hotkey overlay",
  * "Next window of this app", "Previous window of this app".
  */
@@ -59,11 +58,10 @@ Singleton {
 
     readonly property bool umbriel: CompositorService.isUmbriel
     readonly property string umbrielConfigDir: Quickshell.env("HOME") + "/.config/umbriel/config.d"
-    readonly property bool rin: CompositorService.isRin
     readonly property bool hyprland: CompositorService.isHyprland
     property bool _readingHyprlandBinds: false
     // Keys that live in TOML files, Settings' own loading last: written through CompositorConfig.bind.
-    readonly property bool tomlBinds: root.umbriel || root.rin
+    readonly property bool tomlBinds: root.umbriel
 
     function reload(): void {
         if (root.hyprland) {
@@ -82,11 +80,6 @@ Singleton {
                     console.warn("[NiriKeybinds] Could not read Hyprland binds:", e)
                 }
             })
-            return
-        }
-        if (root.rin) {
-            CompositorConfig.readRinBinds()
-            if (CompositorConfig.rinBindsRead) root._readRinBinds()
             return
         }
         if (root.umbriel) {
@@ -111,52 +104,15 @@ Singleton {
         target: CompositorConfig
         enabled: root.tomlBinds
         function onRevisionChanged() {
-            if (root.umbriel && root._settingsText() !== root._settingsSeen) root._readUmbrielBinds()
-        }
-        function onRinBindFilesChanged() {
-            if (root.rin) root._readRinBinds()
+            if (root._settingsText() !== root._settingsSeen) root._readUmbrielBinds()
         }
     }
 
-    // Rin's words where they name something else than Umbriel's.
-    readonly property var _rinNames: ({ "overview-toggle": "iNiR overview", "toggle-overview": "iNiR overview",
-        "quit": "Quit Rin", "session-quit": "Quit Rin", "window-switcher": "Next window", "window-switcher-back": "Previous window" })
-    // Rin's [binds] read as Umbriel's [keybinds]: the same lines, only the table's name differs.
-    function _rinText(text: string): string {
-        return String(text ?? "").replace(/^[ \t]*\[binds\][ \t]*$/gm, "[keybinds]").replace(/^[ \t]*\[binds\.(?=")/gm, "[keybinds.")
-    }
-    // The files under Settings' own: what a key goes back to.
-    property var _rinBelow: []
-    function _readRinBinds(): void {
-        const files = CompositorConfig.rinBindFiles ?? []
-        const below = files.filter(file => file.path !== CompositorConfig.rinBindsOwn).map(file => root._rinText(file.text))
-        // With no file Rin runs its own keys; the first change puts iNiR's in, so those are shown.
-        root._rinBelow = below.length > 0 ? below : [root._rinText(rinShippedBinds.text())]
-        const shown = files.length > 0 ? files.map(file => root._rinText(file.text)) : root._rinBelow
-        const list = UmbrielModel.bindListFrom(shown, root._rinNames)
-        root.allBinds = list.binds
-        root.enrichedCategories = list.categories
-        root.shippedBinds = UmbrielModel.bindListFrom(root._rinBelow, root._rinNames).binds
-        const groups = UmbrielModel.bindsFrom(shown, "Super", root._rinNames)
-        if (groups.length > 0) root.keybinds = { children: groups, configPath: CompositorConfig.rinBindsDir }
-        root.configPath = CompositorConfig.rinBindsDir
-        root.loaded = files.length > 0 && groups.length > 0
-    }
-    FileView {
-        id: rinShippedBinds
-        path: root.rin ? Quickshell.shellPath("defaults/rin/binds.d/70-inir.toml") : ""
-        printErrors: false
-        onLoaded: if (CompositorConfig.rinBindsRead) root._readRinBinds()
-    }
-    // Rin takes any file of the folder at once; iNiR reads them again when they are shown (Settings reads them as it
-    // opens), and on a save to the two files people edit.
     Connections {
         target: GlobalStates
-        enabled: root.rin || root.hyprland
+        enabled: root.hyprland
         function onCheatsheetOpenChanged() {
-            if (!GlobalStates.cheatsheetOpen) return
-            if (root.hyprland) root.reload()
-            else CompositorConfig.readRinBinds()
+            if (GlobalStates.cheatsheetOpen) root.reload()
         }
     }
     Connections {
@@ -164,18 +120,6 @@ Singleton {
         function onActionReadyChanged() {
             if (NiriService.actionReady && !root.loaded) root.reload()
         }
-    }
-    FileView {
-        path: root.rin ? CompositorConfig.rinBindsDir + "/70-inir.toml" : ""
-        watchChanges: true
-        printErrors: false
-        onFileChanged: CompositorConfig.readRinBinds()
-    }
-    FileView {
-        path: root.rin ? CompositorConfig.rinBindsDir + "/90-user.toml" : ""
-        watchChanges: true
-        printErrors: false
-        onFileChanged: CompositorConfig.readRinBinds()
     }
 
     function _readUmbrielBinds(): void {
@@ -225,11 +169,11 @@ Singleton {
     }
     // Is this key set by a file under Settings' own (iNiR's 70 or the person's 90)? Removing it then needs "".
     function _bindBelow(keyCombo: string): bool {
-        const texts = root.rin ? root._rinBelow : [umbrielBinds.text(), umbrielUserBinds.text()]
+        const texts = [umbrielBinds.text(), umbrielUserBinds.text()]
         return UmbrielModel.bindListFrom(texts).binds.some(bind => bind.key_combo === keyCombo)
     }
     function _stillReading(): string {
-        return root.rin ? Translation.tr("Rin's files are still being read") : Translation.tr("Umbriel's files are still being read")
+        return Translation.tr("Umbriel's files are still being read")
     }
 
     // False when a save is already in flight; the result comes back as bindSaved or bindError.

@@ -28,7 +28,7 @@ Singleton {
 
     readonly property string previewDir: FileUtils.trimFileProtocol(Directories.genericCache) + "/inir/window-previews"
     readonly property string sessionMarkerPath: previewDir + "/.niri-session"
-    // Niri's window ids live as long as its session; Umbriel's, Rin's and Hyprland's are strings NiriService numbers per
+    // Niri's window ids live as long as its session; Umbriel's and Hyprland's are strings NiriService numbers per
     // shell run, so there a preview file belongs to this run only.
     readonly property string sessionKey: (NiriService.socketPath ?? "") + (CompositorService.toplevelIds ? "#" + root._runStamp : "")
     readonly property string _runStamp: String(Date.now())

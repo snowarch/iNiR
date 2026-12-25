@@ -9,14 +9,15 @@ import Quickshell.Wayland
 Singleton {
     id: root
 
-    // Which compositor the session runs: "niri", "umbriel", "rin", "hyprland" or "" (none iNiR drives).
+    // Which compositor the session runs: "niri", "umbriel", "hyprland", "jay" or "" (none iNiR drives).
     property string compositor: ""
     property bool isHyprland: false
-    // The window, workspace and output model every surface reads (NiriService) is live: Niri itself, Umbriel, Rin or
+    // Published families still ask for it: undefined would leave their "visible" at true.
+    readonly property bool isRin: false
+    // The window, workspace and output model every surface reads (NiriService) is live: Niri itself, Umbriel or
     // Hyprland, whose IPC NiriService speaks too (services/UmbrielModel.js, services/HyprlandModel.js give Niri's shapes).
     property bool isNiri: false
     property bool isUmbriel: false
-    property bool isRin: false
     readonly property bool isJay: compositor === "jay"
     property var jayWindows: []
     property bool jayTreeReady: false
@@ -313,22 +314,20 @@ Singleton {
     }
     // Niri itself runs: its binary, `niri msg` and its KDL config are there. Gate those on this, never on isNiri.
     readonly property bool niriNative: compositor === "niri"
-    // ext-background-effect-v1 blur regions: Niri 26.04, Rin and Hyprland take them; Umbriel blurs by its layer rules.
-    readonly property bool blurRegions: niriNative || isRin || isHyprland
+    // ext-background-effect-v1 blur regions: Niri 26.04 and Hyprland take them; Umbriel blurs by its layer rules.
+    readonly property bool blurRegions: niriNative || isHyprland
     // Live window pictures (qs-rs). A runtime with toplevel-image-copy asks the compositor (its image-copy globals, or
-    // niri's ScreenCast); an older one streams niri windows only. Umbriel, Rin and Hyprland use foreign-toplevel ids
+    // niri's ScreenCast); an older one streams niri windows only. Umbriel and Hyprland use foreign-toplevel ids
     // (NiriService.umbrielWindowKey), which only the newer runtime takes.
-    readonly property bool toplevelIds: isUmbriel || isRin || isHyprland
+    readonly property bool toplevelIds: isUmbriel || isHyprland
     // Jay supports exact visible-window capture, but not the Niri-shaped
     // workspace/action model needed by overview and live pins.
     readonly property bool jayWindowCapture: isJay && SystemInfo.runtimeHas(["toplevel-image-copy"]) && ToplevelManager.canCaptureWindows
     readonly property bool windowCapture: SystemInfo.runtimeHas(["toplevel-image-copy"])
         ? (niriNative || toplevelIds) && ToplevelManager.canCaptureWindows
         : niriNative && SystemInfo.runtimeHas(["niri-window-capture"])
-    // Rin draws windows into the shell's own surfaces (rin-window-view-v1, qs-rs WindowView): live, with no copy.
-    readonly property bool windowViews: isRin && SystemInfo.runtimeHas(["rin-window-view"]) && ToplevelManager.canViewWindows
-    // A captured window off screen keeps drawing: Umbriel and Rin send it frames while captured.
-    readonly property bool capturedWindowsDraw: isUmbriel || isRin
+    // A captured window off screen keeps drawing: Umbriel sends it frames while captured.
+    readonly property bool capturedWindowsDraw: isUmbriel
 
     readonly property string hyprlandSignature: Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
     readonly property string hyprlandSocketDir: {
@@ -342,12 +341,6 @@ Singleton {
         if (set && set.length > 0) return set
         const runtime = Quickshell.env("XDG_RUNTIME_DIR"), display = Quickshell.env("WAYLAND_DISPLAY")
         return root._desktopIs("umbriel") && runtime && display ? `${runtime}/umbriel-${display}.sock` : ""
-    }
-    readonly property string rinSocket: {
-        const set = Quickshell.env("RIN_SOCKET")
-        if (set && set.length > 0) return set
-        const runtime = Quickshell.env("XDG_RUNTIME_DIR"), display = Quickshell.env("WAYLAND_DISPLAY")
-        return root._desktopIs("rin") && runtime && display ? `${runtime}/rin-${display}.sock` : ""
     }
 
     function _desktopIs(name: string): bool {
@@ -481,29 +474,17 @@ Singleton {
         // A compositor started inside another inherits the outer one's socket too: the desktop it names wins.
         if (root._desktopIs("jay")) {
             compositor = "jay"
-            isRin = false
             isUmbriel = false
             isNiri = false
             isHyprland = false
             return
         }
-        const named = ["niri", "umbriel", "rin", "hyprland"].some(name => root._desktopIs(name))
-        const rin = root.rinSocket.length > 0 && (!named || root._desktopIs("rin"))
+        const named = ["niri", "umbriel", "hyprland"].some(name => root._desktopIs(name))
         const umbriel = root.umbrielSocket.length > 0 && (!named || root._desktopIs("umbriel"))
         const niri = !!niriSocket && niriSocket.length > 0 && (!named || root._desktopIs("niri"))
-        if (rin && (!niri || !root._desktopIs("niri")) && (!umbriel || !root._desktopIs("umbriel"))) {
-            compositor = "rin"
-            isRin = true
-            isUmbriel = false
-            isNiri = true
-            isHyprland = false
-            console.info("CompositorService: Detected Rin with socket:", root.rinSocket)
-            return
-        }
 
         if (umbriel && (!niri || !root._desktopIs("niri"))) {
             compositor = "umbriel"
-            isRin = false
             isUmbriel = true
             isNiri = true
             isHyprland = false
@@ -513,7 +494,6 @@ Singleton {
 
         if (root.hyprlandSocketDir.length > 0 && (!named || root._desktopIs("hyprland")) && (!niri || !root._desktopIs("niri"))) {
             compositor = "hyprland"
-            isRin = false
             isUmbriel = false
             isHyprland = true
             isNiri = true
@@ -523,7 +503,6 @@ Singleton {
 
         if (niri) {
             compositor = "niri"
-            isRin = false
             isUmbriel = false
             isNiri = true
             isHyprland = false
@@ -532,7 +511,6 @@ Singleton {
         }
 
         compositor = ""
-        isRin = false
         isUmbriel = false
         isHyprland = false
         isNiri = false

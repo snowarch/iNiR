@@ -7,8 +7,7 @@ import qs.modules.common
 import qs.modules.common.functions
 
 // Liquid: the lens every liquid surface is cut from (`appearance.liquid`), whatever the family: the Liquid global style
-// (Appearance.liquidEverywhere, drawn by GlassBackground and LiquidGlass) and iRiS's Liquid glass (its field). The
-// factory values are Rin's own, so the shell and the compositor bend light alike.
+// (Appearance.liquidEverywhere, drawn by GlassBackground and LiquidGlass) and iRiS's Liquid glass (its field).
 Singleton {
     id: root
 
@@ -31,7 +30,7 @@ Singleton {
     }
     // The blur's radius, three sigmas of it.
     readonly property real blur: root.number("blur", 0, 64)
-    // How much of the glass's own colour lies over what is behind it; 0 asks for the scheme's own, as Rin picks it.
+    // How much of the glass's own colour lies over what is behind it; 0 asks for the scheme's own.
     readonly property int autoTint: Appearance.m3colors.darkmode ? 30 : 36
     readonly property int tintPercent: root.number("tint", 0, 95) || root.autoTint
     readonly property real tint: root.tintPercent / 100

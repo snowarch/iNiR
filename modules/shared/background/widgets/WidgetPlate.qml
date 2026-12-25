@@ -42,7 +42,7 @@ Rectangle {
     property bool liquid: false
     property color liquidTint: root.baseFill
     property real liquidOpacity: LiquidStyle.tint
-    readonly property bool frosted: root.glass && !root.liquid && !root.compositorGlass && root.visible
+    readonly property bool frosted: root.glass && !root.liquid && root.visible
     property bool masked: root.frosted
     property real glassSaturation: 0.15
     property real glassBlur: 0.8
@@ -78,49 +78,6 @@ Rectangle {
     }
 
     readonly property var _host: QsWindow.window ?? root.QsWindow?.window ?? null
-    readonly property bool compositorGlass: root.glass && !(root.liquid && LiquidStyle.refracts) && root.visible && Boolean(root._host?.compositorWidgetGlass)
-    readonly property string _blurKey: "plate:" + String(root.surface?.widget?.configEntryName ?? "") + "@" + String(root)
-    function _syncCompositorBlur(): void {
-        const win = root._host
-        if (!win || typeof win.setWidgetBlurRect !== "function") return
-        if (!root.compositorGlass || !root.backed || !(root.width >= 8) || !(root.height >= 8)) {
-            win.clearWidgetBlurRect(root._blurKey)
-            return
-        }
-        const pos = root.mapToItem(win.contentItem, 0, 0)
-        win.setWidgetBlurRect(root._blurKey, {
-            item: root, x: pos.x, y: pos.y, width: root.width, height: root.height, radius: root.radius
-        })
-    }
-    onCompositorGlassChanged: root._syncCompositorBlur()
-    onBackedChanged: root._syncCompositorBlur()
-    onWidthChanged: if (root.compositorGlass) root._syncCompositorBlur()
-    onHeightChanged: if (root.compositorGlass) root._syncCompositorBlur()
-    onRadiusChanged: if (root.compositorGlass) root._syncCompositorBlur()
-    Connections {
-        target: root.surface?.widget ?? null
-        ignoreUnknownSignals: true
-        function onXChanged(): void { if (root.compositorGlass) root._syncCompositorBlur() }
-        function onYChanged(): void { if (root.compositorGlass) root._syncCompositorBlur() }
-        function onVisibleChanged(): void { root._syncCompositorBlur() }
-    }
-    Connections {
-        target: root.surface?.widget?.parent ?? null
-        ignoreUnknownSignals: true
-        function onXChanged(): void { if (root.compositorGlass) root._syncCompositorBlur() }
-        function onYChanged(): void { if (root.compositorGlass) root._syncCompositorBlur() }
-    }
-    Timer {
-        id: blurSettleTimer
-        interval: 80
-        repeat: false
-        onTriggered: if (root.compositorGlass) root._syncCompositorBlur()
-    }
-    Component.onCompleted: if (root.compositorGlass) { Qt.callLater(root._syncCompositorBlur); blurSettleTimer.restart() }
-    Component.onDestruction: {
-        const win = root._host
-        if (win && typeof win.clearWidgetBlurRect === "function") win.clearWidgetBlurRect(root._blurKey)
-    }
 
     layer.enabled: root.masked
     layer.effect: GE.OpacityMask {
@@ -211,7 +168,7 @@ Rectangle {
             }
             Loader {
                 id: scene
-                active: lens.directTexture === null && root._layer !== null && !root.compositorGlass
+                active: lens.directTexture === null && root._layer !== null
                 sourceComponent: ShaderEffectSource {
                     readonly property int revision: root._host?.wallpaperLayerRevision ?? 0
                     readonly property int frame: root._host?.wallpaperLayerFrame ?? 0
@@ -246,7 +203,6 @@ Rectangle {
                 screenY: lens.directTexture ? lens.directAt.y : scene.item ? lens.reach : root.surface.screenY
                 screenWidth: lens.directTexture?.width ?? scene.item?.width ?? root.surface.screenWidth
                 screenHeight: lens.directTexture?.height ?? scene.item?.height ?? root.surface.screenHeight
-                compositorBacked: root.compositorGlass
                 readable: false
                 blur: Math.min(64, LiquidStyle.blur * (root.surface.widget?.blurStrength ?? 1))
                 tint: root.liquidTint

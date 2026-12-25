@@ -9,7 +9,7 @@ if [[ ":${_inir_desktop,,}:" == *:jay:* ]]; then
     if [[ -n "$_jay_display" && -S "$_jay_socket" ]]; then
         if [[ "${1:-}" == run && "${2:-}" == --session ]]; then
             export WAYLAND_DISPLAY="${_jay_display%.jay}.jay"
-            unset NIRI_SOCKET UMBRIEL_SOCKET RIN_SOCKET HYPRLAND_INSTANCE_SIGNATURE
+            unset NIRI_SOCKET UMBRIEL_SOCKET HYPRLAND_INSTANCE_SIGNATURE
             if [[ -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/systemd/private" ]] \
                 && ! grep -q '/inir\.service' /proc/$$/cgroup \
                 && _jay_manager_env="$(timeout 3 systemctl --user show-environment 2>/dev/null)" \

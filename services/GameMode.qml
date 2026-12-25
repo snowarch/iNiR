@@ -222,7 +222,7 @@ Singleton {
         if (!window) return false
         if (!CompositorService.isNiri) return false
 
-        // Umbriel, Rin and Hyprland supply an authoritative fullscreen flag.
+        // Umbriel and Hyprland supply an authoritative fullscreen flag.
         // A maximized or borderless window can have the same dimensions as
         // its output without entering fullscreen. Only Niri needs the
         // geometry fallback.

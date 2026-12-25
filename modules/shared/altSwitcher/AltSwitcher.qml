@@ -945,7 +945,6 @@ Scope {
                                 windowId: skewSlice.modelData?.id ?? -1
                                 active: GlobalStates.altSwitcherOpen && root.skewStyle
                                 live: skewSlice.isCurrent
-                                masked: true
                             }
 
                             Rectangle {

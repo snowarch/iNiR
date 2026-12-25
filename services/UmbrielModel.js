@@ -200,7 +200,7 @@ function actionRequests(ids, request, ctx) {
     // on the previous monitor. Select the target workspace first, then its
     // window. Keep same-output and scratchpad focus on the native fast path.
     const focus = (key, fromOutput) => {
-        const ref = ctx.rin ? null : ctx.windowWorkspaceRef?.(key)
+        const ref = ctx.windowWorkspaceRef?.(key)
         const requests = ref?.output && ref.output !== fromOutput
             ? [_a("workspace-switch", ref)] : []
         return requests.concat([_a("window-focus", { window: key })])
@@ -226,7 +226,6 @@ function actionRequests(ids, request, ctx) {
     case "ToggleScratchpad": return [_a("scratchpad-toggle", { scratchpad: args.scratchpad })]
     case "FocusWindow": return win(args.id) ? focus(win(args.id), ctx.currentOutput?.()) : []
     case "CloseWindow": return lost(args.id) ? [] : [_a("window-close", { window: win(args.id) })]
-    case "MinimizeWindow": return ctx.rin && !lost(args.id) ? [_a("window-minimize", { window: win(args.id) })] : []
     case "ToggleWindowFloating": return lost(args.id) ? [] : [_a("window-toggle-floating", { window: win(args.id) })]
     case "FullscreenWindow": return onWindow(args.id, [_a("window-toggle-fullscreen")], false)
     case "FocusWorkspace": {
@@ -274,13 +273,8 @@ function actionRequests(ids, request, ctx) {
     case "SetColumnWidth": return _extent(args.change ?? args, "primary")
     case "SetWindowHeight": return _extent(args.change ?? args, "secondary")
     case "SwitchPresetColumnWidth": return [_a("window-cycle-primary-extent")]
-    // Umbriel only steps forward; Rin also steps back and takes an index.
-    case "SwitchLayout": {
-        const layout = args.layout ?? "Next"
-        if (!ctx.rin || layout === "Next") return [_a("keyboard-layout-next")]
-        if (layout === "Prev") return [_a("keyboard-layout-prev")]
-        return layout?.Index !== undefined ? [_a("switch-layout", { args: String(Number(layout.Index)) })] : []
-    }
+    // Umbriel only steps forward.
+    case "SwitchLayout": return [_a("keyboard-layout-next")]
     case "Spawn": return Array.isArray(args.command) && args.command.length > 0
         ? [_a("spawn", { command: args.command.map(p => /^[\w@%+=:,./-]+$/.test(p) ? p : "'" + String(p).replace(/'/g, "'\\''") + "'").join(" ") })] : []
     }
@@ -292,8 +286,8 @@ function actionRequests(ids, request, ctx) {
 // keys replace or, set to "", remove ours) in the cheatsheet's shape: categories from the `# Heading` comment above
 // each group, `Mod` as Super.
 
-// Niri's, Rin's and Umbriel's actions in the words Niri's cheatsheet uses, so a key reads, and translates, the same
-// on every compositor. Umbriel's own come first; `names` in _humanize puts a compositor's own words before these.
+// Niri's and Umbriel's actions in the words Niri's cheatsheet uses, so a key reads, and translates, the same
+// on every compositor. Umbriel's own come first.
 const _names = {
     "overview-toggle": "Umbriel overview", "session-quit": "Quit Umbriel", "dpms-off": "Turn screens off",
     "shortcuts-inhibit-toggle": "Toggle shortcuts inhibit", "config-reload": "Reload Umbriel config",
@@ -310,7 +304,7 @@ const _names = {
     "column-move-to-first": "Move to first", "column-move-to-last": "Move to last", "workspace-next": "Next workspace",
     "workspace-previous": "Previous workspace", "column-move-to-workspace-next": "Move to next workspace",
     "column-move-to-workspace-previous": "Move to previous workspace",
-    // Niri's and Rin's spellings.
+    // Niri's spellings.
     "power-off-monitors": "Turn screens off", "toggle-keyboard-shortcuts-inhibit": "Toggle shortcuts inhibit",
     "close-window": "Close window", "maximize-column": "Maximize column", "maximize-window-to-edges": "Maximize to edges",
     "fullscreen-window": "Fullscreen", "toggle-window-floating": "Toggle floating",
@@ -349,7 +343,7 @@ const _numbered = {
     "move-window-to-workspace": "Move window to workspace %1", "window-move-to-workspace": "Move window to workspace %1",
     "window-move-to-workspace-silent": "Send window to workspace %1", "switch-layout": "Keyboard layout %1"
 }
-// A size step, shrink or grow or set: Niri's and Rin's in percent, Umbriel's as a fraction of the output.
+// A size step, shrink or grow or set: Niri's in percent, Umbriel's as a fraction of the output.
 const _column = ["Shrink column %1", "Grow column %1", "Column width %1"]
 const _window = ["Shrink window %1", "Grow window %1", "Window height %1"]
 const _sized = { "set-column-width": _column, "window-modify-primary-extent": _column, "set-window-height": _window,
@@ -358,7 +352,7 @@ const _apps = [["Terminal", ["foot", "kitty", "alacritty", "wezterm", "ghostty",
     ["File manager", ["dolphin", "nautilus", "thunar", "nemo", "pcmanfm", "ranger", "inir-files"]],
     ["Browser", ["firefox", "zen-browser", "chromium", "brave", "vivaldi"]]]
 
-// iNiR's own calls by what they do: Umbriel runs `inir TARGET FUNCTION`, Rin sends `shell TARGET FUNCTION`.
+// iNiR's own calls by what they do: Umbriel runs `inir TARGET FUNCTION`.
 const _shellNames = {
     "overview toggle": "iNiR overview", "overlay toggle": "iNiR overlay", "taskview toggle": "Task view",
     "search toggle": "Search", "clipboard toggle": "Clipboard", "cheatsheet toggle": "Cheatsheet", "settings": "Settings",
@@ -376,12 +370,10 @@ const _shellNames = {
     "mpris previous": "Previous track", "terminal": "Terminal", "browser": "Browser"
 }
 
-// `names` gives the compositor's own words first (Rin's overview-toggle is iNiR's overview, not Umbriel's).
-function _humanize(action, names) {
+function _humanize(action) {
     let text = String(action ?? "").trim()
-    const named = (names ?? {})[text] ?? _names[text]
-    if (named) return named
-    const call = text.match(/^(?:spawn\s+inir|shell)\s+(\S+)(?:\s+(\S+))?/)
+    if (_names[text]) return _names[text]
+    const call = text.match(/^spawn\s+inir\s+(\S+)(?:\s+(\S+))?/)
     if (call) {
         const pair = call[2] ? `${call[1]} ${call[2]}` : call[1]
         if (_shellNames[pair]) return _shellNames[pair]
@@ -392,7 +384,7 @@ function _humanize(action, names) {
         if (_numbered[verb] && index) return _numbered[verb].replace("%1", index[1])
         const step = _sized[verb] ? arg.match(/^([+-]?)(\d*\.?\d+)(%?)$/) : null
         if (step) {
-            // Umbriel's extent is a fraction of the output; Niri's and Rin's bare number is logical pixels.
+            // Umbriel's extent is a fraction of the output; Niri's bare number is logical pixels.
             const amount = step[3] ? Number(step[2]) + "%"
                 : verb.startsWith("window-modify-") ? Math.round(Number(step[2]) * 100) + "%" : Number(step[2]) + " px"
             return _sized[verb][step[1] === "-" ? 0 : step[1] === "+" ? 1 : 2].replace("%1", amount)
@@ -465,7 +457,7 @@ function _bindLines(texts) {
     return binds
 }
 
-function bindsFrom(texts, modKey, names) {
+function bindsFrom(texts, modKey) {
     const groups = []
     const index = {}
     for (const bind of _bindLines(texts)) {
@@ -476,13 +468,13 @@ function bindsFrom(texts, modKey, names) {
             index[bind.heading] = groups.length
             groups.push({ name: bind.heading, children: [{ keybinds: [] }] })
         }
-        groups[index[bind.heading]].children[0].keybinds.push({ mods: mods, key: key, comment: _humanize(bind.action, names) })
+        groups[index[bind.heading]].children[0].keybinds.push({ mods: mods, key: key, comment: _humanize(bind.action) })
     }
     return groups
 }
 
 // The same binds in the shape inir-accel's `niri-config get-binds` gives Niri's, so one editor reads both.
-function bindListFrom(texts, names) {
+function bindListFrom(texts) {
     const binds = []
     const categories = []
     for (const bind of _bindLines(texts)) {
@@ -490,7 +482,7 @@ function bindListFrom(texts, names) {
         if (!category) { category = { name: bind.heading, binds: [] }; categories.push(category) }
         category.binds.push(binds.length)
         binds.push({ key_combo: bind.combo, options: bind.options, action: bind.action, action_raw: bind.action,
-            category: bind.heading, description: _humanize(bind.action, names), commented: false })
+            category: bind.heading, description: _humanize(bind.action), commented: false })
     }
     return { binds: binds, categories: categories }
 }

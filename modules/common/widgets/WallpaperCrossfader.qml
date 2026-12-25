@@ -192,7 +192,7 @@ Item {
         root._shaderTexturePrimeSource = pending
         root._shaderTexturePrimeSwaps = 0
         root._shaderTexturePrimePending = true
-        // Static layer windows (such as Rin's Background wallpaper host) have no other animating
+        // Static layer windows have no other animating
         // items, so explicitly pump frame updates and guard with a short fallback timer so shader
         // transitions never stall waiting on swap #2.
         const win = root.Window.window

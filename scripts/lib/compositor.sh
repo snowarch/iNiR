@@ -90,11 +90,10 @@ compositor_enable_hyprland() {
 # starts the shell too), Umbriel's only when the person did not pick Niri alone. Nothing when none is installed.
 compositor_units() {
     local unit
-    for unit in niri.service umbriel.service rin-session.target hyprland-session.target; do
+    for unit in niri.service umbriel.service hyprland-session.target; do
         systemctl --user cat "$unit" &>/dev/null || continue
         echo niri.service
         compositor_umbriel_wanted && echo umbriel.service
-        systemctl --user cat rin-session.target &>/dev/null && echo rin-session.target
         compositor_hyprland_wanted && echo hyprland-session.target
         return 0
     done
@@ -108,50 +107,15 @@ compositor_name() {
     local -a desktops
     IFS=: read -ra desktops <<< "${desktop,,}"
     for token in "${desktops[@]}"; do
-        case "$token" in niri|umbriel|hyprland|jay|rin) echo "$token"; return 0 ;; esac
+        case "$token" in niri|umbriel|hyprland|jay) echo "$token"; return 0 ;; esac
     done
     [[ -z "$desktop" ]] || return 0
-    if [ -n "${RIN_SOCKET:-}" ] && [ -S "$RIN_SOCKET" ] && command -v rin >/dev/null 2>&1; then
-        echo rin
-    elif [ -n "${UMBRIEL_SOCKET:-}" ] && [ -S "$UMBRIEL_SOCKET" ] && command -v umbriel >/dev/null 2>&1; then
+    if [ -n "${UMBRIEL_SOCKET:-}" ] && [ -S "$UMBRIEL_SOCKET" ] && command -v umbriel >/dev/null 2>&1; then
         echo umbriel
     elif [ -n "${NIRI_SOCKET:-}" ] && command -v niri >/dev/null 2>&1; then
         echo niri
     elif [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && command -v hyprctl >/dev/null 2>&1; then
         echo hyprland
-    fi
-}
-
-# A session start under Rin: iNiR's keys, hot corner and default window rules live in their own files in Rin's
-# binds.d and rules.d, brought up to date on every login (Rin reloads them live). The person's overrides go in later
-# files, such as 90-user.toml, which win. A README beside them says which file does what.
-compositor_rin_session_start() {
-    [[ "$(compositor_name)" == rin ]] || return 0
-    local base="${XDG_CONFIG_HOME:-$HOME/.config}/rin"
-    local src dest name
-    for pair in "binds.d:70-inir.toml" "rules.d:30-inir.toml" ".:README.md"; do
-        dest="$base/${pair%%:*}"
-        name="${pair#*:}"
-        src="$1/${pair%%:*}/$name"
-        [[ -f "$src" ]] || continue
-        cmp -s "$src" "$dest/$name" && continue
-        # written beside it and renamed: Rin never reads half a file
-        mkdir -p "$dest" && install -m 644 "$src" "$dest/.${name}.part" && mv -f "$dest/.${name}.part" "$dest/$name"
-    done
-    # Rin's title bars, outlines, switcher and overview take the current theme now, not at the next theme change.
-    local root_dir="${1%/defaults/rin}"
-    local colors="$root_dir/scripts/lib/apply-targets.sh"
-    [[ -f "$colors" ]] && bash "$colors" rin >/dev/null 2>&1 || true
-    # Keep clipboard history populated on Rin just as Niri and Umbriel startup configs do.
-    if command -v wl-paste >/dev/null 2>&1 && command -v cliphist >/dev/null 2>&1; then
-        if ! pgrep -u "$USER" -f 'wl-paste.*clipboard-store' >/dev/null 2>&1; then
-            systemd-run --user --quiet --unit="inir-cliphist-text" --collect --service-type=simple \
-                wl-paste --no-newline --type text --watch "$root_dir/scripts/lib/accel-run" clipboard-store >/dev/null 2>&1 || true
-        fi
-        if ! pgrep -u "$USER" -f 'wl-paste.*(__clipboard-image-store|clipboard-image-store.sh)' >/dev/null 2>&1; then
-            systemd-run --user --quiet --unit="inir-cliphist-image" --collect --service-type=simple \
-                wl-paste --type image --watch inir __clipboard-image-store >/dev/null 2>&1 || true
-        fi
     fi
 }
 

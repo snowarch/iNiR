@@ -139,7 +139,7 @@ Singleton {
     readonly property bool umbrielNativeGlass: CompositorService.isUmbriel && familyNativeGlass
         && _umbrielManaged && _umbrielRuleAreas.length > 0
         && CompositorConfig.value({ comp: "glass", key: "enabled", fallback: true }) !== false
-    readonly property bool nativeBlurSupported: CompositorService.isRin || CompositorService.isHyprland || _niriBlurSupported
+    readonly property bool nativeBlurSupported: CompositorService.isHyprland || _niriBlurSupported
         || (CompositorService.isUmbriel && familyNativeGlass && _umbrielManaged)
 
     // Read the same version-matched config probe as iRiS. A disabled
@@ -211,8 +211,7 @@ Singleton {
     // Only a confirmed native backend enables the translucent face.
     readonly property bool compositorBlurActive: effectsEnabled
         && (Config.options?.performance?.compositorBlur ?? true)
-        && ((CompositorService.blurRegions && (CompositorService.isRin
-            || (_niriBlurSupported && _niriBlurEnabled) || (CompositorService.isHyprland && NiriService.hyprlandBlur)))
+        && ((CompositorService.blurRegions && ((_niriBlurSupported && _niriBlurEnabled) || (CompositorService.isHyprland && NiriService.hyprlandBlur)))
             || umbrielNativeGlass)
 
     // A surface must name the topology it actually publishes to Niri. This is
@@ -256,7 +255,7 @@ Singleton {
         if (preference === "compositor")
             return nativeAvailable ? "compositor" : "wallpaper"
         if (preference === "wallpaper")
-            return (CompositorService?.isRin ?? false) && nativeAvailable ? "compositor" : "wallpaper"
+            return "wallpaper"
         // Families can opt into native glass on their ordinary surfaces. Other
         // styles retain their own wallpaper material in Auto.
         const materialGlass = root.familyNativeGlass
@@ -272,7 +271,7 @@ Singleton {
             || (zzzEverywhere && (root.styleConfig?.zzz?.glass ?? true))
         if (!wantsGlass)
             return "off"
-        return (CompositorService?.isRin ?? false) && nativeAvailable ? "compositor" : "wallpaper"
+        return "wallpaper"
     }
 
     function useCompositorBlur(area: string, topology): bool {

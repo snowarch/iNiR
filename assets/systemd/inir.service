@@ -1,13 +1,13 @@
 [Unit]
 Description=iNiR shell
-# The compositor owns the graphical-session environment: Niri, Umbriel, Rin or
+# The compositor owns the graphical-session environment: Niri, Umbriel or
 # Hyprland, whichever the person logged into.  Niri and Umbriel are Type=notify
 # and Hyprland imports its environment before it starts hyprland-session.target,
 # so ordering after them guarantees DISPLAY, WAYLAND_DISPLAY and the compositor's
 # socket are already published to the user manager before iNiR starts.  Only a wants link
 # under one of them starts it ('inir service enable'); stopping it stops iNiR.
-PartOf=niri.service umbriel.service rin-session.target hyprland-session.target
-After=niri.service umbriel.service rin-session.target hyprland-session.target
+PartOf=niri.service umbriel.service hyprland-session.target
+After=niri.service umbriel.service hyprland-session.target
 # Keep the StatusNotifier watcher ready before desktop autostart applications
 # register tray items.  Niri also orders itself before this target.
 Before=xdg-desktop-autostart.target
@@ -30,7 +30,7 @@ Environment=QT_SCALE_FACTOR_ROUNDING_POLICY=RoundPreferFloor
 Environment=QT_LOGGING_RULES=quickshell.dbus.properties=false;quickshell.dbus.objectmanager.warning=false;qt.qml.settings.warning=false;qt.core.qsettings.warning=false;kf.xmlgui=false;kf.coreaddons=false;kf.config.core=false;kf.iconthemes=false;qt.qpa.wayland.textinput.warning=false
 
 # Started by hand outside a session (a TTY, another desktop): skip, never a failure.
-ExecCondition=/bin/sh -c 'case ":$$XDG_CURRENT_DESKTOP:" in *:jay:*|*:Jay:*) timeout 5 jay pid >/dev/null 2>&1 ;; *) systemctl --user is-active --quiet niri.service || systemctl --user is-active --quiet umbriel.service || systemctl --user is-active --quiet rin-session.target || systemctl --user is-active --quiet hyprland-session.target ;; esac'
+ExecCondition=/bin/sh -c 'case ":$$XDG_CURRENT_DESKTOP:" in *:jay:*|*:Jay:*) timeout 5 jay pid >/dev/null 2>&1 ;; *) systemctl --user is-active --quiet niri.service || systemctl --user is-active --quiet umbriel.service || systemctl --user is-active --quiet hyprland-session.target ;; esac'
 ExecStart=/usr/bin/inir run --session
 SuccessExitStatus=143
 

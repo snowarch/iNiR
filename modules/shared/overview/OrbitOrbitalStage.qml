@@ -1032,7 +1032,6 @@ Item {
                                     windowId: windowItem.windowId
                                     active: GlobalStates.overviewOpen && (workspaceCard.isCore || root.satellitePreviews)
                                     live: workspaceCard.isCore
-                                    radius: windowSurface.radiusOverride
                                 }
 
                                 Connections {

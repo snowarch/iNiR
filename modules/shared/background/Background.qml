@@ -1150,186 +1150,6 @@ Scope {
         // Keep background behind the lock surface. Moving this to Overlay can capture input.
         WlrLayershell.layer: WlrLayer.Bottom
         WlrLayershell.namespace: "quickshell:background"
-        // On Rin, render the desktop wallpaper (static, shader transitions, GIF, or live video) in a
-        // dedicated Background-layer window underneath this Bottom-layer widget surface whenever awww
-        // is not already drawing it. That guarantees Rin's GPU Glass/Liquid Glass blurs and refracts
-        // the real wallpaper behind every desktop widget AND Rin's Workspaces overview clones it live.
-        readonly property bool rinBackgroundLayerActive: CompositorService.isRin
-            && !bgRoot.externalMainWallpaperActive
-            && !bgRoot.webWallpaperActive
-            && !bgRoot.backdropActive
-            && !bgRoot.wallpaperSafetyTriggered
-            && bgRoot._familyOwnsScreen
-            && !glyphsLoader.active
-            && !textureLoader.active
-        readonly property bool rinLiveVideoLayer: bgRoot.rinBackgroundLayerActive && bgRoot.wallpaperIsVideo
-        readonly property bool compositorWidgetGlass: CompositorService.isRin
-            && (bgRoot.externalMainWallpaperActive || bgRoot.rinBackgroundLayerActive)
-            && !GlobalStates.widgetEditMode
-        property var _widgetBlurMap: ({})
-        property var _widgetBlurList: []
-        // A face may hand its item: its pane is then mapped at each rebuild, through every transform above it (the
-        // edit card's zoom, the canvas's arrival, parallax). A rect computed by the face missed those, and the glass
-        // stayed where the widget was before a wallpaper change or an edit.
-        function setWidgetBlurRect(key: string, rect: var): void {
-            if (!key) return
-            const prev = bgRoot._widgetBlurMap[key]
-            const valid = Boolean(rect && rect.width >= 8 && rect.height >= 8)
-            if (!valid && !prev) return
-            if (valid && prev && !rect.item
-                && Math.round(prev.x) === Math.round(rect.x)
-                && Math.round(prev.y) === Math.round(rect.y)
-                && Math.round(prev.width) === Math.round(rect.width)
-                && Math.round(prev.height) === Math.round(rect.height)
-                && Math.round(prev.radius ?? 0) === Math.round(rect.radius ?? 0)) {
-                return
-            }
-            const next = Object.assign({}, bgRoot._widgetBlurMap)
-            if (!valid) delete next[key]
-            else next[key] = rect
-            bgRoot._widgetBlurMap = next
-            rinWidgetBlurTimer.restart()
-        }
-        function clearWidgetBlurRect(key: string): void {
-            if (!key || !(key in bgRoot._widgetBlurMap)) return
-            const next = Object.assign({}, bgRoot._widgetBlurMap)
-            delete next[key]
-            bgRoot._widgetBlurMap = next
-            rinWidgetBlurTimer.restart()
-        }
-        function _mapWidgetBlur(rect: var): var {
-            const item = rect.item
-            if (!item) return rect
-            const root = bgRoot.contentItem
-            if (!root || !item.visible || !(item.width >= 8) || !(item.height >= 8)) return null
-            const a = item.mapToItem(root, 0, 0)
-            const b = item.mapToItem(root, item.width, item.height)
-            const width = b.x - a.x
-            const height = b.y - a.y
-            if (!(width >= 8) || !(height >= 8)) return null
-            return { x: a.x, y: a.y, width: width, height: height, radius: Number(rect.radius ?? 0) * width / item.width }
-        }
-        function _rebuildWidgetBlur(): void {
-            const list = Object.keys(bgRoot._widgetBlurMap).map(k => bgRoot._mapWidgetBlur(bgRoot._widgetBlurMap[k]))
-                .filter(rect => rect !== null)
-            bgRoot._widgetBlurList = list
-            rinWidgetBlur.sync(list)
-        }
-        function _restackWidgetBlur(): void {
-            if (bgRoot.compositorWidgetGlass) rinWidgetBlurTimer.restart()
-        }
-        onEditCardChanged: bgRoot._restackWidgetBlur()
-        Timer {
-            id: rinWidgetBlurTimer
-            interval: 0
-            repeat: false
-            onTriggered: bgRoot._rebuildWidgetBlur()
-        }
-        onCompositorWidgetGlassChanged: rinWidgetBlurTimer.restart()
-        onVisibleChanged: if (bgRoot.visible) rinWidgetBlurTimer.restart()
-        onWidthChanged: if (bgRoot.compositorWidgetGlass) rinWidgetBlurTimer.restart()
-        onHeightChanged: if (bgRoot.compositorWidgetGlass) rinWidgetBlurTimer.restart()
-
-        Region {
-            id: rinWidgetBlur
-            property var pool: []
-            readonly property Component rectComp: Component {
-                Region {
-                    id: piece
-                    property var spec: null
-                    x: piece.spec ? Math.round(piece.spec.x) : 0
-                    y: piece.spec ? Math.round(piece.spec.y) : 0
-                    width: piece.spec ? Math.max(0, Math.round(piece.spec.width)) : 0
-                    height: piece.spec ? Math.max(0, Math.round(piece.spec.height)) : 0
-                    readonly property bool disc: piece.spec !== null
-                        && Math.abs(piece.spec.width - piece.spec.height) < 1
-                        && Number(piece.spec.radius ?? 0) >= piece.spec.width / 2 - 0.5
-                    shape: piece.disc ? RegionShape.Ellipse : RegionShape.Rect
-                    radius: piece.spec && !piece.disc ? Math.max(0, Math.round(piece.spec.radius ?? 0)) : 0
-                }
-            }
-            function sync(list: var): void {
-                if (!CompositorService.blurRegions) return
-                const active = bgRoot.compositorWidgetGlass && list.length > 0
-                while (pool.length < list.length) {
-                    const piece = rectComp.createObject(rinWidgetBlur)
-                    rinWidgetBlur.regions.push(piece)
-                    pool.push(piece)
-                }
-                for (let i = 0; i < pool.length; i++) {
-                    pool[i].spec = active && i < list.length ? list[i] : null
-                }
-                bgRoot.BackgroundEffect.blurRegion = null
-                if (active) bgRoot.BackgroundEffect.blurRegion = rinWidgetBlur
-                if (bgRoot.visible && bgRoot.contentItem?.Window.window)
-                    bgRoot.contentItem.Window.window.update()
-            }
-        }
-
-        Loader {
-            id: rinWallpaperHost
-            active: bgRoot.rinBackgroundLayerActive
-            sourceComponent: PanelWindow {
-                screen: bgRoot.screen
-                exclusionMode: ExclusionMode.Ignore
-                WlrLayershell.layer: WlrLayer.Background
-                WlrLayershell.namespace: "quickshell:rin-wallpaper"
-                WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-                anchors { top: true; bottom: true; left: true; right: true }
-                color: "black"
-                mask: Region {}
-
-                WallpaperCrossfader {
-                    id: rinWallpaperCrossfader
-                    anchors.fill: parent
-                    visible: !bgRoot.wallpaperIsVideo && !bgRoot.wallpaperIsGif
-                    source: (!bgRoot.wallpaperIsVideo && !bgRoot.wallpaperIsGif) ? bgRoot.wallpaperPath : ""
-                    enableTransitions: Config.options?.background?.transition?.enable ?? true
-                    // Going through a row of them quickly each one blends in; the long effects are for the one that stays.
-                    transitionType: bgRoot.previewing && Wallpapers.previewHurried ? "crossfade" : Config.options?.background?.transition?.type ?? "crossfade"
-                    transitionDirection: Config.options?.background?.transition?.direction ?? "right"
-                    transitionBaseDuration: bgRoot.mediaDuration
-                    fillMode: Wallpapers.imageFillFor(bgRoot.fillMode)
-                    sourceSize: bgRoot.fillMode === "tile" || bgRoot.fillMode === "center" ? Qt.size(0, 0)
-                        : Qt.size(Math.ceil((bgRoot.screen?.width ?? 0) * bgRoot.devicePixelRatio),
-                            Math.ceil((bgRoot.screen?.height ?? 0) * bgRoot.devicePixelRatio))
-                    onTransitionStarted: {
-                        if (!bgRoot.dynamicParallaxRequested || !bgRoot.pauseParallaxDuringTransitions)
-                            return
-                        bgRoot.beginParallaxTransition(true, "wallpaper")
-                    }
-                    onTransitionFinished: {
-                        if (bgRoot._parallaxWaitingCrossfader && bgRoot._parallaxTransitionReason === "wallpaper")
-                            bgRoot.settleParallaxAfterTransition()
-                    }
-                }
-
-                AnimatedImage {
-                    anchors.fill: parent
-                    visible: bgRoot.wallpaperIsGif
-                    source: bgRoot.wallpaperIsGif ? Wallpapers.stillUrlFor(bgRoot.wallpaperPathRaw) : ""
-                    fillMode: Wallpapers.imageFillFor(bgRoot.fillMode)
-                    asynchronous: true
-                    cache: false
-                    playing: visible && bgRoot.enableAnimation && !GlobalStates.screenLocked
-                        && !Appearance._gameModeActive && !Wallpapers.batteryPauseActive
-                        && Wallpapers.videoMotionAllowedOn(bgRoot.screenName)
-                }
-
-                VideoCrossfader {
-                    anchors.fill: parent
-                    visible: bgRoot.wallpaperIsVideo
-                    source: bgRoot.wallpaperIsVideo ? bgRoot.wallpaperPathRaw : ""
-                    fillMode: Wallpapers.videoFillFor(bgRoot.fillMode)
-                    enableTransitions: Config.options?.background?.transition?.enable ?? true
-                    transitionBaseDuration: Wallpapers.configuredTransitionDuration
-                    shouldPlay: bgRoot.wallpaperIsVideo && bgRoot.enableAnimation && !GlobalStates.screenLocked
-                        && !Appearance._gameModeActive && !Wallpapers.batteryPauseActive
-                        && Wallpapers.videoMotionAllowedOn(bgRoot.screenName)
-                        && bgRoot._familyOwnsScreen
-                }
-            }
-        }
         // Host for LiveLayer (continuous motion in a widget moves to a small surface of its own instead of
         // repainting this whole output every frame): nothing here covers or moves a still widget outside edit.
         readonly property bool liveCalm: !GlobalStates.widgetEditMode && !GlobalStates.shellLayoutEditMode
@@ -1607,7 +1427,7 @@ Scope {
         // owns how dark it is while arranging.
         readonly property bool editPictured: editUnderLoader.item?.carriesPicture ?? false
         function lendPicture(stage: Item): void {
-            if (stage.carriesPicture) stage.picture = Qt.binding(() => bgRoot.rinBackgroundLayerActive ? null : bgRoot.wallpaperLayer)
+            if (stage.carriesPicture) stage.picture = Qt.binding(() => bgRoot.wallpaperLayer)
         }
         // Never hold the zoom waiting on slow blur/still decodes: animate on frame 0.
         readonly property bool editMaking: false
@@ -1628,7 +1448,6 @@ Scope {
                 item.output = bgRoot.screenName
                 item.card = Qt.binding(() => bgRoot.editCard)
                 bgRoot.lendPicture(item)
-                item.waiting = Qt.binding(() => editStill.visible && editStill.status !== Image.Ready)
                 item.still = Qt.binding(() => Wallpapers.stillUrlFor(bgRoot.wallpaperPathRaw))
             }
         }
@@ -1660,21 +1479,6 @@ Scope {
                     tap / Math.max(1, bgRoot.width * bgRoot.devicePixelRatio),
                     tap / Math.max(1, bgRoot.height * bgRoot.devicePixelRatio))
                 fragmentShader: Qt.resolvedUrl("edit/CardPicture.frag.qsb")
-            }
-
-            // A wallpaper another layer/program draws (awww or Rin Background layer) stays full size under the shell: the card carries its still.
-            Image {
-                id: editStill
-                anchors.fill: parent
-                z: -1
-                readonly property bool needed: bgRoot.rinBackgroundLayerActive
-                visible: bgRoot.editCard.p > 0 && editStill.needed
-                source: bgRoot.editStaged && editStill.needed ? Wallpapers.stillUrlFor(bgRoot.wallpaperPathRaw) : ""
-                sourceSize: Qt.size(bgRoot.width, bgRoot.height)
-                fillMode: Image.PreserveAspectCrop
-                mipmap: true
-                asynchronous: true
-                cache: true
             }
 
             // Wallpaper container - used as reference for blur and widgets
@@ -1729,7 +1533,6 @@ Scope {
                     && !bgRoot.wallpaperIsVideo
                     && !bgRoot.externalMainWallpaperActive
                 readonly property bool showInternalStaticWallpaper: (!bgRoot.externalMainWallpaperActive || bgRoot.editStaged)
-                    && !bgRoot.rinBackgroundLayerActive
                 readonly property bool localBlurNeedsStaticTexture: Appearance.effectsEnabled
                     && bgRoot.focusBlurWanted
                     && !Config.options?.performance?.lowPower
@@ -1743,7 +1546,6 @@ Scope {
                 readonly property bool handingOver: handoff.busy || (handoff.managed && bgRoot.wallpaperPathRaw !== handoff.target)
                 readonly property bool needsStaticTexture: !bgRoot.backdropActive
                     && (!wallpaperContainer.liveCovers || bgRoot.editStaged || wallpaperContainer.handingOver)
-                    && !bgRoot.rinBackgroundLayerActive
                     && (showInternalStaticWallpaper || localBlurNeedsStaticTexture
                         || lockBlurNeedsStaticTexture
                         || bgRoot.internalShaderTransitionRequested || wallpaperContainer.handingOver)
@@ -1858,7 +1660,7 @@ Scope {
                             || AwwwBackend.shaderHandoffPending)
                     anchors.fill: parent
                     visible: !bgRoot.webWallpaperActive && !blurLoader.active && !bgRoot.backdropActive
-                        && (!wallpaperContainer.liveCovers || handoff.busy) && !bgRoot.rinBackgroundLayerActive
+                        && (!wallpaperContainer.liveCovers || handoff.busy)
                     z: handoff.busy && !handoff.fromVideo ? 1 : 0
                     opacity: (handoff.busy || wallpaperContainer.showInternalStaticWallpaper
                         || wallpaper.shaderOverlayHeld ? 1 : 0) * (bgRoot.editStaged ? 1 : bgRoot._awwwRevealOpacity)
@@ -1966,7 +1768,7 @@ Scope {
                         onTriggered: if (!gifWallpaper.requested.length) gifWallpaper.heldSource = ""
                     }
                     visible: opacity > 0 && !blurLoader.active && !bgRoot.backdropActive
-                        && (!bgRoot.externalMainWallpaperActive || bgRoot.editStaged) && !bgRoot.rinBackgroundLayerActive
+                        && (!bgRoot.externalMainWallpaperActive || bgRoot.editStaged)
                     readonly property int fadeMs: bgRoot.blendMedia
                         ? Appearance.calcEffectiveDuration(Math.min(bgRoot.wallpaperTransitionMs, glyphsLoader.active ? 320 : 520)) : 0
                     opacity: readyFrame && heldSource.length > 0 && !leaving ? 1 : 0
@@ -2014,9 +1816,9 @@ Scope {
                     previewBlend: bgRoot.previewing
                     anchors.fill: parent
                     publishOutput: bgRoot.screenName
-                    visible: (opacity > 0 || handoff.busy) && !blurLoader.active && !bgRoot.backdropActive && !bgRoot.rinLiveVideoLayer
+                    visible: (opacity > 0 || handoff.busy) && !blurLoader.active && !bgRoot.backdropActive
                     z: handoff.busy && handoff.fromVideo ? 1 : 0
-                    opacity: videoWallpaper.presents && !bgRoot.rinLiveVideoLayer && !handoff.videoWaits ? 1 : 0
+                    opacity: videoWallpaper.presents && !handoff.videoWaits ? 1 : 0
                     Behavior on opacity {
                         enabled: bgRoot.blendMedia && !handoff.managed
                         animation: NumberAnimation { duration: bgRoot.previewing ? bgRoot.wallpaperTransitionMs : Appearance.animation.elementMoveFast.duration; easing.type: Easing.InOutCubic }
@@ -2028,7 +1830,7 @@ Scope {
                     // the source releases the decoder outright instead of only
                     // pausing it; the transition overlay covers the swap.
                     source: {
-                        if (bgRoot.webWallpaperActive || bgRoot.wallpaperSafetyTriggered || bgRoot.backdropActive || bgRoot.rinLiveVideoLayer) return "";
+                        if (bgRoot.webWallpaperActive || bgRoot.wallpaperSafetyTriggered || bgRoot.backdropActive) return "";
                         if (!bgRoot._familyOwnsScreen || (glyphsLoader.active && glyphsLoader.ownSubject)) return "";
                         return handoff.videoPath;
                     }
@@ -2080,7 +1882,7 @@ Scope {
                     anchors.fill: parent
                     path: bgRoot.wallpaperPathRaw
                     available: bgRoot._familyOwnsScreen && !bgRoot.webWallpaperActive
-                        && !bgRoot.wallpaperSafetyTriggered && !bgRoot.backdropActive && !bgRoot.rinBackgroundLayerActive
+                        && !bgRoot.wallpaperSafetyTriggered && !bgRoot.backdropActive
                         && !blurLoader.active && !(glyphsLoader.active && glyphsLoader.ownSubject)
                     still: wallpaper
                     video: videoWallpaper
@@ -2465,7 +2267,6 @@ Scope {
                     NumberAnimation { duration: Appearance.animation.elementMoveEnter.duration * 1.4; easing.type: Appearance.animation.elementMoveEnter.type; easing.bezierCurve: Appearance.animation.elementMoveEnter.bezierCurve }
                 }
                 scale: arrival >= 1 ? 1 : 1.025 - 0.025 * arrival
-                onScaleChanged: bgRoot._restackWidgetBlur()
                 opacity: {
                     const dynOp = Math.max(0, Math.min(100, Number(Config.options?.background?.widgets?.dynamicOpacity) || 0));
                     const presence = dynOp <= 0 || !bgRoot.focusWindowsPresent ? 1 : 1 - (dynOp / 100) * bgRoot.focusPresenceProgress;
@@ -2485,8 +2286,6 @@ Scope {
                 // Parallax widget depth: translate the canvas as a whole to create
                 // layered movement relative to the wallpaper.
                 transform: Translate {
-                    onXChanged: bgRoot._restackWidgetBlur()
-                    onYChanged: bgRoot._restackWidgetBlur()
                     // Whole pixels: native text on a fractional offset is resampled and goes soft.
                     x: widgetCanvas._parallaxActive ? Math.round(bgRoot.parallaxTotalX * wallpaperContainer.activeValueX * (1 - bgRoot.parallaxWidgetDepth)) : 0
                     y: widgetCanvas._parallaxActive ? Math.round(bgRoot.parallaxTotalY * wallpaperContainer.activeValueY * (1 - bgRoot.parallaxWidgetDepth)) : 0

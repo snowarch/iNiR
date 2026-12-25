@@ -4,7 +4,7 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.services
 
-// Liquid glass: the wallpaper behind the surface, softened and bent through a lens the way Rin's liquid bends it, in one
+// Liquid glass: the wallpaper behind the surface, softened and bent through a lens, in one
 // pass with no offscreen texture (LiquidGlass.frag). It draws only its own rounded box, so it needs no mask and no clip.
 // The recipe is LiquidStyle's; any of it can be overridden on one surface.
 //

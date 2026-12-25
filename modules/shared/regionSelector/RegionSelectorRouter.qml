@@ -20,7 +20,7 @@ Scope {
     // menu is the only entry point allowed to restore a previous toolbar choice.
     function screenshot(): void { GlobalStates.openRegionScreenshot() }
     function screen(): void { GlobalStates.openScreenScreenshot() }
-    // Niri shoots a window itself; on Umbriel and Rin a window's id is the identifier grim captures it by.
+    // Niri shoots a window itself; on Umbriel a window's id is the identifier grim captures it by.
     function window(): void {
         if (CompositorService.niriNative) {
             Quickshell.execDetached(["niri", "msg", "action", "screenshot-window"])

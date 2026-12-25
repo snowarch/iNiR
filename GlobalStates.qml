@@ -225,7 +225,7 @@ Singleton {
         regionSelectorOpen = true
     }
 
-    // The focused screen whole (`region screen`, Ctrl+Print on Umbriel and Rin): the selector opens on that screen
+    // The focused screen whole (`region screen`, Ctrl+Print on Umbriel): the selector opens on that screen
     // alone, draws nothing and snips at once, so the shot is saved and copied like any region.
     property bool regionSelectorWholeScreen: false
     // The focused window whole (`region window`, Alt+Print): { key, size } of a window grim captures by its

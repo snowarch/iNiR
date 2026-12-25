@@ -32,8 +32,8 @@ IpcHandler {
 
 | Service | Purpose | IPC |
 |---|---|---|
-| `NiriService` | Shared output, workspace, window and layout model for Niri, Umbriel, Rin and Hyprland | `keyboard` |
-| `NiriKeybinds` | Reads Niri, Umbriel and Rin keybinds; lists Hyprland’s live keybinds from `j/binds` without editing Lua | |
+| `NiriService` | Shared output, workspace, window and layout model for Niri, Umbriel and Hyprland | `keyboard` |
+| `NiriKeybinds` | Reads Niri and Umbriel keybinds; lists Hyprland’s live keybinds from `j/binds` without editing Lua | |
 | `CompositorService` | Selects the compositor backend from the socket environment | |
 | `CompositorConfig` | What Settings reads and changes in the compositor: screens, layout, windows, input; Hyprland's through `CompositorHyprland` (`config.d/95-settings.lua`, `hyprctl reload`) | |
 | `ShellLayoutController` | Where the active family keeps its bar, dock and sidebars, and the room they take; each family answers through its `layout` part | |
@@ -114,7 +114,7 @@ IpcHandler {
 
 | Service | Purpose | IPC |
 |---|---|---|
-| `Autostart` | The managed section of `config.d/50-startup` (Niri, Umbriel, Hyprland), or `~/.config/autostart` on Rin | `autostart` |
+| `Autostart` | The managed section of `config.d/50-startup` (Niri, Umbriel, Hyprland) | `autostart` |
 | `TrayService` | System tray, with workarounds for Vesktop and Steam | |
 | `ConflictKiller` | Stops conflicting tray and notification daemons at startup | |
 | `Hyprsunset` | Night light through wlsunset (Niri) or hyprsunset | |

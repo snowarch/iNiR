@@ -7,7 +7,7 @@ import qs.modules.common
 import qs.services
 
 /**
- * The active keyboard layout's name and xkb code for indicators, from NiriService (Niri, Hyprland and Rin).
+ * The active keyboard layout's name and xkb code for indicators, from NiriService (Niri and Hyprland).
  */
 Singleton {
     id: root

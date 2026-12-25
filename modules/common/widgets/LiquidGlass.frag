@@ -1,7 +1,7 @@
 #version 440
 // LiquidGlass: what is behind a surface seen through a lens (LiquidGlass.qml), in one pass and with no offscreen texture.
-// The picture (`behind`, small and mipmapped, so a blur of any size is a dozen taps) bends at the rim the way Rin's liquid
-// does: the same snell-like profile, dispersion and dome. It never draws past the surface's own rounded box.
+// The picture (`behind`, small and mipmapped, so a blur of any size is a dozen taps) bends at the rim
+// with a snell-like profile, dispersion and dome. It never draws past the surface's own rounded box.
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
 layout(std140, binding = 0) uniform buf {

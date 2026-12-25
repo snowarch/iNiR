@@ -12,7 +12,6 @@ Automatic application honours the manifest’s `configKey`. Native writers also 
 | `terminals` | `terminals` | `enableTerminal` | `app-palette.json`, `palette.json`, `terminal.json`, `material_colors.scss` |
 | `umbriel` (borders, overview, tab and title bars) | `umbriel` | writer | `colors.json` |
 | `hyprland` (borders and groups) | `hyprland` | writer | `colors.json` |
-| `rin` (window edges, focus outline, title bars, switcher; only on Rin) | `rin` | writer | `theme-meta.json` |
 | `editors` (VSCode, OpenCode, Neovim) | `editors` | writer | `app-palette.json`, `palette.json`, `terminal.json`, `material_colors.scss` |
 | `zed` | `zed` | `enableZed` | `app-palette.json`, `palette.json`, `terminal.json`, `material_colors.scss` |
 | `chrome` (Chromium family) | `chrome` | writer | `app-palette.json`, `palette.json`, `theme-meta.json` |

@@ -198,7 +198,6 @@ PanelSurface {
                                 windowId: pocketCard.windowData?.id ?? -1
                                 active: GlobalStates.overviewOpen && root.showPreviews
                                 live: false
-                                radius: previewFrame.radiusOverride
                             }
 
                             Image {

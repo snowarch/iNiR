@@ -14,7 +14,6 @@ import "UmbrielToml.js" as Toml
 // or option name. has() says whether the compositor in use can do it; what it cannot is not shown.
 //   Niri     its own config through inir-accel niri-config (it reloads the file itself).
 //   Umbriel  one file Settings owns, config.d/95-settings.toml, included last; Umbriel applies it on save.
-//   Rin      its settings service, through `rin msg settings`; Rin applies each write at once and keeps it.
 //   Hyprland one file Settings owns, config.d/95-settings.lua, loaded last; `hyprctl reload` applies it.
 Singleton {
     id: root
@@ -22,17 +21,16 @@ Singleton {
     readonly property string accelRun: Directories.accelPath
     readonly property bool niri: CompositorService.niriNative
     readonly property bool umbriel: CompositorService.isUmbriel
-    readonly property bool rin: CompositorService.isRin
     readonly property bool hyprland: CompositorService.isHyprland
     readonly property bool jayActive: CompositorService.isJay
-    readonly property bool available: root.niri || root.umbriel || root.rin || root.hyprland || root.jayActive
-    readonly property string compositorName: root.niri ? "Niri" : root.umbriel ? "Umbriel" : root.rin ? "Rin" : root.hyprland ? "Hyprland" : root.jayActive ? "Jay" : ""
+    readonly property bool available: root.niri || root.umbriel || root.hyprland || root.jayActive
+    readonly property string compositorName: root.niri ? "Niri" : root.umbriel ? "Umbriel" : root.hyprland ? "Hyprland" : root.jayActive ? "Jay" : ""
     readonly property string jayCompatibility: Translation.tr("Jay uses native tiling and separators, not true window gaps or rounded corners. Compositor blur is unavailable; iNiR's own glass and solid materials still work.")
     function openJayControlCenter(): void {
         if (root.jayActive) Quickshell.execDetached(["jay", "control-center"])
     }
     // The arrangements the compositor in use offers, in the shell's words.
-    readonly property var layoutModes: root.rin ? ["scrolling", "dwindle", "stacking"] : root.hyprland ? ["dwindle", "master", "scrolling", "monocle"] : ["scrolling", "dwindle", "master", "stacking"]
+    readonly property var layoutModes: root.hyprland ? ["dwindle", "master", "scrolling", "monocle"] : ["scrolling", "dwindle", "master", "stacking"]
     // A fullscreen window stays above the Top layer at rest on both; in the overview both draw Top above it (Niri
     // since 25.05), so a surface there never needs Overlay to be seen. The keyboard differs: Niri gives a Top surface
     // the keys in the overview, Umbriel refuses Top the keys while its output has a fullscreen window, overview or not.
@@ -90,216 +88,6 @@ Singleton {
     property bool linked: true
     property var files: ({})
     property var wanted: []
-
-    // ---- Rin: each domain as its settings service reads it (defaults included), and its schema ----
-    readonly property var rinDomains: ["rin.windows", "rin.pointer", "rin.animation", "rin.ime", "rin.displays", "rin.appearance"]
-    // Rin's screens as its outputs reply gives them; takeRinOutputs() adds what rin.displays says of each.
-    property var rinHeads: []
-    property var rinData: ({})
-    // domain -> key -> its default; "domain/key" -> { min, max }.
-    property var rinDefaults: ({})
-    property var rinLimits: ({})
-    property bool rinRead: false
-    property var rinQueue: []
-    // The shared vocabulary under Rin. `key` is the one key a row reads, `read` and `write` turn its value into the
-    // row's and back (`write` also gets the domain as it stands); `whole` reads the domain and writes several keys; `round` marks a whole number; `only` marks
-    // what Niri has no equal for.
-    readonly property var rinKeys: ({
-        "layout:mode": { domain: "rin.windows", whole: true,
-            read: table => table.layout === "floating" ? "stacking" : table.scrolling === false ? "dwindle" : "scrolling",
-            write: mode => mode === "stacking" ? { layout: "floating" } : { layout: "tiling", scrolling: mode !== "dwindle" } },
-        "layout:gaps": { domain: "rin.windows", key: "gap-inner", round: true },
-        "layout:gap-outer": { domain: "rin.windows", key: "gap-outer", round: true, only: true },
-        "overview:layout": { domain: "rin.windows", key: "overview-layout", only: true },
-        "overview:show-workspaces": { domain: "rin.windows", key: "overview-show-workspaces", only: true },
-        "overview:show-labels": { domain: "rin.windows", key: "overview-show-labels", only: true },
-        "overview:dim": { domain: "rin.windows", key: "overview-dim", round: true, only: true },
-        "overview:scale": { domain: "rin.windows", key: "overview-scale", round: true, only: true },
-        "switcher:scale": { domain: "rin.windows", key: "switcher-scale", round: true, only: true },
-        "layout:focus-ring.enabled": { domain: "rin.windows", key: "focus-outline" },
-        "layout:focus-ring.width": { domain: "rin.windows", key: "focus-outline-width", round: true },
-        "layout:stacking.drop-zones": { domain: "rin.windows", key: "snap" },
-        "layout:stacking.snap-bar": { domain: "rin.windows", key: "snap-bar", only: true },
-        "layout:stacking.snap-assist": { domain: "rin.windows", key: "snap-assist", only: true },
-        "layout:stacking.resize-together": { domain: "rin.windows", key: "snap-resize-together", only: true },
-        "window-rules:corner-radius": { domain: "rin.windows", key: "corner-radius", round: true },
-        "titlebar:shown": { domain: "rin.windows", key: "title-bars", only: true },
-        "windows:resize-on-border": { domain: "rin.windows", key: "resize-on-border", only: true },
-        "windows:tearing": { domain: "rin.windows", key: "allow-tearing", only: true },
-        "input:focus-on-activate": { domain: "rin.windows", key: "focus-on-activate" },
-        "blur:enabled": { domain: "rin.appearance", key: "blur" },
-        "blur:radius": { domain: "rin.appearance", key: "blur-radius", round: true, only: true },
-        "blur:background": { domain: "rin.appearance", key: "background", only: true },
-        "blur:liquid-bevel": { domain: "rin.appearance", key: "liquid-bevel", round: true, only: true },
-        "blur:liquid-depth": { domain: "rin.appearance", key: "liquid-depth", round: true, only: true },
-        "blur:liquid-bulge": { domain: "rin.appearance", key: "liquid-bulge", only: true },
-        "blur:liquid-frost": { domain: "rin.appearance", key: "liquid-frost", only: true },
-        "blur:liquid-ior": { domain: "rin.appearance", key: "liquid-ior", only: true },
-        "blur:liquid-dispersion": { domain: "rin.appearance", key: "liquid-dispersion", only: true },
-        "glass:enabled": { domain: "rin.appearance", key: "blur" },
-        "glass:blur-radius": { domain: "rin.appearance", key: "blur-radius", round: true, only: true },
-        "glass:style": { domain: "rin.appearance", key: "background", only: true },
-        "animations:enabled": { domain: "rin.animation", key: "enabled" },
-        // Each keyboard layout is a source of its own, with its variant and input method: a layout that stays keeps them.
-        "input:keyboard.layout": { domain: "rin.ime", whole: true,
-            read: table => (table.sources ?? []).map(source => String(source.layout ?? "")).join(","),
-            write: (text, table) => {
-                const layouts = String(text).split(",").map(layout => layout.trim()).filter(layout => layout.length > 0)
-                const old = table.sources ?? []
-                return { sources: (layouts.length > 0 ? layouts : ["us"]).map(layout => old.find(source => source.layout === layout) ?? { layout: layout }) }
-            } },
-        "input:keyboard.variant": { domain: "rin.ime", whole: true,
-            read: table => (table.sources ?? []).map(source => String(source.variant ?? "")).join(",").replace(/,+$/, ""),
-            write: (text, table) => {
-                const variants = String(text).split(",").map(variant => variant.trim())
-                return { sources: (table.sources ?? []).map((source, at) => {
-                    const next = Object.assign({}, source)
-                    if (variants[at]) next.variant = variants[at]
-                    else delete next.variant
-                    return next
-                }) }
-            } },
-        "input:keyboard.options": { domain: "rin.ime", key: "keyboard-options" },
-        "input:keyboard.numlock": { domain: "rin.ime", key: "numlock" },
-        "input:mouse.accel-speed": { domain: "rin.pointer", key: "mouse-speed" },
-        "input:mouse.accel-profile": { domain: "rin.pointer", key: "mouse-acceleration" },
-        "input:mouse.natural-scroll": { domain: "rin.pointer", key: "mouse-natural-scroll" },
-        "input:mouse.left-handed": { domain: "rin.pointer", key: "mouse-left-handed" },
-        "input:mouse.middle-emulation": { domain: "rin.pointer", key: "mouse-middle-emulation" },
-        "input:touchpad.tap": { domain: "rin.pointer", key: "touchpad-tap" },
-        "input:touchpad.natural-scroll": { domain: "rin.pointer", key: "touchpad-natural-scroll" },
-        "input:touchpad.accel-speed": { domain: "rin.pointer", key: "touchpad-speed" },
-        "input:touchpad.dwt": { domain: "rin.pointer", key: "touchpad-disable-while-typing" },
-        "input:touchpad.click-method": { domain: "rin.pointer", key: "touchpad-click-method",
-            read: method => method === "fingers" ? "clickfinger" : "button-areas", write: method => method === "clickfinger" ? "fingers" : "areas" },
-        "input:touchpad.disabled-on-external-mouse": { domain: "rin.pointer", key: "touchpad-used",
-            read: used => used === "no-mouse", write: off => off ? "no-mouse" : "always" },
-        // Unset, Rin takes the theme it started with, which it hands on to everything as XCURSOR_THEME.
-        "input:cursor.xcursor-theme": { domain: "rin.pointer", key: "cursor-theme",
-            read: value => String(value ?? "").length > 0 ? value : Quickshell.env("XCURSOR_THEME") || "default" },
-        "input:cursor.xcursor-size": { domain: "rin.pointer", key: "cursor-size", round: true },
-        // Hot corners are Rin's keys, not its settings: `corner` names the line of [hot-corners] in binds.d.
-        "corners:top-left": { corner: "top-left", only: true },
-        "corners:top-right": { corner: "top-right", only: true },
-        "corners:bottom-left": { corner: "bottom-left", only: true },
-        "corners:bottom-right": { corner: "bottom-right", only: true }
-    })
-    // One row's value in one of Rin's tables (what it reads, or its defaults).
-    function rinValue(entry: var, from: var, spec: var): var {
-        const table = from[entry.domain]
-        if (!table) return spec.fallback
-        const found = entry.whole ? entry.read(table) : table[entry.key]
-        if (found === undefined || found === null) return spec.fallback
-        return entry.read && !entry.whole ? entry.read(found) : found
-    }
-    function readRin(): void {
-        if (!rinReader.running) rinReader.running = true
-        if (Object.keys(root.rinDefaults).length === 0 && !rinDescriber.running) rinDescriber.running = true
-    }
-    // Rin's keys and hot corners: every *.toml of binds.d in name order, a later file's line over an earlier one's.
-    // Settings writes its corners to its own file there, which loads after iNiR's keys (70-inir.toml) and the person's.
-    readonly property string rinBindsDir: `${Directories.configPath}/rin/binds.d`
-    readonly property string rinBindsOwn: `${root.rinBindsDir}/95-settings.toml`
-    // [hot-corners] as Rin runs it, as the files below Settings' give it, and Settings' own lines; in the choices' words.
-    property var rinCorners: ({})
-    property var rinCornersBelow: ({})
-    property var rinCornersOwn: ({})
-    // Every file of binds.d that parses, in name order ({ path, text }), and the keys Settings' own file binds: what
-    // NiriKeybinds shows and edits on Rin.
-    property var rinBindFiles: []
-    property var rinOwnBinds: ({})
-    property bool rinBindsRead: false
-    // A read asked for while one runs follows it: the running one may have started before the last change.
-    function readRinBinds(): void {
-        if (rinBindsReader.running) rinBindsReader.again = true
-        else rinBindsReader.running = true
-    }
-    function takeRinBinds(text: string): void {
-        // Settings' lines in memory are newer than the files while a write runs; its own read follows it.
-        if (rinBindsWriter.running) return
-        const below = {}, own = {}
-        const files = []
-        let ownBinds = {}
-        for (const chunk of text.split("\n#@@inir-file ").slice(1)) {
-            const cut = chunk.indexOf("\n")
-            const name = chunk.slice(0, cut < 0 ? chunk.length : cut)
-            const body = cut < 0 ? "" : chunk.slice(cut + 1)
-            let parsed = null
-            // One file that does not parse (an editor's half-written save) and Rin takes none of the folder: it keeps
-            // the keys it had, and so does iNiR, saying which file stops it.
-            try { parsed = Toml.parse(body) } catch (e) {
-                root.error = Translation.tr("%1 does not parse: Rin keeps the keys it had.").arg(name.split("/").pop())
-                root.errorFile = name
-                return
-            }
-            files.push({ path: name, text: body })
-            const corners = parsed["hot-corners"] ?? {}
-            if (name === root.rinBindsOwn) ownBinds = parsed.binds ?? {}
-            for (const corner of Object.keys(corners)) (name === root.rinBindsOwn ? own : below)[corner] = root.cornerAction(corners[corner])
-        }
-        // With no file at all Rin runs its own keys, and its top-left corner opens the overview.
-        if (files.length === 0) below["top-left"] = root.cornerAction("overview-toggle")
-        root.rinOwnBinds = ownBinds
-        root.rinBindFiles = files
-        if (root.errorFile.startsWith(root.rinBindsDir + "/")) { root.error = ""; root.errorFile = "" }
-        root.rinCornersBelow = below
-        root.rinCornersOwn = own
-        root.rinCorners = Object.assign({}, below, own)
-        root.rinBindsRead = true
-        root.forget("corners:")
-        root.revision++
-    }
-    // A key's value in Rin's words: the action, or an inline table with its options ({ action = "…", allow-when-locked = true }).
-    function rinBindText(value: var): string {
-        if (value === null || typeof value !== "object") return JSON.stringify(String(value ?? ""))
-        return "{ " + Object.keys(value).map(name => (/^[A-Za-z0-9_-]+$/.test(name) ? name : JSON.stringify(name)) + " = "
-            + (typeof value[name] === "string" ? JSON.stringify(value[name]) : String(value[name]))).join(", ") + " }"
-    }
-    function rinOwnText(): string {
-        const lines = ["# iNiR Settings writes this file: the keys and hot corners changed in Settings. It loads after iNiR's",
-            "# keys (70-inir.toml) and yours (90-user.toml); a key or corner set in both follows Settings."]
-        const combos = Object.keys(root.rinOwnBinds)
-        if (combos.length > 0) lines.push("", "[binds]")
-        for (const combo of combos) lines.push(`${JSON.stringify(combo)} = ${root.rinBindText(root.rinOwnBinds[combo])}`)
-        const corners = ["top-left", "top-right", "bottom-left", "bottom-right"].filter(corner => corner in root.rinCornersOwn)
-        if (corners.length > 0) lines.push("", "[hot-corners]")
-        for (const corner of corners) lines.push(`${corner} = ${JSON.stringify(String(root.rinCornersOwn[corner]))}`)
-        return lines.join("\n") + "\n"
-    }
-    function writeRinBinds(): void {
-        // What is written shows at once; the read after the write gives the folder as Rin takes it.
-        const text = root.rinOwnText()
-        root.rinBindFiles = root.rinBindFiles.filter(file => file.path !== root.rinBindsOwn)
-            .concat([{ path: root.rinBindsOwn, text: text }]).sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0)
-        root.revision++
-        if (rinBindsWriter.running) { rinBindsWriter.again = true; return }
-        rinBindsWriter.command = [Directories.inir, "__compositor-settings", "rin-binds-write", root.rinBindsDir, text,
-            Quickshell.shellPath("defaults/rin/binds.d/70-inir.toml")]
-        rinBindsWriter.running = true
-    }
-    // Once binds.d holds a file, Rin takes the folder as the whole keymap: iNiR's keys go in first, as a login under Rin
-    // puts them. Each file is written beside its place and renamed, so Rin never reads half of one.
-    // Every line of a read answers one domain, in the order asked; a domain that failed leaves what was known.
-    function takeRin(text: string, into: var): var {
-        const next = Object.assign({}, into)
-        const lines = text.trim().split("\n")
-        root.rinDomains.forEach((domain, at) => {
-            try {
-                const parsed = JSON.parse(lines[at] ?? "")
-                if (parsed && typeof parsed === "object" && !("error" in parsed)) next[domain] = parsed
-            } catch (e) {}
-        })
-        return next
-    }
-    function rinNext(): void {
-        if (rinWriter.running || root.rinQueue.length === 0) return
-        const item = root.rinQueue[0]
-        root.rinQueue = root.rinQueue.slice(1)
-        rinWriter.item = item
-        rinWriter.command = item.reset ? ["rin", "msg", "settings", "reset", item.domain, item.key]
-            : ["rin", "msg", "settings", "set", item.domain, item.key, JSON.stringify(item.value)]
-        rinWriter.running = true
-    }
 
     // The shared vocabulary under Umbriel. A string is the option's path; `dash` trades Niri's a-b for a_b; `only`
     // marks what Niri has no equal for. Colours are not here: the theme writes Umbriel's.
@@ -413,19 +201,8 @@ Singleton {
         // Closing the lid takes the laptop's own screen out of the desktop and opening it brings it back.
         "power:lid-screen-off": { toml: "events.lid_close", only: true, wants: "lid", lid: true }
     })
-    // What a hot corner can do, in the shell's words; the value is what the compositor runs. Rin hands `shell` words to
-    // iNiR over its socket, so a corner there spawns nothing; its overview is iNiR's own.
-    readonly property var cornerActions: root.rin ? [
-        { label: "Nothing", value: "", glyph: "block" },
-        { label: "Overview", value: "overview-toggle", also: ["toggle-overview", "overview-open", "open-overview"], glyph: "overview_key" },
-        { label: "App launcher", value: "shell overview toggle", also: ["spawn inir overview toggle"], glyph: "apps" },
-        { label: "Windows", value: "shell taskview toggle", also: ["spawn inir taskview toggle"], glyph: "select_window" },
-        { label: "Search", value: "shell search toggle", also: ["spawn inir search toggle"], glyph: "search" },
-        { label: "Clipboard", value: "shell clipboard toggle", also: ["spawn inir clipboard toggle"], glyph: "content_paste" },
-        { label: "Screenshot", value: "shell region screenshot", also: ["spawn inir region screenshot"], glyph: "screenshot_region" },
-        { label: "Power menu", value: "shell session toggle", also: ["spawn inir session toggle"], glyph: "power_settings_new" },
-        { label: "Lock", value: "shell lock activate", also: ["spawn inir lock activate"], glyph: "lock" }
-    ] : [
+    // What a hot corner can do, in the shell's words; the value is what the compositor runs.
+    readonly property var cornerActions: [
         { label: "Nothing", value: "", glyph: "block" },
         { label: "Overview", value: "overview-toggle", also: ["overview-open"], glyph: "overview_key" },
         { label: "App launcher", value: "spawn inir overview toggle", glyph: "apps" },
@@ -435,21 +212,15 @@ Singleton {
         { label: "Power menu", value: "spawn inir session toggle", glyph: "power_settings_new" },
         { label: "Lock", value: "spawn inir lock activate", glyph: "lock" }
     ]
-    // An action as the corner choices name it: one of their other spellings reads as that choice.
-    function cornerAction(action: var): string {
-        const text = String(action ?? "").trim()
-        return root.cornerActions.find(known => known.value === text || (known.also ?? []).includes(text))?.value ?? text
-    }
 
     // A corner the compositor itself acts on (Niri's overview corner, any of Umbriel's hot corners), in the shell's
     // names (topLeft ...): a shell piece aiming at a corner leaves it free.
     function cornerTaken(outputName: string, corner: string): bool {
         if (root.niri) return NiriService.isOverviewHotCornerActive(outputName, corner)
-        if (!root.umbriel && !root.rin) return false
+        if (!root.umbriel) return false
         if (!root.asked) Qt.callLater(root.ask)
         root.revision
         const key = ({ topLeft: "top-left", topRight: "top-right", bottomLeft: "bottom-left", bottomRight: "bottom-right" })[corner]
-        if (root.rin) return key !== undefined && String(root.rinCorners[key] ?? "").length > 0
         return key !== undefined && String(root.value({ comp: "corners", key: key, fallback: "" })).length > 0
     }
     // Loaded, it does nothing: a surface reading a capability is not asking. Umbriel's files are read once a corner
@@ -460,18 +231,18 @@ Singleton {
         root.asked = true
         if (root.jayActive) { root.jay.load(); return }
         if (root.umbriel && !root.umbrielRead) root.readUmbriel()
-        if (root.rin && !root.rinBindsRead) root.readRinBinds()
         if (root.hyprland && !root.hypr.read) root.hypr.load()
     }
     onUmbrielChanged: if (root.asked) root.ask()
     onHyprlandChanged: if (root.asked) root.ask()
-    onRinChanged: if (root.asked) root.ask()
     onJayActiveChanged: if (root.asked && root.jayActive) root.ensure()
 
     function entryOf(section: string, key: string): var {
         const entry = root.umbrielKeys[section + ":" + key]
         return typeof entry === "string" ? { toml: entry } : entry ?? null
     }
+    // What only Hyprland takes: a Niri row for it stays hidden.
+    readonly property var hyprlandOnly: ["layout:gap-outer", "windows:resize-on-border", "windows:tearing"]
     // Can the compositor in use do this? A row asks before it is shown.
     function has(section: string, key: string): bool {
         if (!root.available) return false
@@ -482,14 +253,8 @@ Singleton {
             root.revision
             return root.hypr.has(section, key)
         }
-        if (root.rin) {
-            root.revision
-            const rinEntry = root.rinKeys[section + ":" + key]
-            if (rinEntry?.corner) return root.rinBindsRead
-            return Boolean(rinEntry) && rinEntry.domain in root.rinData
-        }
         const entry = root.entryOf(section, key)
-        if (root.niri) return !entry?.only && !root.rinKeys[section + ":" + key]?.only
+        if (root.niri) return !entry?.only && !root.hyprlandOnly.includes(section + ":" + key)
         if (!entry) return false
         root.revision
         if (entry.wants && !root.hardware(entry.wants)) return false
@@ -504,7 +269,6 @@ Singleton {
         if (root.jayActive) { root.jay.load(); root.jay.readOutputs(); return }
         if (!devices.running) devices.running = true
         if (!cursorReader.running) cursorReader.running = true
-        if (root.rin) { root.readRin(); root.readRinBinds(); root.reload(["outputs"]); return }
         if (root.hyprland) { root.hypr.load(); root.reload(["outputs"]); return }
         if (root.niri) { root.reload(Object.keys(root.stale).filter(part => root.stale[part])); return }
         if (!schemaReader.running && Object.keys(root.schema).length === 0) {
@@ -539,10 +303,6 @@ Singleton {
             return
         }
         for (const part of parts) {
-            if (root.rin) {
-                if (part === "outputs" && !rinOutputsReader.running) rinOutputsReader.running = true
-                continue
-            }
             if (root.hyprland) {
                 if (part === "outputs" && !hyprOutputsReader.running) hyprOutputsReader.running = true
                 else if (part !== "outputs") root.hypr.load()
@@ -579,11 +339,6 @@ Singleton {
         const id = spec.comp + ":" + spec.key
         if (id in root.local) return root.local[id]
         if (root.hyprland) return root.hypr.value(spec)
-        if (root.rin) {
-            const entry = root.rinKeys[id]
-            if (entry?.corner) return root.rinCorners[entry.corner] ?? spec.fallback
-            return entry ? root.rinValue(entry, root.rinData, spec) : spec.fallback
-        }
         if (root.umbriel) {
             const entry = root.entryOf(spec.comp, spec.key)
             return entry ? root.readFrom(root.effective, entry, spec) : spec.fallback
@@ -598,11 +353,6 @@ Singleton {
         if (spec.comp === "jay") return root.jay.factory(spec)
         if (spec.comp === "display") return undefined
         if (root.hyprland) return root.hypr.factory(spec)
-        if (root.rin) {
-            const entry = root.rinKeys[spec.comp + ":" + spec.key]
-            if (entry?.corner) return root.rinBindsRead ? root.rinCornersBelow[entry.corner] ?? "" : undefined
-            return entry && entry.domain in root.rinDefaults ? root.rinValue(entry, root.rinDefaults, spec) : undefined
-        }
         if (root.niri) {
             if (!(spec.comp in root.shipped) || root.personal.includes(spec.comp + ":" + spec.key)) return undefined
             const found = root.lookup(spec.comp, root.readPath(spec), root.shipped)
@@ -645,33 +395,6 @@ Singleton {
         root.local = local
         root.revision++
         if (root.hyprland) { root.hypr.set(spec, next); return }
-        if (root.rin) {
-            const entry = root.rinKeys[spec.comp + ":" + spec.key]
-            if (!entry) return
-            if (entry.corner) {
-                // Settings' file keeps only the corners it changed: one put back as the files below have it leaves no line.
-                if (!root.rinBindsRead) return
-                const own = Object.assign({}, root.rinCornersOwn)
-                const wanted = root.cornerAction(next)
-                if (wanted === String(root.rinCornersBelow[entry.corner] ?? "")) delete own[entry.corner]
-                else own[entry.corner] = wanted
-                root.rinCornersOwn = own
-                root.rinCorners = Object.assign({}, root.rinCornersBelow, own)
-                root.writeRinBinds()
-                return
-            }
-            const written = entry.write ? entry.write(next, root.rinData[entry.domain] ?? ({})) : next
-            const values = entry.whole ? Object.assign({}, written) : ({ [entry.key]: written })
-            if (entry.round) for (const key of Object.keys(values)) values[key] = Math.round(Number(values[key]))
-            const data = Object.assign({}, root.rinData)
-            data[entry.domain] = Object.assign({}, data[entry.domain], values)
-            root.rinData = data
-            const queue = root.rinQueue.filter(item => !(item.domain === entry.domain && item.key in values))
-            for (const key of Object.keys(values)) queue.push({ domain: entry.domain, key: key, value: values[key] })
-            root.rinQueue = queue
-            root.rinNext()
-            return
-        }
         if (root.umbriel) {
             const entry = root.entryOf(spec.comp, spec.key)
             if (!entry) return
@@ -768,10 +491,6 @@ Singleton {
     // The limits the compositor itself gives a range, when it says them.
     function limits(spec: var): var {
         if (root.hyprland) return root.hypr.limits(spec)
-        if (root.rin) {
-            const rinEntry = root.rinKeys[spec.comp + ":" + spec.key]
-            return rinEntry ? root.rinLimits[rinEntry.domain + "/" + (rinEntry.limits ?? rinEntry.key)] ?? null : null
-        }
         const entry = root.umbriel ? root.entryOf(spec.comp, spec.key) : null
         return entry ? root.schemaLimits[entry.toml] ?? null : null
     }
@@ -943,18 +662,8 @@ Singleton {
     // A key of Umbriel's [keybinds] in Settings' own file, which loads last: an action (or a table with its options),
     // "" to unbind a key the files below set, undefined to drop Settings' line. False until the files were read: a
     // write before that would replace Settings' file with this one line.
-    // On Rin the same goes to binds.d's 95-settings.toml, [binds].
     function bind(combo: string, action: var): bool {
         if (combo.length === 0) return false
-        if (root.rin) {
-            if (!root.rinBindsRead) return false
-            const own = Object.assign({}, root.rinOwnBinds)
-            if (action === undefined) delete own[combo]
-            else own[combo] = action
-            root.rinOwnBinds = own
-            root.writeRinBinds()
-            return true
-        }
         if (!root.umbriel || !root.umbrielRead) return false
         root.writeOwn(Toml.set(root.own, ["keybinds", combo], action))
         return true
@@ -1216,70 +925,6 @@ Singleton {
             new_width: Number(config.layout?.scrolling?.default_extent_fraction ?? 0)
         }
     }
-    // Rin names each screen in rin.displays by a slug, its "<slug>-name" key holding "Make Model (connector)".
-    function rinSlug(out: var): string {
-        const table = root.rinData["rin.displays"] ?? {}
-        for (const key of Object.keys(table)) {
-            if (!key.endsWith("-name")) continue
-            const label = String(table[key])
-            if (label === out.name || label.endsWith(`(${out.name})`)) return key.slice(0, -5)
-        }
-        return ""
-    }
-    // Rin's outputs reply has Umbriel's shape; what only rin.displays says (VRR, HDR) is read from there.
-    function takeRinOutputs(): void {
-        const table = root.rinData["rin.displays"] ?? {}
-        root.takeOutputs(root.rinHeads.map(out => {
-            const slug = root.rinSlug(out)
-            const said = key => table[`${slug}-${key}`]
-            return Object.assign(root.fromUmbriel(out, null, null), {
-                configName: slug,
-                vrr_supported: out.adaptive_sync_supported === true,
-                vrr_mode: ({ always: "on", automatic: "on-demand" })[String(said("adaptive-sync") ?? "automatic")] ?? "off",
-                hdr_supported: said("hdr") !== undefined,
-                hdr_mode: said("hdr") === true ? "on" : "off",
-                sdr_white: Number(said("sdr-brightness") ?? 203),
-                tearing: (root.rinData["rin.windows"]?.["allow-tearing"] ?? true) === true
-            })
-        }))
-        root.stale.outputs = false
-    }
-    // One of rin.displays' keys: shown at once, then written. A value equal to Rin's own leaves the file.
-    function setRinDisplay(key: string, value: var): void {
-        const data = Object.assign({}, root.rinData)
-        data["rin.displays"] = Object.assign({}, data["rin.displays"], { [key]: value })
-        root.rinData = data
-        const asRin = root.same(value, root.rinDefaults["rin.displays"]?.[key])
-        root.rinQueue = root.rinQueue.filter(item => !(item.domain === "rin.displays" && item.key === key))
-            .concat([{ domain: "rin.displays", key: key, value: value, reset: asRin }])
-        root.patchRinHead(key, value)
-        root.revision++
-        root.takeRinOutputs()
-        root.rinNext()
-    }
-    // The screen as written until the next outputs read brings Rin's own: a row never snaps back meanwhile.
-    function patchRinHead(key: string, value: var): void {
-        const found = /^(.*)-(mode|scale|transform|enabled|position)$/.exec(key)
-        if (!found) return
-        root.rinHeads = root.rinHeads.map(out => {
-            if (root.rinSlug(out) !== found[1]) return out
-            const next = Object.assign({}, out)
-            if (found[2] === "scale") next.scale = Number(value)
-            else if (found[2] === "transform") next.transform = String(value)
-            else if (found[2] === "enabled") next.enabled = value === true
-            else if (found[2] === "position") {
-                const place = String(value).split(",").map(Number)
-                next.position = { x: place[0] || 0, y: place[1] || 0 }
-            } else {
-                const mode = /^(\d+)x(\d+)@([\d.]+)$/.exec(String(value))
-                if (mode) next.modes = (out.modes ?? []).map(each => Object.assign({}, each, {
-                    current: each.width === Number(mode[1]) && each.height === Number(mode[2])
-                        && Math.abs(each.refresh_mhz - Number(mode[3]) * 1000) < 1.5
-                }))
-            }
-            return next
-        })
-    }
     function outputConfig(out: var): var {
         const all = root.effective.output ?? {}
         return Object.assign({}, all[out.name] ?? {}, all[out.config_name ?? out.configName ?? ""] ?? {})
@@ -1341,15 +986,13 @@ Singleton {
         // A screen turned off has only its switch.
         if (!anyScreen && out.enabled === false && key !== "on" && key !== "screen") return false
         if (key === "brightness") return root.brightnessOf(out) !== null
-        if (key === "vrr") return out.vrr_supported === true || (root.rin && Boolean(out.configName))
+        if (key === "vrr") return out.vrr_supported === true
         if (["screen", "resolution", "rate", "scale", "transform"].includes(key)) return true
-        if (!root.umbriel && !root.rin && !root.hyprland) return false
+        if (!root.umbriel && !root.hyprland) return false
         // The last screen on has no switch: nothing would be left to turn it on from.
         if (key === "on") return root.outputs.length > 1 && (out.enabled === false || root.activeOutputs.length > 1)
         if (key === "hdr" || key === "sdr-white") return out.hdr_supported === true
         if (root.hyprland) return false
-        // Rin sets a screen's mode, scale, turn, place, switch, VRR, HDR and fullscreen tearing; the rest is Umbriel's.
-        if (root.rin) return key === "tearing"
         if (key === "bit-depth") return out.deep_colour === true
         if (key === "limited-range") return String(out.name).startsWith("HDMI")
         if (key === "sdr-transfer") return out.hdr_supported === true
@@ -1403,7 +1046,7 @@ Singleton {
         if (key === "hdr") return String(out.hdr_mode ?? "off")
         if (key === "sdr-white") return Number(out.sdr_white ?? 203)
         if (key === "bit-depth") return Number(out.bit_depth ?? 8)
-        if (key === "tearing") return root.rin ? (root.rinData["rin.windows"]?.["allow-tearing"] ?? true) === true : out.tearing === true
+        if (key === "tearing") return out.tearing === true
         if (key === "main") return out.main === true
         if (key === "workspace-axis") return String(out.workspace_axis ?? "vertical")
         if (key === "limited-range") return root.rangeMarked().includes(out.configName)
@@ -1458,7 +1101,6 @@ Singleton {
         }
         if (key === "vrr") return [{ label: "Off", value: "off" }, { label: "In games", value: "on-demand" }, { label: "Always", value: "on" }]
         if (key === "place") return [{ label: "Left", value: "left", glyph: "west" }, { label: "Right", value: "right", glyph: "east" }, { label: "Above", value: "above", glyph: "north" }, { label: "Below", value: "below", glyph: "south" }]
-        if (key === "hdr" && root.rin) return [{ label: "Off", value: "off" }, { label: "On", value: "on" }]
         if (key === "hdr") return [{ label: "Off", value: "off" }, { label: "When asked", value: "auto" }, { label: "Fullscreen", value: "fullscreen" }, { label: "Always", value: "on" }]
         if (key === "bit-depth") return [{ label: "8 bit", value: 8 }, { label: "10 bit", value: 10 }]
         if (key === "workspace-axis") return [{ label: "Stacked", value: "vertical", glyph: "swap_vert" }, { label: "Side by side", value: "horizontal", glyph: "swap_horiz" }]
@@ -1498,34 +1140,6 @@ Singleton {
             const marked = root.rangeMarked().filter(name => name !== out.configName).concat(next === true || next === "true" ? [out.configName] : [])
             Config.setNestedValue("display.limitedRange", marked)
             root.writeOwn(root.withRange(root.own, marked))
-            return
-        }
-        if (root.rin) {
-            if (setting === "tearing") {
-                const allow = next === true || next === "true"
-                root.set({ comp: "windows", key: "tearing" }, allow)
-                root.outputs = root.outputs.map(entry => Object.assign({}, entry, { tearing: allow }))
-                return
-            }
-            const suffix = ({ mode: "mode", scale: "scale", transform: "transform", on: "enabled", vrr: "adaptive-sync", hdr: "hdr", "sdr-white": "sdr-brightness" })[setting]
-            if (!suffix || !out.configName) return
-            // A value as the row says it, in rin.displays' own words.
-            const inRin = value => {
-                if (setting === "scale" || setting === "sdr-white") return Number(value)
-                if (setting === "on") return value === true || value === "true"
-                if (setting === "hdr") return value === "on"
-                if (setting === "vrr") return ({ on: "always", "on-demand": "automatic" })[value] ?? "never"
-                return value
-            }
-            const written = inRin(wanted)
-            if (setting === "on" && written === false && root.activeOutputs.length < 2) return
-            const rinKey = `${out.configName}-${suffix}`
-            if (["mode", "scale", "transform", "on", "hdr"].includes(setting)) {
-                root.pending = { output: out.name, key: setting, value: wanted, previous: previous, rinKey: rinKey, back: inRin(previous) }
-                root.secondsLeft = root.revertAfter
-                countdown.restart()
-            }
-            root.setRinDisplay(rinKey, written)
             return
         }
         if (root.hyprland) {
@@ -1650,11 +1264,6 @@ Singleton {
         root.outputs = root.outputs.map(out => layout[out.name] ? Object.assign({}, out, { position: layout[out.name] }) : out)
         root.revision++
         if (root.hyprland) { root.hypr.arrange(layout, root.outputs); return }
-        if (root.rin) {
-            for (const out of root.outputs) if (layout[out.name] && out.configName)
-                root.setRinDisplay(`${out.configName}-position`, `${Math.round(layout[out.name].x)},${Math.round(layout[out.name].y)}`)
-            return
-        }
         if (root.umbriel) {
             let made = root.own
             for (const out of root.outputs) if (layout[out.name]) made = Toml.set(made, ["output", out.configName, "position"], [Math.round(layout[out.name].x), Math.round(layout[out.name].y)])
@@ -1684,7 +1293,7 @@ Singleton {
         countdown.stop()
         root.pending = null
         if (root.jayActive) { root.jay.keepGeometry(change); return }
-        if (root.rin || root.hyprland) return
+        if (root.hyprland) return
         if (root.umbriel) { root.tidyLater(change.path); return }
         persister.command = [root.accelRun, "niri-config", "persist-output", change.output, `${change.key}=${change.value}`]
         persister.running = true
@@ -1695,7 +1304,6 @@ Singleton {
         countdown.stop()
         root.pending = null
         if (root.jayActive) { root.jay.runGeometry(change, true); return }
-        if (root.rin) { root.setRinDisplay(change.rinKey, change.back); return }
         if (root.hyprland) { root.hypr.restore(change.output, change.before); return }
         if (root.umbriel) {
             // Umbriel keeps a screen as it is when its line goes: the old value is written so the screen returns, and
@@ -1830,98 +1438,6 @@ Singleton {
         command: ["hyprctl", "-j", "monitors", "all"]
         stdout: StdioCollector {
             onStreamFinished: root.parse(text, value => root.takeOutputs(root.hypr.outputs(value)))
-        }
-    }
-    // Whoever changes Rin's settings, its event says which domains: read them again, so no row shows a stale value.
-    Connections {
-        target: NiriService
-        enabled: root.rin
-        function onRinSettingsChanged(domains: var): void {
-            if (domains.some(domain => root.rinDomains.includes(domain))) root.readRin()
-        }
-    }
-    Process {
-        id: rinReader
-        command: ["rin", "msg", "settings", "read"].concat(root.rinDomains)
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.rinData = root.takeRin(text, root.rinData)
-                root.forget("")
-                root.rinRead = true
-                root.revision++
-                root.takeRinOutputs()
-            }
-        }
-    }
-    Process {
-        id: rinOutputsReader
-        command: ["rin", "msg", "-j", "outputs"]
-        stdout: StdioCollector {
-            onStreamFinished: root.parse(text, value => {
-                root.rinHeads = Array.isArray(value?.ok) ? value.ok : []
-                root.takeRinOutputs()
-            })
-        }
-    }
-    Process {
-        id: rinDescriber
-        command: ["rin", "msg", "settings", "describe"].concat(root.rinDomains)
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const lines = text.trim().split("\n")
-                const defaults = Object.assign({}, root.rinDefaults)
-                const limits = Object.assign({}, root.rinLimits)
-                for (const line of lines) {
-                    try {
-                        const schema = JSON.parse(line)
-                        if (!schema?.domain) continue
-                        const table = {}
-                        for (const key of schema.keys ?? []) {
-                            table[key.name] = key.default
-                            const range = key.constraint?.range
-                            if (range) limits[schema.domain + "/" + key.name] = { min: Number(range.min), max: Number(range.max) }
-                        }
-                        defaults[schema.domain] = table
-                    } catch (e) {}
-                }
-                root.rinDefaults = defaults
-                root.rinLimits = limits
-                root.revision++
-            }
-        }
-    }
-    Process {
-        id: rinWriter
-        property var item: null
-        stderr: StdioCollector { id: rinWriterErrors }
-        onExited: exitCode => {
-            root.error = exitCode === 0 ? "" : rinWriterErrors.text.trim().replace(/^rin msg: /, "")
-            if (exitCode !== 0) root.readRin()
-            if (rinWriter.item?.domain === "rin.displays") outputsSettle.restart()
-            root.written(String(rinWriter.item?.domain ?? ""))
-            root.rinNext()
-        }
-    }
-    Process {
-        id: rinBindsReader
-        property bool again: false
-        command: [Directories.inir, "__compositor-settings", "rin-binds-read", root.rinBindsDir]
-        stdout: StdioCollector { id: rinBindsText }
-        onExited: {
-            if (!rinBindsReader.again) { root.takeRinBinds(rinBindsText.text); return }
-            rinBindsReader.again = false
-            rinBindsReader.running = true
-        }
-    }
-    Process {
-        id: rinBindsWriter
-        property bool again: false
-        stderr: StdioCollector { id: rinBindsErrors }
-        onExited: exitCode => {
-            root.error = exitCode === 0 ? "" : rinBindsErrors.text.trim() || Translation.tr("Could not save Rin's keys.")
-            root.errorFile = exitCode === 0 ? "" : root.rinBindsOwn
-            if (rinBindsWriter.again) { rinBindsWriter.again = false; root.writeRinBinds() }
-            else root.readRinBinds()
         }
     }
     Process {
