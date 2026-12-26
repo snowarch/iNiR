@@ -180,6 +180,14 @@ Singleton {
     property var _execBasenameMap: ({})
     property var _desktopIdStemMap: ({})
 
+    // What the theme answered and what was guessed for each name: a miss walks the theme's folders on disk, and lists ask
+    // for the same names on every row. Forgotten when the apps or the theme change, new objects so bindings ask again.
+    property var _knownIcons: ({})
+    property var _guessedIcons: ({})
+    readonly property string _iconTheme: IconThemeService.currentTheme
+    on_IconThemeChanged: root._forgetIcons()
+    function _forgetIcons(): void { root._knownIcons = ({}); root._guessedIcons = ({}) }
+
     readonly property var list: _cachedList
     readonly property var preppedNames: _cachedPreppedNames
     readonly property var preppedIcons: _cachedPreppedIcons
@@ -259,6 +267,7 @@ Singleton {
         _startupClassMap = scMap;
         _execBasenameMap = ebMap;
         _desktopIdStemMap = idMap;
+        root._forgetIcons()
     }
 
     function fuzzyQuery(search: string): var {
@@ -387,8 +396,10 @@ Singleton {
 
     function iconExists(iconName) {
         if (!iconName || iconName.length == 0) return false;
-        return (Quickshell.iconPath(iconName, true).length > 0) 
-            && !iconName.includes("image-missing");
+        const known = root._knownIcons
+        if (known[iconName] === undefined)
+            known[iconName] = Quickshell.iconPath(iconName, true).length > 0 && !iconName.includes("image-missing");
+        return known[iconName];
     }
 
     function getReverseDomainNameAppName(str) {
@@ -570,6 +581,12 @@ Singleton {
 
     function guessIcon(str) {
         if (!str || str.length == 0) return "image-missing";
+        const guessed = root._guessedIcons
+        if (guessed[str] === undefined) guessed[str] = root._guessIcon(str) ?? "";
+        return guessed[str];
+    }
+
+    function _guessIcon(str) {
 
         // Quickshell's desktop entry lookup
         const entry = DesktopEntries.heuristicLookup(str);
