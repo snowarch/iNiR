@@ -42,7 +42,7 @@ Scope {
             return
 
         if (wasLocked && previousSocket === _sessionSocket) {
-            console.warn("[Lock] Recovering interrupted compositor session lock")
+            console.info("[Lock] Recovering interrupted compositor session lock")
             GlobalStates.screenLocked = true
             return
         }
