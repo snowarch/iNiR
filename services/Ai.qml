@@ -1117,8 +1117,8 @@ Singleton {
             "done": true,
         });
         const id = idForMessage(aiMessage);
-        root.messageIDs = [...root.messageIDs, id];
         root.messageByID[id] = aiMessage;
+        root.messageIDs = [...root.messageIDs, id];
     }
 
     function removeMessage(index) {
@@ -1380,8 +1380,8 @@ Singleton {
                 "done": false,
             });
             const id = idForMessage(requester.message);
-            root.messageIDs = [...root.messageIDs, id];
             root.messageByID[id] = requester.message;
+            root.messageIDs = [...root.messageIDs, id];
 
             let attachment = ""
             if (root.pendingFilePath && root.pendingFilePath.length > 0) {
@@ -1598,8 +1598,8 @@ Singleton {
     function addFunctionOutputMessage(name, output, callId = "") {
         const aiMessage = createFunctionOutputMessage(name, output, true, callId);
         const id = idForMessage(aiMessage);
-        root.messageIDs = [...root.messageIDs, id];
         root.messageByID[id] = aiMessage;
+        root.messageIDs = [...root.messageIDs, id];
     }
 
     function rejectCommand(message: AiMessageData) {
@@ -1652,8 +1652,8 @@ Singleton {
         const responseMessage = createFunctionOutputMessage(
             message.functionName, "", false, message.functionCall?.id ?? "")
         const id = idForMessage(responseMessage)
-        root.messageIDs = [...root.messageIDs, id]
         root.messageByID[id] = responseMessage
+        root.messageIDs = [...root.messageIDs, id]
 
         commandExecutionProc.message = responseMessage
         commandExecutionProc.baseMessageContent = responseMessage.content

@@ -128,6 +128,14 @@ Scope {
         ShellExec.ipc("waffleAltSwitcher", functionName)
     }
 
+    // A family with a switcher of its own answers first (its `altSwitcher` verbs); it asks for the windows, in this
+    // order, when it opens.
+    function _family(name: string): bool {
+        if (CompositorService.isJay) return false
+        const verb = GlobalStates.familyVerb("altSwitcher", name)
+        return verb ? verb(() => root.buildSnapshot()) === true : false
+    }
+
     function buildSnapshot(): var {
         const windows = NiriService.windows ?? []
         const workspaces = NiriService.workspaces ?? ({})
@@ -187,7 +195,7 @@ Scope {
         const index = Math.max(0, Math.min(length - 1, currentIndex))
         const windowId = snapshot[index]?.id
         if (windowId !== undefined)
-            NiriService.focusWindow(windowId)
+            MinimizedWindows.reach(windowId)
     }
 
     function step(direction: int): void {
@@ -269,7 +277,7 @@ Scope {
                 root.forwardToVisualIi("open")
                 return
             }
-            root.step(1)
+            if (!root._family("open")) root.step(1)
         }
 
         /// Close switcher
@@ -282,7 +290,7 @@ Scope {
                 root.forwardToVisualIi("close")
                 return
             }
-            root.resetSession()
+            if (!root._family("close")) root.resetSession()
         }
 
         /// Toggle switcher
@@ -295,7 +303,7 @@ Scope {
                 root.forwardToVisualIi("toggle")
                 return
             }
-            root.step(1)
+            if (!root._family("toggle")) root.step(1)
         }
 
         /// Focus next window
@@ -308,7 +316,7 @@ Scope {
                 root.forwardToVisualIi("next")
                 return
             }
-            root.step(1)
+            if (!root._family("next")) root.step(1)
         }
 
         /// Focus previous window
@@ -321,7 +329,7 @@ Scope {
                 root.forwardToVisualIi("previous")
                 return
             }
-            root.step(-1)
+            if (!root._family("previous")) root.step(-1)
         }
     }
 }

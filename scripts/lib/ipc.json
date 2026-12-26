@@ -112,7 +112,7 @@
   {
    "name": "ansi",
    "family": "ansi",
-   "description": "ANSi's surfaces: `board`, `launcher`, `power`, and every module by its name (`clock`, `calendar`, `agenda`, `day`, `weather`, `media`, `visualizer`, `lyrics`, `audio`, `system`, `processes`, `network`, `bluetooth`, `battery`, `controls`, `notices`, `workspaces`, `clipboard`, `wallpapers`, `todo`, `notes`, `timer`, `news`, `world`, `screentime`, `fetch`, `sky`, `keys`, `journal`, `scene`, `snake`, and your commands as `cmd:ID`).",
+   "description": "ANSi's surfaces: `board`, `launcher`, `leader` (a letter for everything), `power`, and every module by its name (`clock`, `calendar`, `agenda`, `day`, `weather`, `media`, `visualizer`, `lyrics`, `audio`, `system`, `processes`, `network`, `bluetooth`, `battery`, `controls`, `notices`, `workspaces`, `clipboard`, `wallpapers`, `todo`, `notes`, `timer`, `news`, `world`, `screentime`, `fetch`, `sky`, `keys`, `journal`, `scene`, `assistant`, `characters`, `calculator`, `packages`, `disks`, `year`, `snake`, and your commands as `cmd:ID`).",
    "notes": "```kdl\nMod+D { spawn \"inir\" \"ansi\" \"toggle\" \"board\"; }\n```",
    "example": "Mod+D { spawn \"inir\" \"ansi\" \"toggle\" \"board\"; }",
    "functions": [
@@ -121,7 +121,7 @@
      "args": [
       "name"
      ],
-     "description": "Open or close the board, the launcher, the power menu or one module by name",
+     "description": "Open or close the board, the launcher, the keys, the power menu or one module by name",
      "values": []
     },
     {
@@ -155,7 +155,7 @@
      "args": [
       "id"
      ],
-     "description": "Wear a preset (`box`, `monitor`, `commander`, `teletype`, `tube`, `prompt`, `board`, `rain`, `blueprint`, `quiet`)",
+     "description": "Wear a preset (`box`, `monitor`, `commander`, `teletype`, `tube`, `prompt`, `board`, `rain`, `blueprint`, `quiet`, `editor`, `print`, `darkroom`, `arcade`)",
      "values": [
       "box",
       "monitor",
@@ -166,7 +166,11 @@
       "board",
       "rain",
       "blueprint",
-      "quiet"
+      "quiet",
+      "editor",
+      "print",
+      "darkroom",
+      "arcade"
      ]
     }
    ]
@@ -2519,12 +2523,14 @@
      "args": [
       "look"
      ],
-     "description": "`auto` (the look of the family you use), `classic`, or a family's own look (`iris`, `waffle`)",
+     "description": "`auto` (the look of the family you use), `classic`, or a family's own look (`iris`, `waffle`, `nihil`, `ansi`)",
      "values": [
       "auto",
       "classic",
       "iris",
-      "waffle"
+      "waffle",
+      "nihil",
+      "ansi"
      ]
     },
     {

@@ -14,6 +14,11 @@ Singleton {
 
     property bool available: false
     property int count: 0
+    property var pending: []        // { name, from, to }, as the package manager listed them
+    readonly property bool checking: checkAvailabilityProc.running || ioniceProbe.running || checkUpdatesProc.running
+    property bool _asked: false
+    property real _checkedAt: 0
+    readonly property bool known: root._checkedAt > 0   // a check that could not run knows nothing
     property string _backend: ""
     property int _probeIndex: 0
     property bool _idleIo: false
@@ -61,6 +66,16 @@ Singleton {
     readonly property bool updateStronglyAdvised: available && count > (Config.options?.updates?.stronglyAdviseUpdateThreshold ?? 200)
 
     function load() {}
+    // Someone is looking at the list: it is read now, unless it was minutes ago.
+    function ask() {
+        root._asked = true
+        if (root.available) {
+            if (Date.now() - root._checkedAt > 600000) root.refresh()
+        } else if (!root.checking) {
+            root._probeIndex = 0
+            checkAvailabilityProc.running = true
+        }
+    }
     function refresh() {
         if (!available) return;
         print("[Updates] Checking for system updates")
@@ -122,7 +137,7 @@ Singleton {
         onExited: code => {
             root._idleIo = code === 0
             root.available = true
-            if (root.hasVisibleConsumer) root.refresh()
+            if (root.hasVisibleConsumer || root._asked) root.refresh()
         }
     }
 
@@ -131,8 +146,18 @@ Singleton {
     property int _checkExit: -1
     function _settleCheck(): void {
         if (root._checkOutput === null || root._checkExit < 0) return
-        const lines = String(root._checkOutput).trim()
-        const listed = lines.length > 0 ? lines.split("\n").length : 0
+        const text = String(root._checkOutput).trim()
+        const lines = text.length > 0 ? text.split("\n") : []
+        const listed = lines.length
+        const list = () => lines.map(line => {
+            const words = line.trim().split(/\s+/)
+            // checkupdates: name old -> new. xbps: name-version action arch repository. moss: name version and more.
+            if (root._backend === "xbps") {
+                const cut = words[0].lastIndexOf("-")
+                return { name: words[0].slice(0, cut), from: "", to: words[0].slice(cut + 1) }
+            }
+            return words[2] === "->" ? { name: words[0], from: words[1], to: words[3] ?? "" } : { name: words[0], from: "", to: words[1] ?? "" }
+        })
         const code = root._checkExit
         root._checkOutput = null
         root._checkExit = -1
@@ -141,6 +166,8 @@ Singleton {
         if (root._backend === "pacman") {
             if (code === 0 || code === 2) {
                 root.count = code === 2 ? 0 : listed
+                root.pending = code === 2 ? [] : list()
+                root._checkedAt = Date.now()
             } else {
                 const reason = (checkUpdatesErr.text ?? "").trim().split("\n").pop()
                 console.info("[Updates] could not check for updates:", reason || `checkupdates exited ${code}`)
@@ -148,6 +175,8 @@ Singleton {
             return
         }
         root.count = listed
+        root.pending = list()
+        root._checkedAt = Date.now()
         if (code !== 0)
             console.error("[Updates] update check failed for", root._backend, code)
     }

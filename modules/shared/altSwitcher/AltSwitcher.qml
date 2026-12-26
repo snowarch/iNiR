@@ -335,7 +335,7 @@ Scope {
         const idx = Math.max(0, Math.min(len - 1, root.noUiIndex))
         const id = root.noUiSnapshot[idx]?.id
         if (id !== undefined)
-            NiriService.focusWindow(id)
+            MinimizedWindows.reach(id)
     }
 
     function ensureSnapshot() {
@@ -1259,7 +1259,7 @@ Scope {
                             onClicked: {
                                 listView.currentIndex = index
                                 if (modelData && modelData.id !== undefined) {
-                                    NiriService.focusWindow(modelData.id)
+                                    MinimizedWindows.reach(modelData.id)
                                 }
                             }
                         }
@@ -1424,7 +1424,7 @@ Scope {
                                 onClicked: {
                                     listView.currentIndex = index
                                     if (modelData?.id !== undefined) {
-                                        NiriService.focusWindow(modelData.id)
+                                        MinimizedWindows.reach(modelData.id)
                                     }
                                 }
 
@@ -1726,7 +1726,7 @@ Scope {
 
                         function activate() {
                             if (modelData && modelData.id !== undefined) {
-                                NiriService.focusWindow(modelData.id)
+                                MinimizedWindows.reach(modelData.id)
                             }
                         }
                     }
@@ -1958,7 +1958,7 @@ Scope {
             if (idx >= 0 && idx < (itemSnapshot?.length ?? 0)) {
                 const item = itemSnapshot[idx]
                 if (item?.id !== undefined)
-                    NiriService.focusWindow(item.id)
+                    MinimizedWindows.reach(item.id)
             }
             return
         }
