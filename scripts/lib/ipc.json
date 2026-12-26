@@ -112,7 +112,7 @@
   {
    "name": "ansi",
    "family": "ansi",
-   "description": "ANSi's surfaces: `board`, `launcher`, `power`, and every module by its name (`clock`, `calendar`, `agenda`, `day`, `weather`, `media`, `visualizer`, `lyrics`, `audio`, `system`, `processes`, `network`, `bluetooth`, `battery`, `controls`, `notices`, `workspaces`, `clipboard`, `wallpapers`, `todo`, `notes`, `timer`, `news`, `world`, `screentime`, `fetch`, and your commands as `cmd:ID`).",
+   "description": "ANSi's surfaces: `board`, `launcher`, `power`, and every module by its name (`clock`, `calendar`, `agenda`, `day`, `weather`, `media`, `visualizer`, `lyrics`, `audio`, `system`, `processes`, `network`, `bluetooth`, `battery`, `controls`, `notices`, `workspaces`, `clipboard`, `wallpapers`, `todo`, `notes`, `timer`, `news`, `world`, `screentime`, `fetch`, `sky`, `keys`, `journal`, `scene`, `snake`, and your commands as `cmd:ID`).",
    "notes": "```kdl\nMod+D { spawn \"inir\" \"ansi\" \"toggle\" \"board\"; }\n```",
    "example": "Mod+D { spawn \"inir\" \"ansi\" \"toggle\" \"board\"; }",
    "functions": [
@@ -145,17 +145,27 @@
      "values": []
     },
     {
+     "name": "list",
+     "args": [],
+     "description": "Everything the other calls take, as JSON: `open` (what `toggle` opens), `pages`, `looks`, `settings`, and the look worn",
+     "values": []
+    },
+    {
      "name": "preset",
      "args": [
       "id"
      ],
-     "description": "Wear a preset (`box`, `monitor`, `commander`, `teletype`, `tube`, `quiet`)",
+     "description": "Wear a preset (`box`, `monitor`, `commander`, `teletype`, `tube`, `prompt`, `board`, `rain`, `blueprint`, `quiet`)",
      "values": [
       "box",
       "monitor",
       "commander",
       "teletype",
       "tube",
+      "prompt",
+      "board",
+      "rain",
+      "blueprint",
       "quiet"
      ]
     }

@@ -153,7 +153,8 @@ Singleton {
     }
 
     function sourceFor(pose) {
-        if (!pose || pose.length === 0)
+        // Without the pack there is no picture to ask for.
+        if (!pose || pose.length === 0 || !presenceProbe.loaded)
             return ""
         const ext = root.isAnimated(pose) ? "gif" : "png"
         return Quickshell.shellPath(`assets/images/mascot/inir-mascot-${pose}.${ext}`)

@@ -27,7 +27,7 @@ BusName=org.kde.StatusNotifierWatcher
 # QT_LOGGING_RULES suppresses noisy Qt/KF warnings.
 Environment=QT_SCALE_FACTOR=1
 Environment=QT_SCALE_FACTOR_ROUNDING_POLICY=RoundPreferFloor
-Environment=QT_LOGGING_RULES=quickshell.dbus.properties=false;quickshell.dbus.objectmanager.warning=false;qt.qml.settings.warning=false;qt.core.qsettings.warning=false;kf.xmlgui=false;kf.coreaddons=false;kf.config.core=false;kf.iconthemes=false;qt.qpa.wayland.textinput.warning=false
+Environment=QT_LOGGING_RULES=quickshell.dbus.properties=false;quickshell.dbus.objectmanager.warning=false;qt.qml.settings.warning=false;qt.core.qsettings.warning=false;kf.xmlgui=false;kf.coreaddons=false;kf.config.core=false;kf.iconthemes=false;qt.qpa.wayland.textinput.warning=false;qt.svg.warning=false
 
 # Started by hand outside a session (a TTY, another desktop): skip, never a failure.
 ExecCondition=/bin/sh -c 'case ":$$XDG_CURRENT_DESKTOP:" in *:jay:*|*:Jay:*) timeout 5 jay pid >/dev/null 2>&1 ;; *) systemctl --user is-active --quiet niri.service || systemctl --user is-active --quiet umbriel.service || systemctl --user is-active --quiet hyprland-session.target ;; esac'
