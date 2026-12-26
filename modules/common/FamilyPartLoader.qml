@@ -17,8 +17,10 @@ LazyLoader {
     property string _url: ""
     property bool _on: false
 
-    onUrlChanged: root._load()
-    onWantedChanged: root._load()
+    // Later, and not from inside the binding: a style that loads may dress its family (Plugins.dress), and this very
+    // address depends on that.
+    onUrlChanged: Qt.callLater(root._load)
+    onWantedChanged: Qt.callLater(root._load)
     Component.onCompleted: root._load()
 
     function _load(): void {
