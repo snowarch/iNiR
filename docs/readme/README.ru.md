@@ -1,11 +1,9 @@
 <p align="center">
-  <img src="../images/readme/families.webp" alt="iNiR: Material, Waffle, iRiS, NiHiL, ANSi" width="100%">
+  <img src="../images/readme/desktops.webp" alt="iNiR: Material, Waffle, iRiS, NiHiL, ANSi" width="100%">
 </p>
 
-<h3 align="center">Пять семейств. И ни одно не ругается за ужином.</h3>
-
 <p align="center">
-  Целый рабочий стол для <a href="https://github.com/YaLTeR/niri">Niri</a> и <a href="https://github.com/noctalia-dev/umbriel">Umbriel</a>: панель, лаунчер, боковые панели, док, экран блокировки, виджеты и одни Настройки, которые достают до всего. <a href="https://hypr.land">Hyprland</a> и <a href="https://github.com/mahkoh/jay">Jay</a> тоже работают, пока экспериментально.
+  Полноценная оболочка рабочего стола для <a href="https://github.com/YaLTeR/niri">Niri</a> и <a href="https://github.com/noctalia-dev/umbriel">Umbriel</a>. Выберите семейство, настройте его под себя и обновляйте одной командой.
 </p>
 
 <p align="center">
@@ -27,41 +25,32 @@
   <sub><a href="../../README.md">English</a> · <a href="README.es.md">Español</a> · <b>Русский</b> · <a href="README.zh.md">中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.pt.md">Português</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.ko.md">한국어</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.ar.md">العربية</a> · <a href="README.it.md">Italiano</a></sub>
 </p>
 
-<table align="center">
-<tr>
-<td align="center" width="16%"><h3>5</h3><sub>семейств</sub></td>
-<td align="center" width="16%"><h3>4</h3><sub>композитора</sub></td>
-<td align="center" width="16%"><h3>7</h3><sub>дистрибутивов</sub></td>
-<td align="center" width="16%"><h3>18</h3><sub>языков</sub></td>
-<td align="center" width="16%"><h3>38</h3><sub>вещей в Hub</sub></td>
-<td align="center" width="16%"><h3>0</h3><sub>вещей компилируется у вас</sub></td>
-</tr>
-</table>
+## Семейства
 
-## Выберите характер
+<img src="../images/readme/families.webp" alt="Material, Waffle, iRiS, NiHiL, ANSi" width="100%">
 
-`Super+Shift+W` переключает на следующее, прямо на ходу. Без выхода из сеанса и без обязательств.
+`Super+Shift+W` переключает на следующее, прямо на ходу.
 
 <table>
 <tr>
 <td width="50%"><img src="../shots/readme-material.webp" alt="Material" width="100%"></td>
-<td width="50%"><h3>Material</h3><b>Общительное.</b><br><br>Берёт цвета из ваших обоев и держит всё под рукой: панель у любого края, две боковые панели, обзор и дашборд. Десять глобальных стилей на тот день, когда станет скучно. Он настанет.</td>
+<td width="50%"><h3>Material</h3><b>Панель у любого края, боковые панели, обзор, глобальные стили</b><br><br>Берёт цвета из ваших обоев и держит всё под рукой: панель у любого края, две боковые панели, обзор и дашборд. Десять глобальных стилей.</td>
 </tr>
 <tr>
-<td width="50%"><h3>Waffle</h3><b>Вы ушли с Windows. Панель задач ушла с вами.</b><br><br>Пуск, центр уведомлений и представление задач там, где их помнят руки, в стекле Fluent или Liquid. В Пуске никто ничего вам не продаёт.</td>
+<td width="50%"><h3>Waffle</h3><b>Панель задач Windows 11, Пуск и панели, в стекле Fluent или Liquid</b><br><br>Пуск, центр уведомлений и представление задач там, где их помнят руки, в стекле Fluent или Liquid.</td>
 <td width="50%"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"></td>
 </tr>
 <tr>
 <td width="50%"><img src="../shots/readme-iris.webp" alt="iRiS" width="100%"></td>
-<td width="50%"><h3>iRiS</h3><b>Одна Island, которая становится тем, что вы открыли.</b><br><br>Музыка, погода, управление: она вырастает из края и уходит обратно, когда вы закончили. У неё два лица: исходное и Album, похожее на обложку пластинки. И оно об этом знает.</td>
+<td width="50%"><h3>iRiS</h3><b>Одна Island у любого края, которая превращается в то, что вы открываете, плюс док</b><br><br>Музыка, погода, управление: она вырастает из края и уходит обратно, когда вы закончили. Два дизайна: исходный и Album.</td>
 </tr>
 <tr>
-<td width="50%"><h3>NiHiL</h3><b>Говорит мало, замечает всё.</b><br><br>Один лист стекла. Панель у любого края и единый дашборд для приложений, управления, вашего дня, музыки, фокуса, буфера обмена, обоев и погоды. Остальной экран ваш.</td>
+<td width="50%"><h3>NiHiL</h3><b>Плавающая стеклянная панель у любого края и одна панель для всех страниц</b><br><br>Один лист стекла. Панель у любого края и единый дашборд для приложений, управления, вашего дня, музыки, фокуса, буфера обмена, обоев и погоды.</td>
 <td width="50%"><img src="../shots/readme-nihil.webp" alt="NiHiL" width="100%"></td>
 </tr>
 <tr>
 <td width="50%"><img src="../shots/readme-ansi.webp" alt="ANSi" width="100%"></td>
-<td width="50%"><h3>ANSi <sup><kbd>Новое</kbd></sup></h3><b>Терминал, который вышел из-под контроля.</b><br><br>Весь рабочий стол на одной сетке символов: доска, которую вы делите сами, 39 модулей, 14 обликов и командная строка. Да, один из модулей — «Змейка».</td>
+<td width="50%"><h3>ANSi <sup><kbd>Новое</kbd></sup></h3><b>Рабочий стол как терминал: строки состояния, доска с плитками и командная строка</b><br><br>Весь рабочий стол на одной сетке символов: доска, которую вы делите сами, 39 модулей, 14 обликов и командная строка.</td>
 </tr>
 </table>
 
@@ -69,13 +58,13 @@
 
 <img src="../images/readme/header.webp" alt="Glyph" width="100%">
 
-Выше — обои, перерисованные точками с помощью Glyph. Ниже — остальная мебель. В [Hub](https://inir.space/hub) есть ещё виджеты, темы и веб-приложения от людей, которым вообще-то надо было работать.
+Другие виджеты, темы и веб-приложения есть в [Hub](https://inir.space/hub).
 
 <table>
 <tr>
 <td width="33%" valign="top"><img src="../shots/readme-settings.webp" alt="Настройки" width="100%"><br><sub><b>Настройки</b> · Каждую опцию видно до того, как вы её выберете</sub></td>
 <td width="33%" valign="top"><img src="../shots/readme-edit.webp" alt="Рабочий стол" width="100%"><br><sub><b>Рабочий стол</b> · Виджеты, которые можно ставить, растягивать и складывать</sub></td>
-<td width="33%" valign="top"><img src="../shots/readme-lock.webp" alt="Блокировка" width="100%"><br><sub><b>Блокировка</b> · Время, ваша музыка и больше никого</sub></td>
+<td width="33%" valign="top"><img src="../shots/readme-lock.webp" alt="Блокировка" width="100%"><br><sub><b>Блокировка</b> · Время и ваша музыка</sub></td>
 </tr>
 </table>
 
@@ -110,7 +99,7 @@ inir update
 Ваши настройки и правки остаются. Если новая версия не запустится, прежняя вернётся сама.
 
 <details>
-<summary>Хочу раньше всех</summary>
+<summary>Канал prerelease</summary>
 
 Канал `prerelease` первым получает исправления и новинки, вместе с багами:
 
@@ -125,7 +114,7 @@ inir update
 
 ## Под капотом
 
-База и её части, каждая в своём репозитории. Всё приходит собранным и проверенным по sha256, так что ваши вентиляторы могут не вмешиваться.
+База и её части, каждая в своём репозитории. Всё приходит собранным и проверенным по sha256.
 
 | Репозиторий | Что делает | Версия |
 |---|---|---|
@@ -147,11 +136,9 @@ inir update
 - [Niri](https://github.com/YaLTeR/niri) (YaLTeR): композитор
 - [Umbriel](https://github.com/noctalia-dev/umbriel) от команды Noctalia и [Hyprland](https://hypr.land): другие композиторы
 - [Gakuseei](https://github.com/Gakuseei): [Ricelin](https://github.com/Gakuseei/Ricelin), отсюда пришли панель pill и облики washi и flame
-- [Evoker Shell](https://github.com/Imperiumjervi/evoker-shell) (Imperiumjervi): раньше нас нарисовал целый рабочий стол Niri из символов. ANSi понял намёк
+- [Evoker Shell](https://github.com/Imperiumjervi/evoker-shell) (Imperiumjervi): целый рабочий стол Niri из символов, вдохновение для ANSi
 - [pctrade/end4-pC](https://github.com/pctrade/end4-pC): форк с идеями, которые стоит перенять
 - Обои, с которых всё начинается: [Jovian Tempest](https://commons.wikimedia.org/wiki/File:Jovian_Tempest.tif), NASA/JPL-Caltech/SwRI/MSSS (общественное достояние), [Mount Hoverla after sunset](https://commons.wikimedia.org/wiki/File:%D0%93%D0%BE%D1%80%D0%B0_%D0%93%D0%BE%D0%B2%D0%B5%D1%80%D0%BB%D0%B0_%D0%BF%D1%96%D1%81%D0%BB%D1%8F_%D0%B7%D0%B0%D1%85%D0%BE%D0%B4%D1%83_%D1%81%D0%BE%D0%BD%D1%86%D1%8F.jpg), Khoroshkov ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), обрезано)
-- Все, кто [участвует](https://github.com/snowarch/iNiR/graphs/contributors) и ломает всё в Discord, чтобы вам не пришлось
+- Все, кто [участвует](https://github.com/snowarch/iNiR/graphs/contributors)
 
 [GPL-3.0](../../LICENSE) с условиями из [NOTICE](../../NOTICE). Copyright (C) 2025-2026 snowarch.
-
-<p align="center"><sub>Вы дочитали до конца. Так никто не делает. <a href="https://discord.gg/pAPTfAhZUJ">Заходите поздороваться</a>.</sub></p>

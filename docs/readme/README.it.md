@@ -1,11 +1,9 @@
 <p align="center">
-  <img src="../images/readme/families.webp" alt="iNiR: Material, Waffle, iRiS, NiHiL, ANSi" width="100%">
+  <img src="../images/readme/desktops.webp" alt="iNiR: Material, Waffle, iRiS, NiHiL, ANSi" width="100%">
 </p>
 
-<h3 align="center">Cinque famiglie. E nessuna litiga a cena.</h3>
-
 <p align="center">
-  Un desktop intero per <a href="https://github.com/YaLTeR/niri">Niri</a> e <a href="https://github.com/noctalia-dev/umbriel">Umbriel</a>: barra, launcher, pannelli, dock, schermata di blocco, widget e un’unica Impostazioni che arriva ovunque. Funzionano anche <a href="https://hypr.land">Hyprland</a> e <a href="https://github.com/mahkoh/jay">Jay</a>, in via sperimentale.
+  Una shell desktop completa per <a href="https://github.com/YaLTeR/niri">Niri</a> e <a href="https://github.com/noctalia-dev/umbriel">Umbriel</a>. Scegli una famiglia, rendila tua e tienila aggiornata con un solo comando.
 </p>
 
 <p align="center">
@@ -27,41 +25,32 @@
   <sub><a href="../../README.md">English</a> · <a href="README.es.md">Español</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh.md">中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.pt.md">Português</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.ko.md">한국어</a> · <a href="README.hi.md">हिन्दी</a> · <a href="README.ar.md">العربية</a> · <b>Italiano</b></sub>
 </p>
 
-<table align="center">
-<tr>
-<td align="center" width="16%"><h3>5</h3><sub>famiglie</sub></td>
-<td align="center" width="16%"><h3>4</h3><sub>compositor</sub></td>
-<td align="center" width="16%"><h3>7</h3><sub>distro</sub></td>
-<td align="center" width="16%"><h3>18</h3><sub>lingue</sub></td>
-<td align="center" width="16%"><h3>38</h3><sub>cose nell’Hub</sub></td>
-<td align="center" width="16%"><h3>0</h3><sub>cose compilate sul tuo computer</sub></td>
-</tr>
-</table>
+## Famiglie
 
-## Scegli una personalità
+<img src="../images/readme/families.webp" alt="Material, Waffle, iRiS, NiHiL, ANSi" width="100%">
 
-`Super+Shift+W` passa dall’una all’altra, dal vivo. Senza chiudere la sessione e senza impegno.
+`Super+Shift+W` passa dall’una all’altra, dal vivo.
 
 <table>
 <tr>
 <td width="50%"><img src="../shots/readme-material.webp" alt="Material" width="100%"></td>
-<td width="50%"><h3>Material</h3><b>La socievole.</b><br><br>Prende i colori dal tuo sfondo e tiene tutto a portata di mano: una barra su qualsiasi bordo, due pannelli laterali, una panoramica e una dashboard. Dieci stili globali per il giorno in cui ti stuferai. Succederà.</td>
+<td width="50%"><h3>Material</h3><b>Una barra su qualsiasi bordo, pannelli laterali, panoramica, stili globali</b><br><br>Prende i colori dal tuo sfondo e tiene tutto a portata di mano: una barra su qualsiasi bordo, due pannelli laterali, una panoramica e una dashboard. Dieci stili globali.</td>
 </tr>
 <tr>
-<td width="50%"><h3>Waffle</h3><b>Hai lasciato Windows. La barra delle applicazioni è venuta con te.</b><br><br>Start, Centro notifiche e Visualizzazione attività dove le mani se li ricordano, in vetro Fluent o Liquid. In Start nessuno ti vende niente.</td>
+<td width="50%"><h3>Waffle</h3><b>Una barra delle applicazioni di Windows 11, Start e pannelli, in vetro Fluent o Liquid</b><br><br>Start, Centro notifiche e Visualizzazione attività dove le mani se li ricordano, in vetro Fluent o Liquid.</td>
 <td width="50%"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"></td>
 </tr>
 <tr>
 <td width="50%"><img src="../shots/readme-iris.webp" alt="iRiS" width="100%"></td>
-<td width="50%"><h3>iRiS</h3><b>Una Island che diventa quello che apri.</b><br><br>Musica, meteo, controlli: cresce dal bordo e ci torna quando hai finito. Ha due facce, l’originale e Album, che sembra la copertina di un disco e lo sa.</td>
+<td width="50%"><h3>iRiS</h3><b>Una Island su qualsiasi bordo che diventa ciò che apri, più un dock</b><br><br>Musica, meteo, controlli: cresce dal bordo e ci torna quando hai finito. Due design: l’originale e Album.</td>
 </tr>
 <tr>
-<td width="50%"><h3>NiHiL</h3><b>Parla poco, non le sfugge niente.</b><br><br>Un foglio di vetro. Una barra su qualsiasi bordo e un solo pannello per app, controlli, giornata, musica, concentrazione, appunti, sfondi e meteo. Il resto dello schermo è tuo.</td>
+<td width="50%"><h3>NiHiL</h3><b>Una barra di vetro fluttuante su qualsiasi bordo e un'unica dashboard per ogni pagina</b><br><br>Un foglio di vetro. Una barra su qualsiasi bordo e un solo pannello per app, controlli, giornata, musica, concentrazione, appunti, sfondi e meteo.</td>
 <td width="50%"><img src="../shots/readme-nihil.webp" alt="NiHiL" width="100%"></td>
 </tr>
 <tr>
 <td width="50%"><img src="../shots/readme-ansi.webp" alt="ANSi" width="100%"></td>
-<td width="50%"><h3>ANSi <sup><kbd>Nuova</kbd></sup></h3><b>Un terminale sfuggito di mano.</b><br><br>Tutto il desktop su una griglia di caratteri: una bacheca che dividi come vuoi, 39 moduli, 14 look e una riga di comando. Sì, uno dei moduli è Snake.</td>
+<td width="50%"><h3>ANSi <sup><kbd>Nuova</kbd></sup></h3><b>Il desktop come un terminale: righe di stato, una bacheca a riquadri e una riga di comando</b><br><br>Tutto il desktop su una griglia di caratteri: una bacheca che dividi come vuoi, 39 moduli, 14 look e una riga di comando.</td>
 </tr>
 </table>
 
@@ -69,13 +58,13 @@
 
 <img src="../images/readme/header.webp" alt="Glyph" width="100%">
 
-Sopra, uno sfondo ridisegnato a punti da Glyph. Sotto, il resto dei mobili. L’[Hub](https://inir.space/hub) ha altri widget, temi e app web, fatti da gente che avrebbe dovuto lavorare.
+Altri widget, temi e app web nell’[Hub](https://inir.space/hub).
 
 <table>
 <tr>
 <td width="33%" valign="top"><img src="../shots/readme-settings.webp" alt="Impostazioni" width="100%"><br><sub><b>Impostazioni</b> · Vedi ogni opzione prima di sceglierla</sub></td>
 <td width="33%" valign="top"><img src="../shots/readme-edit.webp" alt="Desktop" width="100%"><br><sub><b>Desktop</b> · Widget da posizionare, ingrandire e impilare</sub></td>
-<td width="33%" valign="top"><img src="../shots/readme-lock.webp" alt="Blocco" width="100%"><br><sub><b>Blocco</b> · L’ora, la tua musica e nessun altro</sub></td>
+<td width="33%" valign="top"><img src="../shots/readme-lock.webp" alt="Blocco" width="100%"><br><sub><b>Blocco</b> · L’ora e la tua musica</sub></td>
 </tr>
 </table>
 
@@ -110,7 +99,7 @@ inir update
 La tua configurazione e le tue modifiche restano. Se la nuova versione non parte, quella di prima torna da sola.
 
 <details>
-<summary>Lo voglio prima degli altri</summary>
+<summary>Canale prerelease</summary>
 
 Il canale `prerelease` riceve per primo correzioni e novità, bug compresi:
 
@@ -125,7 +114,7 @@ inir update
 
 ## Sotto il cofano
 
-Una base e le sue parti, ognuna nel suo repository. Arrivano tutte compilate e verificate con sha256, quindi le ventole possono restarne fuori.
+Una base e le sue parti, ognuna nel suo repository. Arrivano tutte compilate e verificate con sha256.
 
 | Repository | Che cosa fa | Ultima |
 |---|---|---|
@@ -147,11 +136,9 @@ L’[architettura](../ARCHITECTURE_OVERVIEW.md) ha la mappa completa. Per aggiun
 - [Niri](https://github.com/YaLTeR/niri) (YaLTeR): il compositor
 - [Umbriel](https://github.com/noctalia-dev/umbriel) del team Noctalia, e [Hyprland](https://hypr.land): gli altri compositor
 - [Gakuseei](https://github.com/Gakuseei): [Ricelin](https://github.com/Gakuseei/Ricelin), da cui vengono la barra pill e i look washi e flame
-- [Evoker Shell](https://github.com/Imperiumjervi/evoker-shell) (Imperiumjervi): ha disegnato per primo un intero desktop Niri in caratteri. ANSi ha colto il suggerimento
+- [Evoker Shell](https://github.com/Imperiumjervi/evoker-shell) (Imperiumjervi): un intero desktop Niri in caratteri, l’ispirazione di ANSi
 - [pctrade/end4-pC](https://github.com/pctrade/end4-pC): un fork con idee da prendere
 - Gli sfondi iniziali: [Jovian Tempest](https://commons.wikimedia.org/wiki/File:Jovian_Tempest.tif), NASA/JPL-Caltech/SwRI/MSSS (pubblico dominio), [Mount Hoverla after sunset](https://commons.wikimedia.org/wiki/File:%D0%93%D0%BE%D1%80%D0%B0_%D0%93%D0%BE%D0%B2%D0%B5%D1%80%D0%BB%D0%B0_%D0%BF%D1%96%D1%81%D0%BB%D1%8F_%D0%B7%D0%B0%D1%85%D0%BE%D0%B4%D1%83_%D1%81%D0%BE%D0%BD%D1%86%D1%8F.jpg), Khoroshkov ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), ritagliata)
-- Chi [contribuisce](https://github.com/snowarch/iNiR/graphs/contributors) e rompe cose su Discord al posto tuo
+- Chi [contribuisce](https://github.com/snowarch/iNiR/graphs/contributors)
 
 [GPL-3.0](../../LICENSE) con i termini in [NOTICE](../../NOTICE). Copyright (C) 2025-2026 snowarch.
-
-<p align="center"><sub>Hai letto tutto. Non lo fa nessuno. <a href="https://discord.gg/pAPTfAhZUJ">Passa a salutare</a>.</sub></p>

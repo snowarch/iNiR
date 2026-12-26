@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.3.0] - 2026-12-26
 
-The last release of 2026 brings a fifth family. ANSi draws your whole desktop in characters, because four ways of looking at a clock were clearly not enough. Nobody reads release notes, so here are the pictures.
+iNiR 3.3.0 adds a fifth family: ANSi draws the whole desktop in characters, in fourteen looks you can change piece by piece.
 
 ### Added
 
