@@ -61,6 +61,9 @@ binds {
     // Search a region with Google Lens
     Mod+Shift+A { spawn "inir" "region" "search"; }
 
+    // Record the whole screen with sound: the same key stops it
+    Mod+Alt+R { spawn "inir" "record" "toggle"; }
+
     // Record a region with sound
     Mod+Shift+R { spawn "inir" "region" "recordWithSound"; }
 

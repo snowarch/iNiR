@@ -26,6 +26,7 @@
 "Mod+Shift+X" = "spawn inir region ocr"
 "Mod+Shift+A" = "spawn inir region search"
 "Mod+Shift+R" = "spawn inir region recordWithSound"
+"Mod+Alt+R" = "spawn inir record toggle"
 "Ctrl+Alt+T" = "spawn inir wallpaperSelector toggle"
 "Mod+Comma" = "spawn inir settings"
 "Mod+Slash" = "spawn inir cheatsheet toggle"

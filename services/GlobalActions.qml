@@ -149,6 +149,45 @@ Singleton {
         }
     }
 
+    function record(how: var): void {
+        Quickshell.execDetached(Directories.recordCommand.concat(how))
+        RecorderStatus.scheduleQuickCheck()
+    }
+    /// Record the screen without choosing anything first: one key starts it and the same key stops it.
+    ///
+    /// The video goes to the folder, and has the quality and the sound, chosen in Settings. To record only a part of
+    /// the screen use `inir region recordWithSound`.
+    ///
+    /// ```kdl
+    /// Mod+Alt+R { spawn "inir" "record" "toggle"; }
+    /// ```
+    IpcHandler {
+        target: "record"
+
+        /// Record the whole screen with sound, or stop the recording that is running
+        function toggle(): string { return RecorderStatus.isRecording ? stop() : start() }
+        /// Record the whole screen with sound
+        function start(): string {
+            if (RecorderStatus.isRecording) return "already recording"
+            root.record(["--fullscreen", "--sound"])
+            return "recording"
+        }
+        /// Record the whole screen without sound
+        function silent(): string {
+            if (RecorderStatus.isRecording) return "already recording"
+            root.record(["--fullscreen"])
+            return "recording"
+        }
+        /// Stop the recording and save it
+        function stop(): string {
+            if (!RecorderStatus.isRecording) return "not recording"
+            root.record(["--stop"])
+            return "saved"
+        }
+        /// Say whether the screen is being recorded, and for how many seconds
+        function status(): string { return RecorderStatus.isRecording ? "recording " + RecorderStatus.elapsedSeconds : "idle" }
+    }
+
     // ── Built-in Providers ──────────────────────────────────────────────
 
     // SYSTEM: WiFi, Bluetooth, Night Light, Game Mode, DND, Lock, Session
@@ -459,19 +498,13 @@ Singleton {
         },
         {
             id: "screen-record",
-            name: Translation.tr("Toggle Screen Recording"),
+            name: Translation.tr("Record the screen"),
             description: Translation.tr("Start or stop fullscreen recording with the configured audio profile"),
             icon: "videocam",
             category: "tools",
             keywords: ["record", "screen", "video", "capture", "gpu-screen-recorder", "audio", "microphone", "mic"],
             execute: () => {
-                const args = Directories.recordCommand.slice()
-                if (RecorderStatus.isRecording)
-                    args.push("--stop")
-                else
-                    args.push("--fullscreen", "--sound")
-                Quickshell.execDetached(args)
-                RecorderStatus.scheduleQuickCheck()
+                root.record(RecorderStatus.isRecording ? ["--stop"] : ["--fullscreen", "--sound"])
             }
         },
         {
@@ -985,6 +1018,40 @@ Singleton {
         sortField: FolderListModel.Name
     }
 
+    // What the shell does through its own command (`inir TARGET FUNCTION`), each under a name people look for.
+    function _does(id: string, name: string, icon: string, category: string, command: var, keywords: var): var {
+        return { id, name: Translation.tr(name), description: "", icon, category, command, keywords, execute: () => root.runLauncher(command) }
+    }
+    readonly property var _shellActions: [
+        root._does("record-silent", "Record the screen without sound", "videocam_off", "tools", ["record", "silent"], ["record", "video", "mute"]),
+        root._does("record-region", "Record a region with sound", "screen_record", "tools", ["region", "recordWithSound"], ["record", "video", "area", "part"]),
+        root._does("record-region-silent", "Record a region", "screen_record", "tools", ["region", "record"], ["record", "video", "area", "gif"]),
+        root._does("screenshot-screen", "Screenshot the screen", "screenshot_monitor", "tools", ["region", "screen"], ["screenshot", "capture", "fullscreen"]),
+        root._does("screenshot-window", "Screenshot the window", "select_window", "tools", ["region", "window"], ["screenshot", "capture"]),
+        root._does("capture-tools", "Region tools", "screenshot_region", "tools", ["region", "menu"], ["screenshot", "record", "text", "snip"]),
+        root._does("copy-text", "Copy text from the screen", "text_fields", "tools", ["region", "ocr"], ["ocr", "read", "text", "image"]),
+        root._does("search-region", "Search what is on the screen", "image_search", "tools", ["region", "search"], ["google", "lens", "image"]),
+        root._does("pin-region", "Pin a piece of the screen", "push_pin", "tools", ["region", "pin"], ["float", "keep", "reference"]),
+        root._does("open-overlay", "iNiR overlay", "widgets", "tools", ["overlay", "toggle"], ["overlay", "crosshair", "fps", "mixer"]),
+        root._does("voice-search", "Voice Search", "mic", "tools", ["voiceSearch", "toggle"], ["speak", "dictate", "search"]),
+        root._does("pomodoro", "Pomodoro", "timer", "tools", ["timer", "pomodoro"], ["focus", "timer", "work"]),
+        root._does("stopwatch", "Stopwatch", "timer", "tools", ["timer", "stopwatch"], ["chronometer", "timer"]),
+        root._does("open-launcher", "App launcher", "search", "system", ["search", "toggle"], ["apps", "start", "menu", "run"]),
+        root._does("edit-desktop", "Edit the desktop", "edit", "appearance", ["background", "toggleEditMode"], ["widgets", "arrange", "customize"]),
+        root._does("next-family", "Next panel style", "style", "appearance", ["panelFamily", "cycle"], ["panel", "design", "switch"]),
+        root._does("dark-light", "Swap light and dark", "contrast", "appearance", ["colorMode", "set", "toggle"], ["theme", "night", "scheme"]),
+        root._does("wallpaper-next", "Next wallpaper", "wallpaper", "appearance", ["wallpaperSelector", "next"], ["background", "change"]),
+        root._does("wallpaper-random", "Random wallpaper", "shuffle", "appearance", ["wallpaperSelector", "random"], ["background", "surprise"]),
+        root._does("wallpaper-favorites", "Favorite wallpapers", "favorite", "appearance", ["wallpaperSelector", "browse", "favorites", "-"], ["background", "hearts", "liked"]),
+        root._does("wallpaper-online", "Online wallpapers", "travel_explore", "appearance", ["wallpaperSelector", "online", "wallhaven"], ["background", "wallhaven", "web", "download"]),
+        root._does("keyboard-layout", "Next keyboard layout", "language", "system", ["keyboard", "switchLayout"], ["language", "input"]),
+        root._does("clear-notifications", "Clear notifications", "clear_all", "system", ["notifications", "clearAll"], ["dismiss", "alerts"]),
+        root._does("toggle-vpn", "VPN", "vpn_key", "system", ["vpn", "toggle"], ["network", "private"]),
+        root._does("minimize-window", "Minimize", "minimize", "system", ["minimize", "minimize"], ["hide", "window"]),
+        root._does("toggle-scratchpad", "Show the scratchpad", "sticky_note_2", "system", ["scratchpad", "toggle"], ["window", "float", "hide"]),
+        root._does("undo-last", "Undo", "undo", "settings", ["undo", "undo"], ["revert", "back"])
+    ]
+
     // ── Merge All Providers ─────────────────────────────────────────────
     function _rebuildActions(): list<var> {
         const cfg = Config.options?.search?.globalActions
@@ -995,6 +1062,7 @@ Singleton {
         const familyActions = GlobalStates.familyVerb("actions", "list")
         if ((cfg?.enableAppearance ?? true) && familyActions) result = result.concat(familyActions() || [])
         if (cfg?.enableTools ?? true)      result = result.concat(_toolActions)
+        if (cfg?.enableTools ?? true)      result = result.concat(_shellActions)
         if (cfg?.enableMedia ?? true)      result = result.concat(_mediaActions)
         if (cfg?.enableSettings ?? true)   result = result.concat(_settingsActions, _familySwitches)
         if (cfg?.enablePackages ?? true)   result = result.concat(_packageActions)

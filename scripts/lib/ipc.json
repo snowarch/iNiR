@@ -3451,6 +3451,45 @@
    ]
   },
   {
+   "name": "record",
+   "family": "shared",
+   "description": "Record the screen without choosing anything first: one key starts it and the same key stops it.",
+   "notes": "The video goes to the folder, and has the quality and the sound, chosen in Settings. To record only a part of\nthe screen use `inir region recordWithSound`.\n\n```kdl\nMod+Alt+R { spawn \"inir\" \"record\" \"toggle\"; }\n```",
+   "example": "Mod+Alt+R { spawn \"inir\" \"record\" \"toggle\"; }",
+   "functions": [
+    {
+     "name": "toggle",
+     "args": [],
+     "description": "Record the whole screen with sound, or stop the recording that is running",
+     "values": []
+    },
+    {
+     "name": "start",
+     "args": [],
+     "description": "Record the whole screen with sound",
+     "values": []
+    },
+    {
+     "name": "silent",
+     "args": [],
+     "description": "Record the whole screen without sound",
+     "values": []
+    },
+    {
+     "name": "stop",
+     "args": [],
+     "description": "Stop the recording and save it",
+     "values": []
+    },
+    {
+     "name": "status",
+     "args": [],
+     "description": "Say whether the screen is being recorded, and for how many seconds",
+     "values": []
+    }
+   ]
+  },
+  {
    "name": "recordingOsd",
    "family": "shared",
    "description": "Screen recording floating pill OSD. Shows elapsed time and stop button during active recording.",

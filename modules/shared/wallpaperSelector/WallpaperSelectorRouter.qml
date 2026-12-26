@@ -237,7 +237,12 @@ Scope {
         /// Drop the preview and go back to the applied wallpaper
         function cancelPreview(): void { Wallpapers.cancelWallpaperPreview() }
         /// Open the wider gallery of pictures and live wallpapers. Choose a source or pass `-` for Wallhaven.
-        function online(source: string): void { Wallhaven.openBrowser(source === "-" || !source ? "wallhaven" : source, "", root.focusedMonitorName) }
+        function online(source: string): void {
+            // A family with an online picker of its own opens that one.
+            const verb = GlobalStates.familyVerb("wallpaperSelector", "online")
+            if (verb) verb(source === "-" || !source ? "wallhaven" : source)
+            else Wallhaven.openBrowser(source === "-" || !source ? "wallhaven" : source, "", root.focusedMonitorName)
+        }
         /// Open the picker on `library`, `favorites`, `wallhaven`, `commons`, `konachan`, `yandere`, `live`, `moewalls`, `lw4f`, `safebooru`, `danbooru`, `desktophut`, `sakuga` or `commonsvideo`, with a search or a folder. Pass `-` for no search.
         function browse(source: string, query: string): void {
             // The search first: an open picker takes the request the moment the source changes.

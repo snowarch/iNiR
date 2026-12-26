@@ -357,6 +357,7 @@ const _shellNames = {
     "overview toggle": "iNiR overview", "overlay toggle": "iNiR overlay", "taskview toggle": "Task view",
     "search toggle": "Search", "clipboard toggle": "Clipboard", "cheatsheet toggle": "Cheatsheet", "settings": "Settings",
     "session toggle": "Power menu", "lock activate": "Lock screen", "lock focus": "Focus the lock screen",
+    "record toggle": "Record the screen", "record silent": "Record the screen without sound",
     "region menu": "Region tools", "region screenshot": "Screenshot a region", "region screen": "Screenshot the screen",
     "region window": "Screenshot the window",
     "region ocr": "Read text in a region", "region search": "Search a region by image",
