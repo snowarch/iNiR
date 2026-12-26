@@ -49,7 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Icon theme lists leave out cursor themes, and icon themes in `~/.icons` and every XDG data path are found ([#417](https://github.com/snowarch/iNiR/pull/417)).
 - Application lists and search stay fast with many entries, and closed panels give more memory back.
 - iNiR Files speaks every language of the shell, and leaves nothing about an encrypted volume on your system disk: its thumbnails and folder sizes stay in memory while it is unlocked ([inir-files#5](https://github.com/snowarch/inir-files/issues/5)).
-- A new install starts on Jupiter as the Juno probe saw it, with Mount Hoverla as the light picture. If you still wear one of the old ones, it stays. iNiR-Walls has 31 new pictures.
+- A new install starts on Jupiter as the Juno probe saw it, with Mount Hoverla as the light picture. If you still wear one of the old ones, it stays. iNiR-Walls has 30 new pictures.
 - Every shell language is complete, and Simplified Chinese has been reviewed throughout ([#404](https://github.com/snowarch/iNiR/issues/404), [#407](https://github.com/snowarch/iNiR/issues/407), [inir-hub#91](https://github.com/snowarch/inir-hub/issues/91)).
 
 ### Fixed
@@ -71,7 +71,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Region screenshots no longer capture the focused window translucent ([#387](https://github.com/snowarch/iNiR/issues/387)).
 - Monitors with fractional scale can be placed to the left of another ([#400](https://github.com/snowarch/iNiR/issues/400)).
 - Night light stays on after the configuration reloads.
-- Desktop widgets keep clear of the bar when a screen changes.
+- Desktop widgets keep clear of the bar when a screen changes, and one that finds its own spot no longer covers your shortcuts.
 - Fixed Niri windows being maximized again when a tiled window opened ([#393](https://github.com/snowarch/iNiR/pull/393)).
 - Fixed numbered workspaces on Umbriel 1.1 ([#390](https://github.com/snowarch/iNiR/issues/390)).
 
