@@ -4669,5 +4669,8 @@
   "Both sides": "两侧",
   "Unread indicator": "未读通知指示器",
   "Module icons": "模块图标",
-  "Press a family to wear it. The number is its turn on the switch shortcut: press it to take the family out or put it back.": "点按一个家族即可使用。数字是它在切换快捷键中的顺序：点按数字可将其移出或放回。"
+  "Press a family to wear it. The number is its turn on the switch shortcut: press it to take the family out or put it back.": "点按一个家族即可使用。数字是它在切换快捷键中的顺序：点按数字可将其移出或放回。",
+  "Manage": "管理",
+  "Close settings": "关闭设置",
+  "From %1": "自 %1"
 }

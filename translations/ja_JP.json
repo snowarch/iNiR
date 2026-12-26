@@ -4669,5 +4669,8 @@
   "Both sides": "両側",
   "Unread indicator": "未読通知の印",
   "Module icons": "モジュールのアイコン",
-  "Press a family to wear it. The number is its turn on the switch shortcut: press it to take the family out or put it back.": "ファミリーを押すと切り替わります。数字は切り替えショートカットでの順番で、押すと外したり戻したりできます。"
+  "Press a family to wear it. The number is its turn on the switch shortcut: press it to take the family out or put it back.": "ファミリーを押すと切り替わります。数字は切り替えショートカットでの順番で、押すと外したり戻したりできます。",
+  "Manage": "管理",
+  "Close settings": "設定を閉じる",
+  "From %1": "%1 から"
 }
