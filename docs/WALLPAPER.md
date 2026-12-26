@@ -8,7 +8,7 @@ Pick a wallpaper, rotate them, give each monitor its own, and tune videos and th
 - In **Settings › Home › Wallpaper**, **Selector** opens the full picker and **Choose file** picks any image on your system.
 - The Wallhaven browser in the left sidebar (Material) searches wallhaven.cc. NSFW results need a Wallhaven API key.
 - iRiS: **iRiS Settings › Wallpaper › Library** sets the **Wallpapers folder**. Waffle: **Waffle Settings › Background › Wallpaper**.
-- ANSi has four pickers of its own, over the whole screen or in a pane: **ANSi Settings › Launcher and alerts › Wallpaper picker**, or **Ctrl+S** inside one. **ANSi Settings › Wallpaper and themes › Wallpaper** sets the folder. See [ANSi](ANSI.md#wallpapers).
+- ANSi has four pickers of its own, over the whole screen or in a pane: **ANSi Settings › Wallpaper and themes › Wallpaper picker**, or **Ctrl+S** inside one. **ANSi Settings › Wallpaper and themes › Wallpaper** sets the folder. See [ANSi](ANSI.md#wallpapers).
 
 ## Wallpapers from the web
 
