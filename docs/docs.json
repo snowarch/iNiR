@@ -263,11 +263,9 @@
 						"wallpaper": "wallhaven-9o2mwd.png",
 						"label": "Popups",
 						"steps": [
-							[
-								"ipc",
-								"notifications",
-								"test"
-							]
+							["run", "notify-send", "-a", "Calendar", "Design review in 15 minutes", "Room 2, with Aiko and Ren"],
+							["run", "notify-send", "-a", "Firefox", "-i", "firefox", "Download complete", "tokyo-night-walls.zip, 48 MB"],
+							["run", "notify-send", "-a", "Telegram", "Aiko", "The train leaves at 9, see you there"]
 						]
 					},
 					{
@@ -484,11 +482,9 @@
 								"sidebarRight",
 								"open"
 							],
-							[
-								"ipc",
-								"notifications",
-								"test"
-							],
+							["run", "notify-send", "-a", "Calendar", "Design review in 15 minutes", "Room 2, with Aiko and Ren"],
+							["run", "notify-send", "-a", "Firefox", "-i", "firefox", "Download complete", "tokyo-night-walls.zip, 48 MB"],
+							["run", "notify-send", "-a", "Telegram", "Aiko", "The train leaves at 9, see you there"],
 							[
 								"pointer",
 								"move",
