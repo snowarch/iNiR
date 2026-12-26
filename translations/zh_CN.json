@@ -4672,5 +4672,7 @@
   "Press a family to wear it. The number is its turn on the switch shortcut: press it to take the family out or put it back.": "点按一个家族即可使用。数字是它在切换快捷键中的顺序：点按数字可将其移出或放回。",
   "Manage": "管理",
   "Close settings": "关闭设置",
-  "From %1": "自 %1"
+  "From %1": "自 %1",
+  "Your own": "自定义",
+  "Your desktop": "你的桌面"
 }

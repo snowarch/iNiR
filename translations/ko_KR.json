@@ -4672,5 +4672,7 @@
   "Press a family to wear it. The number is its turn on the switch shortcut: press it to take the family out or put it back.": "계열을 누르면 적용됩니다. 숫자는 전환 단축키에서의 순서이며, 누르면 그 계열을 빼거나 다시 넣을 수 있습니다.",
   "Manage": "관리",
   "Close settings": "설정 닫기",
-  "From %1": "%1부터"
+  "From %1": "%1부터",
+  "Your own": "나만의 설정",
+  "Your desktop": "내 데스크톱"
 }

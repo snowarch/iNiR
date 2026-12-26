@@ -4672,5 +4672,7 @@
   "Press a family to wear it. The number is its turn on the switch shortcut: press it to take the family out or put it back.": "Натисніть на родину, щоб увімкнути її. Число — її черга в комбінації перемикання: натисніть на нього, щоб прибрати родину або повернути.",
   "Manage": "Керування",
   "Close settings": "Закрити параметри",
-  "From %1": "З %1"
+  "From %1": "З %1",
+  "Your own": "Своя",
+  "Your desktop": "Ваш робочий стіл"
 }

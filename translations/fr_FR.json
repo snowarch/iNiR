@@ -4672,5 +4672,7 @@
   "Press a family to wear it. The number is its turn on the switch shortcut: press it to take the family out or put it back.": "Appuyez sur une famille pour l’utiliser. Le numéro est son tour dans le raccourci de bascule : appuyez dessus pour retirer la famille ou la remettre.",
   "Manage": "Gérer",
   "Close settings": "Fermer les paramètres",
-  "From %1": "Depuis %1"
+  "From %1": "Depuis %1",
+  "Your own": "La vôtre",
+  "Your desktop": "Votre bureau"
 }
