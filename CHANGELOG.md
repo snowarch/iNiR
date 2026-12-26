@@ -5,6 +5,99 @@ All notable changes to iNiR will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+#### ANSi, a fifth family
+
+- Added ANSi, which draws the desktop the way a terminal does: status lines, dock, widgets, notifications, Settings, lock screen and login screen stand on one grid of characters, in the sixteen colours your terminal takes from the wallpaper. Install it from the Hub ([guide](https://inir.space/docs/ansi/)).
+- The board tiles modules over the desktop, on pages you arrange yourself. Any command can become a module, and any desktop widget can show one.
+- The command line opens apps, windows, modules, settings and actions, and takes orders such as `timer 10m` or `volume 40`. The leader key writes every action on screen with a letter each.
+- Fourteen looks to start from, four wallpaper pickers and four window switchers. Everything works from the keyboard.
+
+#### iRiS
+
+- Added Album, a second face of iRiS made from your wallpaper or the song that plays (**Style › Design**). Each face keeps its own arrangement, and the original iRiS does not change.
+- In Album, Home is the launcher: apps, open windows, wallpapers, your day and recent files on one page. Spotlight stays available.
+- Rebuilt widget Edit Mode with a searchable gallery, options beside the widget they change, and Tidy up to line widgets up.
+- Added Capsule, a bar layout no longer than what it carries.
+- Shelf, Capsule, Pods and Menu bar have five zones, with **Flexible space** to push pieces apart. Pieces can use another icon or your distribution's logo.
+- Added **Transparent shell**, **Screen vignette**, battery styles and a choice of what clicking the empty bar opens.
+
+#### NiHiL
+
+- The bar has five zones, flexible spaces, module icons and optional Weather and Notifications keys.
+- Added a Weather page to the dashboard. Today can add, edit and remove events with notes.
+- Added **Transparent shell** and **Screen vignette**. Control has game mode, the colour picker and the on-screen keyboard.
+
+#### Every family
+
+- Added Now Cards and Recent Cards, two widgets that show media, notifications and files as a deck of cards.
+- Glass crossfades to the new wallpaper instead of changing at once ([#398](https://github.com/snowarch/iNiR/pull/398)).
+- The recorder in **Super+G** can save the last 30 seconds, and has an advanced provider for replay and streaming with GPU Screen Recorder ([#401](https://github.com/snowarch/iNiR/pull/401)).
+- Game mode can keep the screen awake while you play ([#403](https://github.com/snowarch/iNiR/pull/403)).
+- Niri settings include the colours of focused and inactive window borders.
+- Weather shows the chance of rain.
+- Added the Material sound pack ([#370](https://github.com/snowarch/iNiR/pull/370)).
+- Rest on a calendar event to read its full title, time, place and notes.
+
+### Changed
+
+- Colour changes turn the whole palette at once while text and controls stay sharp and usable.
+- Material's power menu is one sheet with every name in sight. Hibernate is offered in every family where the system supports it ([inir-hub#98](https://github.com/snowarch/inir-hub/issues/98)).
+- Icon theme lists leave out cursor themes, and icon themes in `~/.icons` and every XDG data path are found ([#417](https://github.com/snowarch/iNiR/pull/417)).
+- Application lists and search stay fast with many entries, and closed panels give more memory back.
+- iNiR Files speaks every language of the shell.
+- Every shell language is complete, and Simplified Chinese has been reviewed throughout ([#404](https://github.com/snowarch/iNiR/issues/404), [#407](https://github.com/snowarch/iNiR/issues/407), [inir-hub#91](https://github.com/snowarch/inir-hub/issues/91)).
+
+### Fixed
+
+#### Session and login
+
+- Fixed fingerprint unlocking staying off for the whole session after a timeout, and not working with Linux-PAM 1.6 or newer ([#412](https://github.com/snowarch/iNiR/issues/412), [#379](https://github.com/snowarch/iNiR/issues/379)).
+- Fixed the password field missing from the Classic login screen ([#408](https://github.com/snowarch/iNiR/issues/408)).
+- The login screen shows PAM prompts while signing in and works with Qt older than 6.10 ([#374](https://github.com/snowarch/iNiR/pull/374), [#375](https://github.com/snowarch/iNiR/pull/375)).
+- Fixed the keyboard backlight staying on during sleep ([#399](https://github.com/snowarch/iNiR/issues/399)).
+- Fixed the session menu opening and closing while its shortcut was held ([#411](https://github.com/snowarch/iNiR/pull/411)).
+
+#### Desktop and wallpaper
+
+- Fixed the flash of blur, or of the previous picture, when the wallpaper changed ([#392](https://github.com/snowarch/iNiR/pull/392), [#397](https://github.com/snowarch/iNiR/pull/397)).
+- A video wallpaper follows a picture without a cut, and video decoders load only for videos ([#409](https://github.com/snowarch/iNiR/pull/409)).
+- Fixed terminals keeping old colours, and app colours arriving 10 seconds late after leaving iRiS ([#377](https://github.com/snowarch/iNiR/issues/377), [#389](https://github.com/snowarch/iNiR/issues/389), [#415](https://github.com/snowarch/iNiR/pull/415)).
+- Region screenshots no longer capture the focused window translucent ([#387](https://github.com/snowarch/iNiR/issues/387)).
+- Monitors with fractional scale can be placed to the left of another ([#400](https://github.com/snowarch/iNiR/issues/400)).
+- Night light stays on after the configuration reloads.
+- Desktop widgets keep clear of the bar when a screen changes.
+- Fixed Niri windows being maximized again when a tiled window opened ([#393](https://github.com/snowarch/iNiR/pull/393)).
+- Fixed numbered workspaces on Umbriel 1.1 ([#390](https://github.com/snowarch/iNiR/issues/390)).
+
+#### Sound, network and search
+
+- Per-app volume reaches every stream of the app, and the list stays in place ([#386](https://github.com/snowarch/iNiR/pull/386)).
+- Fixed choosing an output not changing WirePlumber's live default ([#384](https://github.com/snowarch/iNiR/pull/384)).
+- The Wi-Fi icon follows the live signal ([#394](https://github.com/snowarch/iNiR/pull/394)).
+- Lyrics and titles follow the current video when a page changes tracks ([#396](https://github.com/snowarch/iNiR/issues/396)).
+- Settings search finds options by their translated names ([#381](https://github.com/snowarch/iNiR/issues/381)).
+- On-screen keyboard keys arrive in the order they were pressed.
+- Copying a picture in iNiR Files offers it to other apps as a picture.
+
+#### Families
+
+- NiHiL's power menu has its own blurred surface, and its workspace popup no longer shows as the shell starts ([inir-hub#94](https://github.com/snowarch/inir-hub/issues/94), [inir-hub#96](https://github.com/snowarch/inir-hub/issues/96)).
+- Long names no longer overlap in the iRiS power menu ([inir-hub#97](https://github.com/snowarch/inir-hub/issues/97)).
+- Fixed iRiS' right sidebar opening and closing in a loop at the screen edge ([inir-hub#89](https://github.com/snowarch/inir-hub/issues/89)).
+- Fixed NiHiL's rest screen not showing ([inir-hub#80](https://github.com/snowarch/inir-hub/issues/80)).
+- Material's hidden bar and dock no longer leave a blurred strip on Hyprland ([inir-hub#79](https://github.com/snowarch/inir-hub/pull/79)).
+- Calendars start the week on the day you chose, and all-day events stay on their own day.
+
+### Contributors
+
+- Thanks to [@yeggis](https://github.com/yeggis), [@AbddallahRR](https://github.com/AbddallahRR), [@Qiiks](https://github.com/Qiiks), [@xdvi](https://github.com/xdvi), [@alvarossantos](https://github.com/alvarossantos), [@Xar0P](https://github.com/Xar0P), [@aneek0](https://github.com/aneek0), [@Atrocity-Exhibition](https://github.com/Atrocity-Exhibition), [@Amm-ar](https://github.com/Amm-ar), [@cnvuls](https://github.com/cnvuls) for code in this release.
+- Thanks to [@moon-cross](https://github.com/moon-cross), [@LATAR-web](https://github.com/LATAR-web), [@Imperiumjervi](https://github.com/Imperiumjervi), [@Nachtasyl](https://github.com/Nachtasyl), [@alexandermarquesm](https://github.com/alexandermarquesm), [@yimis-source](https://github.com/yimis-source) for Hub contributions.
+- Thanks to the issue reporters: [@flykhan](https://github.com/flykhan), [@kichcloud](https://github.com/kichcloud), [@everchosen616](https://github.com/everchosen616), [@Ziragon](https://github.com/Ziragon), [@1g-black](https://github.com/1g-black).
+
 ## [3.2.1] - 2026-12-14
 
 ### Added
