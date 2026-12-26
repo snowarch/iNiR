@@ -17,6 +17,7 @@ The last release of 2026 brings a fifth family. ANSi draws your whole desktop in
 - The board tiles modules over the desktop, on pages you arrange yourself. Any command can become a module, and any desktop widget can show one.
 - The command line opens apps, windows, modules, settings and actions, and takes orders such as `timer 10m` or `volume 40`. The leader key writes every action on screen with a letter each.
 - Fourteen looks to start from, four wallpaper pickers and four window switchers. Everything works from the keyboard.
+- Credit where it is due: [Evoker Shell](https://github.com/Imperiumjervi/evoker-shell), by [@Imperiumjervi](https://github.com/Imperiumjervi), drew a whole Niri desktop in characters first, in pure Rust and under 9 MB. ANSi took the hint and got carried away.
 
 #### iRiS
 
