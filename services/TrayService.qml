@@ -1,7 +1,6 @@
 pragma Singleton
 
 import qs.modules.common
-import qs.modules.common.functions
 import qs.services
 import qs.services.deferred
 import QtQuick
@@ -72,86 +71,35 @@ Singleton {
         return false;
     }
     
-    // Smart activate: tries to focus existing window or launch app
-    // Returns true if handled, false if should fall back to item.activate()
-    function smartActivate(item): bool {
-        if (!item) return false;
-        
-        const appInfo = getProblematicAppInfo(item);
-        if (!appInfo) return false;  // Not a problematic app, use normal activate
-        
-        // Try to find and focus existing window using ToplevelManager
-        let toplevel = null;
-        for (const tl of ToplevelManager.toplevels.values) {
-            const appId = (tl.appId ?? "").toLowerCase();
-            const tlTitle = (tl.title ?? "").toLowerCase();
-            if (matchesApp(appId, appInfo) || matchesApp(tlTitle, appInfo)) {
-                toplevel = tl;
-                break;
-            }
-        }
-        
-        if (toplevel) {
-            toplevel.activate();
-            return true;
-        }
-        
-        // No window found - launch app (use login shell for proper PATH including ~/.local/bin)
-        ShellExec.execCmd(appInfo.launch);
-        return true;
+    // An item's own window, by its app id. A title only speaks for a window without one (any browser tab can name an
+    // app), and the games Steam starts, steam_app_N, are not Steam.
+    function _windowOf(item, app): var {
+        const id = String(item.id ?? "").toLowerCase();
+        return Array.from(ToplevelManager.toplevels.values).find(tl => {
+            const appId = String(tl.appId ?? "").toLowerCase();
+            if (appId.length === 0) return app ? matchesApp(tl.title, app) : String(tl.title ?? "").toLowerCase().includes(id);
+            if (appId.startsWith("steam_app_")) return false;
+            return app ? matchesApp(appId, app) : appId.includes(id) || appId.length > 2 && id.includes(appId);
+        }) ?? null;
     }
-    
-    // Smart toggle: click to focus existing window or launch app
-    // Always focuses/activates, never closes (user expectation for tray click)
+
+    // A click on an item: its window comes up, or an app that answers no Activate is opened again.
+    // False leaves it to item.activate().
     function smartToggle(item): bool {
         if (!item) return false;
-        
-        const id = (item.id ?? "").toLowerCase();
-        root._log(`[TrayService] smartToggle called for: ${id}`);
-        const appInfo = getProblematicAppInfo(item);
-        
-        // Find window using ToplevelManager
-        let toplevel = null;
-        for (const tl of ToplevelManager.toplevels.values) {
-            const appId = (tl.appId ?? "").toLowerCase();
-            const tlTitle = (tl.title ?? "").toLowerCase();
-            
-            let isMatch = false;
-            if (appInfo) {
-                isMatch = matchesApp(appId, appInfo) || matchesApp(tlTitle, appInfo);
-            } else {
-                isMatch = appId.includes(id) || id.includes(appId) || 
-                          tlTitle.includes(id) || appId === id;
-            }
-            
-            if (isMatch) {
-                root._log(`[TrayService] Match found for ${id}: ${appId} / ${tlTitle}`);
-                toplevel = tl;
-                break;
-            }
-        }
-        
+        const app = getProblematicAppInfo(item);
+        const toplevel = root._windowOf(item, app);
         if (toplevel) {
-            toplevel.activate();
+            const window = CompositorService.isNiri ? NiriService.findNiriWindow(toplevel)?.niriWindow : null;
+            if (window) MinimizedWindows.reach(window.id);
+            else toplevel.activate();
             return true;
         }
-        
-        // No window found
-        if (appInfo) {
-            if (appInfo.focusOnly) {
-                root._log(`[TrayService] Window not found for ${id}, but focusOnly is true. Falling back to item.activate().`);
-                return false; // Fallback to item.activate()
-            }
-            
-            // For harmless apps (like Spotify usually), try launching to restore
-            root._log(`[TrayService] Window not found for ${id}, executing launch: ${appInfo.launch}`);
-            ShellExec.execCmd(appInfo.launch);
-            return true;
-        }
-        
-        return false;
+        if (!app || app.focusOnly) return false;
+        const entry = [app.launch].concat(app.matches).map(name => AppSearch.lookupDesktopEntry(name)).find(found => !!found);
+        return entry ? AppSearch.launchEntry(entry) : false;
     }
-    
+
     // Filter out invalid items (null or missing id)
     function isValidItem(item) {
         return item && item.id;
