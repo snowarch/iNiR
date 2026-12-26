@@ -45,25 +45,6 @@ Singleton {
         return icon;
     }
 
-    // Get icon path from dock theme, fallback to system
-    function dockIconPath(iconName: string, fallback: string): string {
-        if (!iconName) return Quickshell.iconPath(fallback || "application-x-executable")
-        
-        // If iconName is already an absolute path, use it directly
-        if (iconName.startsWith("/") || iconName.startsWith("file://")) {
-            return iconName.startsWith("file://") ? iconName : `file://${iconName}`
-        }
-        
-        if (!root.dockTheme) return Quickshell.iconPath(iconName, fallback || "application-x-executable")
-        
-        const home = Quickshell.env("HOME")
-        const theme = root.dockTheme
-        
-        // Return first candidate path - Image will handle fallback via onStatusChanged
-        // Structure: theme/apps/scalable (YAMIS, etc)
-        return `file://${home}/.local/share/icons/${theme}/apps/scalable/${iconName}.svg`
-    }
-    
     // Get all candidate paths for dock icon
     function dockIconCandidates(iconName: string): list<string> {
         if (!iconName || !root.dockTheme) return []
@@ -81,22 +62,22 @@ Singleton {
             return hit ? [`file://${hit}`] : []
         }
 
-        return root._dockDirs(root.dockTheme).map(d => `file://${d}/${iconName}${d.endsWith("scalable") || d.endsWith("scalable/apps") ? ".svg" : ".png"}`)
+        return root._dockDirs(root.dockTheme).map(d => `file://${d}/${iconName}${d.includes("/scalable") ? ".svg" : ".png"}`)
+    }
+
+    // Where icon themes live, the person's own first.
+    readonly property var iconRoots: {
+        const home = Quickshell.env("HOME")
+        const own = Quickshell.env("XDG_DATA_HOME") || `${home}/.local/share`
+        const shared = (Quickshell.env("XDG_DATA_DIRS") || "/usr/local/share").split(":").concat("/usr/share")
+        const roots = [`${own}/icons`, `${home}/.icons`].concat(shared.filter(Boolean).map(dir => `${dir.replace(/\/+$/, "")}/icons`))
+        return Array.from(new Set(roots))
     }
 
     // Where a dock theme keeps app icons, in the order they win.
     function _dockDirs(theme: string): list<string> {
-        const home = Quickshell.env("HOME")
-        return [
-            `${home}/.local/share/icons/${theme}/apps/scalable`,
-            `/usr/share/icons/${theme}/apps/scalable`,
-            `${home}/.local/share/icons/${theme}/scalable/apps`,
-            `/usr/share/icons/${theme}/scalable/apps`,
-            `${home}/.local/share/icons/${theme}/apps/256x256`,
-            `/usr/share/icons/${theme}/apps/256x256`,
-            `${home}/.local/share/icons/${theme}/256x256/apps`,
-            `/usr/share/icons/${theme}/256x256/apps`,
-        ]
+        return ["apps/scalable", "scalable/apps", "apps/256x256", "256x256/apps"].reduce((dirs, sub) =>
+            dirs.concat(root.iconRoots.map(icons => `${icons}/${theme}/${sub}`)), [])
     }
 
     property var _dockIndex: ({})
@@ -125,7 +106,7 @@ Singleton {
                     const file = path.substring(path.lastIndexOf("/") + 1)
                     const ext = file.endsWith(".svg") ? ".svg" : ".png"
                     // Same order as the guesses: svg dirs come first, then the 256 px pngs.
-                    if (ext === ".svg" && rank(path) > 3 || ext === ".png" && rank(path) < 4)
+                    if ((ext === ".svg") !== path.includes("/scalable/"))
                         continue
                     const name = file.slice(0, -4)
                     if (!(name in index) || rank(path) < rank(index[name]))
@@ -355,42 +336,16 @@ Singleton {
         }
     }
 
+    // An icon theme lists its folders in index.theme; a cursor theme has none and never belongs in this list.
     Process {
         id: listThemesProc
-        command: [
-            "find",
-            "/usr/share/icons",
-            `${FileUtils.trimFileProtocol(Directories.home)}/.local/share/icons`,
-            "-maxdepth",
-            "1",
-            "-type",
-            "d"
-        ]
-        
-        property var themes: []
-        
-        stdout: SplitParser {
-            onRead: line => {
-                const p = line.trim()
-                if (!p)
-                    return
-                const parts = p.split("/")
-                const name = parts[parts.length - 1]
-                if (!name)
-                    return
-                if (["icons", "default", "hicolor", "locolor"].includes(name))
-                    return
-                if (name === "cursors")
-                    return
-                listThemesProc.themes.push(name)
-            }
-        }
-        
-        onRunningChanged: {
-            if (!running && themes.length > 0) {
-                const uniqueSorted = Array.from(new Set(themes)).sort()
-                root.availableThemes = uniqueSorted
-                themes = []
+        command: ["find", "-L", ...root.iconRoots, "-mindepth", "2", "-maxdepth", "2", "-name", "index.theme",
+            "-exec", "grep", "-l", "^Directories *=", "{}", "+"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const names = text.split("\n").filter(Boolean).map(path => path.split("/").slice(-2)[0])
+                    .filter(name => !["default", "hicolor", "locolor"].includes(name))
+                if (names.length > 0) root.availableThemes = Array.from(new Set(names)).sort()
             }
         }
     }
