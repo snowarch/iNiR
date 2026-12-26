@@ -4652,5 +4652,20 @@
   "This iNiR was installed as a package, so it is updated like any other.": "iNiR poortukkatut ikkunneqarpoq, taamaattumik allatut nutarterneqartarpoq.",
   "The folder iNiR was installed from is missing, so it cannot look for new versions.": "iNiR-ip ikkunneqarfia mappi amigaataavoq, taamaattumik versionit nutaat ujarneqarsinnaanngillat.",
   "Themes and widgets from the Hub still update from here.": "Hub-imit qalipaatit widgetillu maanngaanniit suli nutarterneqartarput.",
-  "Run inir doctor in a terminal to see what is wrong.": "Terminalimi inir doctor ingerlaguk ajornartoq takuniarlugu."
+  "Run inir doctor in a terminal to see what is wrong.": "Terminalimi inir doctor ingerlaguk ajornartoq takuniarlugu.",
+  "Percentage": "Procenti",
+  "Nothing scheduled for this day.": "Ullormut matumunnga pilersaarusiortoqanngilaq.",
+  "Moon": "Qaammat",
+  "Bar click": "Bar-imi klikkerneq",
+  "Both sides": "Illuttut",
+  "Centre left": "Center saamerleq",
+  "Centre right": "Center talerperleq",
+  "Distribution logo": "Distribution-ip logo-a",
+  "Flexible space": "Inissaq nikerartoq",
+  "Lower centre": "Ataani qiterpasissumi",
+  "Module icons": "Module-it ikoniat",
+  "Screen vignette": "Skærmip killeqarfiisa taarinnerat",
+  "Transparent shell": "Shell ersartoq",
+  "Unread indicator": "Nalunaarutinut atuarneqanngitsunut takussutissaq",
+  "Upper centre": "Qulaani qiterpasissumi"
 }

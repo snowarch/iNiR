@@ -75,6 +75,10 @@ EditorialRule 1.0 EditorialRule.qml
 EditorialPaperStack 1.0 EditorialPaperStack.qml
 PointingHandInteraction 1.0 PointingHandInteraction.qml
 PointingHandLinkHover 1.0 PointingHandLinkHover.qml
+singleton BarGeometry 1.0 BarGeometry.qml
+CalendarEventTip 1.0 CalendarEventTip.qml
+DistributionMark 1.0 DistributionMark.qml
+ScreenVignette 1.0 ScreenVignette.qml
 PopupToolTip 1.0 PopupToolTip.qml
 ResourceUsageMonitor 1.0 ResourceUsageMonitor.qml
 RicelinSurface 1.0 RicelinSurface.qml

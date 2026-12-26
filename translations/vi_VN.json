@@ -4654,5 +4654,20 @@
   "This iNiR was installed as a package, so it is updated like any other.": "iNiR này được cài dưới dạng gói nên cập nhật như mọi gói khác.",
   "The folder iNiR was installed from is missing, so it cannot look for new versions.": "Thư mục đã cài iNiR không còn nên không thể tìm phiên bản mới.",
   "Themes and widgets from the Hub still update from here.": "Chủ đề và widget từ Hub vẫn cập nhật từ đây.",
-  "Run inir doctor in a terminal to see what is wrong.": "Chạy inir doctor trong terminal để xem có gì sai."
+  "Run inir doctor in a terminal to see what is wrong.": "Chạy inir doctor trong terminal để xem có gì sai.",
+  "Percentage": "Phần trăm",
+  "Nothing scheduled for this day.": "Ngày này không có lịch.",
+  "Moon": "Mặt trăng",
+  "Centre left": "Giữa trái",
+  "Centre right": "Giữa phải",
+  "Upper centre": "Giữa trên",
+  "Lower centre": "Giữa dưới",
+  "Distribution logo": "Biểu trưng bản phân phối",
+  "Flexible space": "Khoảng trống linh hoạt",
+  "Transparent shell": "Giao diện trong suốt",
+  "Screen vignette": "Làm tối viền màn hình",
+  "Bar click": "Nhấp vào thanh",
+  "Both sides": "Cả hai bên",
+  "Unread indicator": "Dấu báo thông báo chưa đọc",
+  "Module icons": "Biểu tượng mô-đun"
 }

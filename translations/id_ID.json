@@ -4654,5 +4654,20 @@
   "This iNiR was installed as a package, so it is updated like any other.": "iNiR ini dipasang sebagai paket, jadi diperbarui seperti paket lain.",
   "The folder iNiR was installed from is missing, so it cannot look for new versions.": "Folder asal pemasangan iNiR tidak ada, jadi versi baru tidak bisa dicari.",
   "Themes and widgets from the Hub still update from here.": "Tema dan widget dari Hub tetap diperbarui dari sini.",
-  "Run inir doctor in a terminal to see what is wrong.": "Jalankan inir doctor di terminal untuk melihat apa yang salah."
+  "Run inir doctor in a terminal to see what is wrong.": "Jalankan inir doctor di terminal untuk melihat apa yang salah.",
+  "Percentage": "Persentase",
+  "Nothing scheduled for this day.": "Tidak ada jadwal untuk hari ini.",
+  "Moon": "Bulan",
+  "Centre left": "Tengah kiri",
+  "Centre right": "Tengah kanan",
+  "Upper centre": "Tengah atas",
+  "Lower centre": "Tengah bawah",
+  "Distribution logo": "Logo distribusi",
+  "Flexible space": "Ruang fleksibel",
+  "Transparent shell": "Antarmuka transparan",
+  "Screen vignette": "Vinyet layar",
+  "Bar click": "Klik bilah",
+  "Both sides": "Kedua sisi",
+  "Unread indicator": "Penanda notifikasi belum dibaca",
+  "Module icons": "Ikon modul"
 }

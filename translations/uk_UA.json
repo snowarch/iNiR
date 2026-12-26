@@ -4654,5 +4654,20 @@
   "This iNiR was installed as a package, so it is updated like any other.": "Цей iNiR встановлено пакунком, тож він оновлюється як будь-який інший.",
   "The folder iNiR was installed from is missing, so it cannot look for new versions.": "Теки, з якої встановлено iNiR, немає, тому нові версії не знайти.",
   "Themes and widgets from the Hub still update from here.": "Теми й віджети з Hub і далі оновлюються звідси.",
-  "Run inir doctor in a terminal to see what is wrong.": "Запустіть inir doctor у терміналі, щоб побачити, що не так."
+  "Run inir doctor in a terminal to see what is wrong.": "Запустіть inir doctor у терміналі, щоб побачити, що не так.",
+  "Percentage": "Відсоток",
+  "Nothing scheduled for this day.": "На цей день нічого не заплановано.",
+  "Moon": "Місяць",
+  "Centre left": "Ліворуч від центру",
+  "Centre right": "Праворуч від центру",
+  "Upper centre": "Вище центру",
+  "Lower centre": "Нижче центру",
+  "Distribution logo": "Логотип дистрибутива",
+  "Flexible space": "Гнучкий проміжок",
+  "Transparent shell": "Прозора оболонка",
+  "Screen vignette": "Віньєтка екрана",
+  "Bar click": "Клацання на панелі",
+  "Both sides": "Обидва боки",
+  "Unread indicator": "Індикатор непрочитаних сповіщень",
+  "Module icons": "Піктограми модулів"
 }

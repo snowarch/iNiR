@@ -4654,5 +4654,20 @@
   "This iNiR was installed as a package, so it is updated like any other.": "Bu iNiR paket olarak kuruldu, bu yüzden diğerleri gibi güncellenir.",
   "The folder iNiR was installed from is missing, so it cannot look for new versions.": "iNiR'in kurulduğu klasör yok, bu yüzden yeni sürüm arayamıyor.",
   "Themes and widgets from the Hub still update from here.": "Hub temaları ve widget'ları buradan güncellenmeye devam eder.",
-  "Run inir doctor in a terminal to see what is wrong.": "Sorunu görmek için bir terminalde inir doctor çalıştırın."
+  "Run inir doctor in a terminal to see what is wrong.": "Sorunu görmek için bir terminalde inir doctor çalıştırın.",
+  "Percentage": "Yüzde",
+  "Nothing scheduled for this day.": "Bu gün için planlanmış bir şey yok.",
+  "Moon": "Ay",
+  "Centre left": "Orta sol",
+  "Centre right": "Orta sağ",
+  "Upper centre": "Üst orta",
+  "Lower centre": "Alt orta",
+  "Distribution logo": "Dağıtım logosu",
+  "Flexible space": "Esnek boşluk",
+  "Transparent shell": "Şeffaf kabuk",
+  "Screen vignette": "Ekran kenarlarını karart",
+  "Bar click": "Çubuğa tıklama",
+  "Both sides": "Her iki taraf",
+  "Unread indicator": "Okunmamış bildirim göstergesi",
+  "Module icons": "Modül simgeleri"
 }

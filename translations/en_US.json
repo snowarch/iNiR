@@ -4668,5 +4668,20 @@
   "This iNiR was installed as a package, so it is updated like any other.": "This iNiR was installed as a package, so it is updated like any other.",
   "The folder iNiR was installed from is missing, so it cannot look for new versions.": "The folder iNiR was installed from is missing, so it cannot look for new versions.",
   "Themes and widgets from the Hub still update from here.": "Themes and widgets from the Hub still update from here.",
-  "Run inir doctor in a terminal to see what is wrong.": "Run inir doctor in a terminal to see what is wrong."
+  "Run inir doctor in a terminal to see what is wrong.": "Run inir doctor in a terminal to see what is wrong.",
+  "Percentage": "Percentage",
+  "Nothing scheduled for this day.": "Nothing scheduled for this day.",
+  "Moon": "Moon",
+  "Centre left": "Centre left",
+  "Centre right": "Centre right",
+  "Upper centre": "Upper centre",
+  "Lower centre": "Lower centre",
+  "Distribution logo": "Distribution logo",
+  "Flexible space": "Flexible space",
+  "Transparent shell": "Transparent shell",
+  "Screen vignette": "Screen vignette",
+  "Bar click": "Bar click",
+  "Both sides": "Both sides",
+  "Unread indicator": "Unread indicator",
+  "Module icons": "Module icons"
 }

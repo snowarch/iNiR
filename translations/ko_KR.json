@@ -4654,5 +4654,20 @@
   "This iNiR was installed as a package, so it is updated like any other.": "이 iNiR은 패키지로 설치되어 다른 패키지처럼 업데이트됩니다.",
   "The folder iNiR was installed from is missing, so it cannot look for new versions.": "iNiR을 설치한 폴더가 없어 새 버전을 찾을 수 없습니다.",
   "Themes and widgets from the Hub still update from here.": "Hub의 테마와 위젯은 여기서 계속 업데이트됩니다.",
-  "Run inir doctor in a terminal to see what is wrong.": "터미널에서 inir doctor를 실행하면 문제를 볼 수 있습니다."
+  "Run inir doctor in a terminal to see what is wrong.": "터미널에서 inir doctor를 실행하면 문제를 볼 수 있습니다.",
+  "Percentage": "백분율",
+  "Nothing scheduled for this day.": "이날은 일정이 없습니다.",
+  "Moon": "달",
+  "Centre left": "중앙 왼쪽",
+  "Centre right": "중앙 오른쪽",
+  "Upper centre": "중앙 위쪽",
+  "Lower centre": "중앙 아래쪽",
+  "Distribution logo": "배포판 로고",
+  "Flexible space": "유동 간격",
+  "Transparent shell": "투명한 셸",
+  "Screen vignette": "화면 가장자리 음영",
+  "Bar click": "막대 클릭",
+  "Both sides": "양쪽",
+  "Unread indicator": "읽지 않은 알림 표시",
+  "Module icons": "모듈 아이콘"
 }

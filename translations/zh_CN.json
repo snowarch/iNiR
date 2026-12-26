@@ -4654,5 +4654,20 @@
   "This iNiR was installed as a package, so it is updated like any other.": "此 iNiR 以软件包形式安装，与其他软件包一样更新。",
   "The folder iNiR was installed from is missing, so it cannot look for new versions.": "找不到安装 iNiR 的文件夹，因此无法检查新版本。",
   "Themes and widgets from the Hub still update from here.": "来自 Hub 的主题和小部件仍在这里更新。",
-  "Run inir doctor in a terminal to see what is wrong.": "在终端运行 inir doctor 查看问题所在。"
+  "Run inir doctor in a terminal to see what is wrong.": "在终端运行 inir doctor 查看问题所在。",
+  "Percentage": "百分比",
+  "Nothing scheduled for this day.": "这一天没有安排。",
+  "Moon": "月亮",
+  "Centre left": "中间偏左",
+  "Centre right": "中间偏右",
+  "Upper centre": "中间偏上",
+  "Lower centre": "中间偏下",
+  "Distribution logo": "发行版标志",
+  "Flexible space": "弹性间距",
+  "Transparent shell": "透明 Shell",
+  "Screen vignette": "屏幕暗角",
+  "Bar click": "点击面板",
+  "Both sides": "两侧",
+  "Unread indicator": "未读通知指示器",
+  "Module icons": "模块图标"
 }

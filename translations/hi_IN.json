@@ -4654,5 +4654,20 @@
   "This iNiR was installed as a package, so it is updated like any other.": "यह iNiR पैकेज के रूप में इंस्टॉल है, इसलिए बाकी की तरह अपडेट होता है।",
   "The folder iNiR was installed from is missing, so it cannot look for new versions.": "जिस फ़ोल्डर से iNiR इंस्टॉल हुआ था वह नहीं है, इसलिए नए संस्करण नहीं खोजे जा सकते।",
   "Themes and widgets from the Hub still update from here.": "Hub की थीम और विजेट यहीं से अपडेट होते रहेंगे।",
-  "Run inir doctor in a terminal to see what is wrong.": "समस्या देखने के लिए टर्मिनल में inir doctor चलाएँ।"
+  "Run inir doctor in a terminal to see what is wrong.": "समस्या देखने के लिए टर्मिनल में inir doctor चलाएँ।",
+  "Percentage": "प्रतिशत",
+  "Nothing scheduled for this day.": "इस दिन के लिए कुछ तय नहीं।",
+  "Moon": "चंद्रमा",
+  "Centre left": "बीच से बाएँ",
+  "Centre right": "बीच से दाएँ",
+  "Upper centre": "बीच से ऊपर",
+  "Lower centre": "बीच से नीचे",
+  "Distribution logo": "डिस्ट्रिब्यूशन का लोगो",
+  "Flexible space": "लचीली जगह",
+  "Transparent shell": "पारदर्शी शेल",
+  "Screen vignette": "स्क्रीन के किनारों पर छाया",
+  "Bar click": "बार पर क्लिक",
+  "Both sides": "दोनों ओर",
+  "Unread indicator": "अपठित सूचनाओं का संकेत",
+  "Module icons": "मॉड्यूल आइकन"
 }

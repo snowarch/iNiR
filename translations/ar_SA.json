@@ -4654,5 +4654,20 @@
   "This iNiR was installed as a package, so it is updated like any other.": "ثُبّت iNiR هذا كحزمة، لذا يُحدَّث مثل غيره.",
   "The folder iNiR was installed from is missing, so it cannot look for new versions.": "المجلد الذي ثُبّت منه iNiR مفقود، لذا لا يمكنه البحث عن إصدارات جديدة.",
   "Themes and widgets from the Hub still update from here.": "ما زالت سمات Hub وأدواته تُحدَّث من هنا.",
-  "Run inir doctor in a terminal to see what is wrong.": "شغّل inir doctor في طرفية لمعرفة المشكلة."
+  "Run inir doctor in a terminal to see what is wrong.": "شغّل inir doctor في طرفية لمعرفة المشكلة.",
+  "Percentage": "النسبة المئوية",
+  "Nothing scheduled for this day.": "لا شيء مجدول لهذا اليوم.",
+  "Moon": "القمر",
+  "Centre left": "وسط اليسار",
+  "Centre right": "وسط اليمين",
+  "Upper centre": "أعلى الوسط",
+  "Lower centre": "أسفل الوسط",
+  "Distribution logo": "شعار التوزيعة",
+  "Flexible space": "مساحة مرنة",
+  "Transparent shell": "واجهة شفافة",
+  "Screen vignette": "تعتيم حواف الشاشة",
+  "Bar click": "النقر على الشريط",
+  "Both sides": "الجانبان",
+  "Unread indicator": "مؤشر الإشعارات غير المقروءة",
+  "Module icons": "أيقونات الوحدات"
 }

@@ -4654,5 +4654,20 @@
   "This iNiR was installed as a package, so it is updated like any other.": "この iNiR はパッケージとしてインストールされているため、ほかと同じように更新されます。",
   "The folder iNiR was installed from is missing, so it cannot look for new versions.": "iNiR のインストール元フォルダーがないため、新しいバージョンを確認できません。",
   "Themes and widgets from the Hub still update from here.": "Hub のテーマとウィジェットは引き続きここから更新されます。",
-  "Run inir doctor in a terminal to see what is wrong.": "ターミナルで inir doctor を実行すると原因がわかります。"
+  "Run inir doctor in a terminal to see what is wrong.": "ターミナルで inir doctor を実行すると原因がわかります。",
+  "Percentage": "パーセント",
+  "Nothing scheduled for this day.": "この日の予定はありません。",
+  "Moon": "月",
+  "Centre left": "中央左",
+  "Centre right": "中央右",
+  "Upper centre": "中央上",
+  "Lower centre": "中央下",
+  "Distribution logo": "ディストリビューションのロゴ",
+  "Flexible space": "伸縮スペース",
+  "Transparent shell": "シェルを透明にする",
+  "Screen vignette": "画面の周辺減光",
+  "Bar click": "バーのクリック",
+  "Both sides": "両側",
+  "Unread indicator": "未読通知の印",
+  "Module icons": "モジュールのアイコン"
 }
