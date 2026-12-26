@@ -17,14 +17,12 @@ The welcome wizard lets you choose a family and configure its layout.
 
 ## Switch family
 
-- Press **Super+Shift+W** to move to the next family. The order starts as Material, Waffle, iRiS.
-- Pick the family itself, and which families the shortcut visits, here:
-  - Material: Settings › Modules › Panel Style
-  - Waffle: Waffle Settings › Windows & layout › Modules › Panel Style
-  - iRiS: iRiS Settings › General › Shell
-  - NiHiL: NiHiL Settings › System › Desktop › Family
-  - ANSi: ANSi Settings › System › Desktop
-- The switch animates by default. To turn that off, use Settings › Modules › Panel Style › Animated switch (Material), Waffle Settings › Personalization › Waffle Style › Family Transition (Waffle), iRiS Settings › General › Shell › Animated switch, NiHiL Settings › System › Desktop › Animate the switch, or ANSi Settings › System › Desktop › Animate the switch.
+- Press **Super+Shift+W** to move to the next family. It goes Material, Waffle, iRiS, NiHiL, ANSi, and round again.
+- Or open Settings, in any family. The first page has **Families**: every one you have, with its picture.
+  - Press a picture to wear that family.
+  - The number is its turn on the shortcut. Press it to take the family out, press it again to put it back at the end.
+  - ANSi writes them on one line, because of course it does. In iRiS the numbers have a row of their own, **Switch shortcut goes through**.
+- The switch animates by default. To turn that off, use Settings › Modules › Panel Style › Animated switch (Material), Waffle Settings › Personalization › Waffle Style › Family Transition (Waffle), iRiS Settings › Home › Families › Animated switch, NiHiL Settings › System › Desktop › Animate the switch, or ANSi Settings › System › Desktop › Animate the switch.
 
 Material is the default for a reason, but nobody is keeping score.
 

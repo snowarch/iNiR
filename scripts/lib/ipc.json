@@ -3366,7 +3366,7 @@
     {
      "name": "cycle",
      "args": [],
-     "description": "Switch to the next family in the switch list (`familyCycle`, in its order; all three by default, set in any family's Settings)",
+     "description": "Switch to the next family in the switch list (`familyCycle`, in its order; every one by default, set on the first page of any family's Settings)",
      "values": []
     },
     {

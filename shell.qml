@@ -1233,9 +1233,7 @@ ShellRoot {
     // Installed families in the order the switch walks them (familyCycle), the rest after; each lists its panels in
     // its plugin.json (`enabledPanels`).
     readonly property list<string> families: {
-        const installed = Plugins.families
-        const cycle = Array.from(Config.options?.familyCycle ?? []).filter(family => installed.includes(family))
-        return [...new Set(cycle), ...installed.filter(family => !cycle.includes(family))]
+        return [...Plugins.cycle, ...Plugins.families.filter(family => !Plugins.cycle.includes(family))]
     }
 
     // === Panel Family Transition ===
@@ -1514,8 +1512,8 @@ ShellRoot {
     /// ```
     IpcHandler {
         target: "panelFamily"
-        /// Switch to the next family in the switch list (`familyCycle`, in its order; all three by default, set in
-        /// any family's Settings)
+        /// Switch to the next family in the switch list (`familyCycle`, in its order; every one by default, set on
+        /// the first page of any family's Settings)
         function cycle(): void { root.cyclePanelFamily() }
         /// Set specific family ("ii", "waffle", "iris", "nihil" or "ansi")
         function set(family: string): void { root.setPanelFamily(family) }

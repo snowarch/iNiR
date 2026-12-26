@@ -3078,7 +3078,9 @@
     "familyCycle": [
         "ii",
         "waffle",
-        "iris"
+        "iris",
+        "nihil",
+        "ansi"
     ],
     "panelFamily": "ii",
     "enabledPanels": [
@@ -3130,7 +3132,7 @@
         "scrollNavigationDebounceMs": 180
     },
     "knownPanels": [],
-    "factoryPanels": 1,
+    "factoryPanels": 2,
     "powerProfiles": {
         "restoreOnStart": true,
         "preferredProfile": ""

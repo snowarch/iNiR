@@ -37,6 +37,17 @@ Singleton {
         return from && root.has(from.family) && Config.getNestedValue(String(from.when), false) === true ? from.family : root.active
     }
 
+    // The families the switch key walks, in its order (`familyCycle`); a number on a family's picture is its place here.
+    readonly property var cycle: Array.from(new Set(Array.from(Config.options?.familyCycle ?? []))).filter(id => root.families.includes(id))
+    // Takes a family out of that walk, or puts it back at its end.
+    function toggleInCycle(id: string): void {
+        const others = Array.from(Config.options?.familyCycle ?? []).filter(entry => entry !== id)
+        Config.setNestedValue("familyCycle", root.cycle.includes(id) ? others : others.concat([id]))
+    }
+    function nameOf(id: string): string { return String(root.manifests[id]?.name ?? id) }
+    // The screenshot a family shows itself with, on its Hub page and wherever one is chosen.
+    function picture(id: string): string { return root.has(id) ? Qt.resolvedUrl(`../${root.manifests[id].provides}/preview.webp`).toString() : "" }
+
     function has(id: string): bool { return !!root.manifests[id] }
     // Parts a family draws another way under the look it wears now (`dress`), over its manifest's: { id: { part: file } }.
     property var dressed: ({})

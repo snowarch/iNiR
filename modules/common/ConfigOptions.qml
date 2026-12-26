@@ -10,7 +10,7 @@ JsonAdapter {
     property int factoryPanels: 0 // The last step of ConfigMigrations' factoryPanelSteps this file took
     property string panelFamily: "ii" // an installed family's id (Plugins.families)
     property bool familyTransitionAnimation: true // Show animated overlay when switching families
-    property list<string> familyCycle: ["ii", "waffle", "iris"] // Families the switch shortcut (panelFamily cycle) walks through
+    property list<string> familyCycle: ["ii", "waffle", "iris", "nihil", "ansi"] // Families the switch shortcut (panelFamily cycle) walks through
 
     property JsonObject policies: JsonObject {
         property int ai: 0 // 0: No | 1: Yes | 2: Local

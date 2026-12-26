@@ -505,7 +505,7 @@ function _ownSounds(obj) {
 
 // Panels the factory list was missing (each family's own list has them), on iRiS's terms above: each step adds its
 // panel once, so a panel the person takes out later stays out. knownPanels cannot tell: it already holds them.
-const factoryPanels = 1;
+const factoryPanels = 2;
 const factoryPanelSteps = [
     // The welcome screen: turned on, it never showed until the family was switched.
     [1, "iiBootGreeting"],
@@ -516,6 +516,8 @@ function _factoryPanels(obj) {
     if (!Array.isArray(panels) || at >= factoryPanels) return false;
     for (const [since, panel] of factoryPanelSteps)
         if (since > at && !panels.includes(panel)) panels.push(panel);
+    // Step 2: the switch shortcut passed the two newest families by, and people never found them. A list of one's own stays.
+    if (at < 2 && _same(obj.familyCycle, ["ii", "waffle", "iris"])) obj.familyCycle.push("nihil", "ansi");
     obj.factoryPanels = factoryPanels;
     return true;
 }
