@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/snowarch/iNiR/releases/latest"><img src="https://img.shields.io/github/v/release/snowarch/iNiR?label=iNiR&style=for-the-badge&labelColor=111111&color=333333" alt="Release"></a>
-  <a href="https://github.com/snowarch/iNiR/stargazers"><img src="https://img.shields.io/github/stars/snowarch/iNiR?label=%E2%98%85&style=for-the-badge&labelColor=111111&color=333333" alt="Stars"></a>
+  <a href="https://github.com/snowarch/iNiR"><img src="https://img.shields.io/github/stars/snowarch/iNiR?label=%E2%98%85&style=for-the-badge&labelColor=111111&color=333333" alt="Stars"></a>
   <a href="https://github.com/snowarch/iNiR/graphs/contributors"><img src="https://img.shields.io/github/contributors/snowarch/iNiR?style=for-the-badge&labelColor=111111&color=333333" alt="Contributors"></a>
 </p>
 
