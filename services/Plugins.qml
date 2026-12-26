@@ -67,6 +67,13 @@ Singleton {
         const value = Config.getNestedValue(String(spec.key), undefined)
         return value === undefined || value === null || value === "" ? (spec.fallback ?? otherwise) : value
     }
+    // Turns a slot over: a yes or no, or between the two words its family names (`on`, `off`).
+    function toggleSetting(id: string, slot: string, otherwise: bool): void {
+        const spec = root.manifests[id]?.settings?.[slot]
+        if (!spec?.key) return
+        const value = root.setting(id, slot, otherwise)
+        Config.setNestedValue(String(spec.key), spec.off === undefined ? !value : value === spec.off ? spec.on : spec.off)
+    }
     function settingKey(id: string, slot: string): string { return String(root.manifests[id]?.settings?.[slot]?.key ?? "") }
     // The login look a family wears when the person leaves it on auto (`loginScreen`: { look, styles, reads }), the
     // layouts that look offers (`lock.loginStyle`), and the keys it is drawn from, so a change to them re-syncs it.

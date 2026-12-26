@@ -700,12 +700,8 @@ Singleton {
             icon: "vertical_align_top",
             category: "settings",
             keywords: ["bar", "autohide", "hide", "panel"],
-            execute: () => {
-                // the active family says which of its keys hides its bar (plugin.json settings.barAutoHide)
-                const key = Plugins.settingKey(Plugins.active, "barAutoHide")
-                if (key.length > 0)
-                    Config.setNestedValue(key, !Plugins.setting(Plugins.active, "barAutoHide", false))
-            }
+            // the active family says which of its keys hides its bar (plugin.json settings.barAutoHide)
+            execute: () => Plugins.toggleSetting(Plugins.active, "barAutoHide", false)
         },
         {
             id: "toggle-dock",
@@ -714,11 +710,7 @@ Singleton {
             icon: "dock_to_bottom",
             category: "settings",
             keywords: ["dock", "taskbar", "bottom", "panel"],
-            execute: () => {
-                const key = Plugins.settingKey(Plugins.active, "dockEnabled")
-                if (key.length > 0)
-                    Config.setNestedValue(key, !Plugins.setting(Plugins.active, "dockEnabled", true))
-            }
+            execute: () => Plugins.toggleSetting(Plugins.active, "dockEnabled", true)
         },
         {
             id: "toggle-animations",
