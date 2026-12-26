@@ -4,6 +4,7 @@ import qs
 import qs.modules.common
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.services
 
 Singleton {
@@ -22,38 +23,29 @@ Singleton {
         }
     }
 
+    // One hand types: what was asked goes out in the order it was asked. Two processes at once can arrive the other way
+    // round, and a key let go before it was pressed stays down.
+    property var _asked: []
+    function _send(keys: var): void {
+        root._asked = root._asked.concat(keys)
+        if (!hand.running) root._next()
+    }
+    function _next(): void {
+        if (root._asked.length === 0) return
+        const keys = root._asked
+        root._asked = []
+        hand.exec(["ydotool", "key", "--key-delay", "0", ...keys])
+    }
+    Process { id: hand; onRunningChanged: if (!hand.running) root._next() }
+
     function releaseAllKeys() {
-        const keycodes = Array.from(Array(249).keys());
-        Quickshell.execDetached([
-            "ydotool",
-            "key", "--key-delay", "0",
-            ...keycodes.map(keycode => `${keycode}:0`)
-        ])
+        root._send(Array.from(Array(249).keys()).map(keycode => `${keycode}:0`))
         root.shiftMode = 0; // Reset shift mode
     }
-
     function releaseShiftKeys() {
-        Quickshell.execDetached([
-            "ydotool",
-            "key", "--key-delay", "0",
-            ...root.shiftKeys.map(keycode => `${keycode}:0`)
-        ])
+        root._send(root.shiftKeys.map(keycode => `${keycode}:0`))
         root.shiftMode = 0; // Reset shift mode
     }
-
-    function press(keycode) {
-        Quickshell.execDetached([
-            "ydotool",
-            "key", "--key-delay", "0",
-            `${keycode}:1`
-        ]);
-    }
-
-    function release(keycode) {
-        Quickshell.execDetached([
-            "ydotool",
-            "key", "--key-delay", "0",
-            `${keycode}:0`
-        ]);
-    }
+    function press(keycode) { root._send([`${keycode}:1`]) }
+    function release(keycode) { root._send([`${keycode}:0`]) }
 }
