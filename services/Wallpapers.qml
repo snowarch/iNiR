@@ -995,8 +995,8 @@ Singleton {
         && folderModel.status === FolderListModel.Ready
     property string searchQuery: ""
     readonly property list<string> extensions: ["jpg", "jpeg", "png", "webp", "avif", "bmp", "svg", "gif", "mp4", "webm", "mkv", "avi", "mov"]
-    property list<string> wallpapers: []
-    property list<string> folders: []
+    property var wallpapers: []     // not list<string>: reading one element of those copies them all
+    property var folders: []
     property int _wallpaperCacheIndex: 0
     readonly property bool thumbnailGenerationRunning: thumbgenProc.running
     property real thumbnailGenerationProgress: 0

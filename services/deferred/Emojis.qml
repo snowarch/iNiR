@@ -14,16 +14,15 @@ import qs.services
 Singleton {
     id: root
     readonly property string emojiDataPath: Quickshell.shellPath("defaults/emoji-data.txt")
-    property list<var> list
+    property var list: []           // not list<var>: reading one element of those copies them all
 
     // Properties for fuzzy search (matching Cliphist.qml pattern)
     property bool sloppySearch: Config.options?.search?.sloppy ?? false
     property real scoreThreshold: 0.2
 
-    readonly property var preparedEntries: list.map(a => ({
-        name: Fuzzy.prepare(`${a}`),
-        entry: a
-    }))
+    // Preparing them all takes a while: the first search pays for it, not whoever only shows the list.
+    readonly property var _prepared: ({ made: null })   // an object: writing in it wakes no binding
+    onListChanged: root._prepared.made = null
 
     function fuzzyQuery(search: string): var {
         if (root.sloppySearch) {
@@ -36,7 +35,8 @@ Singleton {
                 .map(item => item.entry)
         }
 
-        return Fuzzy.go(search, preparedEntries, {
+        if (!root._prepared.made) root._prepared.made = Array.from(root.list).map(a => ({ name: Fuzzy.prepare(`${a}`), entry: a }))
+        return Fuzzy.go(search, root._prepared.made, {
             all: true,
             key: "name"
         }).map(r => {

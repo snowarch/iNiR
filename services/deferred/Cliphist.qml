@@ -17,15 +17,14 @@ Singleton {
     property real pasteDelay: 0.05
     property bool sloppySearch: Config.options?.search.sloppy ?? false
     property real scoreThreshold: 0.2
-    property list<string> entries: []
+    property var entries: []        // not list<string>: reading one element of those copies them all
     // Read at least once: an empty list before that says nothing.
     property bool listed: false
     property int _readAttempts: 0
     property bool _refreshQueued: false
-    readonly property var preparedEntries: entries.map(a => ({
-        name: Fuzzy.prepare(`${a.replace(/^\s*\S+\s+/, "")}`),
-        entry: a
-    }))
+    // Made by the first search: every copy brings a new list, and most of them are never searched.
+    readonly property var _prepared: ({ made: null })   // an object: writing in it wakes no binding
+    onEntriesChanged: root._prepared.made = null
 
     function _log(...args): void {
         if (Quickshell.env("QS_DEBUG") === "1") console.log(...args);
@@ -45,7 +44,8 @@ Singleton {
                 .map(item => item.entry)
         }
 
-        return Fuzzy.go(search, preparedEntries, {
+        if (!root._prepared.made) root._prepared.made = entries.map(a => ({ name: Fuzzy.prepare(`${a.replace(/^\s*\S+\s+/, "")}`), entry: a }))
+        return Fuzzy.go(search, root._prepared.made, {
             all: true,
             key: "name"
         }).map(r => {
@@ -301,7 +301,7 @@ Singleton {
 
     Process {
         id: readProc
-        property list<string> buffer: []
+        property var buffer: []
 
         command: [root.cliphistBinary, "list"]
 
@@ -317,7 +317,8 @@ Singleton {
             const empty = exitCode === 1 && String(readErr.text ?? "").includes("store something first")
             if (exitCode === 0 || empty) {
                 // Cap the number of entries we keep to avoid heavy models
-                root.entries = readProc.buffer.slice(0, root.maxEntries)
+                const read = readProc.buffer.slice(0, root.maxEntries)
+                if (read.length !== root.entries.length || read.some((line, at) => line !== root.entries[at])) root.entries = read
                 root.listed = true
                 root._readAttempts = 0
                 if (root._refreshQueued) {

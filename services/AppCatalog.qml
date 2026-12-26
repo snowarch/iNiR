@@ -24,7 +24,7 @@ Singleton {
 
     // ─── Public state ──────────────────────────────────────────────
 
-    property list<var> catalog: []
+    property var catalog: []
     property var installedPackages: ({})
     property string selectedCategory: "all"
     property string searchQuery: ""
