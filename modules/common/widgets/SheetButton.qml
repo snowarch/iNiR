@@ -22,7 +22,8 @@ MouseArea {
     Accessible.name: button.label.length > 0 ? button.label : button.tip
     Rectangle {
         anchors.fill: parent
-        radius: button.label.length > 0 ? height / 2 : FamilyStyle.radiusRow
+        // A pill, in a family that rounds anything.
+        radius: button.label.length > 0 && FamilyStyle.radiusRow > 0 ? height / 2 : FamilyStyle.radiusRow
         color: button.strong ? (button.containsMouse ? Qt.lighter(FamilyStyle.accent, 1.08) : FamilyStyle.accent)
             : button.toggled ? ColorUtils.applyAlpha(FamilyStyle.accent, 0.18)
             : button.containsMouse ? FamilyStyle.fillHover : button.label.length > 0 ? FamilyStyle.fillQuiet : "transparent"

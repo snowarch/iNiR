@@ -2956,7 +2956,6 @@
   "What it can do": "Sunik pisinnaanersoq",
   "Not in the catalogue": "Not in the catalogue",
   "It isn't in the catalogue, so nobody checked what it can do.": "It isn't in the catalogue, so nobody checked what it can do.",
-  "Update all": "Tamaasa nutarterikkit",
   "About it": "Una pillugu",
   "See its files": "Fiiliai takukkit",
   "Works in Material and Waffle": "Material-imi Waffle-milu sulisarpoq",
@@ -4229,6 +4228,7 @@
   "Paper": "Pappia",
   "Gray": "Qasertoq",
   "Portrait": "Portusoq",
+  "ANSi": "ANSi",
   "NiHiL": "NiHiL",
   "Widgets, themes and web apps made by people who use iNiR": "Widget-it, tema-t web apps-illu inunnit iNiR atortunit sanaat",
   "Review update": "Nutarterineq misissoruk",
@@ -4574,5 +4574,15 @@
   "Cells": "Immikkoortut",
   "Privacy": "Nammineq pissutsit",
   "Warnings": "Mianersuutit",
-  "Its own": "Nammineq"
+  "Its own": "Nammineq",
+  "Editor": "Edit-gukor",
+  "Reject": "Itigartiguk",
+  "New chat": "Chat nutaaq",
+  "Searching…": "Ujarlerneqarpoq…",
+  "Stack": "Katitigaq",
+  "Add an app or a command": "App imaluunniit komando ilanngutiguk",
+  "Every workspace": "Suliffiit tamarmik",
+  "Last used first": "Kingullermik atorneqartut siulliullugit",
+  "Model": "Model",
+  "Tab": "Tab"
 }

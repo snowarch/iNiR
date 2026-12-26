@@ -2956,7 +2956,6 @@
   "What it can do": "できること",
   "Not in the catalogue": "カタログ外",
   "It isn't in the catalogue, so nobody checked what it can do.": "カタログに載っていないため、何ができるかは確認されていません。",
-  "Update all": "すべて更新",
   "About it": "詳細",
   "See its files": "ファイルを見る",
   "Works in Material and Waffle": "Material と Waffle に対応",
@@ -4229,6 +4228,7 @@
   "Paper": "紙",
   "Gray": "グレー",
   "Portrait": "縦長",
+  "ANSi": "ANSi",
   "NiHiL": "NiHiL",
   "Widgets, themes and web apps made by people who use iNiR": "iNiR ユーザーが作ったウィジェット、テーマ、Web アプリ",
   "Review update": "更新を確認",
@@ -4576,5 +4576,15 @@
   "Cells": "セル",
   "Privacy": "プライバシー",
   "Warnings": "警告",
-  "Its own": "独自"
+  "Its own": "独自",
+  "Editor": "編集者",
+  "Reject": "拒否",
+  "New chat": "新しいチャット",
+  "Searching…": "検索中…",
+  "Stack": "スタック",
+  "Add an app or a command": "アプリかコマンドを追加",
+  "Every workspace": "すべてのワークスペース",
+  "Last used first": "最近使用順",
+  "Model": "モデル",
+  "Tab": "タブ"
 }

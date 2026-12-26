@@ -111,7 +111,7 @@ Item {
                             OverlaySegments {
                                 Layout.fillWidth: true
                                 visible: field.modelData.kind === "choice"
-                                options: field.modelData.choices
+                                options: field.modelData.choices ?? []
                                 current: field.value
                                 accessibleName: Translation.tr(field.modelData.label)
                                 onPicked: value => field.modelData.set(value)

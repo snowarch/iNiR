@@ -2956,7 +2956,6 @@
   "What it can do": "Neler yapabilir",
   "Not in the catalogue": "Katalog dışında",
   "It isn't in the catalogue, so nobody checked what it can do.": "Katalogda yok, bu yüzden neler yapabildiğini kimse denetlemedi.",
-  "Update all": "Tümünü güncelle",
   "About it": "Hakkında",
   "See its files": "Dosyalarını gör",
   "Works in Material and Waffle": "Material ve Waffle'da çalışır",
@@ -4229,6 +4228,7 @@
   "Paper": "Kâğıt",
   "Gray": "Gri",
   "Portrait": "Dikey",
+  "ANSi": "ANSi",
   "NiHiL": "NiHiL",
   "Widgets, themes and web apps made by people who use iNiR": "iNiR kullananların yaptığı widget'lar, temalar ve web uygulamaları",
   "Review update": "Güncellemeyi incele",
@@ -4576,5 +4576,15 @@
   "Cells": "Hücreler",
   "Privacy": "Gizlilik",
   "Warnings": "Uyarılar",
-  "Its own": "Kendi seçimi"
+  "Its own": "Kendi seçimi",
+  "Editor": "Düzenleyici",
+  "Reject": "Reddet",
+  "New chat": "Yeni sohbet",
+  "Searching…": "Aranıyor…",
+  "Stack": "Yığın",
+  "Add an app or a command": "Bir uygulama ya da komut ekle",
+  "Every workspace": "Tüm çalışma alanları",
+  "Last used first": "Son kullanılanlar önce",
+  "Model": "Model",
+  "Tab": "Sekme"
 }

@@ -2956,7 +2956,6 @@
   "What it can do": "Yang bisa dilakukannya",
   "Not in the catalogue": "Di luar katalog",
   "It isn't in the catalogue, so nobody checked what it can do.": "Tidak ada di katalog, jadi tak ada yang memeriksa apa yang bisa dilakukannya.",
-  "Update all": "Perbarui semua",
   "About it": "Tentang",
   "See its files": "Lihat berkasnya",
   "Works in Material and Waffle": "Berjalan di Material dan Waffle",
@@ -4229,6 +4228,7 @@
   "Paper": "Kertas",
   "Gray": "Abu-abu",
   "Portrait": "Potret",
+  "ANSi": "ANSi",
   "NiHiL": "NiHiL",
   "Widgets, themes and web apps made by people who use iNiR": "Widget, tema, dan aplikasi web buatan pengguna iNiR",
   "Review update": "Tinjau pembaruan",
@@ -4576,5 +4576,15 @@
   "Cells": "Sel",
   "Privacy": "Privasi",
   "Warnings": "Peringatan",
-  "Its own": "Miliknya sendiri"
+  "Its own": "Miliknya sendiri",
+  "Editor": "Penyunting",
+  "Reject": "Tolak",
+  "New chat": "Obrolan baru",
+  "Searching…": "Mencari…",
+  "Stack": "Tumpukan",
+  "Add an app or a command": "Tambah aplikasi atau perintah",
+  "Every workspace": "Semua ruang kerja",
+  "Last used first": "Terakhir digunakan dulu",
+  "Model": "Model",
+  "Tab": "Tab"
 }

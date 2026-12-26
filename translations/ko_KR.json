@@ -2956,7 +2956,6 @@
   "What it can do": "할 수 있는 일",
   "Not in the catalogue": "카탈로그에 없음",
   "It isn't in the catalogue, so nobody checked what it can do.": "카탈로그에 없어 무엇을 할 수 있는지 아무도 확인하지 않았습니다.",
-  "Update all": "모두 업데이트",
   "About it": "정보",
   "See its files": "파일 보기",
   "Works in Material and Waffle": "Material과 Waffle에서 작동",
@@ -4229,6 +4228,7 @@
   "Paper": "종이",
   "Gray": "회색",
   "Portrait": "세로",
+  "ANSi": "ANSi",
   "NiHiL": "NiHiL",
   "Widgets, themes and web apps made by people who use iNiR": "iNiR 사용자들이 만든 위젯, 테마, 웹 앱",
   "Review update": "업데이트 검토",
@@ -4576,5 +4576,15 @@
   "Cells": "칸",
   "Privacy": "개인정보",
   "Warnings": "경고",
-  "Its own": "자체 설정"
+  "Its own": "자체 설정",
+  "Editor": "편집자",
+  "Reject": "거부",
+  "New chat": "새 채팅",
+  "Searching…": "검색 중…",
+  "Stack": "스택",
+  "Add an app or a command": "앱이나 명령 추가",
+  "Every workspace": "모든 작업 공간",
+  "Last used first": "최근 사용 먼저",
+  "Model": "모델",
+  "Tab": "탭"
 }

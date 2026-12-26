@@ -611,7 +611,7 @@ Singleton {
         target: "loginScreen"
         /// Edit the login layout and presets of each family.
         function edit(): void { root.editLogin() }
-        /// `auto` (the look of the family you use), `classic`, or a family's own look (`iris`, `waffle`)
+        /// `auto` (the look of the family you use), `classic`, or a family's own look (`iris`, `waffle`, `nihil`, `ansi`)
         function set(look: string): string {
             const looks = ["auto", "classic"].concat(Plugins.loginScreens)
             if (looks.indexOf(look) < 0) return "unknown look: " + look + " (" + looks.join(", ") + ")"

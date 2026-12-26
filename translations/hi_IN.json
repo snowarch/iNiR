@@ -2956,7 +2956,6 @@
   "What it can do": "यह क्या कर सकता है",
   "Not in the catalogue": "कैटलॉग से बाहर",
   "It isn't in the catalogue, so nobody checked what it can do.": "यह कैटलॉग में नहीं है, इसलिए किसी ने नहीं जाँचा कि यह क्या कर सकता है।",
-  "Update all": "सब अपडेट करें",
   "About it": "इसके बारे में",
   "See its files": "इसकी फ़ाइलें देखें",
   "Works in Material and Waffle": "Material और Waffle में चलता है",
@@ -4229,6 +4228,7 @@
   "Paper": "कागज़",
   "Gray": "धूसर",
   "Portrait": "पोर्ट्रेट",
+  "ANSi": "ANSi",
   "NiHiL": "NiHiL",
   "Widgets, themes and web apps made by people who use iNiR": "iNiR इस्तेमाल करने वालों के बनाए विजेट, थीम और वेब ऐप",
   "Review update": "अपडेट की समीक्षा करें",
@@ -4576,5 +4576,15 @@
   "Cells": "कोशिकाएँ",
   "Privacy": "गोपनीयता",
   "Warnings": "चेतावनियाँ",
-  "Its own": "उसका अपना"
+  "Its own": "उसका अपना",
+  "Editor": "संपादक",
+  "Reject": "अस्वीकार करें",
+  "New chat": "नया चैट",
+  "Searching…": "खोजा जा रहा है…",
+  "Stack": "स्टैक",
+  "Add an app or a command": "ऐप या कमांड जोड़ें",
+  "Every workspace": "हर वर्कस्पेस",
+  "Last used first": "हाल में उपयोग किए गए पहले",
+  "Model": "मॉडल",
+  "Tab": "टैब"
 }

@@ -2956,7 +2956,6 @@
   "What it can do": "What it can do",
   "Not in the catalogue": "Not in the catalogue",
   "It isn't in the catalogue, so nobody checked what it can do.": "It isn't in the catalogue, so nobody checked what it can do.",
-  "Update all": "Update all",
   "About it": "About it",
   "See its files": "See its files",
   "Works in Material and Waffle": "Works in Material and Waffle",
@@ -4229,6 +4228,7 @@
   "Paper": "Paper",
   "Gray": "Gray",
   "Portrait": "Portrait",
+  "ANSi": "ANSi",
   "NiHiL": "NiHiL",
   "Widgets, themes and web apps made by people who use iNiR": "Widgets, themes and web apps made by people who use iNiR",
   "Review update": "Review update",
@@ -4590,5 +4590,15 @@
   "Cells": "Cells",
   "Privacy": "Privacy",
   "Warnings": "Warnings",
-  "Its own": "Its own"
+  "Its own": "Its own",
+  "Editor": "Editor",
+  "Reject": "Reject",
+  "New chat": "New chat",
+  "Searching…": "Searching…",
+  "Stack": "Stack",
+  "Add an app or a command": "Add an app or a command",
+  "Every workspace": "Every workspace",
+  "Last used first": "Last used first",
+  "Model": "Model",
+  "Tab": "Tab"
 }

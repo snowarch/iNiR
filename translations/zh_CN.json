@@ -2956,7 +2956,6 @@
   "What it can do": "它能做什么",
   "Not in the catalogue": "不在目录中",
   "It isn't in the catalogue, so nobody checked what it can do.": "它不在目录中，因此没有人检查过它能做什么。",
-  "Update all": "全部更新",
   "About it": "关于",
   "See its files": "查看文件",
   "Works in Material and Waffle": "适用于 Material 和 Waffle",
@@ -4229,6 +4228,7 @@
   "Paper": "纸张",
   "Gray": "灰色",
   "Portrait": "竖版",
+  "ANSi": "ANSi",
   "NiHiL": "NiHiL",
   "Widgets, themes and web apps made by people who use iNiR": "由 iNiR 用户制作的小组件、主题和网页应用",
   "Review update": "审查更新",
@@ -4576,5 +4576,15 @@
   "Cells": "单元格",
   "Privacy": "隐私",
   "Warnings": "提醒",
-  "Its own": "它自己的"
+  "Its own": "它自己的",
+  "Editor": "编辑器",
+  "Reject": "拒绝",
+  "New chat": "新对话",
+  "Searching…": "正在搜索…",
+  "Stack": "叠放",
+  "Add an app or a command": "添加应用或命令",
+  "Every workspace": "所有工作区",
+  "Last used first": "最近使用优先",
+  "Model": "型号",
+  "Tab": "标签"
 }

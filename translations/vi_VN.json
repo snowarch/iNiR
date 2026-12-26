@@ -2956,7 +2956,6 @@
   "What it can do": "Nó có thể làm gì",
   "Not in the catalogue": "Ngoài danh mục",
   "It isn't in the catalogue, so nobody checked what it can do.": "Nó không có trong danh mục, nên chưa ai kiểm tra nó có thể làm gì.",
-  "Update all": "Cập nhật tất cả",
   "About it": "Giới thiệu",
   "See its files": "Xem tệp của nó",
   "Works in Material and Waffle": "Chạy trên Material và Waffle",
@@ -4229,6 +4228,7 @@
   "Paper": "Giấy",
   "Gray": "Xám",
   "Portrait": "Dọc",
+  "ANSi": "ANSi",
   "NiHiL": "NiHiL",
   "Widgets, themes and web apps made by people who use iNiR": "Widget, giao diện và ứng dụng web do người dùng iNiR làm ra",
   "Review update": "Xem xét bản cập nhật",
@@ -4576,5 +4576,15 @@
   "Cells": "Ô",
   "Privacy": "Quyền riêng tư",
   "Warnings": "Cảnh báo",
-  "Its own": "Của riêng nó"
+  "Its own": "Của riêng nó",
+  "Editor": "Biên tập viên",
+  "Reject": "Từ chối",
+  "New chat": "Trò chuyện mới",
+  "Searching…": "Đang tìm…",
+  "Stack": "Chồng",
+  "Add an app or a command": "Thêm ứng dụng hoặc lệnh",
+  "Every workspace": "Mọi không gian làm việc",
+  "Last used first": "Dùng gần đây trước",
+  "Model": "Người mẫu",
+  "Tab": "Thẻ"
 }

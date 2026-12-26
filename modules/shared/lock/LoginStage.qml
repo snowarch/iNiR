@@ -13,7 +13,7 @@ Loader {
     property bool accountView: false
     property bool miniature: false
     readonly property string customPicture: draft.picture === 2 ? Wallpapers.stillUrlFor(draft.path || "") : ""
-    readonly property var greeterStrings: ({login:Translation.tr("Sign in"),password:Translation.tr("Password"),loginFailed:"",capslockWarning:""})
+    readonly property var greeterStrings: ({login:Translation.tr("Sign in"),password:Translation.tr("Password"),suspend:Translation.tr("Sleep"),reboot:Translation.tr("Restart"),shutdown:Translation.tr("Shut down"),loginFailed:"",capslockWarning:""})
     enabled: false
     focus: false
     property QtObject sddm: QtObject {
@@ -34,6 +34,7 @@ Loader {
     readonly property var irisType: Plugins.setting("iris","loginType",({}))
     readonly property var irisScene: Plugins.setting("iris","loginScene",({}))
     readonly property var irisSession: Plugins.setting("iris","loginSession",({}))
+    readonly property var ansiLook: Plugins.setting("ansi","loginLook",({}))
     readonly property var waffleClock: Plugins.setting("waffle","loginClock",({}))
     readonly property var waffleBlur: Plugins.setting("waffle","loginBlur",({}))
     readonly property var waffleDim: Plugins.setting("waffle","loginDim",({}))
@@ -58,6 +59,7 @@ Loader {
         waffleBlur:stage.waffleBlur.enable, waffleBlurRadius:stage.waffleBlur.radius,
         waffleDim:stage.waffleDim.enable ? stage.waffleDim.opacity : 0,
         irisHint:stage.irisSession.hint,
+        ansiFont:stage.ansiLook.font, ansiFrame:stage.ansiLook.frame, ansiDigits:stage.ansiLook.digits, ansiCase:stage.ansiLook.letterCase,
         materialShapeChars:Config.options?.lock?.materialShapeChars
     })
     source: Qt.resolvedUrl("../../../dots/sddm/pixel/"+Layout.file(stage.look,stage.style))

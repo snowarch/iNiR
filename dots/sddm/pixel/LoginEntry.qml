@@ -12,8 +12,10 @@ Item {
     property color markColour: "#ffffff"
     property real markSize: 10
     property real markGap: 10
+    property real markRadius: entry.markSize / 2
     property color caretColour: "#a8c7fa"
     property real caretHeight: 26
+    property real caretWidth: Math.max(2, Math.round(2.5 * entry.d))
     property string placeholder: ""
     property color placeholderColour: Qt.rgba(1, 1, 1, 0.56)
     property string fontFamily: "Inter"
@@ -92,7 +94,7 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     visible: entry.marks !== "shapes"
-                    radius: width / 2
+                    radius: entry.markRadius
                     color: entry.markColour
                 }
                 Loader {
@@ -112,9 +114,9 @@ Item {
         x: entry.count > 0 ? row.x + row.width + entry.caretGap
             : entry.centred ? Math.max(0, prompt.x - width - Math.round(10 * entry.d)) : 0
         anchors.verticalCenter: parent.verticalCenter
-        width: Math.max(2, Math.round(2.5 * entry.d))
+        width: entry.caretWidth
         height: entry.caretHeight
-        radius: width / 2
+        radius: entry.markRadius > 0 ? width / 2 : 0
         color: entry.caretColour
         visible: password.activeFocus && !entry.busy
         opacity: blink.on ? 1 : 0

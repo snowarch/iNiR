@@ -37,7 +37,7 @@ Item {
             return false
         }
         function test_login_data() {
-            return ["ClassicLogin","LoginCover","LoginFrame","LoginLens","WaffleLogin","NihilLogin"].map(name => ({tag:name}))
+            return ["ClassicLogin","LoginCover","LoginFrame","LoginLens","WaffleLogin","NihilLogin","AnsiLogin"].map(name => ({tag:name}))
         }
         function test_login(data) {
             // SDDM can create Classic before assigning the screen size (#408).

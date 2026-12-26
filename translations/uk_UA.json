@@ -2956,7 +2956,6 @@
   "What it can do": "Що вміє",
   "Not in the catalogue": "Немає в каталозі",
   "It isn't in the catalogue, so nobody checked what it can do.": "Його немає в каталозі, тому ніхто не перевіряв, що він може робити.",
-  "Update all": "Оновити все",
   "About it": "Докладніше",
   "See its files": "Переглянути файли",
   "Works in Material and Waffle": "Працює в Material і Waffle",
@@ -4229,6 +4228,7 @@
   "Paper": "Папір",
   "Gray": "Сірий",
   "Portrait": "Портретні",
+  "ANSi": "ANSi",
   "NiHiL": "NiHiL",
   "Widgets, themes and web apps made by people who use iNiR": "Віджети, теми та вебзастосунки від тих, хто користується iNiR",
   "Review update": "Перевірити оновлення",
@@ -4576,5 +4576,15 @@
   "Cells": "Клітинки",
   "Privacy": "Приватність",
   "Warnings": "Попередження",
-  "Its own": "Свій власний"
+  "Its own": "Свій власний",
+  "Editor": "Редактор",
+  "Reject": "Відхилити",
+  "New chat": "Новий чат",
+  "Searching…": "Пошук…",
+  "Stack": "Стос",
+  "Add an app or a command": "Додайте застосунок або команду",
+  "Every workspace": "Усі робочі простори",
+  "Last used first": "Спершу нещодавні",
+  "Model": "Модель",
+  "Tab": "Вкладка"
 }

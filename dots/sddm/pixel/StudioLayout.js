@@ -5,6 +5,7 @@ function file(look, style) {
         return ({cover:"LoginCover.qml", frame:"LoginFrame.qml", lens:"LoginLens.qml"})[style] || "LoginLens.qml"
     if (look === "waffle") return "WaffleLogin.qml"
     if (look === "nihil") return "NihilLogin.qml"
+    if (look === "ansi") return "AnsiLogin.qml"
     return "ClassicLogin.qml"
 }
 function read(config) {

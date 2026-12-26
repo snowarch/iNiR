@@ -2956,7 +2956,6 @@
   "What it can do": "O que pode fazer",
   "Not in the catalogue": "Fora do catálogo",
   "It isn't in the catalogue, so nobody checked what it can do.": "Não está no catálogo, então ninguém verificou o que ele pode fazer.",
-  "Update all": "Atualizar tudo",
   "About it": "Sobre",
   "See its files": "Ver seus arquivos",
   "Works in Material and Waffle": "Funciona no Material e no Waffle",
@@ -4229,6 +4228,7 @@
   "Paper": "Papel",
   "Gray": "Cinza",
   "Portrait": "Retrato",
+  "ANSi": "ANSi",
   "NiHiL": "NiHiL",
   "Widgets, themes and web apps made by people who use iNiR": "Widgets, temas e apps web feitos por quem usa o iNiR",
   "Review update": "Revisar atualização",
@@ -4576,5 +4576,15 @@
   "Cells": "Células",
   "Privacy": "Privacidade",
   "Warnings": "Avisos",
-  "Its own": "O próprio"
+  "Its own": "O próprio",
+  "Editor": "Editor",
+  "Reject": "Rejeitar",
+  "New chat": "Nova conversa",
+  "Searching…": "Buscando…",
+  "Stack": "Pilha",
+  "Add an app or a command": "Adicione um app ou um comando",
+  "Every workspace": "Todos os espaços de trabalho",
+  "Last used first": "Últimos usados primeiro",
+  "Model": "Modelo",
+  "Tab": "Aba"
 }

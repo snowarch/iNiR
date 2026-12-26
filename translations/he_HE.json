@@ -2956,7 +2956,6 @@
   "What it can do": "מה הוא יכול לעשות",
   "Not in the catalogue": "מחוץ לקטלוג",
   "It isn't in the catalogue, so nobody checked what it can do.": "הוא לא בקטלוג, ולכן איש לא בדק מה הוא יכול לעשות.",
-  "Update all": "לעדכן הכול",
   "About it": "עליו",
   "See its files": "לראות את הקבצים שלו",
   "Works in Material and Waffle": "עובד ב־Material וב־Waffle",
@@ -4229,6 +4228,7 @@
   "Paper": "נייר",
   "Gray": "אפור",
   "Portrait": "לאורך",
+  "ANSi": "ANSi",
   "NiHiL": "NiHiL",
   "Widgets, themes and web apps made by people who use iNiR": "ווידג'טים, ערכות נושא ואפליקציות רשת ממשתמשי iNiR",
   "Review update": "סקירת עדכון",
@@ -4576,5 +4576,15 @@
   "Cells": "תאים",
   "Privacy": "פרטיות",
   "Warnings": "אזהרות",
-  "Its own": "משלו"
+  "Its own": "משלו",
+  "Editor": "עורך",
+  "Reject": "דחה",
+  "New chat": "צ'אט חדש",
+  "Searching…": "מחפש…",
+  "Stack": "ערימה",
+  "Add an app or a command": "הוסף יישום או פקודה",
+  "Every workspace": "כל סביבות העבודה",
+  "Last used first": "האחרונים בשימוש תחילה",
+  "Model": "דגם",
+  "Tab": "לשונית"
 }

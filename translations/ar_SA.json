@@ -2956,7 +2956,6 @@
   "What it can do": "ما يمكنه فعله",
   "Not in the catalogue": "خارج الكتالوج",
   "It isn't in the catalogue, so nobody checked what it can do.": "ليس في الكتالوج، لذا لم يتحقق أحد مما يمكنه فعله.",
-  "Update all": "تحديث الكل",
   "About it": "عنه",
   "See its files": "اعرض ملفاته",
   "Works in Material and Waffle": "يعمل في Material و Waffle",
@@ -4229,6 +4228,7 @@
   "Paper": "الورق",
   "Gray": "رمادي",
   "Portrait": "طولي",
+  "ANSi": "ANSi",
   "NiHiL": "NiHiL",
   "Widgets, themes and web apps made by people who use iNiR": "أدوات وسمات وتطبيقات ويب من صنع مستخدمي iNiR",
   "Review update": "مراجعة التحديث",
@@ -4576,5 +4576,15 @@
   "Cells": "الخلايا",
   "Privacy": "الخصوصية",
   "Warnings": "التحذيرات",
-  "Its own": "الخاص بها"
+  "Its own": "الخاص بها",
+  "Editor": "محرر",
+  "Reject": "رفض",
+  "New chat": "محادثة جديدة",
+  "Searching…": "جارٍ البحث…",
+  "Stack": "تكديس",
+  "Add an app or a command": "أضف تطبيقًا أو أمرًا",
+  "Every workspace": "كل مساحات العمل",
+  "Last used first": "آخر المستخدم أولًا",
+  "Model": "نموذج",
+  "Tab": "لسان"
 }

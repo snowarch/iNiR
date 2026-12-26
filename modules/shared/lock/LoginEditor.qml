@@ -22,7 +22,7 @@ PanelWindow {
     color: FamilyStyle.surface
     onVisibleChanged: if (GlobalStates.screenLocked) cancel()
 
-    readonly property var families: ["ii","iris","waffle","nihil"].filter(id => Plugins.manifests[id] && (id === "ii" || Plugins.loginScreen(id)))
+    readonly property var families: ["ii","iris","waffle","nihil","ansi"].filter(id => Plugins.manifests[id] && (id === "ii" || Plugins.loginScreen(id)))
     readonly property var looks: families.map(id => Plugins.loginScreen(id) || "classic")
     readonly property string activeLook: {
         const chosen = Config.options?.lock?.loginScreen ?? "auto"
@@ -174,6 +174,7 @@ PanelWindow {
         return format === "12h" || (format === "auto" && /a/i.test(Qt.locale().timeFormat(Locale.ShortFormat)))
     }
     readonly property bool dial: look === "nihil"
+    readonly property bool grid: look === "ansi"
     readonly property bool lens: look === "iris" && style === "lens"
     readonly property bool frame: look === "iris" && style === "frame"
     readonly property var familyRow: ({
@@ -206,7 +207,7 @@ PanelWindow {
             {modelKey:"applyExperimental",label:"Apply experimental layout to SDDM",kind:"switch",state:() => win.applyToGreeter,set:v => { win.remember(""); win.applyToGreeter=!!v }},
             applyToGreeter && look !== activeLook && {modelKey:"activate",label:"Use this login screen",kind:"switch",state:() => win.useLook,set:v => { win.remember(""); win.useLook=!!v }},
             choice("picture","Background",["Desktop","Solid color","Custom"]),
-            row("dim","Dim","range",lens ? 36 : dial ? 27 : 0),
+            row("dim","Dim","range",lens ? 36 : dial ? 27 : grid ? 45 : 0),
             (lens || dial || look === "waffle" || look === "classic") && row("blur","Blur","range",lens || look === "waffle" ? 100 : dial ? 30 : 0),
             row("zoom","Zoom","range",100,100,180),
             (draft.zoom ?? 100) > 100 && row("focusX","Horizontal crop","range",50),
@@ -217,12 +218,12 @@ PanelWindow {
         if (group === "Clock") return [
             dial && row("showClock","Show clock","switch",1),
             dial && choice("clock","Style",["Inline","Stacked","Ring"],2),
-            choice("type","Font",["Display","System","Serif","Monospace"]),
+            !grid && choice("type","Font",["Display","System","Serif","Monospace"]),
             choice("date","Date",["Hidden","Full","Short"],1),
             row("size","Size","range",dial ? 90 : 100,55,160),
             row("cx","Horizontal position","range",position(clock,true)),
             row("cy","Vertical position","range",position(clock,false)),
-            row("weight","Weight","range",lens ? 70 : frame ? 50 : look === "classic" ? 60 : look === "waffle" ? 40 : 30,10,90),
+            !grid && row("weight","Weight","range",lens ? 70 : frame ? 50 : look === "classic" ? 60 : look === "waffle" ? 40 : 30,10,90),
             row("seconds","Seconds","switch",0), row("twelve","12-hour clock","switch",!dial && look !== "classic" && twelveDefault)
         ].filter(Boolean)
         return [

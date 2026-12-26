@@ -39,14 +39,14 @@ ColumnLayout {
     RowLayout {
         visible: root.editor.group === "Scene" && root.editor.draft.picture === 1
         Line { text: Translation.tr("Background color") }
-        Rectangle { width: 22; height: width; radius: width/2; color: root.editor.draft.backgroundColor || FamilyStyle.surface }
+        Rectangle { width: 22; height: width; radius: FamilyStyle.radiusRow > 0 ? width/2 : 0; color: root.editor.draft.backgroundColor || FamilyStyle.surface }
         Action { label: Translation.tr("Color"); onClicked: root.editor.pickBackground() }
         Action { label: Translation.tr("Auto"); onClicked: root.editor.set("backgroundColor","") }
     }
     RowLayout {
         visible: root.editor.group === "Scene"
         Line { text: Translation.tr("Accent") }
-        Rectangle { width: 22; height: width; radius: width/2; color: root.editor.draft.accent || FamilyStyle.accent }
+        Rectangle { width: 22; height: width; radius: FamilyStyle.radiusRow > 0 ? width/2 : 0; color: root.editor.draft.accent || FamilyStyle.accent }
         Action { label: Translation.tr("Color"); onClicked: root.editor.pickAccent() }
         Action { label: Translation.tr("Auto"); onClicked: root.editor.set("accent","") }
     }
