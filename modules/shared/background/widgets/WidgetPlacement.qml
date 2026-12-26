@@ -180,7 +180,7 @@ Item {
     }
 
     // The quietest or busiest spot, read from the wallpaper's luma grid (Lume, one analysis per wallpaper for every
-    // widget) and clear of the other widgets and the shell's bodies. Of two widgets that place themselves, the one
+    // widget) and clear of the other widgets, the shortcuts and the shell's bodies. Of two widgets that place themselves, the one
     // with the later key steps around the earlier, so they never chase each other.
     readonly property string _key: root.widget.editInstanceKey
     property bool _pending: false
@@ -189,6 +189,8 @@ Item {
             return
         const avoid = DesktopArrange.othersOf(root.widget.outputName, root._key, root.widget._stackId)
             .filter(r => !(r.auto && r.id > root._key))
+            .concat(DesktopItems.listForOutput(root.widget.outputName).map(item => ({
+                x: root.zoneLeft + item.x, y: root.zoneTop + item.y, w: DesktopItems.itemWidth, h: DesktopItems.itemHeight })))
         const pad = 48
         const bounds = {
             left: Math.max(pad, root.safeLeft + DesktopArrange.gap),
@@ -216,6 +218,11 @@ Item {
         target: Lume
         enabled: root._pending
         function onRevisionChanged(): void { root.find() }
+    }
+    Connections {
+        target: DesktopItems
+        enabled: root.onWallpaper
+        function onItemsChanged(): void { searchLater.restart() }
     }
     Connections {
         target: DesktopArrange
