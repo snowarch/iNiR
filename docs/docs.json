@@ -124,6 +124,7 @@
 		},
 		"settings": {
 			"alt": "Settings in each family",
+			"config": {"background.widgets.clock.enable": false},
 			"choose": {
 				"label": "Family",
 				"options": [
@@ -505,6 +506,7 @@
 						"label": "Waffle",
 						"family": "waffle",
 						"wallpaper": "wallhaven-xe7l1d.jpg",
+						"config": {"background.widgets.clock.enable": false},
 						"steps": [
 							[
 								"ipc",
@@ -528,6 +530,7 @@
 						"label": "NiHiL",
 						"family": "nihil",
 						"wallpaper": "wallhaven-rqy6zm.png",
+						"config": {"background.widgets.clock.enable": false},
 						"steps": [
 							["ipc", "nihil", "toggle", "today"],
 							["wait", 1200],
@@ -553,6 +556,7 @@
 						"label": "ANSi",
 						"family": "ansi",
 						"wallpaper": "wallhaven-rqgrz7.jpg",
+						"config": {"background.widgets.clock.enable": false},
 						"steps": [
 							[
 								"run",
@@ -581,9 +585,9 @@
 												{
 													"dir": "v",
 													"sizes": [
-														34,
-														38,
-														28
+														22,
+														36,
+														42
 													],
 													"kids": [
 														{
@@ -600,8 +604,8 @@
 												{
 													"dir": "v",
 													"sizes": [
-														52,
-														48
+														30,
+														70
 													],
 													"kids": [
 														{
@@ -615,8 +619,8 @@
 												{
 													"dir": "v",
 													"sizes": [
-														42,
-														58
+														46,
+														54
 													],
 													"kids": [
 														{
@@ -683,6 +687,7 @@
 						"label": "Settings",
 						"family": "iris",
 						"wallpaper": "wallhaven-ly2l2p.jpg",
+						"config": {"background.widgets.clock.enable": false},
 						"steps": [
 							[
 								"ipc",
