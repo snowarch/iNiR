@@ -48,7 +48,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Material's power menu is one sheet with every name in sight. Hibernate is offered in every family where the system supports it ([inir-hub#98](https://github.com/snowarch/inir-hub/issues/98)).
 - Icon theme lists leave out cursor themes, and icon themes in `~/.icons` and every XDG data path are found ([#417](https://github.com/snowarch/iNiR/pull/417)).
 - Application lists and search stay fast with many entries, and closed panels give more memory back.
-- iNiR Files speaks every language of the shell.
+- iNiR Files speaks every language of the shell, and leaves nothing about an encrypted volume on your system disk: its thumbnails and folder sizes stay in memory while it is unlocked ([inir-files#5](https://github.com/snowarch/inir-files/issues/5)).
+- A new install starts on Jupiter as the Juno probe saw it, with Mount Hoverla as the light picture. If you still wear one of the old ones, it stays. iNiR-Walls has 31 new pictures.
 - Every shell language is complete, and Simplified Chinese has been reviewed throughout ([#404](https://github.com/snowarch/iNiR/issues/404), [#407](https://github.com/snowarch/iNiR/issues/407), [inir-hub#91](https://github.com/snowarch/inir-hub/issues/91)).
 
 ### Fixed
@@ -65,6 +66,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fixed the flash of blur, or of the previous picture, when the wallpaper changed ([#392](https://github.com/snowarch/iNiR/pull/392), [#397](https://github.com/snowarch/iNiR/pull/397)).
 - A video wallpaper follows a picture without a cut, and video decoders load only for videos ([#409](https://github.com/snowarch/iNiR/pull/409)).
+- The first video of a session no longer freezes the shell while Qt tries every video decoder on the system ([qs-rs#5](https://github.com/snowarch/qs-rs/issues/5)).
 - Fixed terminals keeping old colours, and app colours arriving 10 seconds late after leaving iRiS ([#377](https://github.com/snowarch/iNiR/issues/377), [#389](https://github.com/snowarch/iNiR/issues/389), [#415](https://github.com/snowarch/iNiR/pull/415)).
 - Region screenshots no longer capture the focused window translucent ([#387](https://github.com/snowarch/iNiR/issues/387)).
 - Monitors with fractional scale can be placed to the left of another ([#400](https://github.com/snowarch/iNiR/issues/400)).
@@ -90,6 +92,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed iRiS' right sidebar opening and closing in a loop at the screen edge ([inir-hub#89](https://github.com/snowarch/inir-hub/issues/89)).
 - Fixed NiHiL's rest screen not showing ([inir-hub#80](https://github.com/snowarch/inir-hub/issues/80)).
 - Material's hidden bar and dock no longer leave a blurred strip on Hyprland ([inir-hub#79](https://github.com/snowarch/inir-hub/pull/79)).
+- Every greeting changes at the same hours: one surface no longer says good evening while another says good night.
 - Calendars start the week on the day you chose, and all-day events stay on their own day.
 
 ### Contributors
