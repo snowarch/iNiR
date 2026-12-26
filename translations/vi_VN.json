@@ -4511,7 +4511,6 @@
   "minute": "phút",
   "heat": "nhiệt",
   "Processor": "Bộ xử lý",
-  "Pairing": "Kết hợp",
   "JetBrains Mono": "JetBrains Mono",
   "Bring back": "Đưa về",
   "Over the desktop": "Trên màn hình nền",
@@ -4727,5 +4726,8 @@
   "Light or dark from the wallpaper": "Sáng hoặc tối theo hình nền",
   "banners": "thông báo",
   "visualizers": "trình hiển thị âm thanh",
-  "Even ones that ask to stay leave after this.": "Cả thông báo muốn ở lại cũng rời đi sau thời gian này."
+  "Even ones that ask to stay leave after this.": "Cả thông báo muốn ở lại cũng rời đi sau thời gian này.",
+  "Note %1": "Ghi chú %1",
+  "Window Switcher": "Bộ chuyển cửa sổ",
+  "%1 free": "trống %1"
 }

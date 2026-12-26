@@ -1005,7 +1005,7 @@
   "Saturation": "Doygunluk",
   "Save": "Kaydet",
   "Saved": "Kaydedildi",
-  "Saver": "Koruyucu",
+  "Saver": "Tasarruf",
   "Saving...": "Kaydediliyor...",
   "Scale": "Ölçek",
   "Screen off": "Ekran kapalı",
@@ -4511,7 +4511,6 @@
   "minute": "dakika",
   "heat": "ısı",
   "Processor": "İşlemci",
-  "Pairing": "Eşleşme",
   "JetBrains Mono": "JetBrains Mono",
   "Bring back": "Geri getir",
   "Over the desktop": "Masaüstünün üzerinde",
@@ -4727,5 +4726,8 @@
   "Light or dark from the wallpaper": "Duvar kağıdına göre açık ya da koyu",
   "banners": "bildirimler",
   "visualizers": "görselleştiriciler",
-  "Even ones that ask to stay leave after this.": "Kalmasını isteyen bildirimler bile bu süreden sonra çıkar."
+  "Even ones that ask to stay leave after this.": "Kalmasını isteyen bildirimler bile bu süreden sonra çıkar.",
+  "Note %1": "Not %1",
+  "Window Switcher": "Pencere değiştirici",
+  "%1 free": "%1 boş"
 }

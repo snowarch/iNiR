@@ -712,18 +712,23 @@ Singleton {
         }
     }
 
+    // git tells times in the system's language: they are said here in the shell's.
+    function dated(log: string): string {
+        return String(log ?? "").trim().replace(/\|(\d+)\|([^|\n]*)$/gm, (all, at, author) => "|" + NotificationUtils.getFriendlyNotifTimeString(Number(at) * 1000) + "|" + author)
+    }
+
     // Step 1c: Get recent local commit history (last 15 commits)
     Process {
         id: recentLocalLogProc
         running: false
         command: [
             ...root._gitCmd, "log",
-            "--pretty=format:%h|%s|%cr|%an",
+            "--pretty=format:%h|%s|%ct|%an",
             "-15"
         ]
         stdout: StdioCollector {
             onStreamFinished: {
-                root.recentLocalLog = (text ?? "").trim()
+                root.recentLocalLog = root.dated(text)
             }
         }
         onExited: (exitCode, exitStatus) => {
@@ -804,12 +809,12 @@ Singleton {
         running: false
         command: [
             ...root._gitCmd, "log",
-            "--pretty=format:%h|%s|%cr|%an",
+            "--pretty=format:%h|%s|%ct|%an",
             "HEAD..origin/" + root._remoteBranch
         ]
         stdout: StdioCollector {
             onStreamFinished: {
-                root.commitLog = (text ?? "").trim()
+                root.commitLog = root.dated(text)
             }
         }
         onExited: (exitCode, exitStatus) => {

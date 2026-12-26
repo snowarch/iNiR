@@ -273,7 +273,7 @@ Item {
                             anchors.margins: Math.round(6 * root.d)
                             width: Math.round(18 * root.d)
                             height: Math.round(18 * root.d)
-                            radius: width / 2
+                            radius: root.palette.discRadius ?? width / 2
                             color: root.palette.veilStrong
                             Mark { symbol: "play_arrow"; size: 12; filled: true }
                         }
@@ -298,7 +298,7 @@ Item {
                         anchors.margins: Math.round(6 * root.d)
                         width: Math.round(20 * root.d)
                         height: width
-                        radius: width / 2
+                        radius: root.palette.discRadius ?? width / 2
                         color: root.palette.accent
                         opacity: tile.current ? 1 : 0
                         scale: tile.current ? 1 : 0.6
@@ -339,7 +339,7 @@ Item {
         y: root.stripY + Math.round((root.thumbH - height) / 2)
         width: root.arrowSize
         height: root.arrowSize
-        radius: width / 2
+        radius: root.palette.discRadius ?? width / 2
         color: arrowMouse.containsMouse ? root.palette.veilStrong : root.palette.veil
         border.width: 1
         border.color: root.palette.onMediaFill

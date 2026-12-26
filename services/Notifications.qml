@@ -85,7 +85,8 @@ Singleton {
             "appName": notif.appName,
             "desktopEntry": notif.desktopEntry,
             "body": notif.body,
-            "image": notif.image,
+            // Pixels an app sends are a file only while its notification lives: the history keeps the icon.
+            "image": String(notif.image ?? "").includes("/qs-rs/notifications-") ? "" : notif.image,
             "summary": notif.summary,
             "time": notif.time,
             "urgency": notif.urgency,

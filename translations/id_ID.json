@@ -1005,7 +1005,7 @@
   "Saturation": "Saturasi",
   "Save": "Simpan",
   "Saved": "Tersimpan",
-  "Saver": "Penyimpan",
+  "Saver": "Hemat",
   "Saving...": "Menyimpan...",
   "Scale": "Skala",
   "Screen off": "Layar mati",
@@ -3870,7 +3870,7 @@
   "Here": "Di sini",
   "Changes": "Perubahan",
   "Go to": "Buka",
-  "Folders": "Map",
+  "Folders": "Folder",
   "Restore all": "Pulihkan semua",
   "Record the screen": "Rekam layar",
   "Volume up": "Volume naik",
@@ -4511,7 +4511,6 @@
   "minute": "menit",
   "heat": "panas",
   "Processor": "Prosesor",
-  "Pairing": "Pasangan",
   "JetBrains Mono": "JetBrains Mono",
   "Bring back": "Kembalikan",
   "Over the desktop": "Di atas desktop",
@@ -4727,5 +4726,8 @@
   "Light or dark from the wallpaper": "Terang atau gelap dari wallpaper",
   "banners": "banner",
   "visualizers": "visualizer",
-  "Even ones that ask to stay leave after this.": "Bahkan yang minta tetap pun pergi setelah ini."
+  "Even ones that ask to stay leave after this.": "Bahkan yang minta tetap pun pergi setelah ini.",
+  "Note %1": "Catatan %1",
+  "Window Switcher": "Pengalih jendela",
+  "%1 free": "%1 kosong"
 }

@@ -4511,7 +4511,6 @@
   "minute": "minute",
   "heat": "heat",
   "Processor": "Processor",
-  "Pairing": "Pairing",
   "JetBrains Mono": "JetBrains Mono",
   "Bring back": "Bring back",
   "Over the desktop": "Over the desktop",
@@ -4727,5 +4726,8 @@
   "Light or dark from the wallpaper": "Light or dark from the wallpaper",
   "banners": "banners",
   "visualizers": "visualizers",
-  "Even ones that ask to stay leave after this.": "Even ones that ask to stay leave after this."
+  "Even ones that ask to stay leave after this.": "Even ones that ask to stay leave after this.",
+  "Note %1": "Note %1",
+  "Window Switcher": "Window Switcher",
+  "%1 free": "%1 free"
 }

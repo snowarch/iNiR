@@ -433,7 +433,7 @@
   "Disconnect failed. Please inspect manually with the <tt>warp-cli</tt> command": "切断に失敗しました。<tt>warp-cli</tt> コマンドを使用して手動で検査してください。",
   "Discord": "Discord",
   "Disk": "ディスク",
-  "Dismiss": "解雇する",
+  "Dismiss": "閉じる",
   "Convert image": "画像を変換",
   "Display": "ディスプレイ",
   "Display mode": "表示モード",
@@ -1005,7 +1005,7 @@
   "Saturation": "彩度",
   "Save": "保存",
   "Saved": "保存されました",
-  "Saver": "セーバー",
+  "Saver": "省電力",
   "Saving...": "保存中...",
   "Scale": "スケール",
   "Screen off": "画面オフ",
@@ -4511,7 +4511,6 @@
   "minute": "分",
   "heat": "温度",
   "Processor": "プロセッサー",
-  "Pairing": "組み合わせ",
   "JetBrains Mono": "JetBrains Mono",
   "Bring back": "戻す",
   "Over the desktop": "デスクトップの上",
@@ -4727,5 +4726,8 @@
   "Light or dark from the wallpaper": "壁紙からライト/ダークを決める",
   "banners": "バナー",
   "visualizers": "ビジュアライザー",
-  "Even ones that ask to stay leave after this.": "残し続ける通知も、この後に消えます。"
+  "Even ones that ask to stay leave after this.": "残し続ける通知も、この後に消えます。",
+  "Note %1": "メモ %1",
+  "Window Switcher": "ウィンドウ切り替え",
+  "%1 free": "空き %1"
 }

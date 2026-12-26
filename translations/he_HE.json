@@ -4511,7 +4511,6 @@
   "minute": "דקה",
   "heat": "חום",
   "Processor": "מעבד",
-  "Pairing": "שילוב",
   "JetBrains Mono": "JetBrains Mono",
   "Bring back": "להחזיר",
   "Over the desktop": "מעל שולחן העבודה",
@@ -4727,5 +4726,8 @@
   "Light or dark from the wallpaper": "בהיר או כהה לפי הטפט",
   "banners": "באנרים",
   "visualizers": "מחווני שמע",
-  "Even ones that ask to stay leave after this.": "גם מה שמבקש להישאר יוצא אחרי זה."
+  "Even ones that ask to stay leave after this.": "גם מה שמבקש להישאר יוצא אחרי זה.",
+  "Note %1": "פתק %1",
+  "Window Switcher": "מחליף חלונות",
+  "%1 free": "%1 פנוי"
 }

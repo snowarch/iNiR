@@ -299,13 +299,14 @@ Item {
                         smooth: true
                     }
                     // Never seen yet: its glyph stands in.
-                    MaterialSymbol {
+                    Sign {
                         anchors.centerIn: tilePicture
                         visible: !tile.pictured
-                        text: tile.modelData.glyph
-                        iconSize: Math.round(40 * root.d)
-                        fill: 1
-                        color: tile.modelData.tint
+                        symbol: tile.modelData.glyph
+                        name: tile.modelData.name
+                        size: 40
+                        filled: true
+                        ink: tile.modelData.tint
                     }
 
                     StyledText {
@@ -330,16 +331,10 @@ Item {
                         anchors.bottomMargin: root.tilePad - Math.round(2 * root.d)
                         width: Math.round(20 * root.d)
                         height: width
-                        radius: width / 2
+                        radius: root.face.discRadius ?? width / 2
                         color: tile.on ? root.face.accent : root.face.raised
                         Behavior on color { ColorAnimation { duration: root.face.duration(160); easing.type: root.face.feedbackEasing } }
-                        MaterialSymbol {
-                            anchors.centerIn: parent
-                            text: tile.on ? "check" : "add"
-                            iconSize: Math.round(14 * root.d)
-                            font.weight: Font.DemiBold
-                            color: tile.on ? root.face.inkOnAccent : root.face.ink
-                        }
+                        Sign { symbol: tile.on ? "check" : "add"; bold: true; ink: tile.on ? root.face.inkOnAccent : root.face.ink }
                     }
 
                     HoverHandler { id: tileHover; cursorShape: root.carrying ? Qt.ClosedHandCursor : Qt.OpenHandCursor }
@@ -459,12 +454,7 @@ Item {
                             scale: saveArea.pressed ? root.face.pressScale(0.96) : 1
                             Behavior on scale { NumberAnimation { duration: root.face.duration(saveArea.pressed ? 80 : 200); easing.type: root.face.feedbackEasing } }
                             Behavior on color { ColorAnimation { duration: root.face.duration(110); easing.type: root.face.feedbackEasing } }
-                            MaterialSymbol {
-                                anchors.centerIn: parent
-                                text: "add"
-                                iconSize: Math.round(28 * root.d)
-                                color: root.face.ink
-                            }
+                            Sign { symbol: "add"; size: 28 }
                             MouseArea {
                                 id: saveArea
                                 anchors.fill: parent
@@ -556,17 +546,11 @@ Item {
                                     anchors.margins: Math.round(6 * root.d)
                                     width: Math.round(20 * root.d)
                                     height: width
-                                    radius: width / 2
+                                    radius: root.face.discRadius ?? width / 2
                                     color: root.face.accent
                                     scale: preset.worn && !keys.shown ? 1 : 0
                                     Behavior on scale { NumberAnimation { duration: root.face.duration(200); easing.type: root.face.feedbackEasing } }
-                                    MaterialSymbol {
-                                        anchors.centerIn: parent
-                                        text: "check"
-                                        iconSize: Math.round(14 * root.d)
-                                        font.weight: Font.DemiBold
-                                        color: root.face.inkOnAccent
-                                    }
+                                    Sign { symbol: "check"; bold: true; ink: root.face.inkOnAccent }
                                 }
                                 // Rename and remove, at the corner while the pointer is over it; remove asks once.
                                 Row {
@@ -641,6 +625,28 @@ Item {
         }
     }
 
+    // The small signs of the shelf. A family without the icon font brings its own as `face.mark`, reading these.
+    component Sign: Loader {
+        property string symbol: ""
+        property string name: ""
+        property real size: 14
+        property bool filled: false
+        property bool bold: false
+        property color ink: root.face.ink
+        anchors.centerIn: parent
+        sourceComponent: root.face.mark ?? icon
+    }
+    Component {
+        id: icon
+        MaterialSymbol {
+            text: parent?.symbol ?? ""
+            iconSize: Math.round((parent?.size ?? 14) * root.d)
+            fill: parent?.filled ? 1 : 0
+            font.weight: parent?.bold ? Font.DemiBold : Font.Normal
+            color: parent?.ink ?? "transparent"
+        }
+    }
+
     component CornerKey: Rectangle {
         id: key
         property string glyph: ""
@@ -650,17 +656,12 @@ Item {
         signal activated()
         width: Math.round(22 * root.d)
         height: width
-        radius: width / 2
+        radius: root.face.discRadius ?? width / 2
         color: key.warn ? root.face.danger : keyArea.containsMouse ? root.face.fillActive : root.face.raised
         border.width: key.warn ? 0 : 1
         border.color: root.face.hairline
         Behavior on color { ColorAnimation { duration: root.face.duration(110); easing.type: root.face.feedbackEasing } }
-        MaterialSymbol {
-            anchors.centerIn: parent
-            text: key.glyph
-            iconSize: Math.round(14 * root.d)
-            color: key.warn ? root.face.inkOnAccent : root.face.ink
-        }
+        Sign { symbol: key.glyph; ink: key.warn ? root.face.inkOnAccent : root.face.ink }
         MouseArea {
             id: keyArea
             anchors.fill: parent

@@ -372,7 +372,7 @@
   "Could not resolve this YouTube Music URL.": "Impossibile risolvere questo URL di YouTube Music.",
   "Could not resolve this YouTube playlist.": "Impossibile risolvere questa playlist di YouTube.",
   "Couldn't recognize music": "Impossibile riconoscere la musica",
-  "Countdown": "Timer",
+  "Countdown": "Conto alla rovescia",
   "Critical battery": "Batteria critica",
   "Critically low battery": "Batteria estremamente scarica",
   "Crosshair": "Mirino",
@@ -1005,7 +1005,7 @@
   "Saturation": "Saturazione",
   "Save": "Salva",
   "Saved": "Salvato",
-  "Saver": "Salva",
+  "Saver": "Risparmio",
   "Saving...": "Salvataggio...",
   "Scale": "Scala",
   "Screen off": "Schermo spento",
@@ -4511,7 +4511,6 @@
   "minute": "minuto",
   "heat": "calore",
   "Processor": "Processore",
-  "Pairing": "Abbinamento",
   "JetBrains Mono": "JetBrains Mono",
   "Bring back": "Riporta indietro",
   "Over the desktop": "Sopra il desktop",
@@ -4727,5 +4726,8 @@
   "Light or dark from the wallpaper": "Chiaro o scuro dallo sfondo",
   "banners": "banner",
   "visualizers": "visualizzatori",
-  "Even ones that ask to stay leave after this.": "Anche quelle che chiedono di restare vanno via dopo questo tempo."
+  "Even ones that ask to stay leave after this.": "Anche quelle che chiedono di restare vanno via dopo questo tempo.",
+  "Note %1": "Nota %1",
+  "Window Switcher": "Selettore finestre",
+  "%1 free": "%1 liberi"
 }
