@@ -174,14 +174,14 @@ Singleton {
     readonly property bool managedExternally: updateStrategy === "package-manager"
     readonly property bool selfUpdateSupported: updateStrategy === "repo-setup"
     readonly property string unavailableTitle: managedExternally
-        ? "Updates Managed Externally"
-        : "Updates Unavailable"
+        ? Translation.tr("Updates come from your package manager")
+        : Translation.tr("Updates Unavailable")
     readonly property string unavailableMessage: managedExternally
-        ? "This iNiR installation is managed outside the runtime copy. Use your package manager or installation workflow to update it."
-        : "Repository not found. The update system cannot locate the iNiR git repository."
+        ? Translation.tr("This iNiR was installed as a package, so it is updated like any other.")
+        : Translation.tr("The folder iNiR was installed from is missing, so it cannot look for new versions.")
     readonly property string unavailableHint: managedExternally
-        ? "Runtime diagnostics are still available, but in-shell self-update is disabled for this installation mode."
-        : "Run './setup doctor' in your terminal to diagnose the issue, or use the diagnose command below."
+        ? Translation.tr("Themes and widgets from the Hub still update from here.")
+        : Translation.tr("Run inir doctor in a terminal to see what is wrong.")
 
     // Handler: notify when availability changes to false (after initial check)
     onAvailableChanged: {
