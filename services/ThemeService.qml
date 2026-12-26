@@ -38,10 +38,17 @@ Singleton {
     property string appsRoleGeneration: ""
     // A scheme the person picks is also their saved preference, so Auto keeps what they last saw instead of an older toggle.
     // After the change has gone out: written from inside it, the config write woke this very binding (a binding loop on
-    // every scheme switch).
+    // every scheme switch). Walking into a family that keeps a scheme picks nothing: the preference stays for the others.
     onFamilySchemeChoiceChanged: Qt.callLater(root.keepSchemePreference)
+    property bool _familyMoved: false
+    onPanelFamilyChanged: {
+        root._familyMoved = true
+        Qt.callLater(root.keepSchemePreference)
+    }
     function keepSchemePreference(): void {
-        if (!Config.ready || root.familySchemeChoice === "auto") return
+        const moved = root._familyMoved
+        root._familyMoved = false
+        if (moved || !Config.ready || root.familySchemeChoice === "auto") return
         const wantDark = root.familySchemeChoice === "dark"
         if ((Config.options?.appearance?.customTheme?.darkmode ?? true) !== wantDark)
             Config.setNestedValue("appearance.customTheme.darkmode", wantDark)
@@ -337,8 +344,11 @@ Singleton {
                 command.push("--type", paletteType)
             if (themingPath && themingPath.length > 0)
                 command.push("--image", themingPath)
-            if (root.familyMode.length > 0)
-                command.push("--mode", root.familyMode)
+            // A scheme the family keeps is the mode of its apps too, whatever the shared preference says.
+            const mode = root.familyMode.length > 0 ? root.familyMode
+                : root.familySchemeChoice === "auto" ? "" : root.familySchemeChoice === "dark" ? "dark" : "light"
+            if (mode.length > 0)
+                command.push("--mode", mode)
             autoRegenProc.exec(command)
         } else {
             // For manual presets, re-apply (variant-aware)

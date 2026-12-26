@@ -87,6 +87,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### Families
 
+- Trying a family that keeps its own dark or light scheme no longer changes the others: NiHiL left Material, Waffle and ANSi dark behind it.
 - NiHiL's power menu has its own blurred surface, and its workspace popup no longer shows as the shell starts ([inir-hub#94](https://github.com/snowarch/inir-hub/issues/94), [inir-hub#96](https://github.com/snowarch/inir-hub/issues/96)).
 - Long names no longer overlap in the iRiS power menu ([inir-hub#97](https://github.com/snowarch/inir-hub/issues/97)).
 - Fixed iRiS' right sidebar opening and closing in a loop at the screen edge ([inir-hub#89](https://github.com/snowarch/inir-hub/issues/89)).
