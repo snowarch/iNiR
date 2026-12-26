@@ -4674,5 +4674,19 @@
   "Close settings": "Ayarları kapat",
   "From %1": "%1 itibarıyla",
   "Your own": "Size özel",
-  "Your desktop": "Masaüstünüz"
+  "Your desktop": "Masaüstünüz",
+  "Side cards": "Yan kartlar",
+  "Volume strip": "Ses şeridi",
+  "Progress bar": "İlerleme çubuğu",
+  "Page dots": "Sayfa noktaları",
+  "Jump to what starts playing": "Çalmaya başlayana geç",
+  "Card background": "Kart arka planı",
+  "Blurred cover": "Bulanık kapak",
+  "Glow from the cover": "Kapaktan gelen parıltı",
+  "Corner rounding": "Köşe yuvarlaklığı",
+  "Side card tilt": "Yan kart eğimi",
+  "Other files": "Diğer dosyalar",
+  "Downloads folder": "İndirilenler klasörü",
+  "Just now": "Az önce",
+  "%1 d ago": "%1 g önce"
 }

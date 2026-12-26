@@ -4674,5 +4674,19 @@
   "Close settings": "設定を閉じる",
   "From %1": "%1 から",
   "Your own": "自分の設定",
-  "Your desktop": "あなたのデスクトップ"
+  "Your desktop": "あなたのデスクトップ",
+  "Side cards": "左右のカード",
+  "Volume strip": "音量バー",
+  "Progress bar": "進行状況バー",
+  "Page dots": "ページのドット",
+  "Jump to what starts playing": "再生が始まったものへ移動",
+  "Card background": "カードの背景",
+  "Blurred cover": "ぼかしたカバー",
+  "Glow from the cover": "カバーの光",
+  "Corner rounding": "角の丸み",
+  "Side card tilt": "左右のカードの傾き",
+  "Other files": "その他のファイル",
+  "Downloads folder": "ダウンロードフォルダー",
+  "Just now": "たった今",
+  "%1 d ago": "%1 日前"
 }

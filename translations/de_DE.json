@@ -4674,5 +4674,19 @@
   "Close settings": "Einstellungen schließen",
   "From %1": "Ab %1",
   "Your own": "Deine eigene",
-  "Your desktop": "Dein Desktop"
+  "Your desktop": "Dein Desktop",
+  "Side cards": "Seitliche Karten",
+  "Volume strip": "Lautstärkeregler",
+  "Progress bar": "Fortschrittsbalken",
+  "Page dots": "Seitenpunkte",
+  "Jump to what starts playing": "Zu dem springen, was gerade startet",
+  "Card background": "Kartenhintergrund",
+  "Blurred cover": "Unscharfes Cover",
+  "Glow from the cover": "Leuchten vom Cover",
+  "Corner rounding": "Eckenrundung",
+  "Side card tilt": "Neigung der seitlichen Karten",
+  "Other files": "Andere Dateien",
+  "Downloads folder": "Download-Ordner",
+  "Just now": "Gerade eben",
+  "%1 d ago": "vor %1 T."
 }

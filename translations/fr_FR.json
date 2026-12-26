@@ -4674,5 +4674,19 @@
   "Close settings": "Fermer les paramètres",
   "From %1": "Depuis %1",
   "Your own": "La vôtre",
-  "Your desktop": "Votre bureau"
+  "Your desktop": "Votre bureau",
+  "Side cards": "Cartes latérales",
+  "Volume strip": "Barre de volume",
+  "Progress bar": "Barre de progression",
+  "Page dots": "Points de page",
+  "Jump to what starts playing": "Aller à ce qui démarre",
+  "Card background": "Fond de la carte",
+  "Blurred cover": "Pochette floutée",
+  "Glow from the cover": "Lueur de la pochette",
+  "Corner rounding": "Arrondi des coins",
+  "Side card tilt": "Inclinaison des cartes latérales",
+  "Other files": "Autres fichiers",
+  "Downloads folder": "Dossier Téléchargements",
+  "Just now": "À l’instant",
+  "%1 d ago": "il y a %1 j"
 }

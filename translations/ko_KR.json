@@ -4674,5 +4674,19 @@
   "Close settings": "설정 닫기",
   "From %1": "%1부터",
   "Your own": "나만의 설정",
-  "Your desktop": "내 데스크톱"
+  "Your desktop": "내 데스크톱",
+  "Side cards": "양옆 카드",
+  "Volume strip": "음량 막대",
+  "Progress bar": "진행 막대",
+  "Page dots": "페이지 점",
+  "Jump to what starts playing": "재생이 시작된 항목으로 이동",
+  "Card background": "카드 배경",
+  "Blurred cover": "흐린 커버",
+  "Glow from the cover": "커버의 빛",
+  "Corner rounding": "모서리 둥글기",
+  "Side card tilt": "양옆 카드 기울기",
+  "Other files": "기타 파일",
+  "Downloads folder": "다운로드 폴더",
+  "Just now": "방금",
+  "%1 d ago": "%1일 전"
 }

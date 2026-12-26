@@ -4674,5 +4674,19 @@
   "Close settings": "Закрыть настройки",
   "From %1": "С %1",
   "Your own": "Своя",
-  "Your desktop": "Ваш рабочий стол"
+  "Your desktop": "Ваш рабочий стол",
+  "Side cards": "Боковые карточки",
+  "Volume strip": "Полоса громкости",
+  "Progress bar": "Полоса прогресса",
+  "Page dots": "Точки страниц",
+  "Jump to what starts playing": "Переходить к тому, что заиграло",
+  "Card background": "Фон карточки",
+  "Blurred cover": "Размытая обложка",
+  "Glow from the cover": "Свечение от обложки",
+  "Corner rounding": "Скругление углов",
+  "Side card tilt": "Наклон боковых карточек",
+  "Other files": "Другие файлы",
+  "Downloads folder": "Папка загрузок",
+  "Just now": "Только что",
+  "%1 d ago": "%1 дн назад"
 }

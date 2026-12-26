@@ -4674,5 +4674,19 @@
   "Close settings": "Закрити параметри",
   "From %1": "З %1",
   "Your own": "Своя",
-  "Your desktop": "Ваш робочий стіл"
+  "Your desktop": "Ваш робочий стіл",
+  "Side cards": "Бічні картки",
+  "Volume strip": "Смуга гучності",
+  "Progress bar": "Смуга поступу",
+  "Page dots": "Крапки сторінок",
+  "Jump to what starts playing": "Переходити до того, що заграло",
+  "Card background": "Фон картки",
+  "Blurred cover": "Розмита обкладинка",
+  "Glow from the cover": "Сяйво від обкладинки",
+  "Corner rounding": "Заокруглення кутів",
+  "Side card tilt": "Нахил бічних карток",
+  "Other files": "Інші файли",
+  "Downloads folder": "Тека завантажень",
+  "Just now": "Щойно",
+  "%1 d ago": "%1 дн тому"
 }

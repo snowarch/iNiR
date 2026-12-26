@@ -4674,5 +4674,19 @@
   "Close settings": "关闭设置",
   "From %1": "自 %1",
   "Your own": "自定义",
-  "Your desktop": "你的桌面"
+  "Your desktop": "你的桌面",
+  "Side cards": "两侧卡片",
+  "Volume strip": "音量条",
+  "Progress bar": "进度条",
+  "Page dots": "页面圆点",
+  "Jump to what starts playing": "跳到刚开始播放的内容",
+  "Card background": "卡片背景",
+  "Blurred cover": "模糊封面",
+  "Glow from the cover": "封面光晕",
+  "Corner rounding": "圆角大小",
+  "Side card tilt": "两侧卡片倾斜",
+  "Other files": "其他文件",
+  "Downloads folder": "下载文件夹",
+  "Just now": "刚刚",
+  "%1 d ago": "%1 天前"
 }
