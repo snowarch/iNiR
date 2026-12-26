@@ -56,12 +56,12 @@
    }
   ],
   "made": {
-   "base": "21856f320",
-   "ansi": "f6e4e2c8",
-   "ii": "bfffda0e",
-   "iris": "bfffda0e",
-   "nihil": "bfffda0e",
-   "waffle": "a2fe985d"
+   "base": "f2358d9f7",
+   "ansi": "962d3281",
+   "ii": "9f02adae",
+   "iris": "9f02adae",
+   "nihil": "1d1cfe03",
+   "waffle": "1d1cfe03"
   },
   "spec": "{\"alt\": \"The desktop in each of the five families\", \"choose\": {\"label\": \"Family\", \"options\": [{\"family\": \"ii\", \"key\": \"material\", \"label\": \"Material\", \"wallpaper\": \"137722971_p0.jpg\"}, {\"family\": \"waffle\", \"key\": \"waffle\", \"label\": \"Waffle\", \"wallpaper\": \"wallhaven-k82231.png\"}, {\"family\": \"iris\", \"key\": \"iris\", \"label\": \"iRiS\", \"wallpaper\": \"wallhaven-rqe2zj.png\"}, {\"family\": \"nihil\", \"key\": \"nihil\", \"label\": \"NiHiL\", \"wallpaper\": \"wallhaven-vpyqm8.jpg\"}, {\"family\": \"ansi\", \"key\": \"ansi\", \"label\": \"ANSi\", \"wallpaper\": \"wallhaven-qdjg57.png\"}]}}"
  },
@@ -146,6 +146,12 @@
     "family": "nihil"
    },
    {
+    "key": "ansi",
+    "label": "ANSi",
+    "file": "readme-ansi.webp",
+    "family": "ansi"
+   },
+   {
     "key": "settings",
     "label": "Settings",
     "file": "readme-settings.webp",
@@ -165,13 +171,14 @@
    }
   ],
   "made": {
-   "base": "ce9d69fea",
-   "ii": "dbf00e2a",
-   "iris": "77ecb408",
-   "nihil": "d6fbaaad",
-   "waffle": "955dffc6"
+   "base": "f2358d9f7",
+   "ansi": "962d3281",
+   "ii": "9f02adae",
+   "iris": "9f02adae",
+   "nihil": "1d1cfe03",
+   "waffle": "1d1cfe03"
   },
-  "spec": "{\"alt\": \"iNiR at work\", \"choose\": {\"label\": \"Scene\", \"options\": [{\"family\": \"iris\", \"key\": \"hero\", \"label\": \"iRiS\", \"steps\": [[\"ipc\", \"background\", \"wearPreset\", \"factory:dashboard\"], [\"config\", \"background.widgets.controls.showBackground\", true], [\"wait\", 2500], [\"ipc\", \"iris\", \"accent\", \"wallpaper\"], [\"wait\", 2500], [\"ipc\", \"iris\", \"page\", \"media\"], [\"ipc\", \"iris\", \"dock\", \"reveal\"], [\"pointer\", \"move\", \"1915\", \"1075\"], [\"wait\", 3000]], \"wallpaper\": \"wallhaven-qro197.png\"}, {\"family\": \"iris\", \"key\": \"iris\", \"label\": \"iRiS\", \"steps\": [[\"ipc\", \"background\", \"wearPreset\", \"factory:listening\"], [\"wait\", 2500], [\"ipc\", \"iris\", \"accent\", \"wallpaper\"], [\"wait\", 2500], [\"ipc\", \"iris\", \"page\", \"weather\"], [\"pointer\", \"move\", \"1915\", \"1075\"], [\"wait\", 3000]], \"wallpaper\": \"wallhaven-gw15r3.png\"}, {\"family\": \"ii\", \"key\": \"material\", \"label\": \"Material\", \"steps\": [[\"ipc\", \"background\", \"wearPreset\", \"factory:glance\"], [\"wait\", 2500], [\"ipc\", \"sidebarLeft\", \"open\"], [\"ipc\", \"sidebarRight\", \"open\"], [\"ipc\", \"notifications\", \"test\"], [\"pointer\", \"move\", \"1915\", \"1075\"], [\"wait\", 3000]], \"wallpaper\": \"wallpaper2106.png\"}, {\"family\": \"waffle\", \"key\": \"waffle\", \"label\": \"Waffle\", \"steps\": [[\"ipc\", \"wwidgets\", \"open\"], [\"pointer\", \"move\", \"1915\", \"1075\"], [\"wait\", 3000]], \"wallpaper\": \"wallhaven-2126ex.jpg\"}, {\"after\": [[\"ipc\", \"nihil\", \"close\"], [\"ipc\", \"notifications\", \"clearAll\"]], \"family\": \"nihil\", \"key\": \"nihil\", \"label\": \"NiHiL\", \"steps\": [[\"ipc\", \"nihil\", \"toggle\", \"today\"], [\"wait\", 1200], [\"run\", \"notify-send\", \"-a\", \"Firefox\", \"-i\", \"firefox\", \"Download complete\", \"Your wallpaper is ready.\"], [\"pointer\", \"move\", \"1915\", \"1075\"], [\"wait\", 3000]], \"wallpaper\": \"wallhaven-8xd991.png\"}, {\"family\": \"iris\", \"key\": \"settings\", \"label\": \"Settings\", \"steps\": [[\"ipc\", \"iris\", \"accent\", \"wallpaper\"], [\"wait\", 2500], [\"ipc\", \"iris\", \"settings\", \"appearance\"], [\"pointer\", \"move\", \"1915\", \"1075\"], [\"wait\", 5000]], \"wallpaper\": \"wallhaven-jeeq3q.png\"}, {\"family\": \"iris\", \"key\": \"edit\", \"label\": \"Edit mode\", \"steps\": [[\"ipc\", \"background\", \"wearPreset\", \"factory:dashboard\"], [\"config\", \"background.widgets.controls.showBackground\", true], [\"wait\", 2500], [\"ipc\", \"iris\", \"accent\", \"wallpaper\"], [\"wait\", 2500], [\"ipc\", \"background\", \"setEditMode\", \"true\"], [\"ipc\", \"background\", \"toggleWidgetManager\"], [\"pointer\", \"move\", \"1915\", \"1075\"], [\"wait\", 3500]], \"wallpaper\": \"wallhaven-1qdz21.png\"}, {\"family\": \"iris\", \"key\": \"lock\", \"label\": \"Lock\", \"steps\": [[\"ipc\", \"iris\", \"accent\", \"wallpaper\"], [\"wait\", 2500], [\"ipc\", \"lock\", \"activate\"], [\"pointer\", \"move\", \"1915\", \"1075\"], [\"wait\", 3500]], \"wallpaper\": \"wallhaven-3q5lmy.jpg\"}]}}"
+  "spec": "{\"alt\": \"iNiR at work\", \"choose\": {\"label\": \"Scene\", \"options\": [{\"family\": \"iris\", \"key\": \"hero\", \"label\": \"iRiS\", \"steps\": [[\"ipc\", \"background\", \"wearPreset\", \"factory:dashboard\"], [\"config\", \"background.widgets.controls.showBackground\", true], [\"wait\", 2500], [\"ipc\", \"iris\", \"accent\", \"wallpaper\"], [\"wait\", 2500], [\"ipc\", \"iris\", \"page\", \"media\"], [\"ipc\", \"iris\", \"dock\", \"reveal\"], [\"pointer\", \"move\", \"1915\", \"1075\"], [\"wait\", 3000]], \"wallpaper\": \"wallhaven-qro197.png\"}, {\"family\": \"iris\", \"key\": \"iris\", \"label\": \"iRiS\", \"steps\": [[\"ipc\", \"background\", \"wearPreset\", \"factory:listening\"], [\"wait\", 2500], [\"ipc\", \"iris\", \"accent\", \"wallpaper\"], [\"wait\", 2500], [\"ipc\", \"iris\", \"page\", \"weather\"], [\"pointer\", \"move\", \"1915\", \"1075\"], [\"wait\", 3000]], \"wallpaper\": \"wallhaven-gw15r3.png\"}, {\"family\": \"ii\", \"key\": \"material\", \"label\": \"Material\", \"steps\": [[\"ipc\", \"background\", \"wearPreset\", \"factory:glance\"], [\"wait\", 2500], [\"ipc\", \"sidebarLeft\", \"open\"], [\"ipc\", \"sidebarRight\", \"open\"], [\"ipc\", \"notifications\", \"test\"], [\"pointer\", \"move\", \"1915\", \"1075\"], [\"wait\", 3000]], \"wallpaper\": \"wallpaper2106.png\"}, {\"family\": \"waffle\", \"key\": \"waffle\", \"label\": \"Waffle\", \"steps\": [[\"ipc\", \"wwidgets\", \"open\"], [\"pointer\", \"move\", \"1915\", \"1075\"], [\"wait\", 3000]], \"wallpaper\": \"wallhaven-2126ex.jpg\"}, {\"after\": [[\"ipc\", \"nihil\", \"close\"], [\"ipc\", \"notifications\", \"clearAll\"]], \"family\": \"nihil\", \"key\": \"nihil\", \"label\": \"NiHiL\", \"steps\": [[\"ipc\", \"nihil\", \"toggle\", \"today\"], [\"wait\", 1200], [\"run\", \"notify-send\", \"-a\", \"Firefox\", \"-i\", \"firefox\", \"Download complete\", \"Your wallpaper is ready.\"], [\"pointer\", \"move\", \"1915\", \"1075\"], [\"wait\", 3000]], \"wallpaper\": \"wallhaven-8xd991.png\"}, {\"after\": [[\"ipc\", \"ansi\", \"close\"], [\"ipc\", \"notifications\", \"clearAll\"]], \"family\": \"ansi\", \"key\": \"ansi\", \"label\": \"ANSi\", \"steps\": [[\"run\", \"notify-send\", \"-a\", \"Firefox\", \"-i\", \"firefox\", \"Download complete\", \"Your wallpaper is ready.\"], [\"config\", \"ansi.board.pages\", [{\"name\": \"main\", \"root\": {\"dir\": \"h\", \"kids\": [{\"dir\": \"v\", \"kids\": [{\"module\": \"clock\"}, {\"module\": \"calendar\"}, {\"module\": \"weather\"}], \"sizes\": [34, 38, 28]}, {\"dir\": \"v\", \"kids\": [{\"module\": \"media\"}, {\"module\": \"system\"}], \"sizes\": [52, 48]}, {\"dir\": \"v\", \"kids\": [{\"module\": \"todo\"}, {\"module\": \"notices\"}], \"sizes\": [42, 58]}], \"sizes\": [32, 40, 28]}}, {\"name\": \"system\", \"root\": {\"module\": \"system\"}}, {\"name\": \"desk\", \"root\": {\"module\": \"notes\"}}]], [\"wait\", 7000], [\"ipc\", \"ansi\", \"toggle\", \"board\"], [\"pointer\", \"move\", \"1915\", \"1075\"], [\"wait\", 3000]], \"wallpaper\": \"wallhaven-qdjg57.png\"}, {\"family\": \"iris\", \"key\": \"settings\", \"label\": \"Settings\", \"steps\": [[\"ipc\", \"iris\", \"accent\", \"wallpaper\"], [\"wait\", 2500], [\"ipc\", \"iris\", \"settings\", \"appearance\"], [\"pointer\", \"move\", \"1915\", \"1075\"], [\"wait\", 5000]], \"wallpaper\": \"wallhaven-jeeq3q.png\"}, {\"family\": \"iris\", \"key\": \"edit\", \"label\": \"Edit mode\", \"steps\": [[\"ipc\", \"background\", \"wearPreset\", \"factory:dashboard\"], [\"config\", \"background.widgets.controls.showBackground\", true], [\"wait\", 2500], [\"ipc\", \"iris\", \"accent\", \"wallpaper\"], [\"wait\", 2500], [\"ipc\", \"background\", \"setEditMode\", \"true\"], [\"ipc\", \"background\", \"toggleWidgetManager\"], [\"pointer\", \"move\", \"1915\", \"1075\"], [\"wait\", 3500]], \"wallpaper\": \"wallhaven-1qdz21.png\"}, {\"family\": \"iris\", \"key\": \"lock\", \"label\": \"Lock\", \"steps\": [[\"ipc\", \"iris\", \"accent\", \"wallpaper\"], [\"wait\", 2500], [\"ipc\", \"lock\", \"activate\"], [\"pointer\", \"move\", \"1915\", \"1075\"], [\"wait\", 3500]], \"wallpaper\": \"wallhaven-3q5lmy.jpg\"}]}}"
  },
  "settings": {
   "alt": "Settings in each family",
@@ -202,15 +209,22 @@
     "label": "NiHiL",
     "file": "settings-nihil.webp",
     "family": "nihil"
+   },
+   {
+    "key": "ansi",
+    "label": "ANSi",
+    "file": "settings-ansi.webp",
+    "family": "ansi"
    }
   ],
   "made": {
-   "base": "ce9d69fea",
-   "ii": "dbf00e2a",
-   "iris": "77ecb408",
-   "nihil": "d6fbaaad",
-   "waffle": "955dffc6"
+   "base": "f2358d9f7",
+   "ansi": "962d3281",
+   "ii": "9f02adae",
+   "iris": "9f02adae",
+   "nihil": "1d1cfe03",
+   "waffle": "1d1cfe03"
   },
-  "spec": "{\"alt\": \"Settings in each family\", \"choose\": {\"label\": \"Family\", \"options\": [{\"after\": [[\"ipc\", \"settings\", \"toggle\"]], \"family\": \"ii\", \"key\": \"material\", \"label\": \"Material\", \"steps\": [[\"ipc\", \"settings\", \"open\"], [\"wait\", 3000]], \"wallpaper\": \"wallhaven-jerw1y.jpg\"}, {\"after\": [[\"ipc\", \"settings\", \"toggle\"]], \"family\": \"waffle\", \"key\": \"waffle\", \"label\": \"Waffle\", \"steps\": [[\"ipc\", \"settings\", \"open\"], [\"wait\", 3000]], \"wallpaper\": \"wallhaven-w55m8x.jpg\"}, {\"after\": [[\"ipc\", \"iris\", \"settingsClose\"]], \"family\": \"iris\", \"key\": \"iris\", \"label\": \"iRiS\", \"steps\": [[\"ipc\", \"iris\", \"settings\", \"appearance\"], [\"wait\", 5000]], \"wallpaper\": \"wallhaven-yqkl97.jpg\"}, {\"after\": [[\"ipc\", \"settings\", \"toggle\"]], \"family\": \"nihil\", \"key\": \"nihil\", \"label\": \"NiHiL\", \"steps\": [[\"ipc\", \"settings\", \"open\"], [\"wait\", 3000]], \"wallpaper\": \"wallhaven-6lpw2w.png\"}]}}"
+  "spec": "{\"alt\": \"Settings in each family\", \"choose\": {\"label\": \"Family\", \"options\": [{\"after\": [[\"ipc\", \"settings\", \"toggle\"]], \"family\": \"ii\", \"key\": \"material\", \"label\": \"Material\", \"steps\": [[\"ipc\", \"settings\", \"open\"], [\"wait\", 3000]], \"wallpaper\": \"wallhaven-jerw1y.jpg\"}, {\"after\": [[\"ipc\", \"settings\", \"toggle\"]], \"family\": \"waffle\", \"key\": \"waffle\", \"label\": \"Waffle\", \"steps\": [[\"ipc\", \"settings\", \"open\"], [\"wait\", 3000]], \"wallpaper\": \"wallhaven-w55m8x.jpg\"}, {\"after\": [[\"ipc\", \"iris\", \"settingsClose\"]], \"family\": \"iris\", \"key\": \"iris\", \"label\": \"iRiS\", \"steps\": [[\"ipc\", \"iris\", \"settings\", \"appearance\"], [\"wait\", 5000]], \"wallpaper\": \"wallhaven-yqkl97.jpg\"}, {\"after\": [[\"ipc\", \"settings\", \"toggle\"]], \"family\": \"nihil\", \"key\": \"nihil\", \"label\": \"NiHiL\", \"steps\": [[\"ipc\", \"settings\", \"open\"], [\"wait\", 3000]], \"wallpaper\": \"wallhaven-6lpw2w.png\"}, {\"after\": [[\"ipc\", \"settings\", \"toggle\"]], \"family\": \"ansi\", \"key\": \"ansi\", \"label\": \"ANSi\", \"steps\": [[\"ipc\", \"settings\", \"open\"], [\"wait\", 3000]], \"wallpaper\": \"wallhaven-qdjg57.png\"}]}}"
  }
 }
