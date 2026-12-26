@@ -18,7 +18,7 @@ iNiR 3.3.0 adds a fifth family: ANSi draws the whole desktop in characters, in f
 - The command line opens apps, windows, modules, settings and actions, and takes orders such as `timer 10m` or `volume 40`. The leader key writes every action on screen with a letter each.
 - Settings opens on a Home about you: your picture and your name in cells, your desktop line by line, your computer, and the year a square at a time.
 - Fourteen looks to start from, four wallpaper pickers and four window switchers. Everything works from the keyboard.
-- Credit where it is due: [Evoker Shell](https://github.com/Imperiumjervi/evoker-shell), by [@Imperiumjervi](https://github.com/Imperiumjervi), drew a whole Niri desktop in characters first, in pure Rust and under 9 MB. ANSi took the hint and got carried away.
+- Credit where it is due: [Evoker Shell](https://github.com/Imperiumjervi/evoker-shell), by [@Imperiumjervi](https://github.com/Imperiumjervi), drew a whole Niri desktop in characters first, in pure Rust and under 9 MB. It is the inspiration for ANSi.
 
 #### iRiS
 
@@ -37,7 +37,7 @@ iNiR 3.3.0 adds a fifth family: ANSi draws the whole desktop in characters, in f
 
 #### Every family
 
-- Settings opens with every family, drawn. Press a picture to wear it, press its number to change its turn on **Super+Shift+W**. Finding NiHiL is no longer a side quest ([where to look](https://inir.space/docs/panel-families/)).
+- Settings opens with every family, drawn. Press a picture to wear it, press its number to change its turn on **Super+Shift+W**. See [where to look](https://inir.space/docs/panel-families/).
 - **Super+Shift+W** goes round all five families. If you chose your own round, it stays yours.
 - Added Now Cards and Recent Cards, two widgets that show media, notifications and files as a deck of cards.
 - Glass crossfades to the new wallpaper instead of changing at once ([#398](https://github.com/snowarch/iNiR/pull/398)).
