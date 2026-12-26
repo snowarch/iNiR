@@ -37,6 +37,8 @@ Singleton {
         return hour < 5 ? Translation.tr("Good night") : hour < 12 ? Translation.tr("Good morning")
             : hour < 19 ? Translation.tr("Good afternoon") : Translation.tr("Good evening")
     }
+    // Today written in another format, for the choices that show what each one gives.
+    function said(format: string): string { return Translation.locale.toString(clock.date, format) }
     property string shortDate: Translation.locale.toString(clock.date, Config.options?.time.shortDateFormat ?? "dd/MM")
     property string date: Translation.locale.toString(clock.date, Config.options?.time.dateFormat ?? "dddd, dd/MM")
     property string collapsedCalendarFormat: Translation.locale.toString(clock.date, "dd MMMM yyyy")
