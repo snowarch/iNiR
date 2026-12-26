@@ -77,10 +77,9 @@ Singleton {
     Process {
         id: mathProc
         property string query: ""
-        property list<string> baseCommand: ["qalc", "-t"]
         function calculateExpression(expression: string): void {
             query = root._debouncedQuery
-            mathProc.command = baseCommand.concat(expression)
+            mathProc.command = StringUtils.sumCommand(expression)
             mathProc.running = true
         }
         stdout: SplitParser {

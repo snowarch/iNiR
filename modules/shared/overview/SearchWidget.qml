@@ -357,10 +357,9 @@ Item { // Wrapper
     Process {
         id: mathProcess
         property string query: ""
-        property list<string> baseCommand: ["qalc", "-t"]
         function calculateExpression(expression) {
             query = root.debouncedSearchText;
-            mathProcess.command = baseCommand.concat(expression);
+            mathProcess.command = StringUtils.sumCommand(expression);
             mathProcess.running = true;
         }
         stdout: SplitParser {

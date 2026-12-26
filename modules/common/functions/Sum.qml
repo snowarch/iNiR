@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell.Io
+import qs.modules.common.functions
 
 // A sum worked out by qalc while it is being written: units, currencies and percentages too. `answer` is empty until
 // there is one, and `worked` says each one with the words it answers.
@@ -19,8 +20,7 @@ Item {
     Timer {
         id: wait
         interval: 90
-        // Signs as people write them, and as the keys of a calculator show them.
-        onTriggered: { run.asked = root.words; run.exec(["qalc", "-t", root.words.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-")]) }
+        onTriggered: { run.asked = root.words; run.exec(StringUtils.sumCommand(root.words)) }
     }
     Process {
         id: run

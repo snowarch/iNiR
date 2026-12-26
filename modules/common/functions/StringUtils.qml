@@ -316,6 +316,16 @@ Singleton {
         return str;
     }
 
+    // The command that works a sum out, from the words as people write them: "15% of 240", "2.5" where the comma is the
+    // decimal, the signs a calculator shows. qalc names units in the person's language only, and reads "miles" as a
+    // product of letters in another one: an answer like that is asked again in English.
+    function sumCommand(words: string): var {
+        let sum = words.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/%\s*(?:of|de)\s+/gi, "% * ")
+        if (Qt.locale().decimalPoint === "," && !sum.includes(","))
+            sum = sum.replace(/\d+(?:\.\d+)+/g, figure => /^\d{1,3}(?:\.\d{3})+$/.test(figure) ? figure : figure.replace(".", ","))
+        return ["sh", "-c", 'a=$(qalc -t "$1"); [ $? = 127 ] && exit 127; case "$a" in *·*) b=$(LC_MESSAGES=C LANGUAGE=en qalc -t "$1"); case "$b" in *·*) ;; *) a=$b ;; esac ;; esac; printf "%s\\n" "$a"', "sum", sum]
+    }
+
     // qalc treats arbitrary app names as products of units. Only an explicit
     // math prefix should opt a query without numbers into calculation.
     function launcherExpression(text: string, prefixes: var): string {
