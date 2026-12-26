@@ -16,6 +16,7 @@ The last release of 2026 brings a fifth family. ANSi draws your whole desktop in
 - Added ANSi, which draws the desktop the way a terminal does: status lines, dock, widgets, notifications, Settings, lock screen and login screen stand on one grid of characters, in the sixteen colours your terminal takes from the wallpaper. It comes with the update ([guide](https://inir.space/docs/ansi/)).
 - The board tiles modules over the desktop, on pages you arrange yourself. Any command can become a module, and any desktop widget can show one.
 - The command line opens apps, windows, modules, settings and actions, and takes orders such as `timer 10m` or `volume 40`. The leader key writes every action on screen with a letter each.
+- Settings opens on a Home about you: your picture and your name in cells, your desktop line by line, your computer, and the year a square at a time.
 - Fourteen looks to start from, four wallpaper pickers and four window switchers. Everything works from the keyboard.
 - Credit where it is due: [Evoker Shell](https://github.com/Imperiumjervi/evoker-shell), by [@Imperiumjervi](https://github.com/Imperiumjervi), drew a whole Niri desktop in characters first, in pure Rust and under 9 MB. ANSi took the hint and got carried away.
 
