@@ -1154,7 +1154,6 @@
   "System sound": "Suono di sistema",
   "Tabbed": "A schede",
   "Take Screenshot": "Cattura schermata",
-  "Tall": "Alto",
   "Tap to click": "Tocca per cliccare",
   "Task Manager": "Gestione attività",
   "Task manager": "Gestione attività",
@@ -4729,5 +4728,9 @@
   "Even ones that ask to stay leave after this.": "Anche quelle che chiedono di restare vanno via dopo questo tempo.",
   "Note %1": "Nota %1",
   "Window Switcher": "Selettore finestre",
-  "%1 free": "%1 liberi"
+  "%1 free": "%1 liberi",
+  "Tray icons": "Icone del vassoio",
+  "Artist": "Artista",
+  "Reel": "Rullino",
+  "Thickness": "Spessore"
 }

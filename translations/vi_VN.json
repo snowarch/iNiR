@@ -1154,7 +1154,6 @@
   "System sound": "Âm thanh hệ thống",
   "Tabbed": "Theo thẻ",
   "Take Screenshot": "Chụp ảnh màn hình",
-  "Tall": "Cao",
   "Tap to click": "Nhấn để nhấp",
   "Task Manager": "Trình quản lý tác vụ",
   "Task manager": "Trình quản lý tác vụ",
@@ -4729,5 +4728,9 @@
   "Even ones that ask to stay leave after this.": "Cả thông báo muốn ở lại cũng rời đi sau thời gian này.",
   "Note %1": "Ghi chú %1",
   "Window Switcher": "Bộ chuyển cửa sổ",
-  "%1 free": "trống %1"
+  "%1 free": "trống %1",
+  "Tray icons": "Biểu tượng khay",
+  "Artist": "Nghệ sĩ",
+  "Reel": "Cuộn phim",
+  "Thickness": "Độ dày"
 }

@@ -1154,7 +1154,6 @@
   "System sound": "צליל מערכת",
   "Tabbed": "עם כרטיסיות",
   "Take Screenshot": "צלם צילום מסך",
-  "Tall": "גבוה",
   "Tap to click": "הקש כדי ללחוץ",
   "Task Manager": "מנהל משימות",
   "Task manager": "מנהל משימות",
@@ -4729,5 +4728,9 @@
   "Even ones that ask to stay leave after this.": "גם מה שמבקש להישאר יוצא אחרי זה.",
   "Note %1": "פתק %1",
   "Window Switcher": "מחליף חלונות",
-  "%1 free": "%1 פנוי"
+  "%1 free": "%1 פנוי",
+  "Tray icons": "סמלי המגש",
+  "Artist": "אמן",
+  "Reel": "סליל",
+  "Thickness": "עובי"
 }

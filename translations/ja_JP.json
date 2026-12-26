@@ -1154,7 +1154,6 @@
   "System sound": "システムサウンド",
   "Tabbed": "タブ付き",
   "Take Screenshot": "スクリーンショットを撮る",
-  "Tall": "背が高い",
   "Tap to click": "タップしてクリック",
   "Task Manager": "タスクマネージャー",
   "Task manager": "タスクマネージャー",
@@ -4729,5 +4728,9 @@
   "Even ones that ask to stay leave after this.": "残し続ける通知も、この後に消えます。",
   "Note %1": "メモ %1",
   "Window Switcher": "ウィンドウ切り替え",
-  "%1 free": "空き %1"
+  "%1 free": "空き %1",
+  "Tray icons": "トレイアイコン",
+  "Artist": "アーティスト",
+  "Reel": "リール",
+  "Thickness": "太さ"
 }

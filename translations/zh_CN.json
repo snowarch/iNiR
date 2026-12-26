@@ -1154,7 +1154,6 @@
   "System sound": "系统声音",
   "Tabbed": "选项卡式",
   "Take Screenshot": "截图",
-  "Tall": "高",
   "Tap to click": "轻触以点击",
   "Task Manager": "任务管理器",
   "Task manager": "任务管理器",
@@ -4729,5 +4728,9 @@
   "Even ones that ask to stay leave after this.": "要求保持的通知，在此时间后也会消失。",
   "Note %1": "笔记 %1",
   "Window Switcher": "窗口切换器",
-  "%1 free": "剩余 %1"
+  "%1 free": "剩余 %1",
+  "Tray icons": "托盘图标",
+  "Artist": "艺术家",
+  "Reel": "胶片",
+  "Thickness": "粗细"
 }
