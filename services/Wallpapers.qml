@@ -281,6 +281,14 @@ Singleton {
         }
     }
 
+    // What a fresh profile wears (3.files.sh names it too).
+    readonly property string factoryPicture: Directories.assetsPath + "/wallpapers/jovian-tempest.jpg"
+    // A packaged shell points straight at its own files, and an update can take the picture away.
+    Process {
+        running: Config.ready && root._mainWallpaperPathSetting.includes("/assets/wallpapers/")
+        command: ["test", "-s", FileUtils.trimFileProtocol(root._mainWallpaperPathSetting)]
+        onExited: code => { if (code === 1) root.apply(root.factoryPicture) }
+    }
     readonly property string _mainWallpaperPathSetting: Config.ready ? (Config.options?.background?.wallpaperPath ?? "") : ""
     on_MainWallpaperPathSettingChanged: {
         root.clearWallpaperPreview()

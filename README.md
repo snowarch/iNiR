@@ -104,6 +104,7 @@ iNiR is a base and the parts around it, each in its own repository. Nothing comp
 - [Umbriel](https://github.com/noctalia-dev/umbriel) by the Noctalia team and [Hyprland](https://hypr.land): the other compositors iNiR runs on
 - [Gakuseei](https://github.com/Gakuseei): [Ricelin](https://github.com/Gakuseei/Ricelin), where the pill bar and the washi and flame look come from
 - [pctrade/end4-pC](https://github.com/pctrade/end4-pC): a fork with ideas worth taking
+- The wallpapers it starts with: [Jovian Tempest](https://commons.wikimedia.org/wiki/File:Jovian_Tempest.tif) by NASA/JPL-Caltech/SwRI/MSSS (public domain), and [Mount Hoverla after sunset](https://commons.wikimedia.org/wiki/File:%D0%93%D0%BE%D1%80%D0%B0_%D0%93%D0%BE%D0%B2%D0%B5%D1%80%D0%BB%D0%B0_%D0%BF%D1%96%D1%81%D0%BB%D1%8F_%D0%B7%D0%B0%D1%85%D0%BE%D0%B4%D1%83_%D1%81%D0%BE%D0%BD%D1%86%D1%8F.jpg) by Khoroshkov ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped)
 - Everyone who [contributes](https://github.com/snowarch/iNiR/graphs/contributors) and tests on Discord
 
 [GPL-3.0](LICENSE) with the terms in [NOTICE](NOTICE). Copyright (C) 2025-2026 snowarch.

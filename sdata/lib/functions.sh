@@ -406,9 +406,10 @@ repair_v2_leftovers() {
 }
 
 # v2's welcome wizard set the wallpaper to a picture inside the shell's own files (assets/wallpapers/qs-niri.jpg), and
-# those pictures left the base: each one the config still names goes to the person's wallpaper folder (from their own
-# copy there, else from the checkout's history) and the config and the wallpaper state follow it. The update runs it
-# before the payload sync too, so the old shell moves to the copy before its picture goes.
+# those pictures left the base, as the factory ones do when they are renewed: each one the config still names goes to the
+# person's wallpaper folder (their own copy there wins, then the installed file, then the checkout's history) and the
+# config and the wallpaper state follow it. The update runs it before the payload sync too, so the old shell moves to
+# the copy before its picture goes.
 repair_v2_shipped_wallpapers() {
   command -v jq >/dev/null 2>&1 || return 0
   declare -F inir_config_file >/dev/null || source "${REPO_ROOT}/scripts/lib/config-path.sh"
@@ -421,9 +422,11 @@ repair_v2_shipped_wallpapers() {
   [[ -n "$pictures" && "$pictures" == /* && "$pictures" != "$HOME" ]] || pictures="$HOME/Pictures"
   dir="$pictures/Wallpapers"
   while IFS= read -r path; do
-    [[ -s "$path" ]] && continue
     name="${path##*/}" dest="$dir/$name" rel="assets/wallpapers/${path##*/}"
-    if [[ ! -s "$dest" ]]; then
+    [[ -s "$path" && -s "$REPO_ROOT/$rel" ]] && continue
+    if [[ ! -s "$dest" && -s "$path" ]]; then
+      mkdir -p "$dir" && cp -- "$path" "$dest.tmp" && mv "$dest.tmp" "$dest" || { rm -f "$dest.tmp"; return 1; }
+    elif [[ ! -s "$dest" ]]; then
       commit="$(git -C "$REPO_ROOT" rev-list -1 HEAD -- "$rel" 2>/dev/null || true)"
       [[ -n "$commit" ]] && git -C "$REPO_ROOT" cat-file -e "${commit}^:$rel" 2>/dev/null || continue
       mkdir -p "$dir" || return 1

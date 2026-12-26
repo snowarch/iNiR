@@ -452,8 +452,8 @@ fi
 DEFAULT_WALLPAPER=""
 if [[ -n "$INIR_WALLS_DEFAULT_OVERRIDE" && -f "$INIR_WALLS_DEFAULT_OVERRIDE" && -s "$INIR_WALLS_DEFAULT_OVERRIDE" ]]; then
   DEFAULT_WALLPAPER="$INIR_WALLS_DEFAULT_OVERRIDE"
-elif [[ -s "${USER_WALLPAPERS_DIR}/120523661_p0.jpg" ]]; then
-  DEFAULT_WALLPAPER="${USER_WALLPAPERS_DIR}/120523661_p0.jpg"
+elif [[ -s "${USER_WALLPAPERS_DIR}/jovian-tempest.jpg" ]]; then
+  DEFAULT_WALLPAPER="${USER_WALLPAPERS_DIR}/jovian-tempest.jpg"
 fi
 # Fallback: pick any wallpaper in the directory
 if [[ -z "$DEFAULT_WALLPAPER" ]]; then
