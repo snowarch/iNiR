@@ -27,9 +27,12 @@
 
 <table>
 <tr>
-<td width="33%" valign="top"><img src="../shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · Uma barra em qualquer borda, painéis laterais, visão geral, estilos globais</sub></td>
-<td width="33%" valign="top"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · Uma barra de tarefas do Windows 11, Iniciar e painéis, em vidro Fluent ou Liquid</sub></td>
-<td width="33%" valign="top"><img src="../shots/readme-nihil.webp" alt="NiHiL" width="100%"><br><sub><b>NiHiL</b> · Uma barra de vidro flutuante em qualquer borda e um único painel para todas as páginas</sub></td>
+<td width="50%" valign="top"><img src="../shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · Uma barra em qualquer borda, painéis laterais, visão geral, estilos globais</sub></td>
+<td width="50%" valign="top"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · Uma barra de tarefas do Windows 11, Iniciar e painéis, em vidro Fluent ou Liquid</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="../shots/readme-nihil.webp" alt="NiHiL" width="100%"><br><sub><b>NiHiL</b> · Uma barra de vidro flutuante em qualquer borda e um único painel para todas as páginas</sub></td>
+<td width="50%" valign="top"><img src="../shots/readme-ansi.webp" alt="ANSi" width="100%"><br><sub><b>ANSi</b> · A área de trabalho como um terminal: linhas de status, um quadro em mosaico e uma linha de comando</sub></td>
 </tr>
 </table>
 

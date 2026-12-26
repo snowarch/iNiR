@@ -27,9 +27,12 @@
 
 <table>
 <tr>
-<td width="33%" valign="top"><img src="../shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · 任意の端に置けるバー、サイドバー、オーバービュー、グローバルスタイル</sub></td>
-<td width="33%" valign="top"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · Windows 11 のタスクバー、スタートとパネル。Fluent または Liquid のガラス</sub></td>
-<td width="33%" valign="top"><img src="../shots/readme-nihil.webp" alt="NiHiL" width="100%"><br><sub><b>NiHiL</b> · どの端にも置ける浮遊するガラスのバーと、すべてのページをまとめた1つのダッシュボード</sub></td>
+<td width="50%" valign="top"><img src="../shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · 任意の端に置けるバー、サイドバー、オーバービュー、グローバルスタイル</sub></td>
+<td width="50%" valign="top"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · Windows 11 のタスクバー、スタートとパネル。Fluent または Liquid のガラス</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="../shots/readme-nihil.webp" alt="NiHiL" width="100%"><br><sub><b>NiHiL</b> · どの端にも置ける浮遊するガラスのバーと、すべてのページをまとめた1つのダッシュボード</sub></td>
+<td width="50%" valign="top"><img src="../shots/readme-ansi.webp" alt="ANSi" width="100%"><br><sub><b>ANSi</b> · ターミナルのようなデスクトップ。ステータスライン、タイル状のボード、コマンドライン</sub></td>
 </tr>
 </table>
 

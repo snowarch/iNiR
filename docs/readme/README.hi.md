@@ -27,9 +27,12 @@
 
 <table>
 <tr>
-<td width="33%" valign="top"><img src="../shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · किसी भी किनारे पर बार, साइडबार, ओवरव्यू, और ग्लोबल स्टाइल</sub></td>
-<td width="33%" valign="top"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · Windows 11 का टास्कबार, स्टार्ट और पैनल, Fluent या Liquid ग्लास में</sub></td>
-<td width="33%" valign="top"><img src="../shots/readme-nihil.webp" alt="NiHiL" width="100%"><br><sub><b>NiHiL</b> · किसी भी किनारे पर एक तैरता ग्लास बार और हर पेज के लिए एक डैशबोर्ड</sub></td>
+<td width="50%" valign="top"><img src="../shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · किसी भी किनारे पर बार, साइडबार, ओवरव्यू, और ग्लोबल स्टाइल</sub></td>
+<td width="50%" valign="top"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · Windows 11 का टास्कबार, स्टार्ट और पैनल, Fluent या Liquid ग्लास में</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="../shots/readme-nihil.webp" alt="NiHiL" width="100%"><br><sub><b>NiHiL</b> · किसी भी किनारे पर एक तैरता ग्लास बार और हर पेज के लिए एक डैशबोर्ड</sub></td>
+<td width="50%" valign="top"><img src="../shots/readme-ansi.webp" alt="ANSi" width="100%"><br><sub><b>ANSi</b> · टर्मिनल जैसा डेस्कटॉप: स्टेटस लाइनें, टाइलों वाला बोर्ड और एक कमांड लाइन</sub></td>
 </tr>
 </table>
 

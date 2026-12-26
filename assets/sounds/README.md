@@ -9,7 +9,7 @@ Each of the seven packs contains all 23 shell events. The source and SHA-256 for
 | Lounge | KDE Ocean, Guilherme Marçal Silva (CC BY-SA 4.0) | Waffle |
 | Tactile | Kenney (CC0), Oculus Audio Pack 01 (CC BY 4.0) | NiHiL |
 | Orbit (default) | Oculus, Kenney, Android | iRiS |
-| Arcade | Kenney Interface Sounds (CC0) | |
+| Arcade | Kenney Interface Sounds (CC0) | ANSi |
 | Material | Material Design Sound Resources (CC BY 4.0), Chromium OS (BSD-3-Clause) | |
 
 "Oculus Audio Pack 01" by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under CC BY 4.0. Files renamed to the UCS naming convention; OGG previews transcoded from the original WAVs. Further edits by iNiR as described above.

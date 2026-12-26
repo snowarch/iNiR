@@ -27,9 +27,12 @@
 
 <table>
 <tr>
-<td width="33%" valign="top"><img src="../shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · 어느 가장자리에나 둘 수 있는 바, 사이드바, 오버뷰, 전역 스타일</sub></td>
-<td width="33%" valign="top"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · Windows 11 작업 표시줄, 시작 메뉴와 패널, Fluent 또는 Liquid 유리 스타일</sub></td>
-<td width="33%" valign="top"><img src="../shots/readme-nihil.webp" alt="NiHiL" width="100%"><br><sub><b>NiHiL</b> · 어느 가장자리에나 둘 수 있는 떠 있는 유리 바와 모든 페이지를 담은 대시보드 하나</sub></td>
+<td width="50%" valign="top"><img src="../shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · 어느 가장자리에나 둘 수 있는 바, 사이드바, 오버뷰, 전역 스타일</sub></td>
+<td width="50%" valign="top"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · Windows 11 작업 표시줄, 시작 메뉴와 패널, Fluent 또는 Liquid 유리 스타일</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="../shots/readme-nihil.webp" alt="NiHiL" width="100%"><br><sub><b>NiHiL</b> · 어느 가장자리에나 둘 수 있는 떠 있는 유리 바와 모든 페이지를 담은 대시보드 하나</sub></td>
+<td width="50%" valign="top"><img src="../shots/readme-ansi.webp" alt="ANSi" width="100%"><br><sub><b>ANSi</b> · 터미널 같은 데스크톱. 상태 줄, 타일형 보드, 명령줄</sub></td>
 </tr>
 </table>
 

@@ -27,9 +27,12 @@
 
 <table>
 <tr>
-<td width="33%" valign="top"><img src="../shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · Una barra en cualquier borde, paneles laterales, vista general, estilos globales</sub></td>
-<td width="33%" valign="top"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · Una barra de tareas de Windows 11, Inicio y paneles, en cristal Fluent o Liquid</sub></td>
-<td width="33%" valign="top"><img src="../shots/readme-nihil.webp" alt="NiHiL" width="100%"><br><sub><b>NiHiL</b> · Una barra de cristal flotante en cualquier borde y un solo panel para cada página</sub></td>
+<td width="50%" valign="top"><img src="../shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · Una barra en cualquier borde, paneles laterales, vista general, estilos globales</sub></td>
+<td width="50%" valign="top"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · Una barra de tareas de Windows 11, Inicio y paneles, en cristal Fluent o Liquid</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="../shots/readme-nihil.webp" alt="NiHiL" width="100%"><br><sub><b>NiHiL</b> · Una barra de cristal flotante en cualquier borde y un solo panel para cada página</sub></td>
+<td width="50%" valign="top"><img src="../shots/readme-ansi.webp" alt="ANSi" width="100%"><br><sub><b>ANSi</b> · El escritorio como una terminal: líneas de estado, un tablero en mosaico y una línea de comandos</sub></td>
 </tr>
 </table>
 

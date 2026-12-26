@@ -223,6 +223,30 @@
 								"toggle"
 							]
 						]
+					},
+					{
+						"key": "ansi",
+						"wallpaper": "wallhaven-qdjg57.png",
+						"label": "ANSi",
+						"family": "ansi",
+						"steps": [
+							[
+								"ipc",
+								"settings",
+								"open"
+							],
+							[
+								"wait",
+								3000
+							]
+						],
+						"after": [
+							[
+								"ipc",
+								"settings",
+								"toggle"
+							]
+						]
 					}
 				]
 			}
@@ -515,6 +539,136 @@
 							[
 								"ipc",
 								"nihil",
+								"close"
+							],
+							[
+								"ipc",
+								"notifications",
+								"clearAll"
+							]
+						]
+					},
+					{
+						"key": "ansi",
+						"label": "ANSi",
+						"family": "ansi",
+						"wallpaper": "wallhaven-qdjg57.png",
+						"steps": [
+							[
+								"run",
+								"notify-send",
+								"-a",
+								"Firefox",
+								"-i",
+								"firefox",
+								"Download complete",
+								"Your wallpaper is ready."
+							],
+							[
+								"config",
+								"ansi.board.pages",
+								[
+									{
+										"name": "main",
+										"root": {
+											"dir": "h",
+											"sizes": [
+												32,
+												40,
+												28
+											],
+											"kids": [
+												{
+													"dir": "v",
+													"sizes": [
+														34,
+														38,
+														28
+													],
+													"kids": [
+														{
+															"module": "clock"
+														},
+														{
+															"module": "calendar"
+														},
+														{
+															"module": "weather"
+														}
+													]
+												},
+												{
+													"dir": "v",
+													"sizes": [
+														52,
+														48
+													],
+													"kids": [
+														{
+															"module": "media"
+														},
+														{
+															"module": "system"
+														}
+													]
+												},
+												{
+													"dir": "v",
+													"sizes": [
+														42,
+														58
+													],
+													"kids": [
+														{
+															"module": "todo"
+														},
+														{
+															"module": "notices"
+														}
+													]
+												}
+											]
+										}
+									},
+									{
+										"name": "system",
+										"root": {
+											"module": "system"
+										}
+									},
+									{
+										"name": "desk",
+										"root": {
+											"module": "notes"
+										}
+									}
+								]
+							],
+							[
+								"wait",
+								7000
+							],
+							[
+								"ipc",
+								"ansi",
+								"toggle",
+								"board"
+							],
+							[
+								"pointer",
+								"move",
+								"1915",
+								"1075"
+							],
+							[
+								"wait",
+								3000
+							]
+						],
+						"after": [
+							[
+								"ipc",
+								"ansi",
 								"close"
 							],
 							[

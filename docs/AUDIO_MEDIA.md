@@ -15,7 +15,7 @@ In Settings, search for **Show media on the rest screen**. Turn it off to hide t
 ## Sounds
 
 Notification and session sounds start off. Turn them on and pick a pack in Material's **Settings › General › Sounds**
-or the sound settings of iRiS and NiHiL. **Orbit** is the default pack; five more ship with iNiR, and you can choose a
+or the sound settings of iRiS, NiHiL and ANSi. **Orbit** is the default pack; five more ship with iNiR, and you can choose a
 sound per event. Install your own packs in `~/.local/share/inir/sounds`.
 
 ## Visualiser sources

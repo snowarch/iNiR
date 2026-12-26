@@ -27,9 +27,12 @@
 
 <table>
 <tr>
-<td width="33%" valign="top"><img src="../shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · Eine Leiste an jedem Rand, Seitenleisten, Übersicht, globale Stile</sub></td>
-<td width="33%" valign="top"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · Eine Windows 11-Taskleiste, Start und Panels, in Fluent- oder Liquid-Glas</sub></td>
-<td width="33%" valign="top"><img src="../shots/readme-nihil.webp" alt="NiHiL" width="100%"><br><sub><b>NiHiL</b> · Eine schwebende Glasleiste an jedem Rand und ein Dashboard für jede Seite</sub></td>
+<td width="50%" valign="top"><img src="../shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · Eine Leiste an jedem Rand, Seitenleisten, Übersicht, globale Stile</sub></td>
+<td width="50%" valign="top"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · Eine Windows 11-Taskleiste, Start und Panels, in Fluent- oder Liquid-Glas</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="../shots/readme-nihil.webp" alt="NiHiL" width="100%"><br><sub><b>NiHiL</b> · Eine schwebende Glasleiste an jedem Rand und ein Dashboard für jede Seite</sub></td>
+<td width="50%" valign="top"><img src="../shots/readme-ansi.webp" alt="ANSi" width="100%"><br><sub><b>ANSi</b> · Der Desktop als Terminal: Statuszeilen, ein gekacheltes Board und eine Befehlszeile</sub></td>
 </tr>
 </table>
 

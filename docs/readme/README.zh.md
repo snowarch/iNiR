@@ -27,9 +27,12 @@
 
 <table>
 <tr>
-<td width="33%" valign="top"><img src="../shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · 可放在任意边缘的栏、侧边栏、概览，以及全局样式</sub></td>
-<td width="33%" valign="top"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · Windows 11 的任务栏、开始菜单和面板，采用 Fluent 或 Liquid 玻璃风格</sub></td>
-<td width="33%" valign="top"><img src="../shots/readme-nihil.webp" alt="NiHiL" width="100%"><br><sub><b>NiHiL</b> · 可放在任意边缘的悬浮玻璃栏，以及一个包含每个页面的仪表盘</sub></td>
+<td width="50%" valign="top"><img src="../shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · 可放在任意边缘的栏、侧边栏、概览，以及全局样式</sub></td>
+<td width="50%" valign="top"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · Windows 11 的任务栏、开始菜单和面板，采用 Fluent 或 Liquid 玻璃风格</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="../shots/readme-nihil.webp" alt="NiHiL" width="100%"><br><sub><b>NiHiL</b> · 可放在任意边缘的悬浮玻璃栏，以及一个包含每个页面的仪表盘</sub></td>
+<td width="50%" valign="top"><img src="../shots/readme-ansi.webp" alt="ANSi" width="100%"><br><sub><b>ANSi</b> · 像终端一样的桌面：状态行、平铺面板和命令行</sub></td>
 </tr>
 </table>
 

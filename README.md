@@ -4,7 +4,7 @@
 
 <p align="center">
   A desktop shell for <a href="https://github.com/YaLTeR/niri">Niri</a> and <a href="https://github.com/noctalia-dev/umbriel">Umbriel</a>, with experimental <a href="https://hypr.land">Hyprland</a> and <a href="https://github.com/mahkoh/jay">Jay</a> support.<br>
-  Four families, one Settings window, and updates with automatic rollback.
+  Five families, one Settings window, and updates with automatic rollback.
 </p>
 
 <p align="center">
@@ -28,9 +28,12 @@
 
 <table>
 <tr>
-<td width="33%" valign="top"><img src="docs/shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · A bar on any edge, sidebars, overview, global styles</sub></td>
-<td width="33%" valign="top"><img src="docs/shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · A Windows 11 taskbar, Start and panels, in Fluent or Liquid glass</sub></td>
-<td width="33%" valign="top"><img src="docs/shots/readme-nihil.webp" alt="NiHiL" width="100%"><br><sub><b>NiHiL</b> · A glass bar on any edge and one dashboard beside it</sub></td>
+<td width="50%" valign="top"><img src="docs/shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · A bar on any edge, sidebars, overview, global styles</sub></td>
+<td width="50%" valign="top"><img src="docs/shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · A Windows 11 taskbar, Start and panels, in Fluent or Liquid glass</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/shots/readme-nihil.webp" alt="NiHiL" width="100%"><br><sub><b>NiHiL</b> · A glass bar on any edge and one dashboard beside it</sub></td>
+<td width="50%" valign="top"><img src="docs/shots/readme-ansi.webp" alt="ANSi" width="100%"><br><sub><b>ANSi</b> · The desktop as a terminal: status lines, a tiled board and a command line</sub></td>
 </tr>
 </table>
 

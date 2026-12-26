@@ -27,9 +27,12 @@
 
 <table>
 <tr>
-<td width="33%" valign="top"><img src="../shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · Una barra su qualsiasi bordo, pannelli laterali, panoramica, stili globali</sub></td>
-<td width="33%" valign="top"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · Una barra delle applicazioni di Windows 11, Start e pannelli, in vetro Fluent o Liquid</sub></td>
-<td width="33%" valign="top"><img src="../shots/readme-nihil.webp" alt="NiHiL" width="100%"><br><sub><b>NiHiL</b> · Una barra di vetro fluttuante su qualsiasi bordo e un'unica dashboard per ogni pagina</sub></td>
+<td width="50%" valign="top"><img src="../shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · Una barra su qualsiasi bordo, pannelli laterali, panoramica, stili globali</sub></td>
+<td width="50%" valign="top"><img src="../shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · Una barra delle applicazioni di Windows 11, Start e pannelli, in vetro Fluent o Liquid</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="../shots/readme-nihil.webp" alt="NiHiL" width="100%"><br><sub><b>NiHiL</b> · Una barra di vetro fluttuante su qualsiasi bordo e un'unica dashboard per ogni pagina</sub></td>
+<td width="50%" valign="top"><img src="../shots/readme-ansi.webp" alt="ANSi" width="100%"><br><sub><b>ANSi</b> · Il desktop come un terminale: righe di stato, una bacheca a riquadri e una riga di comando</sub></td>
 </tr>
 </table>
 
