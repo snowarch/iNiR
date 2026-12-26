@@ -985,7 +985,7 @@
   "Restart": "다시 시작",
   "Restart shell": "셸 다시 시작",
   "Result": "결과",
-  "Resume": "이력서",
+  "Resume": "계속",
   "Retro": "레트로",
   "Revert": "되돌리기",
   "Right": "오른쪽",
@@ -4573,5 +4573,7 @@
   "Freeform": "자유형",
   "Recognize text": "텍스트 인식",
   "Visual search": "시각적 검색",
-  "Cells": "칸"
+  "Cells": "칸",
+  "Privacy": "개인정보",
+  "Warnings": "경고"
 }

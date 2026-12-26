@@ -985,7 +985,7 @@
   "Restart": "पुनः प्रारंभ करें",
   "Restart shell": "shell पुनः प्रारंभ करें",
   "Result": "नतीजा",
-  "Resume": "बायोडाटा",
+  "Resume": "फिर शुरू करें",
   "Retro": "रेट्रो",
   "Revert": "वापस करें",
   "Right": "दाएँ",
@@ -4573,5 +4573,7 @@
   "Freeform": "मुक्तरूप",
   "Recognize text": "पाठ को पहचानें",
   "Visual search": "दृश्य खोज",
-  "Cells": "कोशिकाएँ"
+  "Cells": "कोशिकाएँ",
+  "Privacy": "गोपनीयता",
+  "Warnings": "चेतावनियाँ"
 }

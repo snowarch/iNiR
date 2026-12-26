@@ -985,7 +985,7 @@
   "Restart": "Reiniciar",
   "Restart shell": "Reiniciar shell",
   "Result": "Resultado",
-  "Resume": "Currículum",
+  "Resume": "Reanudar",
   "Retro": "Retro",
   "Revert": "Revertir",
   "Right": "Derecha",
@@ -4587,5 +4587,7 @@
   "Freeform": "Forma libre",
   "Recognize text": "Reconocer texto",
   "Visual search": "Búsqueda visual",
-  "Cells": "Celdas"
+  "Cells": "Celdas",
+  "Privacy": "Privacidad",
+  "Warnings": "Avisos"
 }

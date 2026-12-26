@@ -985,7 +985,7 @@
   "Restart": "Neustart",
   "Restart shell": "Shell neu starten",
   "Result": "Ergebnis",
-  "Resume": "Lebenslauf",
+  "Resume": "Fortsetzen",
   "Retro": "Retro",
   "Revert": "Zurücksetzen",
   "Right": "Rechts",
@@ -4573,5 +4573,7 @@
   "Freeform": "Freiform",
   "Recognize text": "Text erkennen",
   "Visual search": "Visuelle Suche",
-  "Cells": "Zellen"
+  "Cells": "Zellen",
+  "Privacy": "Privatsphäre",
+  "Warnings": "Warnungen"
 }
