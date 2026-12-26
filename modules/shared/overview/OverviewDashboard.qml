@@ -47,13 +47,7 @@ Item {
     property bool hasBrightness: brightnessMonitor !== null
 
     // ── Greeting based on time ──
-    readonly property string greeting: {
-        const hour = DateTime.clock.hours
-        if (hour < 6) return Translation.tr("Good night")
-        if (hour < 12) return Translation.tr("Good morning")
-        if (hour < 18) return Translation.tr("Good afternoon")
-        return Translation.tr("Good evening")
-    }
+    readonly property string greeting: DateTime.greeting
 
     // ── Media player state (MediaSection pattern) ──
     readonly property MprisPlayer player: MprisController.activePlayer

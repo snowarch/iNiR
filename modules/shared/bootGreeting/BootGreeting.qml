@@ -21,13 +21,7 @@ Scope {
     readonly property bool showDate: Config.options?.bootGreeting?.showDate ?? true
 
     // Greeting based on time of day
-    readonly property string greeting: {
-        const hour = new Date().getHours()
-        if (hour < 6) return Translation.tr("Good night")
-        if (hour < 12) return Translation.tr("Good morning")
-        if (hour < 18) return Translation.tr("Good afternoon")
-        return Translation.tr("Good evening")
-    }
+    readonly property string greeting: DateTime.greeting
 
     // Wallpaper
     readonly property string wallpaperPath: Config.options?.background?.wallpaperPath ?? ""

@@ -30,6 +30,13 @@ Singleton {
         const ap = fmt.indexOf(" AP");
         return Qt.locale().toString(clock.date, ap >= 0 ? fmt.slice(0, ap) + ":ss" + fmt.slice(ap) : fmt + ":ss");
     }
+    // How every family greets, so two surfaces never disagree at one hour.
+    readonly property string greeting: root.greetingAt(clock.date)
+    function greetingAt(when: date): string {
+        const hour = when.getHours()
+        return hour < 5 ? Translation.tr("Good night") : hour < 12 ? Translation.tr("Good morning")
+            : hour < 19 ? Translation.tr("Good afternoon") : Translation.tr("Good evening")
+    }
     property string shortDate: Translation.locale.toString(clock.date, Config.options?.time.shortDateFormat ?? "dd/MM")
     property string date: Translation.locale.toString(clock.date, Config.options?.time.dateFormat ?? "dddd, dd/MM")
     property string collapsedCalendarFormat: Translation.locale.toString(clock.date, "dd MMMM yyyy")
