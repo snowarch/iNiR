@@ -66,6 +66,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fixed the flash of blur, or of the previous picture, when the wallpaper changed ([#392](https://github.com/snowarch/iNiR/pull/392), [#397](https://github.com/snowarch/iNiR/pull/397)).
 - A video wallpaper follows a picture without a cut, and video decoders load only for videos ([#409](https://github.com/snowarch/iNiR/pull/409)).
+- The shell no longer dies at random, most often while ANSi drew its big clock: the runtime ships Qt 6.12.1, which fixes a memory fault of Qt 6.12.0.
 - The first video of a session no longer freezes the shell while Qt tries every video decoder on the system ([qs-rs#5](https://github.com/snowarch/qs-rs/issues/5)).
 - Fixed terminals keeping old colours, and app colours arriving 10 seconds late after leaving iRiS ([#377](https://github.com/snowarch/iNiR/issues/377), [#389](https://github.com/snowarch/iNiR/issues/389), [#415](https://github.com/snowarch/iNiR/pull/415)).
 - Region screenshots no longer capture the focused window translucent ([#387](https://github.com/snowarch/iNiR/issues/387)).
