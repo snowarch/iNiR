@@ -1719,10 +1719,12 @@
       "name",
       "kinds"
      ],
-     "description": "What a full-width Island carries in a zone: `start`, `center` or `end`, then kinds joined by `+` (`island`, `workspaces`, `window`, `time` or a piece kind), or `none`",
+     "description": "What a full-width Island carries in a zone: `start`, `centerLeft`, `center`, `centerRight` or `end`, then kinds joined by `+` (`island`, `workspaces`, `window`, `time` or a piece kind), or `none`",
      "values": [
       "start",
+      "centerLeft",
       "center",
+      "centerRight",
       "end",
       "island",
       "workspaces",
