@@ -7,11 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+The last release of 2026 brings a fifth family. ANSi draws your whole desktop in characters, because four ways of looking at a clock were clearly not enough. Nobody reads release notes, so here are the pictures.
+
 ### Added
 
 #### ANSi, a fifth family
 
-- Added ANSi, which draws the desktop the way a terminal does: status lines, dock, widgets, notifications, Settings, lock screen and login screen stand on one grid of characters, in the sixteen colours your terminal takes from the wallpaper. Install it from the Hub ([guide](https://inir.space/docs/ansi/)).
+- Added ANSi, which draws the desktop the way a terminal does: status lines, dock, widgets, notifications, Settings, lock screen and login screen stand on one grid of characters, in the sixteen colours your terminal takes from the wallpaper. It comes with the update ([guide](https://inir.space/docs/ansi/)).
 - The board tiles modules over the desktop, on pages you arrange yourself. Any command can become a module, and any desktop widget can show one.
 - The command line opens apps, windows, modules, settings and actions, and takes orders such as `timer 10m` or `volume 40`. The leader key writes every action on screen with a letter each.
 - Fourteen looks to start from, four wallpaper pickers and four window switchers. Everything works from the keyboard.
@@ -33,6 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### Every family
 
+- Settings opens with every family, drawn. Press a picture to wear it, press its number to change its turn on **Super+Shift+W**. Finding NiHiL is no longer a side quest ([where to look](https://inir.space/docs/panel-families/)).
+- **Super+Shift+W** goes round all five families. If you chose your own round, it stays yours.
 - Added Now Cards and Recent Cards, two widgets that show media, notifications and files as a deck of cards.
 - Glass crossfades to the new wallpaper instead of changing at once ([#398](https://github.com/snowarch/iNiR/pull/398)).
 - The recorder in **Super+G** can save the last 30 seconds, and has an advanced provider for replay and streaming with GPU Screen Recorder ([#401](https://github.com/snowarch/iNiR/pull/401)).
@@ -42,6 +46,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added the Material sound pack ([#370](https://github.com/snowarch/iNiR/pull/370)).
 - Rest on a calendar event to read its full title, time, place and notes.
 
+#### Hub
+
+- New widgets: Hydration Tracker ([inir-hub#108](https://github.com/snowarch/inir-hub/pull/108)), Home Workout Tracker ([inir-hub#109](https://github.com/snowarch/inir-hub/pull/109)), Sand Plate ([inir-hub#104](https://github.com/snowarch/inir-hub/pull/104)), Music Speed ([inir-hub#92](https://github.com/snowarch/inir-hub/pull/92)) and iNiR Scope Light ([inir-hub#93](https://github.com/snowarch/inir-hub/pull/93)). Drink water, move, and read your open connections, in that order.
+- New for the whole shell: Rest Mode+, an idle screen with lyrics ([inir-hub#81](https://github.com/snowarch/inir-hub/pull/81)), Zen Surface, the shell's glass behind Zen Browser ([inir-hub#106](https://github.com/snowarch/inir-hub/pull/106)), and iNiR Cast, your screen on a TV or another monitor.
+
 ### Changed
 
 - Colour changes turn the whole palette at once while text and controls stay sharp and usable.
@@ -50,7 +59,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Application lists and search stay fast with many entries, and closed panels give more memory back.
 - iNiR Files speaks every language of the shell, and leaves nothing about an encrypted volume on your system disk: its thumbnails and folder sizes stay in memory while it is unlocked ([inir-files#5](https://github.com/snowarch/inir-files/issues/5)).
 - A new install starts on Jupiter as the Juno probe saw it, with Mount Hoverla as the light picture. If you still wear one of the old ones, it stays. iNiR-Walls has 30 new pictures.
-- Every shell language is complete, and Simplified Chinese has been reviewed throughout ([#404](https://github.com/snowarch/iNiR/issues/404), [#407](https://github.com/snowarch/iNiR/issues/407), [inir-hub#91](https://github.com/snowarch/inir-hub/issues/91)).
+- Every shell language is complete, and Simplified Chinese has been reviewed throughout ([#404](https://github.com/snowarch/iNiR/issues/404), [#407](https://github.com/snowarch/iNiR/issues/407), [#414](https://github.com/snowarch/iNiR/issues/414), [inir-hub#91](https://github.com/snowarch/inir-hub/issues/91), [inir-hub#99](https://github.com/snowarch/inir-hub/issues/99), [inir-files#3](https://github.com/snowarch/inir-files/issues/3)).
 
 ### Fixed
 
@@ -60,6 +69,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed the password field missing from the Classic login screen ([#408](https://github.com/snowarch/iNiR/issues/408)).
 - The login screen shows PAM prompts while signing in and works with Qt older than 6.10 ([#374](https://github.com/snowarch/iNiR/pull/374), [#375](https://github.com/snowarch/iNiR/pull/375)).
 - Fixed the keyboard backlight staying on during sleep ([#399](https://github.com/snowarch/iNiR/issues/399)).
+- Signing in without a password no longer creates an encrypted keyring behind your back ([inir-cli#2](https://github.com/snowarch/inir-cli/pull/2)).
 - Fixed the session menu opening and closing while its shortcut was held ([#411](https://github.com/snowarch/iNiR/pull/411)).
 
 #### Desktop and wallpaper
@@ -69,7 +79,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The shell no longer dies at random, most often while ANSi drew its big clock: the runtime ships Qt 6.12.1, which fixes a memory fault of Qt 6.12.0.
 - The first video of a session no longer freezes the shell while Qt tries every video decoder on the system ([qs-rs#5](https://github.com/snowarch/qs-rs/issues/5)).
 - Fixed terminals keeping old colours, and app colours arriving 10 seconds late after leaving iRiS ([#377](https://github.com/snowarch/iNiR/issues/377), [#389](https://github.com/snowarch/iNiR/issues/389), [#415](https://github.com/snowarch/iNiR/pull/415)).
-- Region screenshots no longer capture the focused window translucent ([#387](https://github.com/snowarch/iNiR/issues/387)).
+- Region screenshots no longer capture the focused window translucent ([#387](https://github.com/snowarch/iNiR/issues/387), [#388](https://github.com/snowarch/iNiR/pull/388)).
+- Taking a window preview no longer leaves a "screenshot captured" notification ([#373](https://github.com/snowarch/iNiR/pull/373)).
+- Starting the session no longer announces that Niri reloaded its configuration ([#410](https://github.com/snowarch/iNiR/pull/410)).
 - Monitors with fractional scale can be placed to the left of another ([#400](https://github.com/snowarch/iNiR/issues/400)).
 - Night light stays on after the configuration reloads.
 - Desktop widgets keep clear of the bar when a screen changes, and one that finds its own spot no longer covers your shortcuts.
@@ -80,14 +92,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Per-app volume reaches every stream of the app, and the list stays in place ([#386](https://github.com/snowarch/iNiR/pull/386)).
 - Fixed choosing an output not changing WirePlumber's live default ([#384](https://github.com/snowarch/iNiR/pull/384)).
+- Sound devices show their name instead of "Unknown" ([#362](https://github.com/snowarch/iNiR/issues/362)).
+- EasyEffects 8.3 takes presets, sliders and the 10-band equalizer again ([inir-cli#4](https://github.com/snowarch/inir-cli/issues/4), [inir-cli#5](https://github.com/snowarch/inir-cli/pull/5)).
+- YouTube Music shows up as a player while a playlist is on ([#378](https://github.com/snowarch/iNiR/pull/378)), and the overview's Bluetooth key works again ([#383](https://github.com/snowarch/iNiR/pull/383)).
 - The Wi-Fi icon follows the live signal ([#394](https://github.com/snowarch/iNiR/pull/394)).
 - Lyrics and titles follow the current video when a page changes tracks ([#396](https://github.com/snowarch/iNiR/issues/396)).
+- Flatpak apps can save files through iNiR Files' dialog ([inir-files#2](https://github.com/snowarch/inir-files/issues/2)).
+- The first window opens in your language instead of flashing English ([#382](https://github.com/snowarch/iNiR/pull/382)), and words that shared one translation for two meanings have their own ([#380](https://github.com/snowarch/iNiR/issues/380)).
+- Yazi 26 reads the colours iNiR writes for it ([inir-accel#2](https://github.com/snowarch/inir-accel/pull/2)).
 - Settings search finds options by their translated names ([#381](https://github.com/snowarch/iNiR/issues/381)).
 - On-screen keyboard keys arrive in the order they were pressed.
 - Copying a picture in iNiR Files offers it to other apps as a picture.
 
 #### Families
 
+- Typing in NiHiL's Settings search no longer freezes the page at every letter.
 - Trying a family that keeps its own dark or light scheme no longer changes the others: NiHiL left Material, Waffle and ANSi dark behind it.
 - NiHiL's power menu has its own blurred surface, and its workspace popup no longer shows as the shell starts ([inir-hub#94](https://github.com/snowarch/inir-hub/issues/94), [inir-hub#96](https://github.com/snowarch/inir-hub/issues/96)).
 - Long names no longer overlap in the iRiS power menu ([inir-hub#97](https://github.com/snowarch/inir-hub/issues/97)).
@@ -97,10 +116,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Every greeting changes at the same hours: one surface no longer says good evening while another says good night.
 - Calendars start the week on the day you chose, and all-day events stay on their own day.
 
+### Issues / PRs
+
+- Fixed [#362](https://github.com/snowarch/iNiR/issues/362), [#377](https://github.com/snowarch/iNiR/issues/377), [#379](https://github.com/snowarch/iNiR/issues/379), [#380](https://github.com/snowarch/iNiR/issues/380), [#381](https://github.com/snowarch/iNiR/issues/381), [#387](https://github.com/snowarch/iNiR/issues/387), [#389](https://github.com/snowarch/iNiR/issues/389), [#390](https://github.com/snowarch/iNiR/issues/390), [#396](https://github.com/snowarch/iNiR/issues/396), [#399](https://github.com/snowarch/iNiR/issues/399), [#400](https://github.com/snowarch/iNiR/issues/400), [#404](https://github.com/snowarch/iNiR/issues/404), [#407](https://github.com/snowarch/iNiR/issues/407), [#408](https://github.com/snowarch/iNiR/issues/408), [#412](https://github.com/snowarch/iNiR/issues/412), [#414](https://github.com/snowarch/iNiR/issues/414), [inir-hub#80](https://github.com/snowarch/inir-hub/issues/80), [inir-hub#89](https://github.com/snowarch/inir-hub/issues/89), [inir-hub#91](https://github.com/snowarch/inir-hub/issues/91), [inir-hub#94](https://github.com/snowarch/inir-hub/issues/94), [inir-hub#96](https://github.com/snowarch/inir-hub/issues/96), [inir-hub#97](https://github.com/snowarch/inir-hub/issues/97), [inir-hub#98](https://github.com/snowarch/inir-hub/issues/98), [inir-hub#99](https://github.com/snowarch/inir-hub/issues/99), [inir-files#2](https://github.com/snowarch/inir-files/issues/2), [inir-files#3](https://github.com/snowarch/inir-files/issues/3), [inir-files#5](https://github.com/snowarch/inir-files/issues/5), [inir-cli#4](https://github.com/snowarch/inir-cli/issues/4) and [qs-rs#5](https://github.com/snowarch/qs-rs/issues/5).
+- Parts: [qs-rs v0.1.23](https://github.com/snowarch/qs-rs/releases/tag/v0.1.23), [inir-accel v0.1.15](https://github.com/snowarch/inir-accel/releases/tag/v0.1.15), [inir-cli v0.2.33](https://github.com/snowarch/inir-cli/releases/tag/v0.2.33) and [inir-files v0.2.9](https://github.com/snowarch/inir-files/releases/tag/v0.2.9).
+
 ### Contributors
 
-- Thanks to [@yeggis](https://github.com/yeggis), [@AbddallahRR](https://github.com/AbddallahRR), [@Qiiks](https://github.com/Qiiks), [@xdvi](https://github.com/xdvi), [@alvarossantos](https://github.com/alvarossantos), [@Xar0P](https://github.com/Xar0P), [@aneek0](https://github.com/aneek0), [@Atrocity-Exhibition](https://github.com/Atrocity-Exhibition), [@Amm-ar](https://github.com/Amm-ar), [@cnvuls](https://github.com/cnvuls) for code in this release.
-- Thanks to [@moon-cross](https://github.com/moon-cross), [@LATAR-web](https://github.com/LATAR-web), [@Imperiumjervi](https://github.com/Imperiumjervi), [@Nachtasyl](https://github.com/Nachtasyl), [@alexandermarquesm](https://github.com/alexandermarquesm), [@yimis-source](https://github.com/yimis-source) for Hub contributions.
+- Thanks to [@yeggis](https://github.com/yeggis), [@AbddallahRR](https://github.com/AbddallahRR), [@Qiiks](https://github.com/Qiiks), [@xdvi](https://github.com/xdvi), [@alvarossantos](https://github.com/alvarossantos), [@Xar0P](https://github.com/Xar0P), [@aneek0](https://github.com/aneek0), [@Atrocity-Exhibition](https://github.com/Atrocity-Exhibition), [@Amm-ar](https://github.com/Amm-ar), [@cnvuls](https://github.com/cnvuls), [@aclaugusto-ops](https://github.com/aclaugusto-ops) for code in this release.
+- Thanks to [@moon-cross](https://github.com/moon-cross), [@LATAR-web](https://github.com/LATAR-web), [@Imperiumjervi](https://github.com/Imperiumjervi), [@Nachtasyl](https://github.com/Nachtasyl), [@alexandermarquesm](https://github.com/alexandermarquesm), [@yimis-source](https://github.com/yimis-source), [@R4E08](https://github.com/R4E08) for Hub contributions.
 - Thanks to the issue reporters: [@flykhan](https://github.com/flykhan), [@kichcloud](https://github.com/kichcloud), [@everchosen616](https://github.com/everchosen616), [@Ziragon](https://github.com/Ziragon), [@1g-black](https://github.com/1g-black).
 
 ## [3.2.1] - 2026-12-14
