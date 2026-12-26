@@ -801,6 +801,7 @@
   "Not playing": "Not playing",
   "Not supported on this device": "Not supported on this device",
   "Notes": "Notes",
+  "Note %1": "Note %1",
   "Notification Center": "Notification Center",
   "Notification Popups": "Notification Popups",
   "Notification position": "Notification position",
@@ -1369,6 +1370,7 @@
   "Wind": "Wind",
   "Window": "Window",
   "Window Management": "Window Management",
+  "Window Switcher": "Window Switcher",
   "Window mode": "Window mode",
   "Windows": "Windows",
   "Windows 11 (Waffle)": "Windows 11 (Waffle)",
@@ -4511,7 +4513,6 @@
   "minute": "minute",
   "heat": "heat",
   "Processor": "Processor",
-  "Pairing": "Pairing",
   "JetBrains Mono": "JetBrains Mono",
   "Bring back": "Bring back",
   "Over the desktop": "Over the desktop",
@@ -4688,5 +4689,6 @@
   "Close settings": "Close settings",
   "From %1": "From %1",
   "Your own": "Your own",
-  "Your desktop": "Your desktop"
+  "Your desktop": "Your desktop",
+  "%1 free": "%1 free"
 }

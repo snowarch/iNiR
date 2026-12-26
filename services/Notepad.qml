@@ -19,7 +19,7 @@ Singleton {
 
     // Current tab state
     property int currentTab: 0
-    property var tabs: [{ title: "Note 1", text: "" }]
+    property var tabs: [{ title: Translation.tr("Note %1").arg(1), text: "" }]
     // Convenience: current tab text (backward compat)
     readonly property string text: (tabs[currentTab]?.text) ?? ""
 
@@ -41,7 +41,7 @@ Singleton {
 
     function addTab(title) {
         const t = tabs.slice()
-        const name = title || `Note ${t.length + 1}`
+        const name = title || Translation.tr("Note %1").arg(t.length + 1)
         t.push({ title: name, text: "" })
         tabs = t
         currentTab = t.length - 1
@@ -121,7 +121,7 @@ Singleton {
 
         onLoaded: {
             const content = legacyFileView.text()
-            root.tabs = [{ title: "Note 1", text: content || "" }]
+            root.tabs = [{ title: Translation.tr("Note %1").arg(1), text: content || "" }]
             root.currentTab = 0
             root._save()
         }
@@ -132,7 +132,7 @@ Singleton {
             // No legacy file either — fresh start
             const parentDir = root.tabsFilePath.substring(0, root.tabsFilePath.lastIndexOf('/'))
             Quickshell.execDetached(["mkdir", "-p", parentDir])
-            root.tabs = [{ title: "Note 1", text: "" }]
+            root.tabs = [{ title: Translation.tr("Note %1").arg(1), text: "" }]
             root.currentTab = 0
             root._save()
         }
