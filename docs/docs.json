@@ -91,31 +91,31 @@
 				"options": [
 					{
 						"key": "material",
-						"wallpaper": "137722971_p0.jpg",
+						"wallpaper": "wallhaven-8gjd9y.jpg",
 						"label": "Material",
 						"family": "ii"
 					},
 					{
 						"key": "waffle",
-						"wallpaper": "wallhaven-k82231.png",
+						"wallpaper": "wallhaven-e83wdk.jpg",
 						"label": "Waffle",
 						"family": "waffle"
 					},
 					{
 						"key": "iris",
-						"wallpaper": "wallhaven-rqe2zj.png",
+						"wallpaper": "wallhaven-w5mzmx.jpg",
 						"label": "iRiS",
 						"family": "iris"
 					},
 					{
 						"key": "nihil",
-						"wallpaper": "wallhaven-vpyqm8.jpg",
+						"wallpaper": "wallhaven-qr3o8q.png",
 						"label": "NiHiL",
 						"family": "nihil"
 					},
 					{
 						"key": "ansi",
-						"wallpaper": "wallhaven-qdjg57.png",
+						"wallpaper": "wallhaven-rqgrz7.jpg",
 						"label": "ANSi",
 						"family": "ansi"
 					}
@@ -129,7 +129,7 @@
 				"options": [
 					{
 						"key": "material",
-						"wallpaper": "wallhaven-jerw1y.jpg",
+						"wallpaper": "wallhaven-jelye5.jpg",
 						"label": "Material",
 						"family": "ii",
 						"steps": [
@@ -153,7 +153,7 @@
 					},
 					{
 						"key": "waffle",
-						"wallpaper": "wallhaven-w55m8x.jpg",
+						"wallpaper": "wallhaven-w5x65p.jpg",
 						"label": "Waffle",
 						"family": "waffle",
 						"steps": [
@@ -177,7 +177,7 @@
 					},
 					{
 						"key": "iris",
-						"wallpaper": "wallhaven-yqkl97.jpg",
+						"wallpaper": "wallhaven-qrl7lr.jpg",
 						"label": "iRiS",
 						"family": "iris",
 						"steps": [
@@ -202,7 +202,7 @@
 					},
 					{
 						"key": "nihil",
-						"wallpaper": "wallhaven-6lpw2w.png",
+						"wallpaper": "wallhaven-7jwp69.jpg",
 						"label": "NiHiL",
 						"family": "nihil",
 						"steps": [
@@ -226,7 +226,7 @@
 					},
 					{
 						"key": "ansi",
-						"wallpaper": "wallhaven-qdjg57.png",
+						"wallpaper": "wallhaven-rqgrz7.jpg",
 						"label": "ANSi",
 						"family": "ansi",
 						"steps": [
@@ -259,7 +259,7 @@
 				"options": [
 					{
 						"key": "popups",
-						"wallpaper": "wallhaven-gwvdw7.jpg",
+						"wallpaper": "wallhaven-9o2mwd.png",
 						"label": "Popups",
 						"steps": [
 							[
@@ -271,7 +271,7 @@
 					},
 					{
 						"key": "history",
-						"wallpaper": "wallhaven-jee86m.jpg",
+						"wallpaper": "wallhaven-3q3j6y.jpg",
 						"label": "History",
 						"steps": [
 							["ipc", "sidebarRight", "open"],
@@ -297,7 +297,7 @@
 			]
 		},
 		"lock": {
-			"wallpaper": "wallhaven-mlr9v8.jpg",
+			"wallpaper": "wallhaven-1q137g.jpg",
 			"family": "ii",
 			"alt": "The lock screen",
 			"steps": [
@@ -316,7 +316,7 @@
 			]
 		},
 		"desktop-items": {
-			"wallpaper": "wallhaven-lyrmpl.jpg",
+			"wallpaper": "wallhaven-gwdyl7.jpg",
 			"family": "iris",
 			"alt": "Shortcuts on the desktop",
 			"steps": [
@@ -391,7 +391,7 @@
 						"key": "hero",
 						"label": "iRiS",
 						"family": "iris",
-						"wallpaper": "wallhaven-qro197.png",
+						"wallpaper": "wallhaven-6lmkvq.png",
 						"steps": [
 							[
 								"ipc",
@@ -446,7 +446,7 @@
 						"key": "iris",
 						"label": "iRiS",
 						"family": "iris",
-						"wallpaper": "wallhaven-gw15r3.png",
+						"wallpaper": "wallhaven-jev2vp.jpg",
 						"steps": [
 							["ipc", "background", "wearPreset", "factory:listening"],
 							["wait", 2500],
@@ -461,7 +461,7 @@
 						"key": "material",
 						"label": "Material",
 						"family": "ii",
-						"wallpaper": "wallpaper2106.png",
+						"wallpaper": "wallhaven-9o98ld.jpg",
 						"steps": [
 							[
 								"ipc",
@@ -504,7 +504,7 @@
 						"key": "waffle",
 						"label": "Waffle",
 						"family": "waffle",
-						"wallpaper": "wallhaven-2126ex.jpg",
+						"wallpaper": "wallhaven-xe7l1d.jpg",
 						"steps": [
 							[
 								"ipc",
@@ -527,7 +527,7 @@
 						"key": "nihil",
 						"label": "NiHiL",
 						"family": "nihil",
-						"wallpaper": "wallhaven-8xd991.png",
+						"wallpaper": "wallhaven-rqy6zm.png",
 						"steps": [
 							["ipc", "nihil", "toggle", "today"],
 							["wait", 1200],
@@ -552,7 +552,7 @@
 						"key": "ansi",
 						"label": "ANSi",
 						"family": "ansi",
-						"wallpaper": "wallhaven-qdjg57.png",
+						"wallpaper": "wallhaven-rqgrz7.jpg",
 						"steps": [
 							[
 								"run",
@@ -682,7 +682,7 @@
 						"key": "settings",
 						"label": "Settings",
 						"family": "iris",
-						"wallpaper": "wallhaven-jeeq3q.png",
+						"wallpaper": "wallhaven-ly2l2p.jpg",
 						"steps": [
 							[
 								"ipc",
@@ -716,7 +716,7 @@
 						"key": "edit",
 						"label": "Edit mode",
 						"family": "iris",
-						"wallpaper": "wallhaven-1qdz21.png",
+						"wallpaper": "wallhaven-e82xxr.jpg",
 						"steps": [
 							[
 								"ipc",
@@ -770,7 +770,7 @@
 						"key": "lock",
 						"label": "Lock",
 						"family": "iris",
-						"wallpaper": "wallhaven-3q5lmy.jpg",
+						"wallpaper": "wallhaven-8g9k62.jpg",
 						"steps": [
 							[
 								"ipc",
