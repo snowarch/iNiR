@@ -76,7 +76,7 @@ StyledOverlayWidget {
                 StyledText {
                     anchors.fill: codeInput
                     verticalAlignment: Text.AlignVCenter
-                    visible: codeInput.text.length === 0
+                    visible: codeInput.text.length === 0 && !codeInput.inputMethodComposing
                     text: Translation.tr("Crosshair code")
                     color: ColorUtils.applyAlpha(pad.ink, 0.5)
                     font.family: OverlayLook.fontMain

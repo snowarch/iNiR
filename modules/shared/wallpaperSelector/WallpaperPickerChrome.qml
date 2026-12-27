@@ -212,7 +212,7 @@ Item {
                 }
 
                 StyledText {
-                    visible: searchField.text.length === 0
+                    visible: searchField.text.length === 0 && !searchField.inputMethodComposing
                     anchors.verticalCenter: parent.verticalCenter
                     text: Translation.tr("Search wallpapers")
                     color: searchChip.ink

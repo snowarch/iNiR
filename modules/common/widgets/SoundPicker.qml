@@ -232,7 +232,7 @@ ColumnLayout {
                     }
                     StyledText {
                         anchors.verticalCenter: parent.verticalCenter
-                        visible: customPathInput.text.length === 0
+                        visible: customPathInput.text.length === 0 && !customPathInput.inputMethodComposing
                         text: Translation.tr("Custom file: paste an absolute path…")
                         font.pixelSize: Appearance.font.pixelSize.small
                         color: Appearance.colors.colSubtext

@@ -425,7 +425,7 @@ Item {
                         }
                         StyledText {
                             anchors.verticalCenter: parent.verticalCenter
-                            visible: searchInput.text.length === 0
+                            visible: searchInput.text.length === 0 && !searchInput.inputMethodComposing
                             text: Translation.tr("Search")
                             color: FamilyStyle.textTertiary
                             font: searchInput.font

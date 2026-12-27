@@ -1501,7 +1501,7 @@ MouseArea {
                                 ? Appearance.colors.colError 
                                 : root.editorial ? Appearance.editorial.muted
                                 : Appearance.colors.colOnSurfaceVariant
-                            visible: loginPasswordField.text.length === 0
+                            visible: loginPasswordField.text.length === 0 && !loginPasswordField.inputMethodComposing
                         }
                         
                         onTextChanged: root.context.currentText = text
