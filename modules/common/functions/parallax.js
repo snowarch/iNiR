@@ -54,6 +54,13 @@ function parallaxPosition(totalPixels, fraction) {
     return -Math.max(0, Number(totalPixels) || 0) * clamp01(fraction)
 }
 
+// How far the widgets drift from their place: none at rest (0.5), the same to either side, and never past `room`,
+// however wide the picture is. Not centred, a wide picture left every widget under the bar for good.
+function widgetOffset(totalPixels, fraction, depth, room) {
+    var travel = clamp(Math.max(0, Number(totalPixels) || 0) * (1 - depth), -2 * room, 2 * room)
+    return Math.round(travel * (clamp01(fraction) - 0.5))
+}
+
 function centerOffset(scaledDimension, screenDimension) {
     return (_safeDimension(screenDimension, 0) - _safeDimension(scaledDimension, 0)) / 2
 }

@@ -2278,8 +2278,8 @@ Scope {
                 // layered movement relative to the wallpaper.
                 transform: Translate {
                     // Whole pixels: native text on a fractional offset is resampled and goes soft.
-                    x: widgetCanvas._parallaxActive ? Math.round(bgRoot.parallaxTotalX * wallpaperContainer.activeValueX * (1 - bgRoot.parallaxWidgetDepth)) : 0
-                    y: widgetCanvas._parallaxActive ? Math.round(bgRoot.parallaxTotalY * wallpaperContainer.activeValueY * (1 - bgRoot.parallaxWidgetDepth)) : 0
+                    x: widgetCanvas._parallaxActive ? ParallaxMath.widgetOffset(bgRoot.parallaxTotalX, wallpaperContainer.activeValueX, bgRoot.parallaxWidgetDepth, widgetCanvas.arrangeGap) : 0
+                    y: widgetCanvas._parallaxActive ? ParallaxMath.widgetOffset(bgRoot.parallaxTotalY, wallpaperContainer.activeValueY, bgRoot.parallaxWidgetDepth, widgetCanvas.arrangeGap) : 0
                     Behavior on x {
                         enabled: Appearance.animationsEnabled
                             && ((!bgRoot.parallaxTransitionActive && bgRoot.parallaxResumeProgress >= 1)
