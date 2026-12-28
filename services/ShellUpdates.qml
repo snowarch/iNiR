@@ -159,7 +159,7 @@ Singleton {
     readonly property string standing: [root.isUpdating ? Translation.tr("Updating…")
         : !root.hasUpdate ? (root.isChecking || !root.initialAvailabilityChecked ? Translation.tr("Checking…") : root.available ? Translation.tr("Up to date") : "")
         : root.newVersion ? Translation.tr("You have %1").arg(root.localVersion)
-        : root.commitsBehind + " " + Translation.tr("commits behind"),
+        : root.commitsBehind === 1 ? Translation.tr("1 commit behind") : Translation.tr("%1 commits behind").arg(root.commitsBehind),
         root.available ? root.currentBranch : ""].filter(text => text.length > 0).join(" · ")
     readonly property string actionLabel: root.repoDiverged ? Translation.tr("Repair & Update") : Translation.tr("Update")
     readonly property string progressText: root.updateTotalSteps > 0 ? Math.round(root.updateProgress * 100) + "%" : ""
@@ -189,6 +189,7 @@ Singleton {
             { name: Translation.tr("Last updated"), text: isNaN(when.getTime()) ? "" : Translation.locale.toString(when, Locale.LongFormat) },
             { name: Translation.tr("Branch"), text: root.currentBranch },
             { name: Translation.tr("Repository"), text: root.repoPath },
+            { name: Translation.tr("Log"), text: root.lastError.length > 0 ? Directories.updateLogPath : "" },
             ...Array.from(root.localModifications).map((path, at) => ({ name: at === 0 ? Translation.tr("Local modifications detected") : "", text: String(path) })),
             ...(root.hasUpdate ? root.commitLog : root.recentLocalLog).split("\n").map(line => line.split("|"))
                 .map(part => ({ name: part[0], text: part[1] ?? "", end: part[2] ?? "" }))]
@@ -226,21 +227,19 @@ Singleton {
         root._lastWatchdogStatus = ""
     }
 
-    function updateFailureMessage(status: string, previous: bool): string {
-        const parts = status.split(":")
-        const code = parts.length > 1 ? parts[1] : "unknown"
-        const detail = parts.length > 2 ? parts.slice(2).join(":").trim() : ""
-        const lead = previous ? "Last update failed" : "Update failed"
-        return detail.length > 0
-            ? detail + ". Check " + Directories.updateLogPath + " for details."
-            : lead + " (exit " + code + "). Check " + Directories.updateLogPath + " for details."
+    // Why the last update failed stays until the next one starts: a check in between does not take it away.
+    property bool updateFailed: false
+    function updateBroke(why: string): void {
+        root.clearUpdateProgressUi()
+        root.updateFailed = true
+        root.lastError = why
     }
 
     function handleFailedUpdateStatus(status: string, previous: bool): void {
         const parts = status.split(":")
         const code = parts.length > 1 ? parts[1] : "unknown"
-        root.clearUpdateProgressUi()
-        root.lastError = root.updateFailureMessage(status, previous)
+        // setup says why in a whole sentence; the log's path is in the details
+        root.updateBroke(parts.slice(2).join(":").trim() || Translation.tr("The update did not finish"))
         clearStatusFileProc.running = true
         print("[ShellUpdates] Update FAILED with exit code " + code + (previous ? " (resume)" : ""))
     }
@@ -375,7 +374,11 @@ Singleton {
 
     function check(): void {
         if (!enabled || isChecking || hubCheck.running || isUpdating || simulated) return
-        if (!repoPathLoaded) return
+        // Asked for before the delay after boot is over: that check starts now, and ends here again.
+        if (!repoPathLoaded) {
+            root.resolveUpdateContext()
+            return
+        }
         root._clock = Date.now()
         root.waitingForNetwork = !Network.online
         if (root.waitingForNetwork) return
@@ -386,7 +389,7 @@ Singleton {
             return
         }
         root.isChecking = true
-        root.lastError = ""
+        if (!root.updateFailed) root.lastError = ""
         updateCheckProc.running = true
         hubCheck.running = true
     }
@@ -473,6 +476,7 @@ Singleton {
         repeat: false
         onTriggered: {
             root.overlayOpen = true
+            if (!root.repoPathLoaded) root.resolveUpdateContext()
             root.fetchDetails()
         }
     }
@@ -497,6 +501,7 @@ Singleton {
             return
         }
         root.isUpdating = true
+        root.updateFailed = false
         root.lastError = ""
         root.updateStep = 0
         root.updateTotalSteps = 0
@@ -892,7 +897,7 @@ Singleton {
                     const down = code.length > 0 && who.length > 0
                         ? Translation.tr("%1 is having trouble right now (error %2). That's %1, not iNiR or your connection: iNiR checks again by itself.").arg(who).arg(code)
                         : ""
-                    root.lastError = down
+                    if (!root.updateFailed) root.lastError = down
 
                     // Notify after 3 consecutive failures (persistent problem)
                     if (root.consecutiveFetchErrors >= 3 && !root.fetchErrorNotificationShown) {
@@ -1086,8 +1091,7 @@ Singleton {
                 } else if (status.startsWith("progress:")) {
                     if (status === root._lastWatchdogStatus) {
                         // Same progress marker seen twice — update is stuck
-                        root.clearUpdateProgressUi()
-                        root.lastError = "Update stuck at: " + status.split(":").slice(3).join(":") + ". Check " + Directories.updateLogPath + " for details."
+                        root.updateBroke(Translation.tr("The update stopped moving"))
                         clearStatusFileProc.running = true
                         print("[ShellUpdates] Update stuck — same progress seen twice: " + status)
                     } else {
@@ -1098,8 +1102,7 @@ Singleton {
                     }
                 } else if (status === "updating") {
                     // Still running after 120s — likely stuck
-                    root.clearUpdateProgressUi()
-                    root.lastError = "Update appears stuck. Check " + Directories.updateLogPath + " for details."
+                    root.updateBroke(Translation.tr("The update stopped moving"))
                     clearStatusFileProc.running = true
                     print("[ShellUpdates] Update appears stuck (still 'updating' after watchdog)")
                 } else if (status === "success") {
@@ -1109,8 +1112,7 @@ Singleton {
                     print("[ShellUpdates] Update completed successfully (no restart)")
                 } else {
                     // Empty or unexpected — assume failed
-                    root.clearUpdateProgressUi()
-                    root.lastError = "Update outcome unknown. Check " + Directories.updateLogPath + " for details."
+                    root.updateBroke(Translation.tr("The update did not finish"))
                     clearStatusFileProc.running = true
                     print("[ShellUpdates] Update status unclear: '" + status + "'")
                 }
@@ -1119,8 +1121,7 @@ Singleton {
         onExited: (exitCode, exitStatus) => {
             if (exitCode !== 0 && root.isUpdating) {
                 // Status file doesn't exist — update process may not have started
-                root.clearUpdateProgressUi()
-                root.lastError = "Update may not have started. Check " + Directories.updateLogPath + " for details."
+                root.updateBroke(Translation.tr("The update did not start"))
                 print("[ShellUpdates] Status file not found (cat exited " + exitCode + ")")
             }
         }
