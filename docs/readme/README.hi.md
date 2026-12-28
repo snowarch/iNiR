@@ -71,9 +71,7 @@
 ## इंस्टॉल
 
 ```bash
-git clone https://github.com/snowarch/inir.git
-cd inir
-./setup install
+curl -fsSL https://inir.space/install | bash
 ```
 
 <table align="center">

@@ -4,7 +4,13 @@ iNiR installs with one script. Arch is the main target. Void Linux (glibc and ru
 
 ## Arch
 
-Run these in a terminal:
+Run this in a terminal:
+
+```bash
+curl -fsSL https://inir.space/install | bash
+```
+
+It downloads iNiR to `~/inir` and opens its setup. To choose the folder, put it before `bash`: `… | INIR_DIR=~/code/inir bash`. What follows `bash -s --` goes to setup, so `… | bash -s -- -y` takes the defaults. By hand, with the whole history (200 MB in place of 30):
 
 ```bash
 git clone https://github.com/snowarch/inir.git
@@ -37,7 +43,7 @@ AerynOS uses the same command. Setup installs everything AerynOS packages with m
 ## Ubuntu 26.04
 
 Ubuntu 26.04 never had a working 2.33 install, so there is nothing to update: start with a fresh install
-(`git clone https://github.com/snowarch/iNiR && cd iNiR && ./setup install`) instead of `inir update`.
+(`curl -fsSL https://inir.space/install | bash`) instead of `inir update`.
 
 ## Other distros by hand
 

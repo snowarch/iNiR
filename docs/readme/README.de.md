@@ -71,9 +71,7 @@ Mehr Widgets, Themes und Web-Apps gibt es im [Hub](https://inir.space/hub).
 ## Installieren
 
 ```bash
-git clone https://github.com/snowarch/inir.git
-cd inir
-./setup install
+curl -fsSL https://inir.space/install | bash
 ```
 
 <table align="center">
