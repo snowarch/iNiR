@@ -2720,7 +2720,6 @@
   "Sun path": "太陽の軌道",
   "Sun times": "日の出・日の入り",
   "Tailscale only takes orders from root until your user is its operator.": "ユーザーがオペレーターになるまで、Tailscale は root の指示しか受け付けません。",
-  "This profile needs its password stored in NetworkManager to connect from here.": "ここから接続するには、このプロファイルのパスワードを NetworkManager に保存しておく必要があります。",
   "Trace": "軌跡",
   "Trail length": "軌跡の長さ",
   "Troubleshoot": "トラブルシューティング",
@@ -4777,5 +4776,17 @@
   "Faster": "高速化",
   "Fixes": "修正",
   "Your settings and edits stay": "設定と編集内容はそのまま残ります",
-  "New iNiR": "新しい iNiR"
+  "New iNiR": "新しい iNiR",
+  "Disconnecting…": "切断中…",
+  "Let me control Tailscale": "Tailscale を自分で操作する",
+  "No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.": "VPN はまだありません。NetworkManager で OpenVPN か WireGuard のプロファイルを追加するか、Tailscale をインストールしてください。",
+  "VPN button in quick controls": "クイックコントロールの VPN ボタン",
+  "Import a file…": "ファイルを読み込む…",
+  "Signed out": "サインアウト済み",
+  "NetworkManager has no password saved for this VPN.": "この VPN のパスワードは NetworkManager に保存されていません。",
+  "The server took too long to answer.": "サーバーの応答に時間がかかりすぎました。",
+  "Couldn't connect": "接続できませんでした",
+  "No profiles": "プロファイルなし",
+  "Type the password": "パスワードを入力",
+  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi、Bluetooth、VPN、音など"
 }

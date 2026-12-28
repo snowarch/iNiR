@@ -112,7 +112,7 @@
   {
    "name": "ansi",
    "family": "ansi",
-   "description": "ANSi's surfaces: `board`, `launcher`, `leader` (a letter for everything), `power`, and every module by its name (`clock`, `calendar`, `agenda`, `day`, `weather`, `media`, `visualizer`, `lyrics`, `audio`, `system`, `processes`, `network`, `bluetooth`, `battery`, `controls`, `notices`, `workspaces`, `clipboard`, `wallpapers`, `todo`, `notes`, `timer`, `news`, `world`, `screentime`, `fetch`, `sky`, `keys`, `journal`, `scene`, `assistant`, `characters`, `calculator`, `packages`, `disks`, `year`, `elements`, `version`, `snake`, and your commands as `cmd:ID`).",
+   "description": "ANSi's surfaces: `board`, `launcher`, `leader` (a letter for everything), `power`, and every module by its name (`clock`, `calendar`, `agenda`, `day`, `weather`, `media`, `visualizer`, `lyrics`, `audio`, `system`, `processes`, `network`, `bluetooth`, `vpn`, `battery`, `controls`, `notices`, `workspaces`, `clipboard`, `wallpapers`, `todo`, `notes`, `timer`, `news`, `world`, `screentime`, `fetch`, `sky`, `keys`, `journal`, `scene`, `assistant`, `characters`, `calculator`, `packages`, `disks`, `year`, `elements`, `version`, `snake`, and your commands as `cmd:ID`).",
    "notes": "```kdl\nMod+D { spawn \"inir\" \"ansi\" \"toggle\" \"board\"; }\n```",
    "example": "Mod+D { spawn \"inir\" \"ansi\" \"toggle\" \"board\"; }",
    "functions": [
@@ -2109,7 +2109,7 @@
      "args": [
       "action"
      ],
-     "description": "Arrange the Control Center in place (drag controls, resize them from a corner, add or take them out): `edit`, `done`, `toggle`, `undo`, `tab:<controls|layouts|panel>` to open the side library on that page, `expand:<display|system|devices|network|bluetooth|none>` to open the Control Center with that expansion unfolded, or a layout (`iris`, `discs`, `compact`, `glance`, `studio`, `everything`)",
+     "description": "Arrange the Control Center in place (drag controls, resize them from a corner, add or take them out): `edit`, `done`, `toggle`, `undo`, `tab:<controls|layouts|panel>` to open the side library on that page, `expand:<display|system|devices|network|bluetooth|vpn|none>` to open the Control Center with that expansion unfolded, or a layout (`iris`, `discs`, `compact`, `glance`, `studio`, `everything`)",
      "values": [
       "edit",
       "done",
@@ -4336,8 +4336,18 @@
     {
      "name": "toggle",
      "args": [],
-     "description": "Turn every active VPN off, or connect Tailscale (else your first profile) when none is on",
+     "description": "Turn every active VPN off, or connect the one used last when none is on",
      "values": []
+    },
+    {
+     "name": "choose",
+     "args": [
+      "name"
+     ],
+     "description": "Connect one by the name it has in the status (`tailscale` for Tailscale), or disconnect it when it is on",
+     "values": [
+      "tailscale"
+     ]
     },
     {
      "name": "details",

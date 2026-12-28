@@ -2720,7 +2720,6 @@
   "Sun path": "מסלול השמש",
   "Sun times": "זמני השמש",
   "Tailscale only takes orders from root until your user is its operator.": "Tailscale מקבל פקודות רק מ־root עד שהמשתמש שלך יהיה המפעיל שלו.",
-  "This profile needs its password stored in NetworkManager to connect from here.": "הפרופיל הזה צריך סיסמה שמורה ב־NetworkManager כדי להתחבר מכאן.",
   "Trace": "עקבה",
   "Trail length": "אורך השובל",
   "Troubleshoot": "פתרון בעיות",
@@ -4777,5 +4776,17 @@
   "Faster": "מהיר יותר",
   "Fixes": "תיקונים",
   "Your settings and edits stay": "ההגדרות והעריכות שלך נשמרות",
-  "New iNiR": "iNiR חדש"
+  "New iNiR": "iNiR חדש",
+  "Disconnecting…": "מתנתק…",
+  "Let me control Tailscale": "תן לי לשלוט ב־Tailscale",
+  "No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.": "עדיין אין VPN. הוסף פרופיל OpenVPN או WireGuard ב־NetworkManager, או התקן Tailscale.",
+  "VPN button in quick controls": "כפתור VPN בבקרות המהירות",
+  "Import a file…": "ייבוא קובץ…",
+  "Signed out": "מנותק מהחשבון",
+  "NetworkManager has no password saved for this VPN.": "ב‑NetworkManager לא שמורה סיסמה ל‑VPN הזה.",
+  "The server took too long to answer.": "לשרת לקח יותר מדי זמן להשיב.",
+  "Couldn't connect": "החיבור נכשל",
+  "No profiles": "אין פרופילים",
+  "Type the password": "הקלדת הסיסמה",
+  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, ‏Bluetooth, ‏VPN, צליל ועוד"
 }

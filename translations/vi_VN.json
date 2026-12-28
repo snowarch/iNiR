@@ -2720,7 +2720,6 @@
   "Sun path": "Đường đi mặt trời",
   "Sun times": "Giờ mặt trời",
   "Tailscale only takes orders from root until your user is its operator.": "Tailscale chỉ nhận lệnh từ root cho đến khi người dùng của bạn là operator của nó.",
-  "This profile needs its password stored in NetworkManager to connect from here.": "Hồ sơ này cần mật khẩu được lưu trong NetworkManager để kết nối từ đây.",
   "Trace": "Vệt",
   "Trail length": "Độ dài vệt",
   "Troubleshoot": "Khắc phục sự cố",
@@ -4777,5 +4776,17 @@
   "Faster": "Nhanh hơn",
   "Fixes": "Sửa lỗi",
   "Your settings and edits stay": "Cài đặt và chỉnh sửa của bạn được giữ nguyên",
-  "New iNiR": "iNiR mới"
+  "New iNiR": "iNiR mới",
+  "Disconnecting…": "Đang ngắt kết nối…",
+  "Let me control Tailscale": "Cho tôi điều khiển Tailscale",
+  "No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.": "Chưa có VPN. Thêm hồ sơ OpenVPN hoặc WireGuard trong NetworkManager, hoặc cài Tailscale.",
+  "VPN button in quick controls": "Nút VPN trong điều khiển nhanh",
+  "Import a file…": "Nhập tệp…",
+  "Signed out": "Đã đăng xuất",
+  "NetworkManager has no password saved for this VPN.": "NetworkManager chưa lưu mật khẩu cho VPN này.",
+  "The server took too long to answer.": "Máy chủ phản hồi quá lâu.",
+  "Couldn't connect": "Không kết nối được",
+  "No profiles": "Không có hồ sơ",
+  "Type the password": "Nhập mật khẩu",
+  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, Bluetooth, VPN, âm thanh và hơn nữa"
 }

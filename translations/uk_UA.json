@@ -2720,7 +2720,6 @@
   "Sun path": "Шлях сонця",
   "Sun times": "Час сонця",
   "Tailscale only takes orders from root until your user is its operator.": "Tailscale слухається лише root, доки ваш користувач не стане його оператором.",
-  "This profile needs its password stored in NetworkManager to connect from here.": "Цьому профілю потрібен пароль, збережений у NetworkManager, щоб під'єднуватися звідси.",
   "Trace": "Слід",
   "Trail length": "Довжина сліду",
   "Troubleshoot": "Усунення несправностей",
@@ -4777,5 +4776,17 @@
   "Faster": "Швидше",
   "Fixes": "Виправлення",
   "Your settings and edits stay": "Ваші налаштування та зміни збережуться",
-  "New iNiR": "Новий iNiR"
+  "New iNiR": "Новий iNiR",
+  "Disconnecting…": "Від'єднання…",
+  "Let me control Tailscale": "Дозволити мені керувати Tailscale",
+  "No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.": "VPN поки немає. Додайте профіль OpenVPN або WireGuard у NetworkManager або встановіть Tailscale.",
+  "VPN button in quick controls": "Кнопка VPN у швидких налаштуваннях",
+  "Import a file…": "Імпортувати файл…",
+  "Signed out": "Вихід виконано",
+  "NetworkManager has no password saved for this VPN.": "У NetworkManager не збережено пароль для цієї VPN.",
+  "The server took too long to answer.": "Сервер надто довго не відповідав.",
+  "Couldn't connect": "Не вдалося підключитися",
+  "No profiles": "Немає профілів",
+  "Type the password": "Ввести пароль",
+  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, Bluetooth, VPN, звук тощо"
 }

@@ -2720,7 +2720,6 @@
   "Sun path": "सूरज का रास्ता",
   "Sun times": "सूरज का समय",
   "Tailscale only takes orders from root until your user is its operator.": "जब तक आपका उपयोगकर्ता उसका ऑपरेटर नहीं बनता, Tailscale सिर्फ़ root से आदेश लेता है।",
-  "This profile needs its password stored in NetworkManager to connect from here.": "यहाँ से जुड़ने के लिए इस प्रोफ़ाइल का पासवर्ड NetworkManager में सहेजा होना चाहिए।",
   "Trace": "निशान",
   "Trail length": "लकीर की लंबाई",
   "Troubleshoot": "समस्या निवारण",
@@ -4777,5 +4776,17 @@
   "Faster": "और तेज़",
   "Fixes": "सुधार",
   "Your settings and edits stay": "आपकी सेटिंग और बदलाव बने रहते हैं",
-  "New iNiR": "नया iNiR"
+  "New iNiR": "नया iNiR",
+  "Disconnecting…": "डिस्कनेक्ट हो रहा है…",
+  "Let me control Tailscale": "मुझे Tailscale नियंत्रित करने दें",
+  "No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.": "अभी कोई VPN नहीं। NetworkManager में OpenVPN या WireGuard प्रोफ़ाइल जोड़ें, या Tailscale इंस्टॉल करें।",
+  "VPN button in quick controls": "त्वरित कंट्रोल में VPN बटन",
+  "Import a file…": "फ़ाइल आयात करें…",
+  "Signed out": "साइन आउट",
+  "NetworkManager has no password saved for this VPN.": "NetworkManager में इस VPN का कोई पासवर्ड सहेजा नहीं है।",
+  "The server took too long to answer.": "सर्वर ने जवाब देने में बहुत देर लगाई।",
+  "Couldn't connect": "कनेक्ट नहीं हो सका",
+  "No profiles": "कोई प्रोफ़ाइल नहीं",
+  "Type the password": "पासवर्ड लिखें",
+  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, ब्लूटूथ, VPN, ध्वनि और अधिक"
 }

@@ -2720,7 +2720,6 @@
   "Sun path": "مسار الشمس",
   "Sun times": "أوقات الشمس",
   "Tailscale only takes orders from root until your user is its operator.": "لا يقبل Tailscale الأوامر إلا من root حتى يصبح مستخدمك مشغّله.",
-  "This profile needs its password stored in NetworkManager to connect from here.": "يحتاج هذا الملف إلى حفظ كلمة مروره في NetworkManager للاتصال من هنا.",
   "Trace": "الأثر",
   "Trail length": "طول الأثر",
   "Troubleshoot": "استكشاف الأخطاء",
@@ -4777,5 +4776,17 @@
   "Faster": "أسرع",
   "Fixes": "إصلاحات",
   "Your settings and edits stay": "تبقى إعداداتك وتعديلاتك كما هي",
-  "New iNiR": "iNiR جديد"
+  "New iNiR": "iNiR جديد",
+  "Disconnecting…": "جارٍ قطع الاتصال…",
+  "Let me control Tailscale": "دعني أتحكم في Tailscale",
+  "No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.": "لا يوجد VPN بعد. أضف ملف OpenVPN أو WireGuard في NetworkManager، أو ثبّت Tailscale.",
+  "VPN button in quick controls": "زر VPN في عناصر التحكم السريعة",
+  "Import a file…": "استيراد ملف…",
+  "Signed out": "تم تسجيل الخروج",
+  "NetworkManager has no password saved for this VPN.": "لا توجد كلمة مرور محفوظة لهذا الـ VPN في NetworkManager.",
+  "The server took too long to answer.": "استغرق الخادم وقتًا طويلًا للرد.",
+  "Couldn't connect": "تعذّر الاتصال",
+  "No profiles": "لا توجد ملفات تعريف",
+  "Type the password": "اكتب كلمة المرور",
+  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi وBluetooth وVPN والصوت والمزيد"
 }

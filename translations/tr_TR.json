@@ -2720,7 +2720,6 @@
   "Sun path": "Güneşin yolu",
   "Sun times": "Güneş saatleri",
   "Tailscale only takes orders from root until your user is its operator.": "Kullanıcınız operatörü olana kadar Tailscale yalnızca root'tan komut alır.",
-  "This profile needs its password stored in NetworkManager to connect from here.": "Bu profilin buradan bağlanabilmesi için parolasının NetworkManager'da kayıtlı olması gerekir.",
   "Trace": "İz",
   "Trail length": "İz uzunluğu",
   "Troubleshoot": "Sorun giderme",
@@ -4777,5 +4776,17 @@
   "Faster": "Daha hızlı",
   "Fixes": "Düzeltmeler",
   "Your settings and edits stay": "Ayarların ve düzenlemelerin korunur",
-  "New iNiR": "Yeni iNiR"
+  "New iNiR": "Yeni iNiR",
+  "Disconnecting…": "Bağlantı kesiliyor…",
+  "Let me control Tailscale": "Tailscale'i benim yönetmeme izin ver",
+  "No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.": "Henüz VPN yok. NetworkManager'da bir OpenVPN ya da WireGuard profili ekleyin veya Tailscale'i kurun.",
+  "VPN button in quick controls": "Hızlı denetimlerde VPN düğmesi",
+  "Import a file…": "Dosya içe aktar…",
+  "Signed out": "Oturum kapalı",
+  "NetworkManager has no password saved for this VPN.": "NetworkManager'da bu VPN için kayıtlı şifre yok.",
+  "The server took too long to answer.": "Sunucunun yanıt vermesi çok uzun sürdü.",
+  "Couldn't connect": "Bağlanılamadı",
+  "No profiles": "Profil yok",
+  "Type the password": "Şifreyi yaz",
+  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, Bluetooth, VPN, ses ve dahası"
 }

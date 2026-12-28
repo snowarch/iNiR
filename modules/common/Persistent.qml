@@ -310,6 +310,11 @@ Singleton {
                 property bool active: false
             }
 
+            // The VPN used last ("tailscale" or a profile's uuid): what the one switch goes back to.
+            property JsonObject vpn: JsonObject {
+                property string last: ""
+            }
+
             // The song that played last, so Now Playing at rest shows it instead of an empty platter.
             property JsonObject lastPlayed: JsonObject {
                 property string title: ""

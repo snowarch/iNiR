@@ -2720,7 +2720,6 @@
   "Sun path": "Sonnenbahn",
   "Sun times": "Sonnenzeiten",
   "Tailscale only takes orders from root until your user is its operator.": "Tailscale nimmt nur Befehle von root an, bis dein Benutzer sein Operator ist.",
-  "This profile needs its password stored in NetworkManager to connect from here.": "Dieses Profil braucht sein in NetworkManager gespeichertes Passwort, um sich von hier aus zu verbinden.",
   "Trace": "Spur",
   "Trail length": "Spurlänge",
   "Troubleshoot": "Fehlerbehebung",
@@ -4777,5 +4776,17 @@
   "Faster": "Schneller",
   "Fixes": "Korrekturen",
   "Your settings and edits stay": "Deine Einstellungen und Änderungen bleiben",
-  "New iNiR": "Neues iNiR"
+  "New iNiR": "Neues iNiR",
+  "Disconnecting…": "Verbindung wird getrennt…",
+  "Let me control Tailscale": "Mich Tailscale steuern lassen",
+  "No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.": "Noch kein VPN. Füge in NetworkManager ein OpenVPN- oder WireGuard-Profil hinzu oder installiere Tailscale.",
+  "VPN button in quick controls": "VPN-Taste in der Schnellsteuerung",
+  "Import a file…": "Datei importieren…",
+  "Signed out": "Abgemeldet",
+  "NetworkManager has no password saved for this VPN.": "NetworkManager hat für dieses VPN kein Passwort gespeichert.",
+  "The server took too long to answer.": "Der Server hat zu lange nicht geantwortet.",
+  "Couldn't connect": "Verbindung fehlgeschlagen",
+  "No profiles": "Keine Profile",
+  "Type the password": "Passwort eingeben",
+  "Wi-Fi, Bluetooth, VPN, sound and more": "WLAN, Bluetooth, VPN, Ton und mehr"
 }

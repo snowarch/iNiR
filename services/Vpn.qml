@@ -56,24 +56,43 @@ Singleton {
     function setDetails(on: bool): void { Config.setNestedValue("vpn.details", on) }
     property string lastError: ""
     property bool busy: false
+    // The connection an order is working on, and the one whose last order failed: a profile's uuid or "tailscale".
+    property string pending: ""
+    property string failed: ""
 
+    // Orders run in the C locale, so these read the same words in every language.
     readonly property bool needsTailscaleOperator: /access denied|operator/i.test(root.lastError)
     readonly property bool needsSecrets: /secret|password|no valid.*key/i.test(root.lastError)
     readonly property bool needsPlugin: /plugin/i.test(root.lastError)
+    readonly property bool tookTooLong: /timed? ?out|in time/i.test(root.lastError)
     readonly property string errorText: {
         if (root.lastError.length === 0) return ""
         if (root.needsTailscaleOperator)
             return Translation.tr("Tailscale only takes orders from root until your user is its operator.")
         if (root.needsSecrets)
-            return Translation.tr("This profile needs its password stored in NetworkManager to connect from here.")
+            return Translation.tr("NetworkManager has no password saved for this VPN.")
         if (root.needsPlugin)
             return Translation.tr("OpenVPN files need NetworkManager's OpenVPN plugin (networkmanager-openvpn or NetworkManager-openvpn).")
-        return root.lastError
+        if (root.tookTooLong)
+            return Translation.tr("The server took too long to answer.")
+        return root.lastError.replace(/^Error: /, "")
     }
-    function fixTailscaleOperator(): void {
+    // One order at a time: `id` is the connection it works on, "" for one that touches none in particular.
+    function order(id: string, command: var): void {
         root.busy = true
+        root.pending = id
+        root.failed = ""
         root.lastError = ""
-        actionProc.exec(["pkexec", "tailscale", "set", "--operator=" + Quickshell.env("USER")])
+        actionProc.called = false
+        actionProc.exec(command)
+    }
+    function fixTailscaleOperator(): void { root.order("", ["pkexec", "tailscale", "set", "--operator=" + Quickshell.env("USER")]) }
+    // For a profile that keeps no password: NetworkManager asks for it in a terminal, which stays on a failure.
+    function askSecrets(uuid: string): void {
+        root.handOff()
+        root.failed = ""
+        root.lastError = ""
+        root.inTerminal(["sh", "-c", 'nmcli --ask connection up uuid "$1" || read -r _', "sh", uuid])
     }
 
     readonly property bool tailscaleUp: root.tailscaleState === "Running"
@@ -83,6 +102,41 @@ Singleton {
     readonly property bool available: root.profiles.length > 0 || root.tailscaleInstalled
     readonly property string activeName: root.activeProfiles[0]?.name
         ?? (root.tailscaleUp ? "Tailscale" : "")
+
+    // What there is to pick from, Tailscale first and the profiles by name, each told as it stands. Every list and
+    // button of the shell reads these: { id, name, kind, state, note }, state "on", "off", "busy" or "failed".
+    readonly property var choices: (root.tailscaleInstalled
+            ? [root.choice("tailscale", "Tailscale", "", root.tailscaleUp, root.tailscaleState === "Starting")] : [])
+        .concat(root.profiles.map(entry => root.choice(entry.uuid, entry.name, entry.type, entry.active, entry.moving)))
+    readonly property var moving: root.choices.find(entry => entry.state === "busy") ?? null
+    // One line for a button: what is happening, or through what this machine goes out.
+    readonly property string summary: root.moving ? root.moving.note
+        : root.connected ? (root.activeCount > 1 ? Translation.tr("%1 connected").arg(root.activeCount) : root.activeName)
+        : root.failed.length > 0 ? Translation.tr("Couldn't connect")
+        : root.available ? Translation.tr("Off") : Translation.tr("No profiles")
+    function choice(id: string, name: string, kind: string, on: bool, moving: bool): var {
+        const state = moving || root.pending === id ? "busy" : on ? "on" : root.failed === id ? "failed" : "off"
+        return { id, name, kind, state, note: state === "busy" ? (on ? Translation.tr("Disconnecting…") : Translation.tr("Connecting…"))
+            : state === "on" ? Translation.tr("Connected") : state === "failed" ? Translation.tr("Couldn't connect")
+            : id === "tailscale" && root.tailscaleSignedOut ? Translation.tr("Signed out") : kind || Translation.tr("Off") }
+    }
+    // A press on one: it connects, leaves, or gives up while it is still connecting. The others stay as they are, so a
+    // work VPN and Tailscale can be on together.
+    function choose(id: string): void {
+        const entry = root.choices.find(item => item.id === id)
+        if (!entry) return
+        if (id === "tailscale") {
+            if (root.busy) return
+            if (root.tailscaleSignedOut) root.signInTailscale()
+            else root.toggleTailscale()
+        } else if (entry.state === "busy") root.giveUp(id)
+        else if (!root.busy) root.setProfile(id, entry.state !== "on")
+    }
+    // The order that waits for the connection ends by itself once NetworkManager drops it.
+    function giveUp(uuid: string): void {
+        actionProc.called = true
+        Quickshell.execDetached(["nmcli", "connection", "down", "uuid", uuid])
+    }
 
     property int watchers: 0
     function keepAlive(): void { root.watchers += 1; root.refresh() }
@@ -115,26 +169,15 @@ Singleton {
 
     function setProfile(uuid: string, up: bool): void {
         if (String(uuid ?? "").length === 0) return
-        root.busy = true
-        root.lastError = ""
-        actionProc.exec(["nmcli", "connection", up ? "up" : "down", "uuid", uuid])
-    }
-    function toggleProfile(uuid: string): void {
-        const entry = root.profiles.find(item => item.uuid === uuid)
-        if (!entry) return
-        root.setProfile(uuid, !entry.active)
+        root.order(uuid, ["nmcli", "connection", up ? "up" : "down", "uuid", uuid])
     }
     function setTailscale(up: bool): void {
         if (!root.tailscaleInstalled) return
-        root.busy = true
-        root.lastError = ""
-        actionProc.exec(["tailscale", up ? "up" : "down"])
+        root.order("tailscale", ["tailscale", up ? "up" : "down"])
     }
     function setAutoconnect(uuid: string, on: bool): void {
         if (String(uuid ?? "").length === 0) return
-        root.busy = true
-        root.lastError = ""
-        actionProc.exec(["nmcli", "connection", "modify", "uuid", uuid, "connection.autoconnect", on ? "yes" : "no"])
+        root.order("", ["nmcli", "connection", "modify", "uuid", uuid, "connection.autoconnect", on ? "yes" : "no"])
     }
     // A WireGuard .conf or an OpenVPN .ovpn becomes a NetworkManager profile; its name comes from the file.
     function importProfile(path: string): void {
@@ -142,8 +185,7 @@ Singleton {
         if (file.length === 0) return
         root.lastError = ""
         if (/\.ovpn$/i.test(file) && !root.hasOpenvpnPlugin) { root.lastError = "missing plugin"; return }
-        root.busy = true
-        actionProc.exec(["nmcli", "connection", "import", "type", /\.ovpn$/i.test(file) ? "openvpn" : "wireguard", "file", file])
+        root.order("", ["nmcli", "connection", "import", "type", /\.ovpn$/i.test(file) ? "openvpn" : "wireguard", "file", file])
     }
     // Windows the card hands off to: it closes first, so they never open under it.
     signal handOff()
@@ -177,25 +219,38 @@ Singleton {
     }
     function setExitNode(address: string): void {
         if (!root.tailscaleUp) return
-        root.busy = true
-        root.lastError = ""
-        actionProc.exec(["tailscale", "set", "--exit-node=" + String(address ?? "")])
+        root.order("", ["tailscale", "set", "--exit-node=" + String(address ?? "")])
     }
     function toggleTailscale(): void { root.setTailscale(!root.tailscaleUp) }
+    // The one switch: everything off, or back through the connection used last.
     function toggle(): void {
+        if (root.moving) { if (root.moving.id !== "tailscale" && !root.connected) root.giveUp(root.moving.id); return }
+        if (root.busy) return
         if (root.connected) {
-            root.busy = true
-            root.lastError = ""
             // One process for every profile: a second exec on the same Process would cut the first short.
-            actionProc.exec(["bash", "-c", 'status=0; [ "$1" = 1 ] && { tailscale down || status=$?; }; shift; '
+            root.order("", ["bash", "-c", 'status=0; [ "$1" = 1 ] && { tailscale down || status=$?; }; shift; '
                 + 'for uuid in "$@"; do nmcli connection down uuid "$uuid" || status=$?; done; exit $status',
                 "_", root.tailscaleUp ? "1" : "0", ...root.activeProfiles.map(entry => entry.uuid)])
             return
         }
-        if (root.tailscaleInstalled) { root.setTailscale(true); return }
-        const first = root.profiles[0]
-        if (first) root.setProfile(first.uuid, true)
+        const last = Persistent.states?.vpn?.last ?? ""
+        const used = root.profiles.find(entry => entry.uuid === last)
+        if (used) root.setProfile(used.uuid, true)
+        else if (root.tailscaleInstalled) root.choose("tailscale")
+        else if (root.profiles.length > 0) root.setProfile(root.profiles.reduce((a, b) => b.used > a.used ? b : a).uuid, true)
     }
+    function remember(): void {
+        const now = root.tailscaleUp ? ["tailscale"] : []
+        const on = root.activeProfiles.map(entry => entry.uuid).concat(now)
+        if (Persistent.ready && on.length > 0 && !on.includes(Persistent.states.vpn.last)) Persistent.states.vpn.last = on[0]
+    }
+    // A failure goes with the profile it was about.
+    onProfilesChanged: if (root.failed.length > 0 && root.failed !== "tailscale" && !root.profiles.some(entry => entry.uuid === root.failed)) {
+        root.failed = ""
+        root.lastError = ""
+    }
+    onActiveProfilesChanged: root.remember()
+    onTailscaleUpChanged: root.remember()
 
     Connections {
         target: Network
@@ -207,6 +262,12 @@ Singleton {
         repeat: true
         running: root.watchers > 0
         onTriggered: root.refresh()
+    }
+    // A failure told and left behind is not news for ever: the button goes back to how things stand.
+    Timer {
+        interval: 30000
+        running: root.failed.length > 0 && root.watchers === 0
+        onTriggered: { root.failed = ""; root.lastError = "" }
     }
     // Live throughput only while someone is looking at the details of a connection that is up.
     Timer {
@@ -309,7 +370,7 @@ Singleton {
     Process {
         id: profilesProc
         running: false
-        command: ["nmcli", "-t", "-f", "NAME,UUID,TYPE,ACTIVE,AUTOCONNECT", "connection", "show"]
+        command: ["nmcli", "-t", "-f", "NAME,UUID,TYPE,STATE,AUTOCONNECT,TIMESTAMP", "connection", "show"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const found = []
@@ -324,11 +385,14 @@ Singleton {
                         name: parts[0],
                         uuid: parts[1],
                         type: type === "wireguard" ? "WireGuard" : "VPN",
-                        active: parts[3] === "yes",
-                        autoconnect: parts[4] === "yes"
+                        active: parts[3] === "activated" || parts[3] === "deactivating",
+                        moving: parts[3] === "activating" || parts[3] === "deactivating",
+                        autoconnect: parts[4] === "yes",
+                        used: Number(parts[5]) || 0
                     })
                 }
-                root.profiles = found
+                // By name: a row stays where it is when it connects.
+                root.profiles = found.sort((a, b) => a.name.localeCompare(b.name))
             }
         }
     }
@@ -385,8 +449,20 @@ Singleton {
                 tailscale: root.tailscaleInstalled ? root.tailscaleState : "", devices: root.tailscaleDevices.length,
                 online: root.tailscaleOnline, profiles: root.profiles.map(entry => entry.name + (entry.active ? " (on)" : "")) })
         }
-        /// Turn every active VPN off, or connect Tailscale (else your first profile) when none is on
-        function toggle(): string { root.toggle(); return root.connected ? "disconnecting" : "connecting" }
+        /// Turn every active VPN off, or connect the one used last when none is on
+        function toggle(): string {
+            if (!root.available) return "no VPN"
+            root.toggle()
+            return root.connected ? "disconnecting" : "connecting"
+        }
+        /// Connect one by the name it has in the status (`tailscale` for Tailscale), or disconnect it when it is on
+        function choose(name: string): string {
+            const wanted = String(name ?? "").trim().toLowerCase()
+            const entry = root.choices.find(item => item.name.toLowerCase() === wanted || item.id === wanted)
+            if (!entry) return "no VPN called " + name
+            root.choose(entry.id)
+            return entry.name + ": " + (entry.state === "on" ? "disconnecting" : entry.state === "busy" ? "cancelling" : "connecting")
+        }
         /// `on`, `off` or `toggle` the card's details: addresses, name, account, exit node, devices and live traffic
         function details(state: string): string {
             root.setDetails(state === "toggle" ? !root.details : state === "on")
@@ -412,12 +488,19 @@ Singleton {
 
     Process {
         id: actionProc
+        // The person called this order off: its end is no failure.
+        property bool called: false
         running: false
-        stderr: StdioCollector {
-            onStreamFinished: root.lastError = text.trim().split("\n")[0] ?? ""
-        }
-        onExited: {
+        environment: ({ LC_ALL: "C.UTF-8" })
+        stderr: StdioCollector { id: actionSaid }
+        // Some orders talk on success too: only a failed one leaves its words.
+        onExited: exitCode => {
+            if (exitCode !== 0 && !actionProc.called) {
+                root.lastError = actionSaid.text.trim().split("\n")[0] || Translation.tr("Couldn't connect")
+                root.failed = root.pending
+            }
             root.busy = false
+            root.pending = ""
             root.refresh()
         }
     }

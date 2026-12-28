@@ -13,7 +13,7 @@ import qs.modules.shared.background.widgets
 // Controls on the desktop:
 //   - iRiS and Prism draw their own faces
 //   - iNstrument design draws ControlsInstrument (patch panel)
-//   - Material draws three expressive styles ("shapes", "row", "tiles") across three toggle sets ("connect", "evening", "sound")
+//   - Material draws three expressive styles ("shapes", "row", "tiles") across four toggle sets ("connect", "network", "evening", "sound")
 AbstractBackgroundWidget {
     id: root
 
@@ -33,6 +33,7 @@ AbstractBackgroundWidget {
     // from the services through ControlsToggle, so a state change never rebuilds a delegate and the Behaviors play.
     readonly property var toggleIds: root.toggleSet === "evening" ? ["night", "dnd", "dark", "awake"]
         : root.toggleSet === "sound" ? ["mute", "mic", "dnd", "gamemode"]
+        : root.toggleSet === "network" ? ["wifi", "bt", "vpn", "dnd"]
         : ["wifi", "bt", "dnd", "night"]
 
     // One toggle: its state comes from the services by id; shape and role come from its slot in the set.
@@ -60,6 +61,7 @@ AbstractBackgroundWidget {
             case "gamemode": return Translation.tr("Game mode")
             case "wifi": return Network.ethernet ? Translation.tr("Ethernet") : (Network.networkName || Translation.tr("Wi-Fi"))
             case "bt": return toggle.btSummary.length > 0 ? toggle.btSummary : Translation.tr("Bluetooth")
+            case "vpn": return Vpn.connected && Vpn.activeCount === 1 ? Vpn.activeName : Translation.tr("VPN")
             }
             return ""
         }
@@ -74,6 +76,7 @@ AbstractBackgroundWidget {
             case "gamemode": return GameMode.active ? Translation.tr("Active") : Translation.tr("Off")
             case "wifi": return Network.ethernet ? Translation.tr("Wired") : (Network.wifiEnabled ? (Network.networkName ? Translation.tr("Connected") : Translation.tr("On")) : Translation.tr("Off"))
             case "bt": return toggle.btSummary.length > 0 ? Translation.tr("Connected") : (BluetoothStatus.enabled ? Translation.tr("On") : Translation.tr("Off"))
+            case "vpn": return Vpn.connected && Vpn.activeCount === 1 ? Translation.tr("Connected") : Vpn.summary
             }
             return ""
         }
@@ -88,6 +91,7 @@ AbstractBackgroundWidget {
             case "gamemode": return "sports_esports"
             case "wifi": return Network.ethernet ? "lan" : (Network.wifiEnabled ? "wifi" : "wifi_off")
             case "bt": return BluetoothStatus.enabled ? "bluetooth" : "bluetooth_disabled"
+            case "vpn": return Vpn.connected ? "vpn_lock" : "vpn_key_off"
             }
             return ""
         }
@@ -102,6 +106,7 @@ AbstractBackgroundWidget {
             case "gamemode": return GameMode.active
             case "wifi": return Network.ethernet || Network.wifiEnabled
             case "bt": return BluetoothStatus.enabled
+            case "vpn": return Vpn.connected
             }
             return false
         }
@@ -110,6 +115,7 @@ AbstractBackgroundWidget {
             case "mute": return Audio.sink !== null
             case "mic": return Audio.source !== null
             case "bt": return BluetoothStatus.available
+            case "vpn": return Vpn.available
             }
             return true
         }
@@ -124,6 +130,7 @@ AbstractBackgroundWidget {
             case "gamemode": GameMode.toggle(); break
             case "wifi": Network.toggleWifi(); break
             case "bt": if (Bluetooth.defaultAdapter) Bluetooth.defaultAdapter.enabled = !Bluetooth.defaultAdapter.enabled; break
+            case "vpn": Vpn.toggle(); break
             }
         }
     }

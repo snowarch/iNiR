@@ -2720,7 +2720,6 @@
   "Sun path": "Seqinerup aqqutaa",
   "Sun times": "Seqinerup piffissai",
   "Tailscale only takes orders from root until your user is its operator.": "Tailscale root-imit kisimi peqqussutinik tigusisarpoq atuisutit operator-iutinnginnerani.",
-  "This profile needs its password stored in NetworkManager to connect from here.": "Profili una maaniit ataqatigiissinniarlugu isissutaa NetworkManager-imi toqqorneqartariaqarpoq.",
   "Trace": "Tikkuussineq",
   "Trail length": "Aqqutip takissusia",
   "Troubleshoot": "Ajornartorsiutit aaqqissorneri",
@@ -4777,5 +4776,17 @@
   "Faster": "Sukkanerusoq",
   "Fixes": "Aaqqiissutit",
   "Your settings and edits stay": "Inissiffitit allannguutitillu attatiinnarneqassapput",
-  "New iNiR": "iNiR nutaaq"
+  "New iNiR": "iNiR nutaaq",
+  "Disconnecting…": "Disconnect-erneqarpoq…",
+  "Let me control Tailscale": "Tailscale aqutsissinnaanngorlanga",
+  "No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.": "VPN suli peqanngilaq. NetworkManager-imi OpenVPN imaluunniit WireGuard profili ilanngutiguk, imaluunniit Tailscale ikkuguk.",
+  "VPN button in quick controls": "Quick controls-imi VPN-ip tooruissaa",
+  "Import a file…": "Fiili eqqussiguk…",
+  "Signed out": "Anivoq",
+  "NetworkManager has no password saved for this VPN.": "NetworkManager VPN-imut uunga isertugaasamik toqqorsimasaqanngilaq.",
+  "The server took too long to answer.": "Server akinissaminut sivisuallaartumik atuivoq.",
+  "Couldn't connect": "Attavilersinnaanngilaq",
+  "No profiles": "Profileqanngilaq",
+  "Type the password": "Isertugassaq allaguk",
+  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, Bluetooth, VPN, nipi allallu"
 }

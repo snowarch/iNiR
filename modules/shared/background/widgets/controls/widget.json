@@ -5,8 +5,8 @@
   "icon": "tune",
   "tint": "#0a84ff",
   "category": "system",
-  "about": "Wi-Fi, Bluetooth, sound and more",
-  "keywords": "controls switches wifi bluetooth focus night volume brightness toggles",
+  "about": "Wi-Fi, Bluetooth, VPN, sound and more",
+  "keywords": "controls switches wifi bluetooth vpn focus night volume brightness toggles",
   "sizes": ["small", "medium", "large"],
   "freeShape": true,
   "lock": true,
@@ -31,6 +31,6 @@
   },
   "options": [
     {"key":"style","label":"Style","type":"choice","default":"shapes","when":"material","choices":[["shapes","Shapes"],["row","Row"],["tiles","Tiles"],["instrument","Instrument"]]},
-    {"key":"set","label":"Set","type":"choice","default":"connect","when":["material",{"not":{"style":"instrument"}}],"choices":[["connect","Connect"],["evening","Evening"],["sound","Sound"]]}
+    {"key":"set","label":"Set","type":"choice","default":"connect","when":[{"any":["material",{"wears":"nihil"}]},{"not":{"style":"instrument"}}],"choices":[["connect","Connect"],["network","Network"],["evening","Evening"],["sound","Sound"]]}
   ]
 }

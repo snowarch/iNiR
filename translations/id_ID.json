@@ -2720,7 +2720,6 @@
   "Sun path": "Lintasan matahari",
   "Sun times": "Waktu matahari",
   "Tailscale only takes orders from root until your user is its operator.": "Tailscale hanya menerima perintah dari root sampai pengguna Anda menjadi operatornya.",
-  "This profile needs its password stored in NetworkManager to connect from here.": "Profil ini perlu kata sandinya disimpan di NetworkManager untuk terhubung dari sini.",
   "Trace": "Jejak",
   "Trail length": "Panjang jejak",
   "Troubleshoot": "Pemecahan masalah",
@@ -4777,5 +4776,17 @@
   "Faster": "Lebih cepat",
   "Fixes": "Perbaikan",
   "Your settings and edits stay": "Pengaturan dan suntingan Anda tetap ada",
-  "New iNiR": "iNiR baru"
+  "New iNiR": "iNiR baru",
+  "Disconnecting…": "Memutuskan…",
+  "Let me control Tailscale": "Izinkan saya mengendalikan Tailscale",
+  "No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.": "Belum ada VPN. Tambahkan profil OpenVPN atau WireGuard di NetworkManager, atau pasang Tailscale.",
+  "VPN button in quick controls": "Tombol VPN di kontrol cepat",
+  "Import a file…": "Impor file…",
+  "Signed out": "Keluar dari akun",
+  "NetworkManager has no password saved for this VPN.": "NetworkManager tidak menyimpan kata sandi untuk VPN ini.",
+  "The server took too long to answer.": "Server terlalu lama merespons.",
+  "Couldn't connect": "Gagal terhubung",
+  "No profiles": "Tidak ada profil",
+  "Type the password": "Ketik kata sandi",
+  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, Bluetooth, VPN, suara, dan lainnya"
 }
