@@ -251,7 +251,13 @@ PanelWindow {
         root.capturePending = false
         GlobalStates.regionSelectorCapturing--
     }
-    Component.onDestruction: root.finishCapture()
+    // An action that reads the picture deletes it. On Escape, a recording or the other screens nobody does, and it
+    // would stay in /tmp, which is memory.
+    property bool pictureTaken: false
+    Component.onDestruction: {
+        root.finishCapture()
+        if (!root.pictureTaken) Quickshell.execDetached(["rm", "-f", root.screenshotPath])
+    }
     Component.onCompleted: {
         root.capturePending = true
         root.screenshotReady = false
@@ -262,10 +268,11 @@ PanelWindow {
     // picture came out dark under a second veil and the saved shot dark too (his 10-30).
     property bool captured: false
 
+    // -l 0: every action encodes its own copy, so compressing this one only delays the selector (#421).
     Process {
         id: screenshotProc
         running: false
-        command: ["bash", "-c", `mkdir -p '${StringUtils.shellSingleQuoteEscape(root.screenshotDir)}' && grim ${root.shotWindow ? "-T '" + StringUtils.shellSingleQuoteEscape(root.shotWindow.key) + "'" : "-o '" + StringUtils.shellSingleQuoteEscape(root.screen.name) + "'"} '${StringUtils.shellSingleQuoteEscape(root.screenshotPath)}'`]
+        command: ["bash", "-c", `mkdir -p '${StringUtils.shellSingleQuoteEscape(root.screenshotDir)}' && grim -l 0 ${root.shotWindow ? "-T '" + StringUtils.shellSingleQuoteEscape(root.shotWindow.key) + "'" : "-o '" + StringUtils.shellSingleQuoteEscape(root.screen.name) + "'"} '${StringUtils.shellSingleQuoteEscape(root.screenshotPath)}'`]
         onExited: (exitCode, exitStatus) => {
             root.captured = true
             root.finishCapture()
@@ -373,6 +380,7 @@ PanelWindow {
         const savedIn = String(Directories.screenshotsPath).replace(/\/+$/, "").split("/").pop()
         const copiedTitle = StringUtils.shellSingleQuoteEscape(Translation.tr("Screenshot copied"))
         const copiedBody = StringUtils.shellSingleQuoteEscape(Translation.tr("%1 × %2, saved in %3").arg(rw).arg(rh).arg(savedIn))
+        root.pictureTaken = !root.isRecording
         switch (root.action) {
             // The shot lands whole: written beside it as a hidden part, then renamed, so the Shelf and the Island
             // never read a half-written PNG ("Unsupported image format").
