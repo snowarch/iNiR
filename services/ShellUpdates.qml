@@ -49,7 +49,9 @@ Singleton {
         if (state === "off") {
             if (!root.simulated) return "off"
             root.simulated = false
+            simulatedUpdate.stop()
             root.commitLog = ""
+            root.newsRows = []
             root.hasUpdate = false
             root.commitsBehind = 0
             root.isUpdating = false
@@ -68,6 +70,14 @@ Singleton {
                 "e4f5a6b|fix(bar): a fix that comes with it|2 hours ago|iNiR",
                 "c7d8e9f|chore: one more commit|3 hours ago|iNiR"].join("\n")
             root.latestMessage = "a1b2c3d feat(iris): a pending update to look at"
+            root.newsRows = root.rowsOf([{ name: "iNiR", version: root.remoteVersion, notes: [
+                { kind: "new", area: "iRiS", text: "A pending update to look at" },
+                { kind: "new", area: "Settings", text: "Every family shows what an update brings, in plain words and in its own look" },
+                { kind: "new", area: "Settings", text: "A second line about the same place" },
+                { kind: "faster", area: "Update", text: "Everything downloads at the same time" },
+                { kind: "fixed", area: "Bar", text: "A fix that comes with it" },
+                { kind: "fixed", area: "Media", text: "No cover from a file that is gone" }] },
+                { name: "AIRISU", version: "1.0.4", notes: [{ kind: "", text: "Show the chance of rain next to the temperature" }] }])
             root.hasUpdate = true
         }
         return root.simulated ? "on: " + root.commitsBehind + " commits behind" : "off"
@@ -93,7 +103,115 @@ Singleton {
     // Update progress tracking (populated from status file markers)
     property int updateStep: 0           // Current step (1-based, 0 = not started / unknown)
     property int updateTotalSteps: 0     // Total steps reported by setup
-    property string updateStepMessage: "" // Human-readable step label
+    property string updateStepMessage: "" // What it does now, in the shell's language
+    property string updateStage: ""       // That without its detail…
+    property string updateDetail: ""      // …and the detail: what is being downloaded
+    readonly property real updateProgress: root.updateTotalSteps > 0 ? Math.max(0, Math.min(1, root.updateStep / root.updateTotalSteps)) : 0
+
+    // "progress:STEP:TOTAL:STAGE\tDETAIL", as the CLI (in hundredths) and an older setup (in steps) write it.
+    // The stages `inir update` names, for the person's language.
+    readonly property var stageNames: ({ "Downloading": Translation.tr("Downloading"), "Putting files in place": Translation.tr("Putting files in place"),
+        "Checking your setup": Translation.tr("Checking your setup"), "Finishing": Translation.tr("Finishing"), "Dependencies": Translation.tr("Dependencies"),
+        "YT Music": "YT Music", "Restarting the shell": Translation.tr("Restarting the shell") })
+    function readProgress(status: string): void {
+        const parts = status.split(":")
+        if (parts.length < 4) return
+        const said = parts.slice(3).join(":").split("\t")
+        root.updateStep = parseInt(parts[1]) || 0
+        root.updateTotalSteps = parseInt(parts[2]) || 0
+        root.updateStage = root.stageNames[said[0]] ?? said[0]
+        root.updateDetail = said[1] ?? ""
+        root.updateStepMessage = [root.updateStage, root.updateDetail].filter(text => text.length > 0).join(" ")
+    }
+
+    // What an update brings (with none, what this version brought), in the words the terminal uses: `inir cli update-news`.
+    // Flat, for a list: { row: "release" | "summary" | "kind" | "area" | "note", text, area, columns }
+    property var newsRows: []
+    function rowsOf(releases: var): var {
+        const titles = { "new": Translation.tr("New"), "changed": Translation.tr("Changed"), "faster": Translation.tr("Faster"),
+            "fixed": Translation.tr("Fixes"), "removed": Translation.tr("Removed") }
+        const rows = []
+        for (const release of releases) {
+            const notes = Array.from(release.notes ?? [])
+            // the first is the version the surface already names
+            if (rows.length > 0 || release.name !== "iNiR")
+                rows.push({ row: "release", text: `${release.name} ${release.version}`.trim() })
+            if ((release.summary ?? "").length > 0) rows.push({ row: "summary", text: release.summary })
+            // short areas stand beside their notes; the changelog's long ones head them
+            const columns = notes.some(note => (note.area ?? "").length > 0) && notes.every(note => (note.area ?? "").length <= 14)
+            for (const kind of notes.map(note => note.kind).filter((kind, at, all) => all.indexOf(kind) === at)) {
+                const mine = notes.filter(note => note.kind === kind)
+                if (titles[kind]) rows.push({ row: "kind", text: titles[kind] })
+                for (const area of mine.map(note => note.area ?? "").filter((area, at, all) => all.indexOf(area) === at)) {
+                    if (!columns && area.length > 0) rows.push({ row: "area", text: area })
+                    mine.filter(note => (note.area ?? "") === area).forEach((note, at) =>
+                        rows.push({ row: "note", text: note.text, area: columns && at === 0 ? area : "", columns: columns }))
+                }
+            }
+        }
+        return rows
+    }
+
+    // What every family's surface says, so each only draws it.
+    readonly property bool canUpdate: root.hasUpdate && root.selfUpdateSupported && !root.isUpdating
+    readonly property bool newVersion: root.hasUpdate && root.remoteVersion.length > 0 && root.remoteVersion !== root.localVersion
+    readonly property string headline: "iNiR " + (root.newVersion ? root.remoteVersion : root.localVersion)
+    readonly property string standing: [root.isUpdating ? Translation.tr("Updating…")
+        : !root.hasUpdate ? (root.isChecking || !root.initialAvailabilityChecked ? Translation.tr("Checking…") : root.available ? Translation.tr("Up to date") : "")
+        : root.newVersion ? Translation.tr("You have %1").arg(root.localVersion)
+        : root.commitsBehind + " " + Translation.tr("commits behind"),
+        root.available ? root.currentBranch : ""].filter(text => text.length > 0).join(" · ")
+    readonly property string actionLabel: root.repoDiverged ? Translation.tr("Repair & Update") : Translation.tr("Update")
+    readonly property string progressText: root.updateTotalSteps > 0 ? Math.round(root.updateProgress * 100) + "%" : ""
+    readonly property string trouble: root.lastError || root.localModificationsError
+    readonly property bool opensTerminal: Config.options?.shellUpdates?.openTerminalOnUpdate ?? true
+    // The first of the news, for a place with room for a few lines.
+    readonly property var highlights: root.newsRows.filter(row => row.row === "note" || row.row === "summary").slice(0, 4)
+    // What to know before updating here: { title, text, bad }
+    readonly property var notices: {
+        const out = []
+        if (!root.available && !root.simulated && !root.isChecking && root.initialAvailabilityChecked)
+            out.push({ title: root.unavailableTitle, text: root.unavailableMessage + " " + root.unavailableHint, bad: !root.managedExternally })
+        if (root.hasUpdate && root.repoDiverged)
+            out.push({ title: Translation.tr("Repository history changed upstream"),
+                text: Translation.tr("Your checkout has commits from the old remote history. Repair & Update preserves ambiguous/local work and automatically realigns only when Git proves this is a clean upstream force-push case."), bad: false })
+        if (root.hasUpdate && root.localModifications.length > 0)
+            out.push({ title: root.localModifications.length + " " + Translation.tr("file(s) differ from the installed version"),
+                text: Translation.tr("A full snapshot of your current config will be saved before updating.") + " "
+                    + Translation.tr("You can restore your modifications anytime with:") + " inir rollback", bad: false })
+        return out
+    }
+    // This install, its changed files and its commits, for whoever asks: { name, text, end }
+    function details(): var {
+        const when = new Date(root.installedDate)
+        return [{ name: Translation.tr("Version"), text: root.localVersion },
+            { name: Translation.tr("Installed commit"), text: root.installedCommit || root.localCommit },
+            { name: Translation.tr("Last updated"), text: isNaN(when.getTime()) ? "" : Translation.locale.toString(when, Locale.LongFormat) },
+            { name: Translation.tr("Branch"), text: root.currentBranch },
+            { name: Translation.tr("Repository"), text: root.repoPath },
+            ...Array.from(root.localModifications).map((path, at) => ({ name: at === 0 ? Translation.tr("Local modifications detected") : "", text: String(path) })),
+            ...(root.hasUpdate ? root.commitLog : root.recentLocalLog).split("\n").map(line => line.split("|"))
+                .map(part => ({ name: part[0], text: part[1] ?? "", end: part[2] ?? "" }))]
+            .filter(fact => fact.text.length > 0)
+    }
+
+    Process {
+        id: newsProc
+        command: ["nice", "-n", "19", Directories.inir, "cli", "update-news", root.repoPath, root.localVersion]
+        stdout: StdioCollector { id: newsOutput }
+        onExited: code => {
+            if (root.simulated) return
+            let news = null
+            try {
+                news = code === 0 ? JSON.parse(newsOutput.text) : null
+            } catch (error) {}
+            if (news && root.hasUpdate) root.remoteVersion = news.to
+            // a command from before update-news: its commits, as they are
+            root.newsRows = root.rowsOf(news ? (root.hasUpdate ? news.releases : news.recent ?? [])
+                : [{ name: "iNiR", version: "", notes: (root.hasUpdate ? root.commitLog : root.recentLocalLog).split("\n")
+                    .filter(line => line.length > 0).map(line => ({ kind: "", text: line.split("|")[1] ?? "" })) }])
+        }
+    }
     property string _lastWatchdogStatus: "" // Staleness detection for watchdog
 
     function clearUpdateProgressUi(): void {
@@ -103,6 +221,8 @@ Singleton {
         root.updateStep = 0
         root.updateTotalSteps = 0
         root.updateStepMessage = ""
+        root.updateStage = ""
+        root.updateDetail = ""
         root._lastWatchdogStatus = ""
     }
 
@@ -329,6 +449,7 @@ Singleton {
         root.localModifications = []
         root.localModificationsError = ""
         commitLogProc.running = true
+        newsProc.running = true
     }
 
     function openOverlay(): void {
@@ -363,10 +484,11 @@ Singleton {
     function performUpdate(): void {
         if (isUpdating || !hasUpdate || !available || managedExternally) return
         if (root.simulated) {
-            root.overlayOpen = false
+            root.overlayOpen = root.overlayOpen && !root.opensTerminal
             root.isUpdating = true
+            root.updateStep = 0
             simulatedUpdate.restart()
-            if (Config.options?.shellUpdates?.openTerminalOnUpdate ?? true) {
+            if (root.opensTerminal) {
                 const slot = (AppLauncher && typeof AppLauncher.commandFor === "function") ? AppLauncher.commandFor("terminal") : ""
                 const termBin = (slot.length > 0 ? slot : "kitty").trim().split(/\s+/)[0]
                 ShellExec.execDetachedArgs([termBin, "-e", "/usr/bin/env", "INIR_SETUP_DIR=" + root.repoPath,
@@ -379,17 +501,19 @@ Singleton {
         root.updateStep = 0
         root.updateTotalSteps = 0
         root.updateStepMessage = ""
+        root.updateStage = ""
+        root.updateDetail = ""
         root._lastWatchdogStatus = ""
-        root.overlayOpen = false
+        // Without a terminal, the surface that asked for it is where it is followed.
+        root.overlayOpen = root.overlayOpen && !root.opensTerminal
         Config.setNestedValue("shellUpdates.dismissedCommit", "")
 
         const logPath = Directories.updateLogPath
         const statusPath = Directories.updateStatusPath
         const repoDir = root.repoPath
-        const useTerminal = Config.options?.shellUpdates?.openTerminalOnUpdate ?? true
         const updateCommand = ["/usr/bin/env", "INIR_SETUP_DIR=" + repoDir, Directories.inir, "update", "-y", "-q"]
 
-        if (useTerminal) {
+        if (root.opensTerminal) {
             // First token of the configured terminal command (e.g. "kitty -1" -> "kitty").
             // Most supported terminals (foot, kitty, ghostty, alacritty, wezterm, konsole)
             // accept '-e' for "execute this command". WezTerm accepts it via its compat layer.
@@ -413,8 +537,16 @@ Singleton {
 
     Timer {
         id: simulatedUpdate
-        interval: 4000
-        onTriggered: root.simulate("off")
+        interval: 120
+        repeat: true
+        onTriggered: {
+            const at = root.updateStep + 1
+            root.readProgress("progress:" + at + ":100:" + (at < 50 ? "Downloading\tqs-rs, inir-accel" : at < 85 ? "Putting files in place" : "Restarting the shell"))
+            if (at < 100) return
+            simulatedUpdate.stop()
+            root.clearUpdateProgressUi()
+            root.simulate("off")
+        }
     }
 
     function dismiss(): void {
@@ -604,9 +736,7 @@ Singleton {
                     }
 
                     // Mid-flight update — restore visible state and keep polling
-                    root.updateStep = step
-                    root.updateTotalSteps = total
-                    root.updateStepMessage = msg
+                    root.readProgress(status)
                     root._lastWatchdogStatus = status
                     root.isUpdating = true
                     updateProgressPoller.restart()
@@ -793,6 +923,7 @@ Singleton {
             root.commitLog = result.commitLog
             root.latestMessage = result.latestMessage
             root.hasUpdate = root.commitsBehind > 0
+            newsProc.running = true
             root.isChecking = false
             root.initialUpdateCheckDone = true
             root.maybeNotifyUpdate()
@@ -892,11 +1023,10 @@ Singleton {
     // Note: Update runs via Quickshell.execDetached() in performUpdate()
     // so it survives the shell restart that ./setup update triggers.
 
-    // Progress poller: reads the status file every 2s while updating to parse
-    // structured progress markers written by setup's _report_progress().
+    // Reads the status file twice a second while updating, without a process for each look.
     Timer {
         id: updateProgressPoller
-        interval: 2000
+        interval: 500
         repeat: true
         running: false
         onTriggered: {
@@ -904,34 +1034,27 @@ Singleton {
                 updateProgressPoller.running = false
                 return
             }
-            updateProgressReader.running = true
+            updateProgressReader.reload()
         }
     }
 
-    Process {
+    FileView {
         id: updateProgressReader
-        running: false
-        command: ["cat", Directories.updateStatusPath]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const status = (text ?? "").trim()
-                if (status.startsWith("progress:")) {
-                    // Format: progress:STEP:TOTAL:MESSAGE
-                    const parts = status.split(":")
-                    if (parts.length >= 4) {
-                        root.updateStep = parseInt(parts[1]) || 0
-                        root.updateTotalSteps = parseInt(parts[2]) || 0
-                        root.updateStepMessage = parts.slice(3).join(":")
-                    }
-                } else if (status === "updating") {
-                    // Legacy/initial marker — no granular progress yet
-                    root.updateStep = 0
-                    root.updateStepMessage = ""
-                } else if (status.startsWith("failed")) {
-                    // The setup process has already exited. Handle this immediately
-                    // instead of leaving the bar spinner alive until the 120s watchdog.
-                    root.handleFailedUpdateStatus(status, false)
-                }
+        path: root.isUpdating && !root.simulated ? Directories.updateStatusPath : ""
+        printErrors: false
+        onLoaded: {
+            if (!root.isUpdating) return
+            const status = (updateProgressReader.text() ?? "").trim()
+            if (status.startsWith("progress:")) {
+                root.readProgress(status)
+            } else if (status === "updating") {
+                // Only started: nothing to say yet
+                root.updateStep = 0
+                root.updateStepMessage = ""
+            } else if (status.startsWith("failed")) {
+                // The setup process has already exited. Handle this immediately
+                // instead of leaving the bar spinner alive until the 120s watchdog.
+                root.handleFailedUpdateStatus(status, false)
             }
         }
     }

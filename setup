@@ -60,6 +60,7 @@ cd "$REPO_ROOT"
 
 # Handle Ctrl+C gracefully
 cleanup() {
+    kill $(jobs -p) 2>/dev/null
     type _tui_kill_spinner &>/dev/null && _tui_kill_spinner 2>/dev/null || true
     echo ""
     echo -e "\033[33mCancelled.\033[0m"
@@ -1604,6 +1605,8 @@ _write_update_status() {
 
 _report_progress() {
     local step="$1" msg="$2"
+    # the inir command that started this one writes finer progress itself
+    [[ "${INIR_STATUS_OWNER:-}" == cli ]] && return 0
     _write_update_status "progress:${step}:${_update_total_steps}:${msg}"
 }
 
@@ -1670,7 +1673,7 @@ run_update_simulated() {
         "Walks the seven update phases with the real visuals — no files touched, no git pull, no shell restart." \
         "Status markers are still written to update-status so the bar indicator and resume logic can be exercised."
 
-    tui_warn "Simulation mode — the installation will not change."
+    tui_info "Simulation mode — the installation will not change."
 
     # Step 1 — fast atomic op: animated spinner
     _step_phase_start 1 "Pulling changes"

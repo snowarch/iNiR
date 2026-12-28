@@ -72,6 +72,30 @@ _inir_fetch() { # URL FILE SECONDS
   fi
 }
 
+# The same download with a bar, for a person at a terminal: a slow line kept a new install still for a minute.
+_inir_fetch_shown() { # URL FILE SECONDS WHAT
+  if ! [[ -t 2 ]] || ! command -v curl >/dev/null 2>&1; then _inir_fetch "$1" "$2" "$3"; return; fi
+  local pid total got pct cells i bar rest full=━ track=━ lit=$'\e[38;5;99m' dim=$'\e[38;5;240m' off=$'\e[0m' rc=0
+  [[ "${TERM:-}" != linux ]] || { full=■; track=·; lit=$'\e[94m'; dim=""; }
+  [[ -z "${NO_COLOR:-}" ]] || { track=─; lit=""; dim=""; off=""; }
+  : >"$2.head"
+  curl -fsSL --retry 2 --max-time "$3" -D "$2.head" -o "$2" "$1" 2>"$2.err" &
+  pid=$!
+  while kill -0 "$pid" 2>/dev/null; do
+    # the last answer's length: a redirect has one too
+    total="$(awk 'tolower($1) == "content-length:" { n = $2 + 0 } END { print n + 0 }' "$2.head")"
+    got="$(stat -c %s "$2" 2>/dev/null || echo 0)"
+    pct=$((total > 0 ? (got < total ? got : total) * 100 / total : 0)); cells=$((pct * 30 / 100)); bar=""; rest=""
+    for ((i = 0; i < 30; i++)); do if ((i < cells)); then bar+="$full"; else rest+="$track"; fi; done
+    printf '\r  %s%s%s%s%s %3d%%  %s\e[K' "$lit" "$bar" "$off$dim" "$rest" "$off" "$pct" "$4" >&2
+    sleep 0.1
+  done
+  wait "$pid" || rc=$?
+  printf '\r\e[K' >&2
+  ((rc == 0)) || sed 's/^/  /' "$2.err" >&2
+  return "$rc"
+}
+
 install_inir_cli_binary() {
   [[ "${INIR_FETCH_CLI:-1}" == 1 ]] || return 0
   if inir_native_find runtime-bundle >/dev/null; then
@@ -100,7 +124,7 @@ install_inir_cli_binary() {
   # Test on the destination filesystem, including when /tmp is noexec.
   mkdir -p "$dest" || return 1
   tmp="$(mktemp -d "$dest/.bootstrap.XXXXXXXX")" || return 1
-  if ! _inir_fetch "$base/$name" "$tmp/$name" 120; then
+  if ! _inir_fetch_shown "$base/$name" "$tmp/$name" 120 "Getting the installer"; then
     why="could not download $base/$name"
   elif [[ -n "${INIR_CLI_RELEASES:-}" ]] && ! _inir_fetch "$base/checksums.txt" "$tmp/checksums.txt" 30; then
     why="could not download $base/checksums.txt"
