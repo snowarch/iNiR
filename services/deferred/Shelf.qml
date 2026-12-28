@@ -21,7 +21,7 @@ Singleton {
     readonly property bool images: root.prefs?.images ?? true
     readonly property string dir: `${Directories.stateUserPath}/shelf`
     readonly property string keptDir: `${root.dir}/kept`
-    readonly property string shotsDir: FileUtils.trimFileProtocol(String(Directories.screenshotsPath).replace(/^~(?=\/|$)/, Directories.home))
+    readonly property string shotsDir: Directories.screenshotsPath
 
     // What the page shows ("all", "shots", "copied", "files"); IPC and Super+V set it before opening.
     property string filter: "all"

@@ -2341,6 +2341,7 @@ JsonAdapter {
             // instead of the external swappy/satty tools.
             property bool useNativeEditor: true
         }
+        property bool saveToDisk: true // false: a shot only goes to the clipboard
         property string savePath: "" // Empty = use XDG Pictures/Screenshots
         property string screenshotNameFormat: "ss-%Y%m%d-%H%M%S" // date(1) format for screenshot filenames (without extension)
     }

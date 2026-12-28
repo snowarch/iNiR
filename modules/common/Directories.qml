@@ -43,7 +43,7 @@ Singleton {
     property string scriptsPath: FileUtils.trimFileProtocol(scriptPath)
     property string stateUserPath: `${Directories.statePath}/user`
     property string wallpapersPath: Config.options?.wallpapers?.directory || `${Directories.picturesPath}/Wallpapers`
-    property string screenshotsPath: Config.options?.regionSelector?.savePath || `${Directories.picturesPath}/Screenshots`
+    property string screenshotsPath: root.expandHome(Config.options?.regionSelector?.savePath || `${Directories.picturesPath}/Screenshots`)
     // Your own sound packs, one folder each (Audio.qml)
     readonly property string soundPacksPath: `${FileUtils.trimFileProtocol(genericData)}/inir/sounds`
     property string persistentStatesPath: `${Directories.statePath}/states.json`
@@ -139,6 +139,11 @@ Singleton {
     property string aiChats: `${Directories.stateUserPath}/ai/chats`
     readonly property var recordCommand: [Directories.inir, "__record-gsr"]
     readonly property var recorderPidsCommand: [Directories.inir, "__recorder-gsr-pids"]
+
+    // A folder typed as ~/Pictures: quoted in a command, the shell would take the ~ as a folder's name.
+    function expandHome(path: string): string {
+        return FileUtils.trimFileProtocol(path).replace(/^~(?=\/|$)/, () => root.homePath)
+    }
 
     function shortHomePath(path: string): string {
         const cleaned = FileUtils.trimFileProtocol(path)

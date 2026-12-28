@@ -4763,5 +4763,7 @@
   "Copy text from the screen": "Sao chép văn bản từ màn hình",
   "Search what is on the screen": "Tìm thứ đang có trên màn hình",
   "Try it now": "Thử ngay",
-  "Edit the desktop": "Chỉnh sửa màn hình"
+  "Edit the desktop": "Chỉnh sửa màn hình",
+  "Save screenshots as files": "Lưu ảnh chụp màn hình thành tệp",
+  "Off, a shot only goes to the clipboard.": "Khi tắt, ảnh chụp chỉ được đưa vào bảng nhớ tạm."
 }

@@ -513,10 +513,16 @@ PanelWindow {
 
     // The screenshots folder by its name: a notification says where in words, never the whole path.
     readonly property string savedIn: String(Directories.screenshotsPath).replace(/\/+$/, "").split("/").pop()
-    // Clipboard is best-effort; saving to disk must still report success.
+    // Clipboard is best-effort; saving to disk must still report success. With clipboard only, a failed copy saves
+    // to disk: the drawing is never lost.
     Process {
         id: saveProc
         command: ["bash", "-c", `
+            _clip_helper='${StringUtils.shellSingleQuoteEscape(Directories.inir)}';
+            if ${(Config.options?.regionSelector?.saveToDisk ?? true) ? "false" : "true"} && "$_clip_helper" __clipboard-copy --type image/png < '${root._outPath}' 2>/dev/null; then
+                notify-send '${StringUtils.shellSingleQuoteEscape(Translation.tr("Screenshot edited"))}' '${StringUtils.shellSingleQuoteEscape(Translation.tr("Copied"))}' -a Screenshot -i camera-photo -t 4000;
+                exit 0;
+            fi;
             _dir='${StringUtils.shellSingleQuoteEscape(Directories.screenshotsPath)}';
             _fmt='${StringUtils.shellSingleQuoteEscape(Config.options?.regionSelector?.screenshotNameFormat ?? "ss-%Y%m%d-%H%M%S")}';
             mkdir -p "$_dir" || { echo "mkdir failed: $_dir" >&2; exit 1; };
@@ -530,7 +536,6 @@ PanelWindow {
             fi;
             # Clipboard ownership lives outside inir.service so editing/copying
             # never leaves a wl-copy process behind when the shell restarts.
-            _clip_helper='${StringUtils.shellSingleQuoteEscape(Directories.inir)}';
             if "$_clip_helper" __clipboard-copy --type image/png < "$_ss" 2>/dev/null && printf '%s' "$_ss" | "$_clip_helper" __clipboard-copy --primary 2>/dev/null; then
                 _body='${StringUtils.shellSingleQuoteEscape(Translation.tr("Saved in %1 and copied").arg(root.savedIn))}';
             else

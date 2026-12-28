@@ -120,8 +120,9 @@ var captures = {
     id: "captures", summary: "Screenshots, text in pictures and screen recording", title: "Captures",
     sections: [
         { title: "Screenshots", rows: [
-            row("regionSelector.savePath", "Save screenshots to", "text", "", { placeholder: "~/Pictures/Screenshots", keywords: ["screenshot", "folder", "captura"] }),
-            row("regionSelector.screenshotNameFormat", "File name", "text", "ss-%Y%m%d-%H%M%S", { placeholder: "ss-%Y%m%d-%H%M%S", note: "Date codes such as %Y, %m and %H fill in when it is saved." }),
+            row("regionSelector.saveToDisk", "Save screenshots as files", "switch", true, { note: "Off, a shot only goes to the clipboard.", keywords: ["screenshot", "clipboard", "portapapeles", "captura"] }),
+            row("regionSelector.savePath", "Save screenshots to", "text", "", { when: "regionSelector.saveToDisk", placeholder: "~/Pictures/Screenshots", keywords: ["screenshot", "folder", "captura"] }),
+            row("regionSelector.screenshotNameFormat", "File name", "text", "ss-%Y%m%d-%H%M%S", { when: "regionSelector.saveToDisk", placeholder: "ss-%Y%m%d-%H%M%S", note: "Date codes such as %Y, %m and %H fill in when it is saved." }),
             row("regionSelector.rememberSnipChoice", "Remember the last mode", "switch", true),
             row("regionSelector.targetRegions.windows", "Snap to windows", "switch", true),
             row("regionSelector.targetRegions.content", "Snap to content", "switch", true, { note: "Images and blocks of text inside a window." }),

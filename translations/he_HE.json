@@ -4763,5 +4763,7 @@
   "Copy text from the screen": "העתקת טקסט מהמסך",
   "Search what is on the screen": "חיפוש מה שעל המסך",
   "Try it now": "נסו עכשיו",
-  "Edit the desktop": "עריכת שולחן העבודה"
+  "Edit the desktop": "עריכת שולחן העבודה",
+  "Save screenshots as files": "שמירת צילומי מסך כקבצים",
+  "Off, a shot only goes to the clipboard.": "כשכבוי, הצילום עובר רק ללוח."
 }

@@ -4763,5 +4763,7 @@
   "Copy text from the screen": "Text vom Bildschirm kopieren",
   "Search what is on the screen": "Suchen, was auf dem Bildschirm ist",
   "Try it now": "Gleich ausprobieren",
-  "Edit the desktop": "Desktop bearbeiten"
+  "Edit the desktop": "Desktop bearbeiten",
+  "Save screenshots as files": "Screenshots als Dateien speichern",
+  "Off, a shot only goes to the clipboard.": "Wenn aus, landet ein Screenshot nur in der Zwischenablage."
 }

@@ -4763,5 +4763,7 @@
   "Copy text from the screen": "画面からテキストをコピー",
   "Search what is on the screen": "画面にあるものを検索",
   "Try it now": "試してみる",
-  "Edit the desktop": "デスクトップを編集"
+  "Edit the desktop": "デスクトップを編集",
+  "Save screenshots as files": "スクリーンショットをファイルに保存",
+  "Off, a shot only goes to the clipboard.": "オフにすると、クリップボードへのコピーだけになります。"
 }

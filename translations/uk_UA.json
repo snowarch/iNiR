@@ -4763,5 +4763,7 @@
   "Copy text from the screen": "Скопіювати текст з екрана",
   "Search what is on the screen": "Шукати те, що на екрані",
   "Try it now": "Спробуйте зараз",
-  "Edit the desktop": "Змінити робочий стіл"
+  "Edit the desktop": "Змінити робочий стіл",
+  "Save screenshots as files": "Зберігати знімки екрана у файли",
+  "Off, a shot only goes to the clipboard.": "Якщо вимкнено, знімок потрапляє лише в буфер обміну."
 }

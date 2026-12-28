@@ -4763,5 +4763,7 @@
   "Copy text from the screen": "Copiar texto de la pantalla",
   "Search what is on the screen": "Buscar lo que hay en la pantalla",
   "Try it now": "Pruébalo ahora",
-  "Edit the desktop": "Editar el escritorio"
+  "Edit the desktop": "Editar el escritorio",
+  "Save screenshots as files": "Guardar capturas como archivos",
+  "Off, a shot only goes to the clipboard.": "Si está apagado, la captura solo va al portapapeles."
 }

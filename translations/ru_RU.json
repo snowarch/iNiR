@@ -4763,5 +4763,7 @@
   "Copy text from the screen": "Скопировать текст с экрана",
   "Search what is on the screen": "Искать то, что на экране",
   "Try it now": "Попробуйте сейчас",
-  "Edit the desktop": "Изменить рабочий стол"
+  "Edit the desktop": "Изменить рабочий стол",
+  "Save screenshots as files": "Сохранять снимки экрана в файлы",
+  "Off, a shot only goes to the clipboard.": "Если выключено, снимок попадает только в буфер обмена."
 }

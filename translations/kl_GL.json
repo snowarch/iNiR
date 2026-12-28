@@ -4763,5 +4763,7 @@
   "Copy text from the screen": "Sukkut oqaasertaq assilil",
   "Search what is on the screen": "Sukkut suuliaqartoq ujaasiguk",
   "Try it now": "Maanna misiliguk",
-  "Edit the desktop": "Allaffik aaqqissuuguk"
+  "Edit the desktop": "Allaffik aaqqissuuguk",
+  "Save screenshots as files": "Screenshot-it fiilitut toqqukkit",
+  "Off, a shot only goes to the clipboard.": "Qamigaappat screenshot clipboard-imuinnaq ingerlavoq."
 }

@@ -4763,5 +4763,7 @@
   "Copy text from the screen": "Ekrandaki metni kopyala",
   "Search what is on the screen": "Ekrandakini ara",
   "Try it now": "Şimdi deneyin",
-  "Edit the desktop": "Masaüstünü düzenle"
+  "Edit the desktop": "Masaüstünü düzenle",
+  "Save screenshots as files": "Ekran görüntülerini dosya olarak kaydet",
+  "Off, a shot only goes to the clipboard.": "Kapalıyken görüntü yalnızca panoya kopyalanır."
 }

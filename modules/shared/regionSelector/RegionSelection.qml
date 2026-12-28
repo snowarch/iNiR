@@ -367,7 +367,7 @@ PanelWindow {
         const recordY = Math.round(root.regionY + (outputLogical?.y ?? root.screen.y))
         const slurpRegion = `${recordX},${recordY} ${Math.round(root.regionWidth)}x${Math.round(root.regionHeight)}`
         const screenshotSaveDir = StringUtils.shellSingleQuoteEscape(Directories.screenshotsPath)
-        const annotationCommand = `${(Config.options?.regionSelector?.annotation?.useSatty ?? false) ? "satty" : "swappy"} -f -`;
+        const annotationTool = (Config.options?.regionSelector?.annotation?.useSatty ?? false) ? "satty" : "swappy";
         const clipboardCopy = "'" + StringUtils.shellSingleQuoteEscape(Directories.inir) + "' __clipboard-copy";
         // Words in the notification, the folder by its name: the full path read as a log line in the Island.
         const savedIn = String(Directories.screenshotsPath).replace(/\/+$/, "").split("/").pop()
@@ -378,17 +378,21 @@ PanelWindow {
             // never read a half-written PNG ("Unsupported image format").
             case RegionSelection.SnipAction.Copy:
                 Audio.playEvent("screenshot")
-                snipProc.command = ["bash", "-c", `_dir='${screenshotSaveDir}' && mkdir -p "$_dir" && _ss="$_dir/$(date +'${StringUtils.shellSingleQuoteEscape(root.screenshotNameFormat)}').png" && _part="$_dir/.$(basename "$_ss").part" && ${cropToStdout} | tee "$_part" | ${clipboardCopy} --type image/png && mv -f "$_part" "$_ss" && printf '%s' "$_ss" | ${clipboardCopy} --primary && ${cleanup} && notify-send '${copiedTitle}' '${copiedBody}' -a Screenshot -i camera-photo -t 3000`]
+                const saveShot = `_dir='${screenshotSaveDir}' && mkdir -p "$_dir" && _ss="$_dir/$(date +'${StringUtils.shellSingleQuoteEscape(root.screenshotNameFormat)}').png" && _part="$_dir/.$(basename "$_ss").part" && ${cropToStdout} | tee "$_part" | ${clipboardCopy} --type image/png && mv -f "$_part" "$_ss" && printf '%s' "$_ss" | ${clipboardCopy} --primary && ${cleanup} && notify-send '${copiedTitle}' '${copiedBody}' -a Screenshot -i camera-photo -t 3000`
+                // Clipboard only: nothing on disk, and no path in the primary selection. A failed copy saves the shot instead.
+                snipProc.command = ["bash", "-c", (Config.options?.regionSelector?.saveToDisk ?? true) ? saveShot
+                    : `set -o pipefail; if ${cropToStdout} | ${clipboardCopy} --type image/png; then ${cleanup}; notify-send '${copiedTitle}' '${rw} × ${rh}' -a Screenshot -i camera-photo -t 3000; else ${saveShot}; fi`]
                 break;
             case RegionSelection.SnipAction.Edit:
-                if (Config.options?.regionSelector?.annotation?.useNativeEditor ?? true) {
+                if ((Config.options?.regionSelector?.annotation?.useNativeEditor ?? true)
+                        && !(Config.options?.regionSelector?.annotation?.useSatty ?? false)) {
                     editCropProc.editFile = `${root.screenshotDir}/edit-${root.screen.name}.png`;
                     editCropProc.editScreenName = root.screen.name;
                     editCropProc.command = ["bash", "-c", `${cropBase} '${StringUtils.shellSingleQuoteEscape(editCropProc.editFile)}' && ${cleanup}`];
                     editCropProc.running = true;
                     return; // editCropProc.onExited opens the native editor and dismisses
                 }
-                snipProc.command = ["bash", "-c", `${cropToStdout} | ${annotationCommand} && ${cleanup}`]
+                snipProc.command = ["bash", "-c", `if command -v ${annotationTool} >/dev/null; then ${cropToStdout} | ${annotationTool} -f -; else notify-send "Edit failed" "${annotationTool} is not installed" -a Screenshot -i camera-photo -t 4000; fi; ${cleanup}`]
                 break;
             case RegionSelection.SnipAction.Search:
                 // Endpoints (Config), the search base and the file go in as $1..$5: none of them is script text.

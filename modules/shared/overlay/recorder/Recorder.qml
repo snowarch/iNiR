@@ -21,7 +21,7 @@ StyledOverlayWidget {
 
     readonly property string savePath: {
         const configured = String(Config.getNestedValue("screenRecord.savePath", ""))
-        if (configured.length > 0) return configured
+        if (configured.length > 0) return Directories.expandHome(configured)
         const videos = FileUtils.trimFileProtocol(Directories.videos)
         return videos || `${FileUtils.trimFileProtocol(Directories.home)}/Videos`
     }

@@ -4763,5 +4763,7 @@
   "Copy text from the screen": "स्क्रीन से टेक्स्ट कॉपी करें",
   "Search what is on the screen": "स्क्रीन पर जो है उसे खोजें",
   "Try it now": "अभी आज़माएँ",
-  "Edit the desktop": "डेस्कटॉप संपादित करें"
+  "Edit the desktop": "डेस्कटॉप संपादित करें",
+  "Save screenshots as files": "स्क्रीनशॉट फ़ाइलों के रूप में सहेजें",
+  "Off, a shot only goes to the clipboard.": "बंद होने पर स्क्रीनशॉट सिर्फ़ क्लिपबोर्ड में जाता है।"
 }

@@ -23,7 +23,8 @@ Scope {
     // Niri shoots a window itself; on Umbriel a window's id is the identifier grim captures it by.
     function window(): void {
         if (CompositorService.niriNative) {
-            Quickshell.execDetached(["niri", "msg", "action", "screenshot-window"])
+            Quickshell.execDetached(["niri", "msg", "action", "screenshot-window"]
+                .concat((Config.options?.regionSelector?.saveToDisk ?? true) ? [] : ["--write-to-disk", "false"]))
             return
         }
         const focused = (NiriService.windows ?? []).find(w => w.is_focused)

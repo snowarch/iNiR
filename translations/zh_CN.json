@@ -4763,5 +4763,7 @@
   "Copy text from the screen": "复制屏幕上的文字",
   "Search what is on the screen": "搜索屏幕上的内容",
   "Try it now": "立即试试",
-  "Edit the desktop": "编辑桌面"
+  "Edit the desktop": "编辑桌面",
+  "Save screenshots as files": "将截图保存为文件",
+  "Off, a shot only goes to the clipboard.": "关闭后，截图只会复制到剪贴板。"
 }

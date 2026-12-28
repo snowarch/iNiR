@@ -1443,6 +1443,7 @@
     },
     "regionSelector": {
         "rememberSnipChoice": true,
+        "saveToDisk": true,
         "ocrLanguage": "auto",
         "japaneseLookup": {
             "enabled": true,
