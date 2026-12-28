@@ -136,7 +136,7 @@ Singleton {
     property bool overlayOpen: false
     property bool isFetchingDetails: false
     property string commitLog: ""         // Full git log HEAD..origin/branch
-    property string remoteChangelog: ""   // CHANGELOG.md from remote branch
+    property string remoteChangelog: ""   // The remote CHANGELOG.md above the version that runs
     property string remoteVersion: ""     // VERSION from remote branch
     property string localVersion: ""      // Current local VERSION
     property var localModifications: []   // Files user modified vs manifest
@@ -840,14 +840,26 @@ Singleton {
         }
     }
 
-    // Detail Step 4: Get remote CHANGELOG.md (first 200 lines)
+    // The two newest releases above the version that runs, newest first. Maintenance versions have no entry
+    // in the changelog, so versions are compared, never looked up.
+    function newReleases(changelog: string): string {
+        const here = root.localVersion.split(".").map(n => parseInt(n) || 0)
+        return ("\n" + changelog).split("\n## [").slice(1).filter(section => {
+            const version = section.split("]")[0]
+            const there = version.split(".").map(n => parseInt(n) || 0)
+            const i = there.findIndex((n, at) => n !== (here[at] ?? 0))
+            return version === "Unreleased" || i >= 0 && there[i] > (here[i] ?? 0)
+        }).slice(0, 2).map(section => "## [" + section.trim()).join("\n\n")
+    }
+
+    // Detail Step 4: Get what the remote CHANGELOG.md says is new
     Process {
         id: remoteChangelogProc
         running: false
         command: [...root._gitCmd, "show", "origin/" + root._remoteBranch + ":CHANGELOG.md"]
         stdout: StdioCollector {
             onStreamFinished: {
-                root.remoteChangelog = (text ?? "").split("\n").slice(0, 200).join("\n").trim()
+                root.remoteChangelog = root.newReleases(text ?? "")
             }
         }
         onExited: (exitCode, exitStatus) => {

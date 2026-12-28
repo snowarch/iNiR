@@ -88,34 +88,6 @@ Scope {
         })
     }
 
-    // Extract only new changelog sections (between remote and local version)
-    function extractNewChangelog(fullChangelog, localVer, remoteVer) {
-        if (!fullChangelog || fullChangelog.length === 0) return ""
-        const lines = fullChangelog.split("\n")
-        let result = []
-        let capturing = false
-        let pastHeader = false
-        for (let i = 0; i < lines.length; i++) {
-            const line = lines[i]
-            const headerMatch = line.match(/^## \[([^\]]+)\]/)
-            if (headerMatch) {
-                const ver = headerMatch[1]
-                if (!pastHeader) {
-                    pastHeader = true
-                    capturing = true
-                    result.push(line)
-                    continue
-                }
-                if (ver === localVer) break
-                capturing = true
-                result.push(line)
-                continue
-            }
-            if (capturing) result.push(line)
-        }
-        return result.join("\n").trim()
-    }
-
     // Format ISO date to human-readable
     function formatDate(isoDate) {
         if (!isoDate || isoDate.length === 0) return ""
@@ -1077,11 +1049,7 @@ Scope {
                                             fill: parent
                                             margins: 12
                                         }
-                                        text: root.extractNewChangelog(
-                                            ShellUpdates.remoteChangelog,
-                                            ShellUpdates.localVersion,
-                                            ShellUpdates.remoteVersion
-                                        )
+                                        text: ShellUpdates.remoteChangelog
                                         font {
                                             pixelSize: Appearance.font.pixelSize.small
                                             family: Appearance.font.family.monospace
