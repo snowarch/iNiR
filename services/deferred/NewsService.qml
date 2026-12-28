@@ -114,7 +114,7 @@ Singleton {
         while ((m = itemRe.exec(xml)) !== null && items.length < 30) {
             const block = m[1]
             const title = root._decodeHtml(root._tag(block, "title"))
-            const link = root._tag(block, "link")
+            const link = root._articleUrl(root._tag(block, "link"))
             const pubDate = root._tag(block, "pubDate")
             const source = root._decodeHtml(root._tag(block, "source"))
             if (!title || !link)
@@ -156,7 +156,22 @@ Singleton {
         return Math.floor(diff / 86400) + "d"
     }
 
+    function _articleUrl(value) {
+        if (typeof value !== "string" || /[\s\x00-\x1f\x7f]/.test(value))
+            return ""
+        try {
+            const url = new URL(value)
+            return (url.protocol === "https:" || url.protocol === "http:") && url.hostname ? url.href : ""
+        } catch (error) {
+            return ""
+        }
+    }
+
     function openArticle(article) {
+        const url = root._articleUrl(article?.url)
+        if (!url)
+            return
+
         // Focus an existing browser window first so the link doesn't open unseen.
         if (typeof NiriService !== "undefined" && NiriService.windows) {
             const browserPatterns = ["firefox", "chromium", "chrome", "brave", "zen", "librewolf", "vivaldi", "opera"]
@@ -169,6 +184,6 @@ Singleton {
                 }
             }
         }
-        Qt.openUrlExternally(article.url)
+        Qt.openUrlExternally(url)
     }
 }
