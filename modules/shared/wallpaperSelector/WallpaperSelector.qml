@@ -44,6 +44,8 @@ Scope {
 
         sourceComponent: PanelWindow {
             id: panelWindow
+            Component.onCompleted: GlobalStates.pickersUp++
+            Component.onDestruction: GlobalStates.pickersUp--
             // Show on the target monitor so focus stays correct after close
             screen: {
                 const targetMon = GlobalStates.wallpaperSelectorTargetMonitor

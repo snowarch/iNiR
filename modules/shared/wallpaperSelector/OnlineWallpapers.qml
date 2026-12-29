@@ -212,7 +212,8 @@ PanelWindow {
 
     property real shown: 0
     Behavior on shown { NumberAnimation { duration: FamilyStyle.emergeDuration; easing.type: Easing.OutCubic } }
-    Component.onCompleted: win.shown = 1
+    Component.onCompleted: { win.shown = 1; GlobalStates.pickersUp++ }
+    Component.onDestruction: GlobalStates.pickersUp--
 
     Rectangle {
         anchors.fill: parent

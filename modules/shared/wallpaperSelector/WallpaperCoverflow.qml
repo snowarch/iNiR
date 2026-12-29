@@ -143,6 +143,7 @@ Scope {
 
         sourceComponent: PanelWindow {
             id: panelWindow
+            Component.onDestruction: GlobalStates.pickersUp--
             screen: root.targetScreen
 
             exclusionMode: ExclusionMode.Ignore
@@ -170,6 +171,7 @@ Scope {
             }
 
             Component.onCompleted: {
+                GlobalStates.pickersUp++
                 root.captureSelectedMonitor()
 
                 // Auto-detect selection target based on active family

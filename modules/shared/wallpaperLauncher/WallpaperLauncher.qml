@@ -16,6 +16,14 @@ PanelWindow {
     readonly property string monitorName: screen?.name ?? ""
 
     visible: presented || closing
+    property bool counted: false
+    function count(up: bool): void {
+        if (up === root.counted) return
+        root.counted = up
+        GlobalStates.pickersUp += up ? 1 : -1
+    }
+    onVisibleChanged: root.count(root.visible)
+    Component.onDestruction: root.count(false)
     screen: {
         const target = GlobalStates.wallpaperSelectorTargetMonitor
         return Quickshell.screens.find(candidate => candidate.name === target)
