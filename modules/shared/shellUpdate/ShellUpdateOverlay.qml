@@ -106,6 +106,7 @@ Scope {
 
         // Key handler
         Item {
+            id: keys
             anchors.fill: parent
             focus: root.isOpen
             Keys.onPressed: function(event) {
@@ -222,6 +223,7 @@ Scope {
 
         Rectangle {
             id: card
+            Keys.forwardTo: [keys]
             anchors.centerIn: parent
             width: Math.min(parent.width - 48, 560)
             height: Math.min(parent.height - 48, 640, contentLayout.implicitHeight)
@@ -427,6 +429,7 @@ Scope {
                         RippleButton {
                             id: fold
                             Layout.topMargin: 14
+                            Layout.bottomMargin: 8
                             Layout.leftMargin: -10
                             implicitHeight: 32
                             implicitWidth: detailsRow.implicitWidth + 20
