@@ -4815,5 +4815,6 @@
   "The network's certificate is for another domain.": "Ağın sertifikası başka bir alan adı için.",
   "File": "Dosya",
   "This network is out of range.": "Bu ağ kapsama alanı dışında.",
-  "The certificate file couldn't be opened.": "Sertifika dosyası açılamadı."
+  "The certificate file couldn't be opened.": "Sertifika dosyası açılamadı.",
+  "Draw": "Çiz"
 }

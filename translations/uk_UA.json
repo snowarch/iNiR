@@ -4815,5 +4815,6 @@
   "The network's certificate is for another domain.": "Сертифікат мережі виданий для іншого домену.",
   "File": "Файл",
   "This network is out of range.": "Ця мережа поза зоною дії.",
-  "The certificate file couldn't be opened.": "Не вдалося відкрити файл сертифіката."
+  "The certificate file couldn't be opened.": "Не вдалося відкрити файл сертифіката.",
+  "Draw": "Малювати"
 }

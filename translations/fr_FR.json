@@ -4815,5 +4815,6 @@
   "The network's certificate is for another domain.": "Le certificat du réseau est pour un autre domaine.",
   "File": "Fichier",
   "This network is out of range.": "Ce réseau est hors de portée.",
-  "The certificate file couldn't be opened.": "Impossible d'ouvrir le fichier du certificat."
+  "The certificate file couldn't be opened.": "Impossible d'ouvrir le fichier du certificat.",
+  "Draw": "Dessiner"
 }

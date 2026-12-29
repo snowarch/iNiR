@@ -4815,5 +4815,6 @@
   "The network's certificate is for another domain.": "네트워크 인증서가 다른 도메인의 것입니다.",
   "File": "파일",
   "This network is out of range.": "이 네트워크는 범위 밖에 있습니다.",
-  "The certificate file couldn't be opened.": "인증서 파일을 열 수 없습니다."
+  "The certificate file couldn't be opened.": "인증서 파일을 열 수 없습니다.",
+  "Draw": "그리기"
 }

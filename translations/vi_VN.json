@@ -4815,5 +4815,6 @@
   "The network's certificate is for another domain.": "Chứng chỉ của mạng thuộc về một tên miền khác.",
   "File": "Tệp",
   "This network is out of range.": "Mạng này nằm ngoài phạm vi.",
-  "The certificate file couldn't be opened.": "Không thể mở tệp chứng chỉ."
+  "The certificate file couldn't be opened.": "Không thể mở tệp chứng chỉ.",
+  "Draw": "Vẽ"
 }

@@ -4815,5 +4815,6 @@
   "The network's certificate is for another domain.": "Sertifikat jaringan ini untuk domain lain.",
   "File": "File",
   "This network is out of range.": "Jaringan ini di luar jangkauan.",
-  "The certificate file couldn't be opened.": "Berkas sertifikat tidak dapat dibuka."
+  "The certificate file couldn't be opened.": "Berkas sertifikat tidak dapat dibuka.",
+  "Draw": "Gambar"
 }

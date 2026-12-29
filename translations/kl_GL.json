@@ -4815,5 +4815,6 @@
   "The network's certificate is for another domain.": "Attaviup allagartaa domænimut allamut atavoq.",
   "File": "Fili",
   "This network is out of range.": "Attavik ungasippallaarpoq.",
-  "The certificate file couldn't be opened.": "Uppernarsaatip fiilia ammarneqarsinnaanngilaq."
+  "The certificate file couldn't be opened.": "Uppernarsaatip fiilia ammarneqarsinnaanngilaq.",
+  "Draw": "Titartaruk"
 }
