@@ -406,7 +406,7 @@ PanelWindow {
                                 StyledImage {
                                     id: picture
                                     anchors.fill: parent
-                                    CatalogImageSource { id: catalogThumb; remote: String(tile.modelData.preview_url ?? "") }
+                                    CatalogImageSource { id: catalogThumb; remote: String(tile.modelData.preview_url ?? ""); status: picture.status }
                                     source: catalogThumb.resolved
                                     fallbacks: tile.modelData.sample_url && !Wallhaven.catalogNeedsAgent(tile.modelData.sample_url) ? [tile.modelData.sample_url] : []
                                     asynchronous: true
@@ -514,8 +514,9 @@ PanelWindow {
                             radius: FamilyStyle.radiusCard
                             color: "transparent"
                             Image {
+                                id: large
                                 anchors.fill: parent
-                                CatalogImageSource { id: catalogFull; remote: win.selected?.sample_url || win.selected?.preview_url || "" }
+                                CatalogImageSource { id: catalogFull; remote: win.selected?.sample_url || win.selected?.preview_url || ""; status: large.status }
                                 source: catalogFull.resolved
                                 fillMode: Image.PreserveAspectFit
                                 sourceSize.width: 1600

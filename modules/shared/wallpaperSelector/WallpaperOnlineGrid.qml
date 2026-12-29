@@ -216,8 +216,9 @@ Item {
                         }
 
                         StyledImage {
+                            id: picture
                             anchors.fill: parent
-                            CatalogImageSource { id: catalogThumb; remote: String(tile.modelData.preview_url ?? "") }
+                            CatalogImageSource { id: catalogThumb; remote: String(tile.modelData.preview_url ?? ""); status: picture.status }
                             source: catalogThumb.resolved
                             fallbacks: [String(tile.modelData.sample_url ?? "")].filter(url => url.length > 0 && !Wallhaven.catalogNeedsAgent(url))
                             fillMode: Image.PreserveAspectCrop
