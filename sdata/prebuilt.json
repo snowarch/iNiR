@@ -2,19 +2,19 @@
   "manifest": "https://inir.space/releases/manifest.json",
   "fallback": "https://github.com/snowarch/{repo}/releases/download/v{version}/{file}",
   "cli": {
-    "version": "0.2.35",
+    "version": "0.2.36",
     "sha256": {
-      "amd64": "597de4710027755edc6e66e2954c08eaafff3fb82c62186fdae4e35d56b210de",
-      "arm64": "79605ba4770646efec6dc20218869f13ab16c7af530a0a9eb2632faaf17b3828"
+      "amd64": "3af91dab9f670847afbd385a1825227cb799b03154203f2d6d78851a866e9735",
+      "arm64": "8ed75571776deaaf49328aaf5374deb1d444c20b8047f04c4bc4168567fee8fe"
     }
   },
   "parts": {
     "qs-rs": {
       "repo": "qs-rs",
       "dest": "runtime",
-      "version": "0.1.23",
-      "file": "qs-rs-0.1.23-x86_64.tar.gz",
-      "sha256": "9f7ed2d3a6f464ea1140e38d471a191379c4487a8fb84209cc5e151438873ccb"
+      "version": "0.1.24",
+      "file": "qs-rs-0.1.24-x86_64.tar.gz",
+      "sha256": "90b240829f03d4a19daaffd593edd088d7c61dcc14827a8901cfe8bee7a2ca99"
     },
     "inir-accel": {
       "repo": "inir-accel",
@@ -34,9 +34,9 @@
     "inir-files": {
       "repo": "inir-files",
       "dest": "files",
-      "version": "0.2.10",
-      "file": "inir-files-0.2.10-x86_64.tar.gz",
-      "sha256": "c16924d55852fe8d16219442abe9a316c5a1e405a1de553b73bf69659140446d"
+      "version": "0.2.11",
+      "file": "inir-files-0.2.11-x86_64.tar.gz",
+      "sha256": "e5b0b4a2441b9f0b2c3bcf287f499b0e5a306efd1a67e4fd6cbc9832f2fdfb4e"
     },
     "qs-rs-webengine": {
       "repo": "qs-rs",
@@ -44,8 +44,8 @@
       "with": "qs-rs",
       "when": "material.sidebar.plugins.enable",
       "title": "Qt WebEngine for the Web Apps tab",
-      "file": "qs-rs-webengine-0.1.23-x86_64.tar.gz",
-      "sha256": "4c423f5461c5649f35e1ae804dfc56331888a988c670f34025ff5ae06a439d07"
+      "file": "qs-rs-webengine-0.1.24-x86_64.tar.gz",
+      "sha256": "8113126fac21c0fb8c0a45d4582ef741e8de6c052c204664598d559c29f2831a"
     }
   }
 }
