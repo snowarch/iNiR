@@ -117,6 +117,8 @@ RippleButton {
     }
     onPointerDragActiveChanged: {
         if (root.pointerDragActive && root.draggableApplication) {
+            // Qt loads the drag pixmap synchronously. Only the dragged row needs one.
+            desktopEntryDrag.Drag.imageSource = Quickshell.iconPath(root.itemIcon, "application-x-executable")
             root.nativeApplicationDragActive = true
             root.applicationDragChanged(true)
             root.suppressClick = true
@@ -206,7 +208,6 @@ RippleButton {
         Drag.mimeData: ({
             "application/x-inir-desktop-entry": root.desktopEntryId
         })
-        Drag.imageSource: Quickshell.iconPath(root.itemIcon, "application-x-executable")
         Drag.imageSourceSize: Qt.size(52, 52)
         Drag.hotSpot: Qt.point(26, 26)
         Drag.active: root.nativeApplicationDragActive && root.draggableApplication
@@ -214,6 +215,7 @@ RippleButton {
             desktopEntryDrag.x = 0
             desktopEntryDrag.y = 0
             root.nativeApplicationDragActive = false
+            desktopEntryDrag.Drag.imageSource = ""
             root.applicationDragChanged(false)
             if (dropAction === Qt.CopyAction)
                 GlobalStates.closeOverview()
@@ -357,8 +359,8 @@ RippleButton {
             }
             RowLayout {
                 Loader { // Checkmark for copied clipboard entry
-                    visible: itemName == Quickshell.clipboardText && root.cliphistRawString
-                    active: itemName == Quickshell.clipboardText && root.cliphistRawString
+                    visible: active
+                    active: root.cliphistRawString.length > 0 && itemName === Quickshell.clipboardText
                     sourceComponent: Rectangle {
                         implicitWidth: activeText.implicitHeight
                         implicitHeight: activeText.implicitHeight

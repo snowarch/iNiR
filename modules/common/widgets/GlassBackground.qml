@@ -3,8 +3,6 @@ import qs.modules.common.widgets
 import qs.modules.common.functions
 import qs.services
 import QtQuick
-import QtQuick.Effects
-import Qt5Compat.GraphicalEffects as GE
 import Quickshell
 
 // Hidden instances release their blur FBO; decoded wallpaper pixmaps remain shared.
@@ -101,7 +99,7 @@ Rectangle {
     property real liquidRimStrength: LiquidStyle.rim
     readonly property bool frosted: root.useWallpaperBackdrop && !root.liquid
     readonly property bool backdropReady: !root.useWallpaperBackdrop || root.liquid
-        || frost.ready
+        || (frost.item?.ready ?? false)
     
     // Never expose a raw transparent hole while the wallpaper is loading or
     // unavailable. Consumers can provide a solid style base as fallback; once
@@ -125,64 +123,38 @@ Rectangle {
 
     clip: true
 
-    WallpaperFrostSource {
+    Loader {
         id: frost
         active: root.visible && root.frosted && root.width > 0 && root.height > 0
-        wallpaperUrl: root.wallpaperUrl
-        blur: root.angelEverywhere ? Appearance.angel.blurIntensity : root.blurStrength
-        blurMax: root.blurMax
-        saturation: root.angelEverywhere && !root.forceNeutralMaterial
-            ? Appearance.angel.blurSaturation * Appearance.angel.colorStrength : root.saturationStrength
-        contrast: root.contrastStrength
-        brightness: root.brightnessStrength
+        sourceComponent: WallpaperFrostSource {
+            active: true
+            wallpaperUrl: root.wallpaperUrl
+            blur: root.angelEverywhere ? Appearance.angel.blurIntensity : root.blurStrength
+            blurMax: root.blurMax
+            saturation: root.angelEverywhere && !root.forceNeutralMaterial
+                ? Appearance.angel.blurSaturation * Appearance.angel.colorStrength : root.saturationStrength
+            contrast: root.contrastStrength
+            brightness: root.brightnessStrength
+        }
     }
 
-    // Only the backdrop is masked. The content stays out of every layer: a layer draws its subtree into a texture,
-    // and at a fractional size or position that texture is resampled, which blurs each text and icon in it.
-    // Hidden persistent surfaces must not retain their mask FBO. The decoded
-    // wallpaper stays in Qt's shared image cache, so remapping remains warm.
-    Item {
-        id: backdrop
+    // Crop, tint and round the shared texture directly. A resize used to recreate
+    // both a colour target and a mask the size of each moving plate.
+    Loader {
         anchors.fill: parent
-        layer.enabled: root.visible && (root.frosted
-            || (root.angelEverywhere && !root.forceNeutralMaterial))
-        layer.effect: GE.OpacityMask {
-            maskSource: Rectangle {
-                width: backdrop.width
-                height: backdrop.height
-                radius: root.radius
-                topLeftRadius: root.topLeftRadius
-                topRightRadius: root.topRightRadius
-                bottomLeftRadius: root.bottomLeftRadius
-                bottomRightRadius: root.bottomRightRadius
-                antialiasing: true
-            }
-        }
-
-        // The frost recipe is shared by every plate of this window that asks for it.
-        ShaderEffect {
-            x: -root.screenX
-            y: -root.screenY
-            width: root.screenWidth
-            height: root.screenHeight
-            visible: root.frosted && frost.ready
-            property variant source: frost.texture
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            visible: root.frosted && frost.ready
-            color: root.veilColor
-        }
-
-        // Inset glow — light-from-above on top edge, angel only
-        Rectangle {
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            height: Appearance.angel.insetGlowHeight
-            visible: root.angelEverywhere && !root.forceNeutralMaterial
-            color: Appearance.angel.colInsetGlow
+        active: root.visible && root.width > 0 && root.height > 0
+            && ((root.frosted && (frost.item?.ready ?? false)) || (root.angelEverywhere && !root.forceNeutralMaterial && Appearance.angel.insetGlowHeight > 0))
+        sourceComponent: ShaderEffect {
+            readonly property real ready: root.frosted && (frost.item?.ready ?? false) ? 1 : 0
+            readonly property var source: ready ? frost.item?.texture ?? null : null
+            readonly property vector4d box: Qt.vector4d(width, height,
+                1 / Math.max(0.5, root.QsWindow.window?.devicePixelRatio ?? Screen.devicePixelRatio),
+                root.angelEverywhere && !root.forceNeutralMaterial ? Appearance.angel.insetGlowHeight : 0)
+            readonly property vector4d radii: Qt.vector4d(root.topLeftRadius, root.topRightRadius, root.bottomRightRadius, root.bottomLeftRadius)
+            readonly property vector4d place: Qt.vector4d(root.screenX, root.screenY, root.screenWidth, root.screenHeight)
+            readonly property color veil: root.veilColor
+            readonly property color glow: Appearance.angel.colInsetGlow
+            fragmentShader: Qt.resolvedUrl("FrostedGlass.frag.qsb")
         }
     }
 

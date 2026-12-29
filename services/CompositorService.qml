@@ -359,29 +359,16 @@ Singleton {
     readonly property bool sortingActive:
         root._sortingConsumersCount + root._sortingLeaseCount > 0
 
-    property bool _sortScheduled: false
-
-    Timer {
-        id: sortTimer
-        interval: 100 // Limit updates to 10 FPS to prevent lag spikes
-        repeat: false
-        onTriggered: {
-            _sortScheduled = false
-            sortedToplevels = computeSortedToplevels()
-        }
+    function publishOrder(): void {
+        if (root.sortingActive) root.sortedToplevels = root.computeSortedToplevels()
     }
 
     function scheduleSort() {
         if (!root.sortingActive) return
-        // Jay already supplies the order. Publish it with the same event so the
-        // dock and switcher see additions as promptly as removals.
-        if (root.isJay) {
-            root.sortedToplevels = root.computeSortedToplevels()
-            return
-        }
-        if (_sortScheduled) return
-        _sortScheduled = true
-        sortTimer.restart()
+        // Jay already supplies the order. The other backends may deliver handles,
+        // focus and layout together. Fold that burst into one pass this turn.
+        if (root.isJay) root.sortedToplevels = root.computeSortedToplevels()
+        else Qt.callLater(root.publishOrder)
     }
 
     function setSortingConsumer(name: string, active: bool): void {
@@ -419,8 +406,6 @@ Singleton {
         if (!wasActive && root.sortingActive) {
             root.scheduleSort()
         } else if (wasActive && !root.sortingActive) {
-            sortTimer.stop()
-            root._sortScheduled = false
             root.sortedToplevels = []
         }
     }
@@ -428,17 +413,14 @@ Singleton {
     Connections {
         target: ToplevelManager.toplevels
         enabled: root.sortingActive
-        // Only the reordering waits for the timer: a window that closed leaves the list at once, since anything built
-        // from the list in those 100 ms (a dock icon) kept a toplevel that was already gone.
-        // Niri's list holds enriched copies: each is matched by the handle it came from, or every window that
-        // opened emptied the list for those 100 ms and the dock dropped every open app and grew them back.
+        // Drop closed handles synchronously, including Niri's enriched copies.
         function onValuesChanged() {
             if (root.isJay) {
                 root.scheduleSort()
                 return
             }
-            const live = Array.from(ToplevelManager.toplevels.values ?? [])
-            const alive = toplevel => live.includes(toplevel?._sourceToplevel ?? toplevel)
+            const live = new Set(Array.from(ToplevelManager.toplevels.values ?? []))
+            const alive = toplevel => live.has(toplevel?._sourceToplevel ?? toplevel)
             if (root.sortedToplevels.some(toplevel => !alive(toplevel)))
                 root.sortedToplevels = root.sortedToplevels.filter(alive)
             root.scheduleSort()

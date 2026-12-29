@@ -8,32 +8,40 @@ import Quickshell
 // providers remain in their original window and release their loaders on loss of leadership.
 Singleton {
     id: root
-    property var requests: []
+    readonly property var requests: new Set()
 
-    function register(request: Item): void {
-        const host = request.host
-        const key = request.recipeKey
-        const old = root.requests.find(entry => entry.request === request)
-        if (old?.host === host && old?.key === key) return
-        const entry = { request: request, host: host, key: key }
-        // Preserve order when a recipe changes, so a follower never evicts an unchanged provider.
-        root.requests = old ? root.requests.map(item => item.request === request ? entry : item)
-            : root.requests.concat([entry])
+    function sync(request: Item): void {
+        if (request.active && request.host) {
+            root.requests.add(request)
+            Qt.callLater(root.distribute)
+        } else {
+            root.unregister(request)
+            request.provider = null
+        }
     }
 
     function unregister(request: Item): void {
-        if (!root.requests.some(entry => entry.request === request)) return
-        root.requests = root.requests.filter(entry => entry.request && entry.request !== request)
+        if (root.requests.delete(request)) Qt.callLater(root.distribute)
     }
 
-    function leader(request: Item): Item {
-        const host = request.host
-        const key = request.recipeKey
-        if (!host) return null
-        // Read the registered snapshot, not other items' live active/recipe bindings.
-        // A frost provider may itself activate a clear provider; reading that binding here forms a cycle.
-        const find = wanted => root.requests.find(entry => entry.request && entry.host === host && entry.key === wanted)?.request ?? null
-        // A changed recipe registers a turn later: until then its old provider stays, or the picture is torn down.
-        return find(key) ?? find(root.requests.find(entry => entry.request === request)?.key)
+    // Index once per turn, in registration order. Changing a recipe keeps its
+    // place. Publishing a frost provider can activate its clear source, so
+    // finish the snapshot before writing back and handle new requests next turn.
+    function distribute(): void {
+        const windows = new Map()
+        const providers = new Map()
+        for (const request of root.requests) {
+            const host = request.host
+            if (!host) continue
+            if (!windows.has(host)) windows.set(host, new Map())
+            const recipes = windows.get(host)
+            const key = request.recipeKey
+            if (!recipes.has(key)) recipes.set(key, request)
+            providers.set(request, recipes.get(key))
+        }
+        for (const [request, provider] of providers) {
+            if (root.requests.has(request) && request.provider !== provider)
+                request.provider = provider
+        }
     }
 }
