@@ -340,6 +340,8 @@ const slotFactoryValues = {
         [2, "material.dashboard.layout",
             { left: ["welcome", "clock", "system", "github"], center: ["notifications", "todo"], right: ["media", "weather", "calendar"] },
             { left: ["welcome", "calendar", "github"], center: ["notifications", "media", "todo"], right: ["clock", "weather", "system"] }],
+        // The VPN button shows by itself where there is a VPN; it was off, so nobody found it.
+        [3, "vpn.quickToggle", false, true],
     ],
     "nihil": [
         // The wheel over an app in the dock or the dash walks through its windows (his 12-03); it switched workspaces.

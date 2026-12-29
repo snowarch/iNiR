@@ -4779,8 +4779,6 @@
   "New iNiR": "iNiR mới",
   "Disconnecting…": "Đang ngắt kết nối…",
   "Let me control Tailscale": "Cho tôi điều khiển Tailscale",
-  "No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.": "Chưa có VPN. Thêm hồ sơ OpenVPN hoặc WireGuard trong NetworkManager, hoặc cài Tailscale.",
-  "VPN button in quick controls": "Nút VPN trong điều khiển nhanh",
   "Import a file…": "Nhập tệp…",
   "Signed out": "Đã đăng xuất",
   "NetworkManager has no password saved for this VPN.": "NetworkManager chưa lưu mật khẩu cho VPN này.",
@@ -4791,5 +4789,8 @@
   "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, Bluetooth, VPN, âm thanh và hơn nữa",
   "App list": "Danh sách ứng dụng",
   "App grid": "Lưới ứng dụng",
-  "Opens as": "Mở dưới dạng"
+  "Opens as": "Mở dưới dạng",
+  "No VPN yet. Import the .conf or .ovpn file your provider gives you, or install Tailscale.": "Chưa có VPN. Hãy nhập tệp .conf hoặc .ovpn mà nhà cung cấp đưa cho bạn, hoặc cài Tailscale.",
+  "Choose a VPN": "Chọn VPN",
+  "That file is not a WireGuard or OpenVPN profile.": "Tệp đó không phải là hồ sơ WireGuard hay OpenVPN."
 }

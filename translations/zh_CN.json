@@ -4779,8 +4779,6 @@
   "New iNiR": "新版 iNiR",
   "Disconnecting…": "正在断开连接…",
   "Let me control Tailscale": "让我控制 Tailscale",
-  "No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.": "还没有 VPN。在 NetworkManager 中添加 OpenVPN 或 WireGuard 配置文件，或安装 Tailscale。",
-  "VPN button in quick controls": "快捷控制中的 VPN 按钮",
   "Import a file…": "导入文件…",
   "Signed out": "已退出登录",
   "NetworkManager has no password saved for this VPN.": "NetworkManager 未保存此 VPN 的密码。",
@@ -4791,5 +4789,8 @@
   "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi、蓝牙、VPN、声音等",
   "App list": "应用列表",
   "App grid": "应用网格",
-  "Opens as": "打开方式"
+  "Opens as": "打开方式",
+  "No VPN yet. Import the .conf or .ovpn file your provider gives you, or install Tailscale.": "还没有 VPN。导入服务商提供的 .conf 或 .ovpn 文件，或安装 Tailscale。",
+  "Choose a VPN": "选择 VPN",
+  "That file is not a WireGuard or OpenVPN profile.": "该文件不是 WireGuard 或 OpenVPN 配置文件。"
 }

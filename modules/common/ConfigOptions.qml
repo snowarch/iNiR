@@ -2555,9 +2555,8 @@ JsonAdapter {
         property int stronglyAdviseUpdateThreshold: 200
     }
     property JsonObject vpn: JsonObject {
-        // The VPN button in the Control Center / quick controls. Off by default:
-        // it changes the toggle grid's shape, so it is asked for, not assumed.
-        property bool quickToggle: false
+        // Material's VPN button in the classic quick controls and the control panel, where there is a VPN.
+        property bool quickToggle: true
         // The VPN card's details: addresses, name, account, exit node, devices and live traffic.
         property bool details: false
     }

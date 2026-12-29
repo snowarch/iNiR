@@ -115,7 +115,6 @@ AbstractBackgroundWidget {
             case "mute": return Audio.sink !== null
             case "mic": return Audio.source !== null
             case "bt": return BluetoothStatus.available
-            case "vpn": return Vpn.available
             }
             return true
         }
@@ -130,7 +129,7 @@ AbstractBackgroundWidget {
             case "gamemode": GameMode.toggle(); break
             case "wifi": Network.toggleWifi(); break
             case "bt": if (Bluetooth.defaultAdapter) Bluetooth.defaultAdapter.enabled = !Bluetooth.defaultAdapter.enabled; break
-            case "vpn": Vpn.toggle(); break
+            case "vpn": Vpn.openList(); break
             }
         }
     }

@@ -4334,6 +4334,12 @@
      "values": []
     },
     {
+     "name": "open",
+     "args": [],
+     "description": "Open the list of VPNs in the family you wear: choose one, see its state, add one",
+     "values": []
+    },
+    {
      "name": "toggle",
      "args": [],
      "description": "Turn every active VPN off, or connect the one used last when none is on",

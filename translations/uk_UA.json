@@ -4779,8 +4779,6 @@
   "New iNiR": "Новий iNiR",
   "Disconnecting…": "Від'єднання…",
   "Let me control Tailscale": "Дозволити мені керувати Tailscale",
-  "No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.": "VPN поки немає. Додайте профіль OpenVPN або WireGuard у NetworkManager або встановіть Tailscale.",
-  "VPN button in quick controls": "Кнопка VPN у швидких налаштуваннях",
   "Import a file…": "Імпортувати файл…",
   "Signed out": "Вихід виконано",
   "NetworkManager has no password saved for this VPN.": "У NetworkManager не збережено пароль для цієї VPN.",
@@ -4791,5 +4789,8 @@
   "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, Bluetooth, VPN, звук тощо",
   "App list": "Список програм",
   "App grid": "Сітка програм",
-  "Opens as": "Відкривається як"
+  "Opens as": "Відкривається як",
+  "No VPN yet. Import the .conf or .ovpn file your provider gives you, or install Tailscale.": "VPN ще немає. Імпортуйте файл .conf або .ovpn від вашого провайдера або встановіть Tailscale.",
+  "Choose a VPN": "Вибрати VPN",
+  "That file is not a WireGuard or OpenVPN profile.": "Цей файл не є профілем WireGuard чи OpenVPN."
 }

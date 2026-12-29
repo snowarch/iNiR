@@ -1046,6 +1046,7 @@ Singleton {
         root._does("wallpaper-online", "Online wallpapers", "travel_explore", "appearance", ["wallpaperSelector", "online", "wallhaven"], ["background", "wallhaven", "web", "download"]),
         root._does("keyboard-layout", "Next keyboard layout", "language", "system", ["keyboard", "switchLayout"], ["language", "input"]),
         root._does("clear-notifications", "Clear notifications", "clear_all", "system", ["notifications", "clearAll"], ["dismiss", "alerts"]),
+        root._does("open-vpn", "Choose a VPN", "vpn_key", "system", ["vpn", "open"], ["vpn", "network", "private", "wireguard", "openvpn", "tailscale", "import"]),
         root._does("toggle-vpn", "VPN", "vpn_key", "system", ["vpn", "toggle"], ["network", "private"]),
         root._does("minimize-window", "Minimize", "minimize", "system", ["minimize", "minimize"], ["hide", "window"]),
         root._does("toggle-scratchpad", "Show the scratchpad", "sticky_note_2", "system", ["scratchpad", "toggle"], ["window", "float", "hide"]),

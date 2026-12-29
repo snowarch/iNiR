@@ -4779,8 +4779,6 @@
   "New iNiR": "Yeni iNiR",
   "Disconnecting…": "Bağlantı kesiliyor…",
   "Let me control Tailscale": "Tailscale'i benim yönetmeme izin ver",
-  "No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.": "Henüz VPN yok. NetworkManager'da bir OpenVPN ya da WireGuard profili ekleyin veya Tailscale'i kurun.",
-  "VPN button in quick controls": "Hızlı denetimlerde VPN düğmesi",
   "Import a file…": "Dosya içe aktar…",
   "Signed out": "Oturum kapalı",
   "NetworkManager has no password saved for this VPN.": "NetworkManager'da bu VPN için kayıtlı şifre yok.",
@@ -4791,5 +4789,8 @@
   "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, Bluetooth, VPN, ses ve dahası",
   "App list": "Uygulama listesi",
   "App grid": "Uygulama ızgarası",
-  "Opens as": "Şu şekilde açılır"
+  "Opens as": "Şu şekilde açılır",
+  "No VPN yet. Import the .conf or .ovpn file your provider gives you, or install Tailscale.": "Henüz VPN yok. Sağlayıcınızın verdiği .conf veya .ovpn dosyasını içe aktarın ya da Tailscale'i kurun.",
+  "Choose a VPN": "VPN seç",
+  "That file is not a WireGuard or OpenVPN profile.": "Bu dosya bir WireGuard veya OpenVPN profili değil."
 }

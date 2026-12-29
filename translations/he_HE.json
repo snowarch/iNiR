@@ -4779,8 +4779,6 @@
   "New iNiR": "iNiR חדש",
   "Disconnecting…": "מתנתק…",
   "Let me control Tailscale": "תן לי לשלוט ב־Tailscale",
-  "No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.": "עדיין אין VPN. הוסף פרופיל OpenVPN או WireGuard ב־NetworkManager, או התקן Tailscale.",
-  "VPN button in quick controls": "כפתור VPN בבקרות המהירות",
   "Import a file…": "ייבוא קובץ…",
   "Signed out": "מנותק מהחשבון",
   "NetworkManager has no password saved for this VPN.": "ב‑NetworkManager לא שמורה סיסמה ל‑VPN הזה.",
@@ -4791,5 +4789,8 @@
   "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, ‏Bluetooth, ‏VPN, צליל ועוד",
   "App list": "רשימת יישומים",
   "App grid": "רשת יישומים",
-  "Opens as": "נפתח בתור"
+  "Opens as": "נפתח בתור",
+  "No VPN yet. Import the .conf or .ovpn file your provider gives you, or install Tailscale.": "אין עדיין VPN. ייבאו את קובץ ה־‎.conf או ה־‎.ovpn שקיבלתם מהספק, או התקינו את Tailscale.",
+  "Choose a VPN": "בחירת VPN",
+  "That file is not a WireGuard or OpenVPN profile.": "הקובץ הזה אינו פרופיל WireGuard או OpenVPN."
 }

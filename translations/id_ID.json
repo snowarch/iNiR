@@ -4779,8 +4779,6 @@
   "New iNiR": "iNiR baru",
   "Disconnecting…": "Memutuskan…",
   "Let me control Tailscale": "Izinkan saya mengendalikan Tailscale",
-  "No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.": "Belum ada VPN. Tambahkan profil OpenVPN atau WireGuard di NetworkManager, atau pasang Tailscale.",
-  "VPN button in quick controls": "Tombol VPN di kontrol cepat",
   "Import a file…": "Impor file…",
   "Signed out": "Keluar dari akun",
   "NetworkManager has no password saved for this VPN.": "NetworkManager tidak menyimpan kata sandi untuk VPN ini.",
@@ -4791,5 +4789,8 @@
   "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, Bluetooth, VPN, suara, dan lainnya",
   "App list": "Daftar aplikasi",
   "App grid": "Kisi aplikasi",
-  "Opens as": "Terbuka sebagai"
+  "Opens as": "Terbuka sebagai",
+  "No VPN yet. Import the .conf or .ovpn file your provider gives you, or install Tailscale.": "Belum ada VPN. Impor berkas .conf atau .ovpn dari penyedia Anda, atau pasang Tailscale.",
+  "Choose a VPN": "Pilih VPN",
+  "That file is not a WireGuard or OpenVPN profile.": "Berkas itu bukan profil WireGuard atau OpenVPN."
 }

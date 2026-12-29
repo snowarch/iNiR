@@ -4779,8 +4779,6 @@
   "New iNiR": "새 iNiR",
   "Disconnecting…": "연결 해제 중…",
   "Let me control Tailscale": "Tailscale을 직접 제어",
-  "No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.": "아직 VPN이 없습니다. NetworkManager에서 OpenVPN 또는 WireGuard 프로필을 추가하거나 Tailscale을 설치하세요.",
-  "VPN button in quick controls": "빠른 제어의 VPN 버튼",
   "Import a file…": "파일 가져오기…",
   "Signed out": "로그아웃됨",
   "NetworkManager has no password saved for this VPN.": "NetworkManager에 이 VPN의 비밀번호가 저장되어 있지 않습니다.",
@@ -4791,5 +4789,8 @@
   "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, 블루투스, VPN, 소리 등",
   "App list": "앱 목록",
   "App grid": "앱 격자",
-  "Opens as": "여는 방식"
+  "Opens as": "여는 방식",
+  "No VPN yet. Import the .conf or .ovpn file your provider gives you, or install Tailscale.": "아직 VPN이 없습니다. 제공업체에서 받은 .conf 또는 .ovpn 파일을 가져오거나 Tailscale을 설치하세요.",
+  "Choose a VPN": "VPN 선택",
+  "That file is not a WireGuard or OpenVPN profile.": "이 파일은 WireGuard 또는 OpenVPN 프로필이 아닙니다."
 }

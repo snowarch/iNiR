@@ -2,6 +2,7 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import qs
 import Quickshell
 import Quickshell.Io
 import qs.modules.common
@@ -75,6 +76,8 @@ Singleton {
             return Translation.tr("OpenVPN files need NetworkManager's OpenVPN plugin (networkmanager-openvpn or NetworkManager-openvpn).")
         if (root.tookTooLong)
             return Translation.tr("The server took too long to answer.")
+        if (/failed to import/i.test(root.lastError))
+            return Translation.tr("That file is not a WireGuard or OpenVPN profile.")
         return root.lastError.replace(/^Error: /, "")
     }
     // One order at a time: `id` is the connection it works on, "" for one that touches none in particular.
@@ -119,6 +122,14 @@ Singleton {
         return { id, name, kind, state, note: state === "busy" ? (on ? Translation.tr("Disconnecting…") : Translation.tr("Connecting…"))
             : state === "on" ? Translation.tr("Connected") : state === "failed" ? Translation.tr("Couldn't connect")
             : id === "tailscale" && root.tailscaleSignedOut ? Translation.tr("Signed out") : kind || Translation.tr("Off") }
+    }
+    // The family's own list of them, from anywhere: a widget, the search, the network list, a key.
+    function openList(): bool {
+        const verb = GlobalStates.familyVerb("vpn", "open")
+        // A file refused last time is not news any more.
+        if (!root.busy && root.failed.length === 0) root.lastError = ""
+        if (verb) verb()
+        return verb !== null
     }
     // A press on one: it connects, leaves, or gives up while it is still connecting. The others stay as they are, so a
     // work VPN and Tailscale can be on together.
@@ -179,13 +190,22 @@ Singleton {
         if (String(uuid ?? "").length === 0) return
         root.order("", ["nmcli", "connection", "modify", "uuid", uuid, "connection.autoconnect", on ? "yes" : "no"])
     }
-    // A WireGuard .conf or an OpenVPN .ovpn becomes a NetworkManager profile; its name comes from the file.
+    // A WireGuard .conf or an OpenVPN .ovpn becomes a NetworkManager profile; its name comes from the file. NetworkManager
+    // names WireGuard's interface after it too, and refuses one over 15 characters, as most providers write them: those go
+    // in under a short name and get their own back.
     function importProfile(path: string): void {
         const file = String(path ?? "").replace(/^file:\/\//, "")
         if (file.length === 0) return
+        const name = file.split("/").pop().replace(/\.conf$/, "")
         root.lastError = ""
         if (/\.ovpn$/i.test(file) && !root.hasOpenvpnPlugin) { root.lastError = "missing plugin"; return }
-        root.order("", ["nmcli", "connection", "import", "type", /\.ovpn$/i.test(file) ? "openvpn" : "wireguard", "file", file])
+        if (/\.ovpn$/i.test(file)) root.order("", ["env", "LC_ALL=C", "nmcli", "connection", "import", "type", "openvpn", "file", file])
+        else if (/^[A-Za-z0-9_=+.-]{1,15}$/.test(name)) root.order("", ["env", "LC_ALL=C", "nmcli", "connection", "import", "type", "wireguard", "file", file])
+        else root.order("", ["bash", "-c", 'set -e; export LC_ALL=C; umask 077; dir=$(mktemp -d); trap "rm -rf \"$dir\"" EXIT; '
+            + 'short="$dir/wg-$(printf %s "$2" | md5sum | cut -c1-10).conf"; cat -- "$1" > "$short"; '
+            + 'said=$(nmcli connection import type wireguard file "$short"); '
+            + 'uuid=$(grep -oE "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}" <<< "$said" | head -1); '
+            + 'nmcli connection modify uuid "$uuid" connection.id "$2"', "_", file, name])
     }
     // Windows the card hands off to: it closes first, so they never open under it.
     signal handOff()
@@ -449,6 +469,8 @@ Singleton {
                 tailscale: root.tailscaleInstalled ? root.tailscaleState : "", devices: root.tailscaleDevices.length,
                 online: root.tailscaleOnline, profiles: root.profiles.map(entry => entry.name + (entry.active ? " (on)" : "")) })
         }
+        /// Open the list of VPNs in the family you wear: choose one, see its state, add one
+        function open(): string { return root.openList() ? "open" : "this family has no list" }
         /// Turn every active VPN off, or connect the one used last when none is on
         function toggle(): string {
             if (!root.available) return "no VPN"

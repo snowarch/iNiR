@@ -4779,8 +4779,6 @@
   "New iNiR": "新しい iNiR",
   "Disconnecting…": "切断中…",
   "Let me control Tailscale": "Tailscale を自分で操作する",
-  "No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.": "VPN はまだありません。NetworkManager で OpenVPN か WireGuard のプロファイルを追加するか、Tailscale をインストールしてください。",
-  "VPN button in quick controls": "クイックコントロールの VPN ボタン",
   "Import a file…": "ファイルを読み込む…",
   "Signed out": "サインアウト済み",
   "NetworkManager has no password saved for this VPN.": "この VPN のパスワードは NetworkManager に保存されていません。",
@@ -4791,5 +4789,8 @@
   "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi、Bluetooth、VPN、音など",
   "App list": "アプリ一覧",
   "App grid": "アプリのグリッド",
-  "Opens as": "開き方"
+  "Opens as": "開き方",
+  "No VPN yet. Import the .conf or .ovpn file your provider gives you, or install Tailscale.": "VPN はまだありません。プロバイダーから受け取った .conf または .ovpn ファイルを読み込むか、Tailscale をインストールしてください。",
+  "Choose a VPN": "VPN を選ぶ",
+  "That file is not a WireGuard or OpenVPN profile.": "このファイルは WireGuard または OpenVPN のプロファイルではありません。"
 }

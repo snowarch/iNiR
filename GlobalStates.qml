@@ -387,6 +387,7 @@ Singleton {
     // Dialog requests from other panels (e.g. left sidebar → right sidebar)
     property bool requestWifiDialog: false
     property bool requestBluetoothDialog: false
+    property bool requestVpnDialog: false
     // Selection targets: "main", "backdrop", and a family's own wallpaper and backdrop: "<id>", "<id>-backdrop"
     property string wallpaperSelectionTarget: "main"
     // Target monitor for wallpaper selector (set before opening, avoids config timing issues)

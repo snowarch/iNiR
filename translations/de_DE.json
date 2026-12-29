@@ -4779,8 +4779,6 @@
   "New iNiR": "Neues iNiR",
   "Disconnecting…": "Verbindung wird getrennt…",
   "Let me control Tailscale": "Mich Tailscale steuern lassen",
-  "No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.": "Noch kein VPN. Füge in NetworkManager ein OpenVPN- oder WireGuard-Profil hinzu oder installiere Tailscale.",
-  "VPN button in quick controls": "VPN-Taste in der Schnellsteuerung",
   "Import a file…": "Datei importieren…",
   "Signed out": "Abgemeldet",
   "NetworkManager has no password saved for this VPN.": "NetworkManager hat für dieses VPN kein Passwort gespeichert.",
@@ -4791,5 +4789,8 @@
   "Wi-Fi, Bluetooth, VPN, sound and more": "WLAN, Bluetooth, VPN, Ton und mehr",
   "App list": "App-Liste",
   "App grid": "App-Raster",
-  "Opens as": "Öffnet sich als"
+  "Opens as": "Öffnet sich als",
+  "No VPN yet. Import the .conf or .ovpn file your provider gives you, or install Tailscale.": "Noch kein VPN. Importiere die .conf- oder .ovpn-Datei deines Anbieters oder installiere Tailscale.",
+  "Choose a VPN": "VPN auswählen",
+  "That file is not a WireGuard or OpenVPN profile.": "Diese Datei ist kein WireGuard- oder OpenVPN-Profil."
 }

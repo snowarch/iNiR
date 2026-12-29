@@ -4779,8 +4779,6 @@
   "New iNiR": "iNiR nutaaq",
   "Disconnecting…": "Disconnect-erneqarpoq…",
   "Let me control Tailscale": "Tailscale aqutsissinnaanngorlanga",
-  "No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.": "VPN suli peqanngilaq. NetworkManager-imi OpenVPN imaluunniit WireGuard profili ilanngutiguk, imaluunniit Tailscale ikkuguk.",
-  "VPN button in quick controls": "Quick controls-imi VPN-ip tooruissaa",
   "Import a file…": "Fiili eqqussiguk…",
   "Signed out": "Anivoq",
   "NetworkManager has no password saved for this VPN.": "NetworkManager VPN-imut uunga isertugaasamik toqqorsimasaqanngilaq.",
@@ -4791,5 +4789,8 @@
   "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, Bluetooth, VPN, nipi allallu",
   "App list": "Appit allattorsimaffiat",
   "App grid": "Appit titarnikkaat",
-  "Opens as": "Ammartarpoq"
+  "Opens as": "Ammartarpoq",
+  "No VPN yet. Import the .conf or .ovpn file your provider gives you, or install Tailscale.": "VPN-eqanngilaq. Pilersuisuppit .conf- imaluunniit .ovpn-fiilia eqquguk, imaluunniit Tailscale ikkuguk.",
+  "Choose a VPN": "VPN toqqaruk",
+  "That file is not a WireGuard or OpenVPN profile.": "Fiili taanna WireGuard-imut imaluunniit OpenVPN-imut profiiliunngilaq."
 }

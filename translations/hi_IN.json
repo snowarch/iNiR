@@ -4779,8 +4779,6 @@
   "New iNiR": "नया iNiR",
   "Disconnecting…": "डिस्कनेक्ट हो रहा है…",
   "Let me control Tailscale": "मुझे Tailscale नियंत्रित करने दें",
-  "No VPN yet. Add an OpenVPN or WireGuard profile in NetworkManager, or install Tailscale.": "अभी कोई VPN नहीं। NetworkManager में OpenVPN या WireGuard प्रोफ़ाइल जोड़ें, या Tailscale इंस्टॉल करें।",
-  "VPN button in quick controls": "त्वरित कंट्रोल में VPN बटन",
   "Import a file…": "फ़ाइल आयात करें…",
   "Signed out": "साइन आउट",
   "NetworkManager has no password saved for this VPN.": "NetworkManager में इस VPN का कोई पासवर्ड सहेजा नहीं है।",
@@ -4791,5 +4789,8 @@
   "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, ब्लूटूथ, VPN, ध्वनि और अधिक",
   "App list": "ऐप सूची",
   "App grid": "ऐप ग्रिड",
-  "Opens as": "इस रूप में खुलता है"
+  "Opens as": "इस रूप में खुलता है",
+  "No VPN yet. Import the .conf or .ovpn file your provider gives you, or install Tailscale.": "अभी कोई VPN नहीं है। अपने प्रदाता से मिली .conf या .ovpn फ़ाइल आयात करें, या Tailscale इंस्टॉल करें।",
+  "Choose a VPN": "VPN चुनें",
+  "That file is not a WireGuard or OpenVPN profile.": "यह फ़ाइल WireGuard या OpenVPN प्रोफ़ाइल नहीं है।"
 }
