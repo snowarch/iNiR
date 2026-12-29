@@ -127,6 +127,8 @@ Singleton {
     // iRiS Settings as a window: open or toggle with it mapped but not focused brings it forward instead.
     property bool settingsWindowBehind: false
     property int settingsRaiseRequest: 0
+    // A FilePickerDialog is up. The surface under it lets go of the keyboard, or the compositor leaves it there.
+    property bool filePickerOpen: false
     property var _settingsNativeDialogs: ({})
     readonly property bool settingsNativeDialogOpen:
         Object.keys(root._settingsNativeDialogs).length > 0

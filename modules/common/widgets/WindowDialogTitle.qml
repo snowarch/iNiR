@@ -1,10 +1,13 @@
 import QtQuick
+import QtQuick.Layouts
 import Quickshell
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
 
 StyledText {
+    // Wraps inside the dialog; a long one would push everything under it out of the edge.
+    Layout.fillWidth: true
     text: "Dialog Title"
     color: Appearance.colors.colOnSurface
     wrapMode: Text.Wrap

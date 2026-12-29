@@ -59,7 +59,7 @@ IpcHandler {
 | `MprisController` | MPRIS players, grace period between tracks | `mpris` |
 | `YtMusic` | YouTube Music through mpv and yt-dlp | `ytmusic` |
 | `InnerTube`, `MpvIpc`, `CavaService` (deferred) | Browsing via `inir-accel innertube`; mpv JSON socket; shared cava | |
-| `Network` | Native NetworkManager link state, saved Wi-Fi profiles by UUID and `nmcli` fallback | `network` |
+| `Network` | Native NetworkManager link state, saved Wi-Fi profiles by UUID and `nmcli` fallback. Joins password and WPA2/WPA3-Enterprise (802.1X: PEAP, TTLS, TLS) networks | `network` |
 | `Vpn` | OpenVPN, WireGuard, IPsec and Tailscale | `vpn` |
 | `BluetoothStatus` | Adapter and devices through `Quickshell.Bluetooth` | `bluetooth` |
 | `DeviceEvents` | Devices plugged in, connected or lost, one event at a time | `connections` |
