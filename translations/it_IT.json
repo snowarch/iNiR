@@ -4788,5 +4788,8 @@
   "Couldn't connect": "Connessione non riuscita",
   "No profiles": "Nessun profilo",
   "Type the password": "Inserisci la password",
-  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, Bluetooth, VPN, audio e altro"
+  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, Bluetooth, VPN, audio e altro",
+  "App list": "Elenco delle app",
+  "App grid": "Griglia delle app",
+  "Opens as": "Si apre come"
 }

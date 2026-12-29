@@ -310,6 +310,11 @@ Singleton {
                 property bool active: false
             }
 
+            // Desktop id to times opened from the shell (AppSearch): the order of the launchers.
+            property JsonObject apps: JsonObject {
+                property var uses: ({})
+            }
+
             // The VPN used last ("tailscale" or a profile's uuid): what the one switch goes back to.
             property JsonObject vpn: JsonObject {
                 property string last: ""

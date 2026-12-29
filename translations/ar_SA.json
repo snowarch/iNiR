@@ -643,7 +643,7 @@
   "Last updated": "آخر تحديث",
   "Latest": "الأحدث",
   "Latitude": "خط العرض",
-  "Launch": "إطلاق",
+  "Launch": "تشغيل",
   "Launcher": "مشغّل التطبيقات",
   "Layers": "طبقات",
   "Layout": "التخطيط",
@@ -4788,5 +4788,8 @@
   "Couldn't connect": "تعذّر الاتصال",
   "No profiles": "لا توجد ملفات تعريف",
   "Type the password": "اكتب كلمة المرور",
-  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi وBluetooth وVPN والصوت والمزيد"
+  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi وBluetooth وVPN والصوت والمزيد",
+  "App list": "قائمة التطبيقات",
+  "App grid": "شبكة التطبيقات",
+  "Opens as": "يفتح بصفة"
 }

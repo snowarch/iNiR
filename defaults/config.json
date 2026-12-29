@@ -1322,6 +1322,7 @@
     },
     "overview": {
         "activeScreenOnly": true,
+        "appList": false,
         "allAppsGrid": false,
         "allAppsGridMode": "minimal",
         "backgroundBlurEnable": true,

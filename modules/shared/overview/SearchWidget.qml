@@ -16,7 +16,10 @@ Item { // Wrapper
     id: root
     readonly property string xdgConfigHome: Directories.config
     property string searchingText: ""
-    property bool showResults: searchingText != ""
+    // A plain launcher: every app under the field from the start, in a list that keeps its size whatever is typed.
+    readonly property bool listed: (Config.options?.overview?.appList ?? false) && !(Config.options?.overview?.dashboard?.enable ?? false)
+    readonly property real listRow: Math.round(44 * Appearance.fontSizeScale)
+    property bool showResults: searchingText != "" || root.listed
     property bool panelVisible: true
     property bool applicationDragActive: false
     property real availableHeight: root.QsWindow?.window?.height ?? (root.QsWindow?.window?.screen?.height ?? 1080)
@@ -143,11 +146,52 @@ Item { // Wrapper
         return StringUtils.stringListContainsSubstring(entry.toLowerCase(), unsafeKeywords);
     }
 
+    onPanelVisibleChanged: if (root.panelVisible) root.beginList()
+    onListedChanged: root.beginList()
+    Component.onCompleted: if (root.panelVisible) root.beginList()
+    function beginList(): void {
+        if (root.debouncedSearchText.length > 0) return
+        root.updateSearchResults()
+        appResults.currentIndex = root.listed ? 0 : -1
+        root.listFromTop()
+    }
+    function listFromTop(): void {
+        appResults.positionViewAtBeginning()
+        appResults.contentY = appResults.originY - appResults.topMargin
+    }
+
+    // One row for each app: some systems carry the same one twice (a package and its Flatpak).
+    function appRows(entries): var {
+        const seen = new Set()
+        const rows = []
+        for (const entry of entries) {
+            const nameKey = (entry?.name ?? "").trim().toLowerCase()
+            if (nameKey.length === 0 || seen.has(nameKey)) continue
+            seen.add(nameKey)
+
+            const desktopId = String(entry.id ?? "").trim().replace(/\.desktop$/i, "")
+            const componentId = desktopId.startsWith("inir-plugin-") ? desktopId.slice("inir-plugin-".length) : ""
+            const component = componentId && Plugins.components.includes(componentId) && Plugins.wornWith(componentId, Plugins.active)
+            rows.push({
+                key: `app_${entry.name}`,
+                desktopEntryId: desktopId,
+                componentId: component ? componentId : "",
+                name: entry.name,
+                clickActionName: Translation.tr("Launch"),
+                type: Translation.tr("App"),
+                comment: entry.comment ?? "",
+                icon: entry.icon,
+                execute: component ? () => ShellExec.ipc(componentId, "toggle") : () => AppSearch.launchEntry(entry),
+            })
+        }
+        return rows
+    }
+
     function updateSearchResults(): void {
         const text = root.debouncedSearchText;
         
         if (text === "") {
-            root.cachedResults = [];
+            root.cachedResults = root.listed ? root.appRows(AppSearch.byUse.filter(entry => !entry.noDisplay)) : [];
             return;
         }
 
@@ -217,31 +261,7 @@ Item { // Wrapper
         };
 
         const appQuery = StringUtils.cleanPrefix(text, root.prefixApp)
-        const appEntries = AppSearch.fuzzyQuery(appQuery)
-        const seenAppNames = new Set()
-        const appResultObjects = []
-        for (let i = 0; i < appEntries.length; i++) {
-            const entry = appEntries[i]
-            const nameKey = (entry?.name ?? "").trim().toLowerCase()
-            if (nameKey.length === 0) continue
-            if (seenAppNames.has(nameKey)) continue
-            seenAppNames.add(nameKey)
-
-            const desktopId = String(entry.id ?? "").trim().replace(/\.desktop$/i, "")
-            const componentId = desktopId.startsWith("inir-plugin-") ? desktopId.slice("inir-plugin-".length) : ""
-            const component = componentId && Plugins.components.includes(componentId) && Plugins.wornWith(componentId, Plugins.active)
-            appResultObjects.push({
-                key: `app_${entry.name}`,
-                desktopEntryId: desktopId,
-                componentId: component ? componentId : "",
-                name: entry.name,
-                clickActionName: Translation.tr("Launch"),
-                type: Translation.tr("App"),
-                comment: entry.comment ?? "",
-                icon: entry.icon,
-                execute: component ? () => ShellExec.ipc(componentId, "toggle") : () => AppSearch.launchEntry(entry),
-            })
-        }
+        const appResultObjects = root.appRows(AppSearch.fuzzyQuery(appQuery))
 
         const commandResultObject = {
             key: "__run_command__",
@@ -331,6 +351,9 @@ Item { // Wrapper
         onTriggered: {
             root.debouncedSearchText = root.searchingText;
             root.updateSearchResults();
+            // Another list: its first row is the one Enter opens, and the one marked.
+            if (appResults.count > 0) appResults.currentIndex = 0;
+            root.listFromTop();
             // Only input schedules a calculation. Its output also updates the results.
             if (StringUtils.launcherExpression(root.debouncedSearchText, root.searchPrefixes))
                 nonAppResultsTimer.restart();
@@ -551,6 +574,7 @@ Item { // Wrapper
                 Layout.topMargin: root.zzzEverywhere ? 10 : verticalPadding
                 Layout.bottomMargin: root.zzzEverywhere ? 10 : verticalPadding
                 searchingText: root.searchingText
+                wide: root.listed
                 activateExactComponent: () => root.activateExactComponent()
                 onSearchingTextChanged: if (searchingText !== root.searchingText) root.searchingText = searchingText
             }
@@ -581,13 +605,35 @@ Item { // Wrapper
                 id: appResults
                 visible: root.showResults && !root.actionMode
                 Layout.fillWidth: true
-                implicitHeight: Math.min(root.resultsAvailableHeight, appResults.contentHeight + topMargin + bottomMargin)
+                implicitHeight: {
+                    if (!root.listed) return Math.min(root.resultsAvailableHeight, appResults.contentHeight + topMargin + bottomMargin)
+                    const step = root.listRow + spacing
+                    // It ends on a whole row: the next one's frame (ZZZ) starts right after the space between two.
+                    const end = root.zzzEverywhere ? spacing : bottomMargin
+                    return Math.max(4, Math.min(10, Math.floor((root.resultsAvailableHeight - topMargin - end) / step))) * step - spacing + topMargin + end
+                }
                 clip: true
                 topMargin: root.zzzEverywhere ? 12 : 10
                 bottomMargin: root.zzzEverywhere ? 14 : 10
                 spacing: root.zzzEverywhere ? 6 : 2
                 KeyNavigation.up: searchBar
                 highlightMoveDuration: 100
+
+                // One cursor for the keys and the pointer, which takes it once it moves: resting where the list opens
+                // or scrolls by marks nothing.
+                property point restedAt: Qt.point(-1, -1)
+                HoverHandler {
+                    id: hand
+                    onHoveredChanged: if (!hovered) appResults.restedAt = Qt.point(-1, -1)
+                    onPointChanged: {
+                        const at = hand.point.scenePosition, rested = appResults.restedAt
+                        appResults.restedAt = Qt.point(at.x, at.y)
+                        if (rested.x < 0 || Math.abs(at.x - rested.x) + Math.abs(at.y - rested.y) < 1) return
+                        const here = appResults.contentItem.mapFromItem(null, at.x, at.y)
+                        const row = appResults.indexAt(here.x, here.y)
+                        if (row >= 0) appResults.currentIndex = row
+                    }
+                }
 
                 function focusCurrentOrFirst() {
                     root.focusAppResultCurrentOrFirst()
@@ -645,6 +691,8 @@ Item { // Wrapper
                     anchors.left: parent?.left
                     anchors.right: parent?.right
                     entry: modelData
+                    height: root.listed ? Math.max(root.listRow, tight ? 0 : implicitHeight) : implicitHeight
+                    tight: root.listed && String(modelData?.desktopEntryId ?? "").length > 0
                     onApplicationDragChanged: active => root.applicationDragActive = active
                     upTarget: searchBar.searchInput
                     query: StringUtils.cleanOnePrefix(root.debouncedSearchText, [

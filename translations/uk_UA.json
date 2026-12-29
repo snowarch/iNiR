@@ -643,7 +643,7 @@
   "Last updated": "Останнє оновлення",
   "Latest": "Останній",
   "Latitude": "Широта",
-  "Launch": "Пуск",
+  "Launch": "Запустити",
   "Launcher": "Лаунчер",
   "Layers": "Шари",
   "Layout": "Макет",
@@ -4788,5 +4788,8 @@
   "Couldn't connect": "Не вдалося підключитися",
   "No profiles": "Немає профілів",
   "Type the password": "Ввести пароль",
-  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, Bluetooth, VPN, звук тощо"
+  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, Bluetooth, VPN, звук тощо",
+  "App list": "Список програм",
+  "App grid": "Сітка програм",
+  "Opens as": "Відкривається як"
 }

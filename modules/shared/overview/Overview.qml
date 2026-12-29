@@ -1378,7 +1378,7 @@ Scope {
                     }
                     transform: root.orbitMode ? [orbitStageEntryTransform] : []
                     readonly property bool dashboardMode: Config.options?.overview?.dashboard?.enable ?? false
-                    readonly property bool allAppsGridEnabled: Config.options?.overview?.allAppsGrid ?? false
+                    readonly property bool allAppsGridEnabled: (Config.options?.overview?.allAppsGrid ?? false) || searchWidget.listed
                     active: (root.orbitMode ? root.visible : root.shouldShow)
                         && (root.orbitMode || (!dashboardMode && !allAppsGridEnabled))
                         && (root.orbitMode || (Config.options?.overview?.enable ?? true))
@@ -1498,7 +1498,7 @@ Scope {
                     anchors.horizontalCenter: parent.horizontalCenter
                     readonly property bool allAppsEnabled: Config.options?.overview?.allAppsGrid ?? false
                     readonly property bool dashboardMode: Config.options?.overview?.dashboard?.enable ?? false
-                    active: root.shouldShow && !root.orbitMode && allAppsEnabled && !dashboardMode
+                    active: root.shouldShow && !root.orbitMode && allAppsEnabled && !dashboardMode && !searchWidget.listed
                     visible: active && (root.searchingText == "")
                     sourceComponent: allAppsGridComponent
                 }
@@ -1543,7 +1543,7 @@ Scope {
                     }
                 }
 
-                // Dashboard panel below workspace thumbnails
+                // The dashboard, below the workspace thumbnails
                 Loader {
                     id: dashboardPanel
                     anchors.horizontalCenter: parent.horizontalCenter

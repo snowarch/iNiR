@@ -4788,5 +4788,8 @@
   "Couldn't connect": "无法连接",
   "No profiles": "没有配置",
   "Type the password": "输入密码",
-  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi、蓝牙、VPN、声音等"
+  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi、蓝牙、VPN、声音等",
+  "App list": "应用列表",
+  "App grid": "应用网格",
+  "Opens as": "打开方式"
 }

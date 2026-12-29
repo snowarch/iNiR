@@ -207,6 +207,45 @@ Singleton {
 
     Component.onCompleted: _rebuildCache()
 
+    // How often each app was opened from the shell, by desktop id: what every launcher puts first. Kept on this computer.
+    readonly property var uses: Persistent.states?.apps?.uses ?? ({})
+    // Every app, the most used first and the rest by name.
+    readonly property var byUse: root._used(root.list.map((entry, at) => ({ entry, at, score: 0 })), root.uses).map(item => item.entry)
+    function _used(found: var, uses: var): var {
+        return found.sort((a, b) => b.score - a.score || (uses[b.entry.id] ?? 0) - (uses[a.entry.id] ?? 0) || a.at - b.at)
+    }
+    // Counted once the launcher has left: its rows would change places while it closes.
+    property var _opened: []
+    function _count(id: string): void {
+        if (id.length === 0) return
+        root._opened.push(id)
+        counting.restart()
+    }
+    Timer { id: counting; interval: 1000; onTriggered: root._writeUses() }
+    function _writeUses(): void {
+        if (!Persistent.ready) return
+        const uses = Object.assign({}, root.uses)
+        for (const id of root._opened) uses[id] = (uses[id] ?? 0) + 1
+        root._opened = []
+        // What was used long ago fades, so the order follows the person and the list stays short.
+        if (Object.values(uses).reduce((sum, count) => sum + count, 0) > 400) {
+            for (const key of Object.keys(uses)) {
+                uses[key] = Math.floor(uses[key] * 0.9)
+                if (uses[key] < 1) delete uses[key]
+            }
+        }
+        Persistent.states.apps.uses = uses
+    }
+    // A family that counted on its own, in its settings, hands over what it had once.
+    function adoptUses(path: string): void {
+        const old = Config.getNestedValue(path, null) ?? {}
+        if (!Persistent.ready || Object.keys(old).length === 0) return
+        const uses = Object.assign({}, root.uses)
+        for (const id of Object.keys(old)) uses[id] = (uses[id] ?? 0) + (Number(old[id]) || 0)
+        Persistent.states.apps.uses = uses
+        Config.setNestedValue(path, {})
+    }
+
     function _rebuildCache(): void {
         const entries = Array.from(DesktopEntries.applications.values)
             .sort((a, b) => a.name.localeCompare(b.name))
@@ -270,7 +309,9 @@ Singleton {
         root._forgetIcons()
     }
 
-    function fuzzyQuery(search: string): var {
+    // The best match first; among equal ones, the app used most.
+    function fuzzyQuery(search: string): var { return root._find(search, root.uses) }
+    function _find(search: string, uses: var): var {
         const query = search.trim().toLowerCase()
         if (!query || !preppedNames.length) return []
 
@@ -286,7 +327,7 @@ Singleton {
                 const tier = field === query ? 4 : at === 0 ? 3 : /[ ._-]/.test(field[at - 1]) ? 2 : 1
                 best = Math.max(best, tier * 10 - Math.min(i, 6))
             }
-            if (best) matches.push({ entry: item.entry, score: best })
+            if (best) matches.push({ entry: item.entry, at: matches.length, score: best })
         }
         if (!matches.length && !root.sloppySearch) {
             return Fuzzy.go(query, preppedNames, { key: "name", threshold: -10000 })
@@ -300,10 +341,10 @@ Singleton {
                     if (field && Math.abs(field.length - query.length) <= tolerance)
                         score = Math.max(score, Levendist.computeScore(field, query))
                 }
-                if (score >= root.scoreThreshold) matches.push({ entry: item.entry, score })
+                if (score >= root.scoreThreshold) matches.push({ entry: item.entry, at: matches.length, score })
             }
         }
-        return matches.sort((a, b) => b.score - a.score).map(item => root._decorateEntry(item.entry))
+        return root._used(matches, uses).map(item => root._decorateEntry(item.entry))
     }
 
     function _decorateEntry(entry): var {
@@ -329,6 +370,7 @@ Singleton {
         const rawEntry = entry.originalEntry ?? entry
         const desktopId = String(entry.id ?? rawEntry?.id ?? "").trim()
         const displayName = String(entry.name ?? rawEntry?.name ?? desktopId).trim()
+        root._count(desktopId)
         const workingDirectory = String(entry.workingDirectory ?? rawEntry?.workingDirectory ?? "").trim()
 
         // Prefer the parsed desktop command so every shell surface shares the
@@ -660,7 +702,7 @@ Singleton {
             }
         }
 
-        const nameSearchResults = root.fuzzyQuery(str);
+        const nameSearchResults = root._find(str, {});
         if (nameSearchResults.length > 0) {
             const guess = nameSearchResults[0].icon
             if (iconExists(guess)) {

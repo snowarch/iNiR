@@ -4788,5 +4788,8 @@
   "Couldn't connect": "Не удалось подключиться",
   "No profiles": "Нет профилей",
   "Type the password": "Ввести пароль",
-  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, Bluetooth, VPN, звук и другое"
+  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, Bluetooth, VPN, звук и другое",
+  "App list": "Список приложений",
+  "App grid": "Сетка приложений",
+  "Opens as": "Открывается как"
 }

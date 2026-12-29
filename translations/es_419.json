@@ -643,7 +643,7 @@
   "Last updated": "Última actualización",
   "Latest": "Lo último",
   "Latitude": "Latitud",
-  "Launch": "Lanzamiento",
+  "Launch": "Abrir",
   "Launcher": "Lanzador",
   "Layers": "Capas",
   "Layout": "Diseño",
@@ -4788,5 +4788,8 @@
   "Couldn't connect": "No se pudo conectar",
   "No profiles": "Sin perfiles",
   "Type the password": "Escribir la contraseña",
-  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, Bluetooth, VPN, sonido y más"
+  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, Bluetooth, VPN, sonido y más",
+  "App list": "Lista de apps",
+  "App grid": "Cuadrícula de apps",
+  "Opens as": "Se abre como"
 }

@@ -40,7 +40,9 @@ RippleButton {
     visible: root.entryShown
     property int horizontalMargin: Appearance.sizes.elevationMargin
     property int buttonHorizontalPadding: Appearance.sizes.elevationMargin
-    property int buttonVerticalPadding: root.editorial ? Math.round(9 * Appearance.editorial.spacing) : Appearance.sizes.wallpaperSelectorItemPadding
+    // A row of a plain list: its height is given, and the icon keeps to it.
+    property bool tight: false
+    property int buttonVerticalPadding: root.tight ? 0 : root.editorial ? Math.round(9 * Appearance.editorial.spacing) : Appearance.sizes.wallpaperSelectorItemPadding
     property bool keyboardDown: false
     readonly property bool isCurrentItem: ListView.isCurrentItem
     readonly property bool isHighlighted: root.isCurrentItem
@@ -67,6 +69,7 @@ RippleButton {
         : Appearance.angelEverywhere
         ? Appearance.angel.colGlassCardHover
         : Appearance.colors.colLayer1
+    // The keys inside a row, under the pointer.
     readonly property color hoverBackgroundColor: root.editorial ? Appearance.colors.colLayer2Hover
         : root.zzzEverywhere ? Appearance.colors.colLayer1Hover
         : Appearance.regaliaEverywhere ? Appearance.regalia.controlPlateHover
@@ -98,8 +101,8 @@ RippleButton {
         ? root.pressedBackgroundColor
         : (root.isHighlighted
             ? root.selectedBackgroundColor
-            : (root.hovered ? root.hoverBackgroundColor : "transparent"))
-    colBackgroundHover: root.editorial && root.isHighlighted ? Appearance.colors.colPrimaryContainerHover : root.hoverBackgroundColor
+            : "transparent")
+    colBackgroundHover: !root.isHighlighted ? "transparent" : root.editorial ? Appearance.colors.colPrimaryContainerHover : root.selectedBackgroundColor
     colRipple: root.activeRippleColor
 
     releaseAction: () => {
@@ -298,9 +301,9 @@ RippleButton {
         Component {
             id: iconImageComponent
             IconImage {
-                source: Quickshell.iconPath(root.itemIcon, "image-missing")
-                width: 35
-                height: 35
+                source: AppSearch.resolveIcon(root.itemIcon, "application-x-executable")
+                width: root.tight ? 28 : 35
+                height: width
             }
         }
 
@@ -419,14 +422,14 @@ RippleButton {
         // Action text
         StyledText {
             Layout.fillWidth: false
-            opacity: (root.hovered || root.isHighlighted) ? 1 : 0
+            opacity: root.isHighlighted ? 1 : 0
             visible: opacity > 0
             Behavior on opacity {
                 enabled: Appearance.animationsEnabled
                 NumberAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Easing.OutCubic }
             }
             id: clickAction
-            font.pixelSize: Appearance.font.pixelSize.normal
+            font.pixelSize: root.tight ? Appearance.font.pixelSize.smaller : Appearance.font.pixelSize.normal
             color: root.isHighlighted ? root.selectedTextColor : root.normalTextColor
             horizontalAlignment: Text.AlignRight
             text: root.itemClickActionName

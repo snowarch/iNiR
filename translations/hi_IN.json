@@ -643,7 +643,7 @@
   "Last updated": "अंतिम बार अद्यतन किया गया",
   "Latest": "नवीनतम",
   "Latitude": "अक्षांश",
-  "Launch": "प्रक्षेपण",
+  "Launch": "खोलें",
   "Launcher": "लॉन्चर",
   "Layers": "परतें",
   "Layout": "लेआउट",
@@ -4788,5 +4788,8 @@
   "Couldn't connect": "कनेक्ट नहीं हो सका",
   "No profiles": "कोई प्रोफ़ाइल नहीं",
   "Type the password": "पासवर्ड लिखें",
-  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, ब्लूटूथ, VPN, ध्वनि और अधिक"
+  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, ब्लूटूथ, VPN, ध्वनि और अधिक",
+  "App list": "ऐप सूची",
+  "App grid": "ऐप ग्रिड",
+  "Opens as": "इस रूप में खुलता है"
 }

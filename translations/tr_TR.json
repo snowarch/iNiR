@@ -4788,5 +4788,8 @@
   "Couldn't connect": "Bağlanılamadı",
   "No profiles": "Profil yok",
   "Type the password": "Şifreyi yaz",
-  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, Bluetooth, VPN, ses ve dahası"
+  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, Bluetooth, VPN, ses ve dahası",
+  "App list": "Uygulama listesi",
+  "App grid": "Uygulama ızgarası",
+  "Opens as": "Şu şekilde açılır"
 }

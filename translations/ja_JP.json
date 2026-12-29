@@ -4788,5 +4788,8 @@
   "Couldn't connect": "接続できませんでした",
   "No profiles": "プロファイルなし",
   "Type the password": "パスワードを入力",
-  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi、Bluetooth、VPN、音など"
+  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi、Bluetooth、VPN、音など",
+  "App list": "アプリ一覧",
+  "App grid": "アプリのグリッド",
+  "Opens as": "開き方"
 }

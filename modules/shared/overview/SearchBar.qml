@@ -17,6 +17,8 @@ RowLayout {
     property bool animateWidth: false
     property alias searchInput: searchInput
     property string searchingText
+    // It keeps the width it has when something is written.
+    property bool wide: false
     property var activateExactComponent: null
 
     function forceFocus() {
@@ -76,7 +78,7 @@ RowLayout {
         focus: GlobalStates.overviewOpen
         font.pixelSize: Appearance.font.pixelSize.small
         placeholderText: Translation.tr("Search, calculate or run")
-        implicitWidth: root.searchingText == "" ? Appearance.sizes.searchWidthCollapsed : Appearance.sizes.searchWidth
+        implicitWidth: root.searchingText == "" && !root.wide ? Appearance.sizes.searchWidthCollapsed : Appearance.sizes.searchWidth
 
         Behavior on implicitWidth {
             id: searchWidthBehavior
@@ -107,11 +109,13 @@ RowLayout {
                     actionModeView.focusFirstItem()
                     event.accepted = true
                 }
-            } else if (event.key === Qt.Key_Down && appResults?.visible && appResults.count > 0) {
-                appResults.stepSelection(1)
-                event.accepted = true
-            } else if (event.key === Qt.Key_Up && appResults?.visible && appResults.count > 0) {
-                appResults.stepSelection(-1)
+            } else if (appResults?.visible && appResults.count > 0) {
+                const ctrl = (event.modifiers & Qt.ControlModifier) !== 0
+                const by = event.key === Qt.Key_Down || (ctrl && (event.key === Qt.Key_N || event.key === Qt.Key_J)) ? 1
+                    : event.key === Qt.Key_Up || (ctrl && (event.key === Qt.Key_P || event.key === Qt.Key_K)) ? -1
+                    : event.key === Qt.Key_PageDown ? 8 : event.key === Qt.Key_PageUp ? -8 : 0
+                if (by === 0) return
+                appResults.stepSelection(by)
                 event.accepted = true
             }
         }

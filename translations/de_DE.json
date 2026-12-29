@@ -4788,5 +4788,8 @@
   "Couldn't connect": "Verbindung fehlgeschlagen",
   "No profiles": "Keine Profile",
   "Type the password": "Passwort eingeben",
-  "Wi-Fi, Bluetooth, VPN, sound and more": "WLAN, Bluetooth, VPN, Ton und mehr"
+  "Wi-Fi, Bluetooth, VPN, sound and more": "WLAN, Bluetooth, VPN, Ton und mehr",
+  "App list": "App-Liste",
+  "App grid": "App-Raster",
+  "Opens as": "Öffnet sich als"
 }

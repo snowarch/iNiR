@@ -4788,5 +4788,8 @@
   "Couldn't connect": "Couldn't connect",
   "No profiles": "No profiles",
   "Type the password": "Type the password",
-  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, Bluetooth, VPN, sound and more"
+  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, Bluetooth, VPN, sound and more",
+  "App list": "App list",
+  "App grid": "App grid",
+  "Opens as": "Opens as"
 }

@@ -8,7 +8,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 
-// All-apps grid mode for the ii overview.
+// Every app as a grid under the search, for the ii overview.
 // Two layouts driven by Config.options.overview.allAppsGridMode:
 //   "minimal" — flat alphabetical A–Z sections
 //   "folder"  — apps grouped into rounded category cards (Internet, System, etc.)

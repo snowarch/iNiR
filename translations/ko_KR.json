@@ -643,7 +643,7 @@
   "Last updated": "마지막 업데이트",
   "Latest": "최신",
   "Latitude": "위도",
-  "Launch": "발사",
+  "Launch": "실행",
   "Launcher": "런처",
   "Layers": "레이어",
   "Layout": "레이아웃",
@@ -4788,5 +4788,8 @@
   "Couldn't connect": "연결하지 못했습니다",
   "No profiles": "프로필 없음",
   "Type the password": "비밀번호 입력",
-  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, 블루투스, VPN, 소리 등"
+  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, 블루투스, VPN, 소리 등",
+  "App list": "앱 목록",
+  "App grid": "앱 격자",
+  "Opens as": "여는 방식"
 }

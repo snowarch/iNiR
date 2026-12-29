@@ -2127,6 +2127,7 @@ JsonAdapter {
         property bool closeAfterWindowMove: true
         property bool showPreviews: false // Show window thumbnails in overview
         property bool activeScreenOnly: true // Show only on active screen (multi-monitor)
+        property bool appList: false // A plain launcher: the field over every app, the most used first
         property bool allAppsGrid: false // Show an all-apps grid instead of the workspace overview
         property string allAppsGridMode: "minimal" // "minimal" (alphabetical) or "folder" (by category)
         property JsonObject dashboard: JsonObject {

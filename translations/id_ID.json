@@ -643,7 +643,7 @@
   "Last updated": "Terakhir diperbarui",
   "Latest": "Terbaru",
   "Latitude": "Garis lintang",
-  "Launch": "Luncurkan",
+  "Launch": "Jalankan",
   "Launcher": "Peluncur",
   "Layers": "Lapisan",
   "Layout": "Tata letak",
@@ -4788,5 +4788,8 @@
   "Couldn't connect": "Gagal terhubung",
   "No profiles": "Tidak ada profil",
   "Type the password": "Ketik kata sandi",
-  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, Bluetooth, VPN, suara, dan lainnya"
+  "Wi-Fi, Bluetooth, VPN, sound and more": "Wi-Fi, Bluetooth, VPN, suara, dan lainnya",
+  "App list": "Daftar aplikasi",
+  "App grid": "Kisi aplikasi",
+  "Opens as": "Terbuka sebagai"
 }
