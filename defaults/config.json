@@ -2240,7 +2240,9 @@
             "plates": "zones",
             "spectrum": "off",
             "tonal": false,
-            "pieces": [],
+            "pieces": [
+                "battery"
+            ],
             "hoverExpand": true,
             "hoverDelay": 300,
             "pageWidth": 440,
@@ -2394,6 +2396,7 @@
         },
         "palette": {
             "opens": "floating",
+            "starts": "dock",
             "width": 640,
             "maxResults": 8,
             "clipboardResults": 8,

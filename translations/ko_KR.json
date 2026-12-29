@@ -4794,5 +4794,6 @@
   "Choose a VPN": "VPN 선택",
   "That file is not a WireGuard or OpenVPN profile.": "이 파일은 WireGuard 또는 OpenVPN 프로필이 아닙니다.",
   "Cassette": "카세트",
-  "Vinyl": "LP"
+  "Vinyl": "LP",
+  "Draw": "그리기"
 }

@@ -4794,5 +4794,6 @@
   "Choose a VPN": "VPN を選ぶ",
   "That file is not a WireGuard or OpenVPN profile.": "このファイルは WireGuard または OpenVPN のプロファイルではありません。",
   "Cassette": "カセット",
-  "Vinyl": "レコード"
+  "Vinyl": "レコード",
+  "Draw": "描画"
 }

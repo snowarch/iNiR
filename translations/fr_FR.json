@@ -4794,5 +4794,6 @@
   "Choose a VPN": "Choisir un VPN",
   "That file is not a WireGuard or OpenVPN profile.": "Ce fichier n'est pas un profil WireGuard ou OpenVPN.",
   "Cassette": "Cassette",
-  "Vinyl": "Vinyle"
+  "Vinyl": "Vinyle",
+  "Draw": "Dessiner"
 }

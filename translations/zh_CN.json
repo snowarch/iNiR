@@ -4794,5 +4794,6 @@
   "Choose a VPN": "选择 VPN",
   "That file is not a WireGuard or OpenVPN profile.": "该文件不是 WireGuard 或 OpenVPN 配置文件。",
   "Cassette": "磁带",
-  "Vinyl": "黑胶"
+  "Vinyl": "黑胶",
+  "Draw": "绘制"
 }
