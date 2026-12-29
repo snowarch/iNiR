@@ -55,6 +55,7 @@ lib.fix (self: {
       libdrm
       libglvnd
       libpulseaudio
+      libva
       libxkbcommon
       linux-pam
       pipewire
