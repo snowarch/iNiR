@@ -1143,6 +1143,8 @@ QtObject {
                         "md5": Qt.md5(path || item.id),
                         "preview_url": preview,
                         "sample_url": sample,
+                        // The largest one that shows the picture's own shape: `large` is always cut to 16:9.
+                        "thumb_url": ratio >= 1.5 && ratio <= 2 ? sample : thumbs.original || sample,
                         "file_url": path,
                         "file_ext": fileExt,
                         "source": item.url,
@@ -1177,7 +1179,9 @@ QtObject {
                         "is_nsfw": false,
                         "md5": Qt.md5("commons:" + String(pageData?.pageid ?? key)),
                         "preview_url": info.thumburl ?? originalUrl,
-                        "sample_url": originalUrl,
+                        // Its originals run to tens of megabytes: a screen's width of it is enough to look at.
+                        "sample_url": width > 1920 && /\/\d+px-/.test(info.thumburl ?? "") ? info.thumburl.replace(/\/\d+px-/, "/1920px-") : originalUrl,
+                        "title": title.replace(/\.\w+$/, "").replace(/_/g, " "),
                         "file_url": originalUrl,
                         "file_ext": mime.includes("png") ? "png" : mime.includes("webp") ? "webp" : "jpg",
                         "source": info.descriptionurl ?? ("https://commons.wikimedia.org/wiki/" + encodeURIComponent(pageData?.title ?? ""))

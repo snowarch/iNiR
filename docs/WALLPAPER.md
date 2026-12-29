@@ -19,7 +19,7 @@ Each family's picker also searches online catalogs. Pictures come from Wallhaven
 - iRiS gallery: choose which sources show in **iRiS Settings › Desktop › Wallpaper gallery › Online sources**. Wallhaven and Live are on by default.
 - NiHiL: open the web beside the wallpapers page, pick **Pictures** or **Live**, then the catalog. **Tab** and **Shift+Tab** move between catalogs.
 - ANSi: **Web** or **Ctrl+W** in any of its pickers. **Ctrl+Left** and **Ctrl+Right** move between catalogs, **Tab** between ideas, and **Ctrl+O** changes the order.
-- **Online wallpapers** (the globe-search button in every family's picker, or `inir wallpaperSelector online -`) opens a wider gallery with every source, a larger grid and a preview, in the family's own colours. ANSi opens its own.
+- **Online wallpapers** (the globe-search button in every family's picker, or `inir wallpaperSelector online -`) opens a wider gallery with every source, pictures in their own shape and a full-screen preview, drawn by each family in its own design. ANSi opens its own.
 - From a keybind or a script: `inir wallpaperSelector browse moewalls "rain"` opens the picker on a source with a search. Sources are `wallhaven`, `commons`, `konachan`, `yandere`, `live` (MotionBGs), `moewalls`, `lw4f`, `safebooru`, `danbooru`, `desktophut`, `sakuga` and `commonsvideo`.
 - The **Wallhaven** switch in Material **Settings › Sidebars** (config key `wallhaven.enable`) turns the online sources off in every picker.
 
