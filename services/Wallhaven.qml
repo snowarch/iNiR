@@ -291,7 +291,6 @@ QtObject {
     property var _currentSearchResponse: null
     property string _currentSearchProvider: "wallhaven"
     property var _currentSearchFitProfile: ({})
-    property int _currentSearchDisplayLimit: 24
     property int _currentSearchGeneration: 0
     property int searchGeneration: 0
     property int _searchToken: 0
@@ -963,7 +962,6 @@ QtObject {
         root._currentSearchResponse = newResponse
         root._currentSearchProvider = requestedProvider
         root._currentSearchFitProfile = requestedFit
-        root._currentSearchDisplayLimit = Math.max(1, Number(limit || root.defaultLimit))
         root._currentSearchGeneration = requestedGeneration
         runningRequests += 1
 
@@ -1231,8 +1229,6 @@ QtObject {
                     ? payload : (provider?.mapFunc ? provider.mapFunc(payload) : [])
             }
             images = root._filterImagesForFit(images, root._currentSearchFitProfile)
-            if (images.length > root._currentSearchDisplayLimit)
-                images = images.slice(0, root._currentSearchDisplayLimit)
             newResponse.images = images
             if (images.length > 0)
                 newResponse.message = ""
@@ -1294,16 +1290,36 @@ QtObject {
 
     readonly property var wallhavenExclusions: ["-bikini", "-swimwear", "-lingerie", "-underwear", "-cleavage", "-ecchi",
         "-panties", "-ass", "-boobs", "-nude"]
-    readonly property var suggestivePattern: /(^|[\s_,.-])(bikinis?|swimsuits?|swimwear|lingerie|panties|pantsu|underwear|bra|cleavage|breasts?|boobs?|nipples?|nude|naked|topless|bottomless|ecchi|thong|sideboob|underboob|see[_-]through|bunny[_ ]girl|undressing|towel|onsen|bathing|ass|butt|sexy|seductive|lewd|erotic|sensual)([\s_,.-]|$)/i
-    function suggestiveImage(image): bool {
-        return root.suggestivePattern.test(String(image?.tags ?? "") + " " + String(image?.title ?? "") + " " + String(image?.slug ?? ""))
+    readonly property var suggestivePattern: /(^|[\s_,.-])(bikinis?|swimsuits?|swimwear|lingerie|panties|pantsu|underwear|bra|cleavage|breasts?|boobs?|nipples?|nude|naked|topless|bottomless|ecchi|thong|sideboob|underboob|see[_-]through|bunny[_ ]girl|undressing|towel|onsen|bathing|ass|butt|sexy|seductive|lewd|erotic|sensual|thigh[_-]?highs?|zettai[_ ]ryouiki|panty[_-]?hose|garters?|leotard|bunny[_ ]?girls?|(skirt|shirt|dress)[_ ]lift|open[_ ](shirt|clothes|dress)|no[_ ]?(bra|pan|panties)|skin[_ ]?tight|torn[_ ]clothes|spread[_ ]legs|bondage|fishnets?|loli|beach[_ -]babe)([\s_,.-]|$)/i
+    // Tags that say it on the boards, and are ordinary words in a title elsewhere.
+    readonly property var boardPattern: /(^|\s)(barefoot|feet|heels|wet|bed|bath|bathtub|shower|navel|flat_chest|bodysuit|sweat|tattoo)(\s|$)/i
+    function suggestiveImage(provider: string, image): bool {
+        return (["konachan", "yandere", "danbooru", "safebooru"].includes(provider) && root.boardPattern.test(String(image?.tags ?? "")))
+            || Sources.unsure(provider, String(image?.title ?? "") + " " + String(image?.slug ?? ""))
+            || root.suggestivePattern.test(String(image?.tags ?? "") + " " + String(image?.title ?? "") + " " + String(image?.slug ?? ""))
+    }
+    // What to look at in a catalog before typing anything. DesktopHut opens on the first; the others open on their best.
+    function subjects(provider: string): var {
+        const live = root.isLive(provider)
+        const tagged = (label, word) => ({ label: label, tags: [live ? "tag:" + word.replace(/ /g, "-") : word] })
+        const list = [
+            tagged(Translation.tr("Landscape"), "landscape"), tagged(Translation.tr("City"), "city"),
+            tagged(Translation.tr("Night"), "night")
+        ]
+        if (!live && provider !== "wallhaven") return list.concat([tagged(Translation.tr("Sky"), "sky")])
+        const more = [
+            tagged(Translation.tr("Nature"), "nature"), tagged(Translation.tr("Rain"), "rain"), tagged(Translation.tr("Forest"), "forest"),
+            tagged(Translation.tr("Cyberpunk"), "cyberpunk"), tagged(Translation.tr("Pixel art"), provider === "desktophut" || !live ? "pixel art" : "pixel"),
+            tagged(Translation.tr("Abstract"), "abstract")
+        ]
+        return provider === "desktophut" ? list.concat(more) : [tagged(Translation.tr("Anime"), "anime")].concat(list, more)
     }
     // Pages overlap when a catalog adds posts between two requests: each wallpaper shows once.
     function safeImages(provider: string, suggestive: bool): var {
         const seen = new Set()
         return (root.responses ?? []).filter(response => response && response.provider === provider)
             .reduce((all, response) => all.concat((response.images ?? []).filter(image => {
-                if (!image || image.is_nsfw || !image.file_url || (!suggestive && root.suggestiveImage(image)))
+                if (!image || image.is_nsfw || !image.file_url || (!suggestive && root.suggestiveImage(provider, image)))
                     return false
                 const id = String(image.id ?? image.file_url)
                 if (seen.has(id))

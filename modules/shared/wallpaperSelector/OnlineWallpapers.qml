@@ -54,7 +54,7 @@ PanelWindow {
         lw4f: ["ocean", "forest", "space", "rain"],
         danbooru: ["scenery", "landscape", "sky"],
         safebooru: ["scenery", "landscape", "sky"],
-        desktophut: ["nature", "city", "anime"],
+        desktophut: ["nature", "city", "rain", "forest"],
         sakuga: ["background_animation", "effects", "scenery"],
         commonsvideo: ["aurora", "ocean", "forest"]
     })[provider] ?? []
@@ -108,6 +108,13 @@ PanelWindow {
     readonly property var images: results.filter(item => matches(item))
     readonly property var replies: Wallhaven.responses.filter(r => r && r.provider === provider)
     readonly property var last: replies[replies.length - 1] ?? null
+    // A page the filter thinned brings the next one by itself.
+    Connections {
+        target: Wallhaven
+        function onResponseFinished(): void {
+            Qt.callLater(() => { if (Wallhaven.browser === win && !win.busy && win.results.length > 0 && win.results.length < 24 && win.page < 6 && (win.last?.images ?? []).length > 0) win.search(win.page + 1) })
+        }
+    }
     readonly property var selected: images[grid.currentIndex] ?? null
     function openSource(id, words, output, destination) {
         if (waiting) return

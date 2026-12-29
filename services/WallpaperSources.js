@@ -7,6 +7,14 @@
 const names = { moewalls: "MoeWalls", lw4f: "LiveWallpapers4Free", safebooru: "Safebooru", danbooru: "Danbooru", desktophut: "DesktopHut", sakuga: "Sakugabooru", commonsvideo: "Commons Video" }
 const hosts = { moewalls: "https://moewalls.com", lw4f: "https://livewallpapers4free.com" }
 
+// Catalogs that say nothing of a loop but its title. There a title that names a person is not taken as safe; DesktopHut
+// neither rates nor tags its anime art, so with suggestive art off it keeps to scenery, cars, space and the like.
+const people = /(^|[^a-z])(girls?|women|woman|lady|babes?|waifus?|maid|beauty|hot)([^a-z]|$)/i
+const unrated = /(^|[^a-z])(anime|cute|lace|live2d|genshin|honkai|star rail|zenless|wuthering|nikke|azur lane|blue archive|arknights|fate|hololive|vtuber|shinobi)([^a-z]|$)/i
+function unsure(id, title) {
+    return (id === "desktophut" || id === "motionbgs") && people.test(title) || id === "desktophut" && unrated.test(title)
+}
+
 function supports(id) { return Object.prototype.hasOwnProperty.call(names, id) }
 
 function _words(tags) {
@@ -23,7 +31,7 @@ function uri(id, tags, page, limit) {
         const count = Math.max(1, Math.min(50, Math.floor(limit || 24)))
         return hosts.lw4f + "/wp-json/wp/v2/posts?per_page=" + count + "&page=" + pageNumber
             + (query.length > 0 ? "&search=" + encodeURIComponent(query) : "")
-            + "&_fields=id,link,title,content"
+            + "&_fields=id,link,title,content,class_list"
     }
     if (id === "moewalls") {
         // Its tag pages don't cover every name (series are categories there): a tag searches instead.
@@ -32,7 +40,7 @@ function uri(id, tags, page, limit) {
     }
     const q = query, n = Math.max(1, Math.min(50, Math.floor(limit || 24))), p = pageNumber
     if (id === "desktophut")
-        return "https://www.desktophut.com/search/" + encodeURIComponent(q.replace(/^tag:/,"").replace(/-/g," ") || "anime") + "?page=" + p
+        return "https://www.desktophut.com/search/" + encodeURIComponent(q.replace(/^tag:/,"").replace(/-/g," ") || "landscape") + "?page=" + p
     if (id === "commonsvideo")
         return "https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearch="
             + encodeURIComponent((q || "aurora") + " filetype:video") + "&gsrnamespace=6&gsrlimit=" + n
@@ -123,6 +131,7 @@ function _parseLw4f(body) {
         const width = best ? 3840 : downloads[2560] ? 2560 : 1920
         out.push(_entry("lw4f", String(post.id), {
             slug: slug, title: decode(post.title?.rendered).replace(/\s*[–—-]\s*/g, " – "),
+            tags: Array.from(post.class_list ?? []).filter(name => String(name).startsWith("tag-")).map(name => name.slice(4).replace(/-/g, "_")).join(" "),
             width: width, height: Math.round(width * 9 / 16),
             quality: best ? "4K" : "HD",
             preview_url: poster, sample_url: poster, motion_url: motion || "",
@@ -173,7 +182,11 @@ function _parseRecovered(id, body) {
             const motion = /https:\/\/media\.desktophut\.com\/previews\/[\w-]+\.mp4/.exec(card[2])?.[0]
             if (!slug || !preview) continue
             const host = "https://www.desktophut.com/"
-            add(slug, title, preview, host + slug, host + slug, {slug: slug, motion_url: motion || ""})
+            const size = /badge-res[^>]*>\s*(\d{3,5})\s*x\s*(\d{3,5})/i.exec(card[2])
+            const width = Number(size?.[1] ?? 1920), height = Number(size?.[2] ?? 1080)
+            // The site covers its adult art with this one picture.
+            add(slug, decode(title), preview, host + slug, host + slug, {slug: slug, motion_url: motion || "", is_nsfw: /\/nsfw_min\./.test(preview),
+                width: width, height: height, quality: width >= 3840 ? "4K" : width >= 2560 ? "2K" : "HD"})
         }
         return output
     }

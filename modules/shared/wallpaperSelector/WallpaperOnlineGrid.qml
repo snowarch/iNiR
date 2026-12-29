@@ -23,6 +23,18 @@ Item {
     readonly property bool editorial: Appearance.editorialEverywhere
 
     signal landed(string path)
+    signal cleared()    // a subject was picked: the words typed go
+
+    // Subjects to look at with nothing typed; the first is what the catalog has on top.
+    readonly property var subjects: root.provider === "desktophut" ? Wallhaven.subjects(root.provider)
+        : [{ label: Translation.tr("Top"), tags: [] }].concat(Wallhaven.subjects(root.provider))
+    property int subject: 0
+    function look(at: int): void {
+        root.subject = at
+        if (root.query.length > 0) root.cleared()
+        searchDelay.stop()
+        root.search(1, true)
+    }
 
     readonly property bool live: Wallhaven.isLive(root.provider)
     readonly property var responses: (Wallhaven.responses ?? []).filter(response => response && response.provider === root.provider)
@@ -45,7 +57,7 @@ Item {
         if (!root.shown || !Network.online)
             return
         const words = root.query.trim()
-        const tags = words.length === 0 ? [] : root.live ? [words] : words.split(/\s+/)
+        const tags = words.length === 0 ? (root.subjects[root.subject]?.tags ?? []) : root.live ? [words] : words.split(/\s+/)
         const asked = root.provider === "wallhaven" ? tags.concat(Wallhaven.wallhavenExclusions) : tags
         if (replace) {
             Wallhaven.beginSearch()
@@ -84,7 +96,7 @@ Item {
     }
     function activateCurrent(): void { root.take(grid.currentIndex) }
 
-    onProviderChanged: root.search(1, true)
+    onProviderChanged: { root.subject = 0; root.search(1, true) }
     onQueryChanged: searchDelay.restart()
     onShownChanged: if (root.shown) root.search(1, true)
     Component.onCompleted: if (root.shown) root.search(1, true)
@@ -92,6 +104,10 @@ Item {
 
     Connections {
         target: Wallhaven
+        // A short page, or one the filter thinned, leaves nothing to scroll: the next one comes by itself.
+        function onResponseFinished(): void {
+            if (root.shown && root.images.length < 60 && root.page < 6) Qt.callLater(root.more)
+        }
         function onFetched(key: string, path: string): void {
             if (root.waiting && key === root.waiting.key) {
                 root.waiting = null
@@ -109,9 +125,42 @@ Item {
         anchors { bottom: parent.top; left: parent.left; right: parent.right; leftMargin: 4; rightMargin: 4 }
     }
 
+    ListView {
+        id: subjectRow
+        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 8 }
+        height: 32
+        orientation: ListView.Horizontal
+        spacing: 4
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        model: root.subjects
+        delegate: RippleButton {
+            id: chip
+            required property var modelData
+            required property int index
+            toggled: root.query.trim().length === 0 && root.subject === chip.index
+            implicitHeight: 32
+            implicitWidth: Math.ceil(chipLabel.implicitWidth) + 24
+            buttonRadius: Appearance.zzzEverywhere ? Appearance.zzz.controlRadius : root.editorial ? Appearance.rounding.small : height / 2
+            colBackgroundToggled: Appearance.zzzEverywhere ? Appearance.zzz.sticker : root.editorial ? Appearance.editorial.field : Appearance.colors.colSecondaryContainer
+            colBackgroundToggledHover: root.editorial ? Appearance.colors.colPrimaryContainerHover : Appearance.colors.colSecondaryContainerHover
+            Accessible.name: chip.modelData.label
+            onClicked: root.look(chip.index)
+            contentItem: StyledText {
+                id: chipLabel
+                text: chip.modelData.label
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                font.pixelSize: Appearance.font.pixelSize.small
+                color: chip.toggled ? (Appearance.zzzEverywhere ? Appearance.zzz.inkOnSticker : root.editorial ? Appearance.editorial.fieldInk : Appearance.colors.colOnSecondaryContainer)
+                    : Appearance.zzzEverywhere ? Appearance.zzz.ink : root.editorial ? Appearance.editorial.ink : Appearance.colors.colOnLayer1
+            }
+        }
+    }
+
     GridView {
         id: grid
-        anchors.fill: parent
+        anchors { fill: parent; topMargin: 44 }
         visible: root.images.length > 0
         model: root.images
         cellWidth: Math.floor(width / root.columns)
