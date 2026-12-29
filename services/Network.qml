@@ -7,7 +7,9 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Networking as NativeNetwork
 import QtQuick
+import qs.modules.common
 import qs.modules.common.functions
+import qs.modules.common.widgets
 import qs.services
 import qs.services.network
 
@@ -36,7 +38,11 @@ Singleton {
     readonly property bool _wifiConnected: wifiStatus === "connected" || wifiStatus === "limited"
     readonly property int networkStrength: !_wifiConnected ? 0
         : Number.isFinite(_smoothedDbm) ? signalQuality(_smoothedDbm) : _cachedStrength
-    onNetworkNameChanged: _smoothedDbm = NaN
+    onNetworkNameChanged: {
+        _smoothedDbm = NaN
+        // A list somebody opened follows what joins or falls by itself.
+        if (wifiNetworks.length > 0) refreshActiveNetworkDetails()
+    }
     on_WifiConnectedChanged: if (!_wifiConnected) _smoothedDbm = NaN
     onSimulatedLinkChanged: _smoothedDbm = NaN
 
@@ -105,7 +111,10 @@ Singleton {
     // NetworkManager groups compatible profiles by SSID. A profile's display
     // name can differ from it and a second band can have the stronger AP.
     function _wifiProfile(ssid: string): string {
-        let uuid = ""
+        return root._newestProfile(ssid)?.uuid ?? ""
+    }
+    function _newestProfile(ssid: string): var {
+        let found = null
         let newest = -1
         for (const device of NativeNetwork.Networking.devices.values) {
             if (device.type !== NativeNetwork.DeviceType.Wifi) continue
@@ -115,19 +124,90 @@ Singleton {
                     if (!profile?.uuid) continue
                     const stamp = Number(profile.read()?.connection?.timestamp ?? 0)
                     if (stamp > newest) {
-                        uuid = profile.uuid
+                        found = profile
                         newest = stamp
                     }
                 }
             }
         }
-        return uuid
+        return found
     }
 
     function connectToWifiNetwork(accessPoint: WifiAccessPoint): void {
         if (!accessPoint || connectProc.running) return
         accessPoint.profileUuid = root._wifiProfile(accessPoint.ssid)
-        root._activate(accessPoint, "")
+        if (accessPoint.enterprise) {
+            if (accessPoint.profileUuid) root._signIn(accessPoint, [], "")
+            else root._askSignIn(accessPoint, "")
+        }
+        else if (accessPoint.profileUuid || !accessPoint.security.includes("WPA")) root._activate(accessPoint, "")
+        else accessPoint.askingPassword = true
+    }
+
+    /// Joins an enterprise network with what its form holds.
+    function signIn(accessPoint: WifiAccessPoint): void {
+        const form = accessPoint?.signIn
+        if (!form?.ready || connectProc.running) return
+        root._signIn(accessPoint, form.changes(), form.secrets())
+    }
+
+    /// Puts away what a network was asking for.
+    function cancelWifi(accessPoint: WifiAccessPoint): void {
+        if (!accessPoint) return
+        accessPoint.askingPassword = false
+        const form = accessPoint.signIn
+        accessPoint.signIn = null
+        form?.destroy()
+    }
+
+    property var _fileField: null
+    /// Chooses the file a field of the form takes.
+    function chooseSignInFile(field: var): void {
+        root._fileField = field
+        certificateDialog.open()
+    }
+
+    function _askSignIn(accessPoint: WifiAccessPoint, error: string): void {
+        if (!accessPoint.signIn) {
+            accessPoint.signIn = signInComp.createObject(accessPoint)
+            accessPoint.signIn.load(root._newestProfile(accessPoint.ssid)?.read())
+        }
+        accessPoint.signIn.error = error
+        accessPoint.askingPassword = true
+    }
+
+    /// A line of nmcli's passwd-file. A backslash and the spaces at both ends are escaped, or nmcli takes them away.
+    function secretLine(name: string, value: string): string {
+        return name + ":" + value.replace(/\\/g, "\\\\").replace(/^\s+|\s+$/g, ends => ends.replace(/\s/g, c => "\\0" + c.charCodeAt(0).toString(8)))
+    }
+
+    function _signIn(accessPoint: WifiAccessPoint, changes: var, secrets: string): void {
+        const kinds = accessPoint.security
+        const security = accessPoint.profileUuid ? []
+            : ["wifi-sec.key-mgmt", !accessPoint.enterprise ? (/WPA[12]/.test(kinds) ? "wpa-psk" : "sae")
+                : kinds.includes("802.1X") ? "wpa-eap" : "wpa-eap-suite-b-192"]
+        accessPoint.askingPassword = false
+        root.wifiConnectTarget = accessPoint
+        connectProc.needsSecret = false
+        connectProc.said = []
+        connectProc.stdinEnabled = secrets.length > 0
+        connectProc.input = secrets
+        connectProc.exec([Directories.scriptsPath + "/lib/wifi-sign-in.sh", accessPoint.ssid, accessPoint.profileUuid, ...security, ...changes])
+    }
+
+    // Why an enterprise network was not joined, from the word wifi-sign-in.sh ends with. Empty when it never got to ask.
+    function _refusal(why: string): string {
+        return why === "certificate" ? Translation.tr("This computer doesn't know the network's certificate. Choose its file, or Don't check.")
+            : why === "domain" ? Translation.tr("The network's certificate is for another domain.")
+            : why === "login" ? Translation.tr("Couldn't sign in. Check the username and the password.")
+            : why === "unknown" ? Translation.tr("Couldn't sign in. Check the username, the password and the server certificate.")
+            : ""
+    }
+    // What a person can mend is said in their language; the rest, in nmcli's own words.
+    function _failure(error: string): string {
+        return error.includes("could not be found") ? Translation.tr("This network is out of range.")
+            : error.includes("Failed to open file") ? Translation.tr("The certificate file couldn't be opened.")
+            : error || Translation.tr("Couldn't connect")
     }
 
     function _activate(accessPoint: WifiAccessPoint, password: string): void {
@@ -136,13 +216,16 @@ Singleton {
         accessPoint.askingPassword = false
         root.wifiConnectTarget = accessPoint
         connectProc.needsSecret = false
+        connectProc.said = []
         connectProc.stdinEnabled = password.length > 0
         connectProc.input = password
         connectProc.exec(["nmcli", ...(password ? ["--ask"] : []), ...args])
     }
 
     function disconnectWifiNetwork(): void {
-        if (active) disconnectProc.exec(["nmcli", "connection", "down", active.ssid]);
+        if (!active) return
+        const uuid = root._wifiProfile(active.ssid)
+        disconnectProc.exec(["nmcli", "connection", "down", ...(uuid ? ["uuid", uuid] : ["id", active.ssid])])
     }
 
     function refreshActiveNetworkDetails(): void {
@@ -180,9 +263,11 @@ Singleton {
         return details.length > 0 ? `${root.networkName} | ${details}` : root.networkName;
     }
 
-    function changePassword(network: WifiAccessPoint, password: string, username = ""): void {
+    function changePassword(network: WifiAccessPoint, password: string): void {
         if (!network || connectProc.running || !password || /[\r\n]/.test(password)) return
-        root._activate(network, password)
+        network.profileUuid = root._wifiProfile(network.ssid)
+        if (network.security.includes("WPA")) root._signIn(network, [], root.secretLine("802-11-wireless-security.psk", password))
+        else root._activate(network, password)
     }
 
     Process {
@@ -192,6 +277,7 @@ Singleton {
     Process {
         id: connectProc
         property bool needsSecret: false
+        property var said: []
         property string input: ""
         environment: ({
             LANG: "C",
@@ -207,7 +293,8 @@ Singleton {
         }
         stderr: SplitParser {
             onRead: line => {
-                if (/secrets were required|no secrets|password .*not given|psk: property is missing/i.test(line))
+                connectProc.said.push(line)
+                if (/secrets were required|no secrets|password .*not given|psk: property is missing|802\.1x|^refused: login/i.test(line))
                     connectProc.needsSecret = true
             }
         }
@@ -215,7 +302,18 @@ Singleton {
             input = ""
             const target = root.wifiConnectTarget
             root.wifiConnectTarget = null
-            if (exitCode === 0) root.refreshActiveNetworkDetails()
+            const refused = target?.enterprise ? said.find(line => line.startsWith("refused: "))?.slice(9) ?? (needsSecret ? "unknown" : "") : ""
+            if (exitCode === 0) {
+                root.cancelWifi(target)
+                root.refreshActiveNetworkDetails()
+            }
+            else if (refused) {
+                root._askSignIn(target, root._refusal(refused))
+                // What to change is behind More options.
+                if (refused !== "login") target.signIn.more = true
+            }
+            // It fell for another reason: said with the form still there.
+            else if (target?.signIn) root._askSignIn(target, root._failure((said.find(line => line.startsWith("Error: ")) ?? "").slice(7)))
             else if (target && target.isSecure && needsSecret) target.askingPassword = true
             else if (target) Quickshell.execDetached(["notify-send", "-a", "iNiR", Translation.tr("Wi-Fi"), Translation.tr("Not connected")])
         }
@@ -223,9 +321,7 @@ Singleton {
 
     Process {
         id: disconnectProc
-        stdout: SplitParser {
-            onRead: getNetworks.running = true
-        }
+        onExited: getNetworks.running = true
     }
 
     Process {
@@ -540,12 +636,14 @@ Singleton {
 
                 const rNetworks = root.wifiNetworks;
 
-                const destroyed = rNetworks.filter(rn => !wifiNetworks.find(n => n.frequency === rn.frequency && n.ssid === rn.ssid && n.bssid === rn.bssid));
+                // One entry per name: on a campus the strongest antenna changes at every scan, and the entry somebody is
+                // typing in, or joining, stays through it.
+                const destroyed = rNetworks.filter(rn => !rn.askingPassword && rn !== root.wifiConnectTarget && !wifiNetworks.find(n => n.ssid === rn.ssid));
                 for (const network of destroyed)
                     rNetworks.splice(rNetworks.indexOf(network), 1).forEach(n => n.destroy());
 
                 for (const network of wifiNetworks) {
-                    const match = rNetworks.find(n => n.frequency === network.frequency && n.ssid === network.ssid && n.bssid === network.bssid);
+                    const match = rNetworks.find(n => n.ssid === network.ssid);
                     if (match) {
                         match.lastIpcObject = network;
                     } else {
@@ -622,5 +720,19 @@ Singleton {
         id: apComp
 
         WifiAccessPoint {}
+    }
+
+    Component {
+        id: signInComp
+
+        WifiSignIn {}
+    }
+
+    FilePickerDialog {
+        id: certificateDialog
+        title: Translation.tr("Choose a certificate")
+        currentFolder: "file://" + Directories.homePath
+        nameFilters: [Translation.tr("Certificates") + " (*.pem *.crt *.cer *.der *.p12 *.pfx)", Translation.tr("All files") + " (*)"]
+        onAccepted: if (root._fileField) root._fileField.value = decodeURIComponent(String(selectedFile)).replace(/^file:\/\//, "")
     }
 }
