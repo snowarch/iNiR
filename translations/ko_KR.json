@@ -4792,5 +4792,7 @@
   "Opens as": "여는 방식",
   "No VPN yet. Import the .conf or .ovpn file your provider gives you, or install Tailscale.": "아직 VPN이 없습니다. 제공업체에서 받은 .conf 또는 .ovpn 파일을 가져오거나 Tailscale을 설치하세요.",
   "Choose a VPN": "VPN 선택",
-  "That file is not a WireGuard or OpenVPN profile.": "이 파일은 WireGuard 또는 OpenVPN 프로필이 아닙니다."
+  "That file is not a WireGuard or OpenVPN profile.": "이 파일은 WireGuard 또는 OpenVPN 프로필이 아닙니다.",
+  "Cassette": "카세트",
+  "Vinyl": "LP"
 }

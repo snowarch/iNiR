@@ -4792,5 +4792,7 @@
   "Opens as": "נפתח בתור",
   "No VPN yet. Import the .conf or .ovpn file your provider gives you, or install Tailscale.": "אין עדיין VPN. ייבאו את קובץ ה־‎.conf או ה־‎.ovpn שקיבלתם מהספק, או התקינו את Tailscale.",
   "Choose a VPN": "בחירת VPN",
-  "That file is not a WireGuard or OpenVPN profile.": "הקובץ הזה אינו פרופיל WireGuard או OpenVPN."
+  "That file is not a WireGuard or OpenVPN profile.": "הקובץ הזה אינו פרופיל WireGuard או OpenVPN.",
+  "Cassette": "קלטת",
+  "Vinyl": "תקליט"
 }

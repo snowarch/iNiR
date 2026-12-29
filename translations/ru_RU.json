@@ -4792,5 +4792,7 @@
   "Opens as": "Открывается как",
   "No VPN yet. Import the .conf or .ovpn file your provider gives you, or install Tailscale.": "VPN пока нет. Импортируйте файл .conf или .ovpn от вашего провайдера или установите Tailscale.",
   "Choose a VPN": "Выбрать VPN",
-  "That file is not a WireGuard or OpenVPN profile.": "Этот файл не является профилем WireGuard или OpenVPN."
+  "That file is not a WireGuard or OpenVPN profile.": "Этот файл не является профилем WireGuard или OpenVPN.",
+  "Cassette": "Кассета",
+  "Vinyl": "Винил"
 }

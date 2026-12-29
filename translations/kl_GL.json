@@ -4792,5 +4792,7 @@
   "Opens as": "Ammartarpoq",
   "No VPN yet. Import the .conf or .ovpn file your provider gives you, or install Tailscale.": "VPN-eqanngilaq. Pilersuisuppit .conf- imaluunniit .ovpn-fiilia eqquguk, imaluunniit Tailscale ikkuguk.",
   "Choose a VPN": "VPN toqqaruk",
-  "That file is not a WireGuard or OpenVPN profile.": "Fiili taanna WireGuard-imut imaluunniit OpenVPN-imut profiiliunngilaq."
+  "That file is not a WireGuard or OpenVPN profile.": "Fiili taanna WireGuard-imut imaluunniit OpenVPN-imut profiiliunngilaq.",
+  "Cassette": "Kassetti",
+  "Vinyl": "Vinyl"
 }

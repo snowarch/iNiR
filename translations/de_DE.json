@@ -4792,5 +4792,7 @@
   "Opens as": "Öffnet sich als",
   "No VPN yet. Import the .conf or .ovpn file your provider gives you, or install Tailscale.": "Noch kein VPN. Importiere die .conf- oder .ovpn-Datei deines Anbieters oder installiere Tailscale.",
   "Choose a VPN": "VPN auswählen",
-  "That file is not a WireGuard or OpenVPN profile.": "Diese Datei ist kein WireGuard- oder OpenVPN-Profil."
+  "That file is not a WireGuard or OpenVPN profile.": "Diese Datei ist kein WireGuard- oder OpenVPN-Profil.",
+  "Cassette": "Kassette",
+  "Vinyl": "Vinyl"
 }

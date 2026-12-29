@@ -4792,5 +4792,7 @@
   "Opens as": "Terbuka sebagai",
   "No VPN yet. Import the .conf or .ovpn file your provider gives you, or install Tailscale.": "Belum ada VPN. Impor berkas .conf atau .ovpn dari penyedia Anda, atau pasang Tailscale.",
   "Choose a VPN": "Pilih VPN",
-  "That file is not a WireGuard or OpenVPN profile.": "Berkas itu bukan profil WireGuard atau OpenVPN."
+  "That file is not a WireGuard or OpenVPN profile.": "Berkas itu bukan profil WireGuard atau OpenVPN.",
+  "Cassette": "Kaset",
+  "Vinyl": "Piringan hitam"
 }

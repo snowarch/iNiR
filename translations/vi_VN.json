@@ -4792,5 +4792,7 @@
   "Opens as": "Mở dưới dạng",
   "No VPN yet. Import the .conf or .ovpn file your provider gives you, or install Tailscale.": "Chưa có VPN. Hãy nhập tệp .conf hoặc .ovpn mà nhà cung cấp đưa cho bạn, hoặc cài Tailscale.",
   "Choose a VPN": "Chọn VPN",
-  "That file is not a WireGuard or OpenVPN profile.": "Tệp đó không phải là hồ sơ WireGuard hay OpenVPN."
+  "That file is not a WireGuard or OpenVPN profile.": "Tệp đó không phải là hồ sơ WireGuard hay OpenVPN.",
+  "Cassette": "Băng cassette",
+  "Vinyl": "Đĩa than"
 }

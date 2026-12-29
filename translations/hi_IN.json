@@ -4792,5 +4792,7 @@
   "Opens as": "इस रूप में खुलता है",
   "No VPN yet. Import the .conf or .ovpn file your provider gives you, or install Tailscale.": "अभी कोई VPN नहीं है। अपने प्रदाता से मिली .conf या .ovpn फ़ाइल आयात करें, या Tailscale इंस्टॉल करें।",
   "Choose a VPN": "VPN चुनें",
-  "That file is not a WireGuard or OpenVPN profile.": "यह फ़ाइल WireGuard या OpenVPN प्रोफ़ाइल नहीं है।"
+  "That file is not a WireGuard or OpenVPN profile.": "यह फ़ाइल WireGuard या OpenVPN प्रोफ़ाइल नहीं है।",
+  "Cassette": "कैसेट",
+  "Vinyl": "विनाइल"
 }

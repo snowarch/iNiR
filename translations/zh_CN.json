@@ -4792,5 +4792,7 @@
   "Opens as": "打开方式",
   "No VPN yet. Import the .conf or .ovpn file your provider gives you, or install Tailscale.": "还没有 VPN。导入服务商提供的 .conf 或 .ovpn 文件，或安装 Tailscale。",
   "Choose a VPN": "选择 VPN",
-  "That file is not a WireGuard or OpenVPN profile.": "该文件不是 WireGuard 或 OpenVPN 配置文件。"
+  "That file is not a WireGuard or OpenVPN profile.": "该文件不是 WireGuard 或 OpenVPN 配置文件。",
+  "Cassette": "磁带",
+  "Vinyl": "黑胶"
 }

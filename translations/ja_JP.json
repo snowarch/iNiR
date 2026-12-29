@@ -4792,5 +4792,7 @@
   "Opens as": "開き方",
   "No VPN yet. Import the .conf or .ovpn file your provider gives you, or install Tailscale.": "VPN はまだありません。プロバイダーから受け取った .conf または .ovpn ファイルを読み込むか、Tailscale をインストールしてください。",
   "Choose a VPN": "VPN を選ぶ",
-  "That file is not a WireGuard or OpenVPN profile.": "このファイルは WireGuard または OpenVPN のプロファイルではありません。"
+  "That file is not a WireGuard or OpenVPN profile.": "このファイルは WireGuard または OpenVPN のプロファイルではありません。",
+  "Cassette": "カセット",
+  "Vinyl": "レコード"
 }

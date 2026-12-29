@@ -4792,5 +4792,7 @@
   "Opens as": "Şu şekilde açılır",
   "No VPN yet. Import the .conf or .ovpn file your provider gives you, or install Tailscale.": "Henüz VPN yok. Sağlayıcınızın verdiği .conf veya .ovpn dosyasını içe aktarın ya da Tailscale'i kurun.",
   "Choose a VPN": "VPN seç",
-  "That file is not a WireGuard or OpenVPN profile.": "Bu dosya bir WireGuard veya OpenVPN profili değil."
+  "That file is not a WireGuard or OpenVPN profile.": "Bu dosya bir WireGuard veya OpenVPN profili değil.",
+  "Cassette": "Kaset",
+  "Vinyl": "Plak"
 }
