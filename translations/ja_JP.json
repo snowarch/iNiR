@@ -4816,5 +4816,13 @@
   "File": "ファイル",
   "This network is out of range.": "このネットワークは圏外です。",
   "The certificate file couldn't be opened.": "証明書ファイルを開けませんでした。",
-  "Draw": "描画"
+  "Draw": "描画",
+  "Super opens the launcher": "Super でランチャーを開く",
+  "Pressed and let go on its own.": "単独で押して離したとき。",
+  "When it asks for attention": "注意を求めたとき",
+  "A link opened, a new message. As usual lets Niri decide.": "リンクを開いたときや新着メッセージなど。「通常どおり」は Niri に任せます。",
+  "Comes forward": "前面に出る",
+  "Only a mark": "印だけ付ける",
+  "Keeps the pointer inside": "ポインターを中に留める",
+  "While it has the focus, for games that let it slip to the other screen.": "フォーカスがある間。ポインターが別の画面に抜けてしまうゲーム向け。"
 }

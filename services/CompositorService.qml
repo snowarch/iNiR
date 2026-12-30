@@ -326,8 +326,8 @@ Singleton {
     readonly property bool windowCapture: SystemInfo.runtimeHas(["toplevel-image-copy"])
         ? (niriNative || toplevelIds) && ToplevelManager.canCaptureWindows
         : niriNative && SystemInfo.runtimeHas(["niri-window-capture"])
-    // A captured window off screen keeps drawing: Umbriel sends it frames while captured.
-    readonly property bool capturedWindowsDraw: isUmbriel
+    // A captured window off screen keeps drawing: Umbriel and niri 26.12 send it frames while captured.
+    readonly property bool capturedWindowsDraw: isUmbriel || (niriNative && NiriService.version >= 2612)
 
     readonly property string hyprlandSignature: Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
     readonly property string hyprlandSocketDir: {

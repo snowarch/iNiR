@@ -4816,5 +4816,13 @@
   "File": "Dosya",
   "This network is out of range.": "Bu ağ kapsama alanı dışında.",
   "The certificate file couldn't be opened.": "Sertifika dosyası açılamadı.",
-  "Draw": "Çiz"
+  "Draw": "Çiz",
+  "Super opens the launcher": "Super başlatıcıyı açar",
+  "Pressed and let go on its own.": "Tek başına basılıp bırakıldığında.",
+  "When it asks for attention": "Dikkat istediğinde",
+  "A link opened, a new message. As usual lets Niri decide.": "Açılan bir bağlantı, yeni bir mesaj. Varsayılan, kararı Niri'ye bırakır.",
+  "Comes forward": "Öne gelir",
+  "Only a mark": "Yalnızca bir işaret",
+  "Keeps the pointer inside": "İşaretçiyi içeride tutar",
+  "While it has the focus, for games that let it slip to the other screen.": "Odak ondayken; işaretçiyi diğer ekrana kaçıran oyunlar için."
 }

@@ -4816,5 +4816,13 @@
   "File": "Файл",
   "This network is out of range.": "Эта сеть вне зоны действия.",
   "The certificate file couldn't be opened.": "Не удалось открыть файл сертификата.",
-  "Draw": "Рисовать"
+  "Draw": "Рисовать",
+  "Super opens the launcher": "Super открывает лаунчер",
+  "Pressed and let go on its own.": "Если нажать и отпустить её отдельно.",
+  "When it asks for attention": "Когда просит внимания",
+  "A link opened, a new message. As usual lets Niri decide.": "Открытая ссылка, новое сообщение. «Как обычно» оставляет решение Niri.",
+  "Comes forward": "Выходит вперёд",
+  "Only a mark": "Только отметка",
+  "Keeps the pointer inside": "Удерживает указатель",
+  "While it has the focus, for games that let it slip to the other screen.": "Пока окно в фокусе — для игр, из которых он ускользает на другой экран."
 }

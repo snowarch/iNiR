@@ -3,6 +3,7 @@ ActionModeView 1.0 ActionModeView.qml
 OverviewAllAppsGrid 1.0 OverviewAllAppsGrid.qml
 OverviewDashboard 1.0 OverviewDashboard.qml
 OverviewNiriWidget 1.0 OverviewNiriWidget.qml
+OverviewTyping 1.0 OverviewTyping.qml
 OrbitShelf 1.0 OrbitShelf.qml
 OrbitPocket 1.0 OrbitPocket.qml
 OrbitOrbitalStage 1.0 OrbitOrbitalStage.qml

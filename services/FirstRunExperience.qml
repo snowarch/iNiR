@@ -34,6 +34,9 @@ Singleton {
                 && !WebWallpaper.requested && !Wallpapers.effectiveWallpaperPath)
             Wallpapers.apply(Wallpapers.factoryPicture)
     }
+    // A new desktop starts with Super as its launcher key, where niri can tell a tap from a shortcut.
+    readonly property bool _tapDue: root._needsSetup && CompositorConfig.has("input", "super-tap")
+    on_TapDueChanged: if (root._tapDue) CompositorConfig.set({ comp: "input", key: "super-tap" }, true)
     Process {
         id: prepareState
         command: ["mkdir", "-p", Directories.stateUserPath]

@@ -4816,5 +4816,13 @@
   "File": "Archivo",
   "This network is out of range.": "Esta red está fuera de alcance.",
   "The certificate file couldn't be opened.": "No se pudo abrir el archivo del certificado.",
-  "Draw": "Dibujar"
+  "Draw": "Dibujar",
+  "Super opens the launcher": "Super abre el lanzador",
+  "Pressed and let go on its own.": "Al apretarla y soltarla sola.",
+  "When it asks for attention": "Cuando pide atención",
+  "A link opened, a new message. As usual lets Niri decide.": "Un enlace abierto, un mensaje nuevo. Como siempre deja que decida Niri.",
+  "Comes forward": "Pasa al frente",
+  "Only a mark": "Solo una marca",
+  "Keeps the pointer inside": "Retiene el puntero",
+  "While it has the focus, for games that let it slip to the other screen.": "Mientras tiene el foco, para juegos que lo dejan escapar a la otra pantalla."
 }

@@ -4816,5 +4816,13 @@
   "File": "File",
   "This network is out of range.": "Jaringan ini di luar jangkauan.",
   "The certificate file couldn't be opened.": "Berkas sertifikat tidak dapat dibuka.",
-  "Draw": "Gambar"
+  "Draw": "Gambar",
+  "Super opens the launcher": "Super membuka peluncur",
+  "Pressed and let go on its own.": "Ditekan dan dilepas sendirian.",
+  "When it asks for attention": "Saat meminta perhatian",
+  "A link opened, a new message. As usual lets Niri decide.": "Tautan dibuka, pesan baru. Seperti biasa menyerahkannya pada Niri.",
+  "Comes forward": "Maju ke depan",
+  "Only a mark": "Hanya tanda",
+  "Keeps the pointer inside": "Menahan penunjuk di dalam",
+  "While it has the focus, for games that let it slip to the other screen.": "Selama mendapat fokus, untuk gim yang membiarkannya lolos ke layar lain."
 }

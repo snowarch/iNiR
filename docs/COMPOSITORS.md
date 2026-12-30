@@ -6,6 +6,14 @@ iNiR supports **Niri** and **Umbriel**. Support for **Hyprland** 0.55 or newer w
 
 Compositor blur needs Niri 26.04 or newer. On older versions the **Allow compositor blur** switch is hidden.
 
+Niri 26.12 or newer adds, on every family:
+
+- Typing in Niri's own overview searches your apps.
+- **Settings › Compositor › Keyboard › Super opens the launcher**: Super pressed and let go on its own. Super with another key still does what it did.
+- **App rules**, for each app: what happens when it asks for attention, and keeping the pointer inside while it has the focus.
+
+iNiR writes these only for a Niri that knows them, and takes them out if you go back to an older one.
+
 ## Change displays, input and layout
 
 Use **Settings › Compositor**. It has these areas:

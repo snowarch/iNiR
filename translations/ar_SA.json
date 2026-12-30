@@ -4816,5 +4816,13 @@
   "File": "ملف",
   "This network is out of range.": "هذه الشبكة خارج النطاق.",
   "The certificate file couldn't be opened.": "تعذر فتح ملف الشهادة.",
-  "Draw": "رسم"
+  "Draw": "رسم",
+  "Super opens the launcher": "زر Super يفتح المشغّل",
+  "Pressed and let go on its own.": "عند ضغطه وإفلاته وحده.",
+  "When it asks for attention": "عندما يطلب الانتباه",
+  "A link opened, a new message. As usual lets Niri decide.": "رابط فُتح أو رسالة جديدة. «كالمعتاد» يترك القرار لـ Niri.",
+  "Comes forward": "يأتي إلى الأمام",
+  "Only a mark": "علامة فقط",
+  "Keeps the pointer inside": "يُبقي المؤشر داخله",
+  "While it has the focus, for games that let it slip to the other screen.": "ما دام التركيز عليه، للألعاب التي يفلت منها المؤشر إلى الشاشة الأخرى."
 }

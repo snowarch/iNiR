@@ -952,6 +952,11 @@ Scope {
                         }
                     }
                 }
+                // Letters typed in niri's overview while this opened.
+                function onOverviewSearchPrefixChanged() {
+                    if (root._presentedOpen && GlobalStates.overviewSearchPrefix.length > 0)
+                        root.setSearchingText(GlobalStates.overviewSearchPrefix)
+                }
                 function onOrbitPocketRequestedChanged() {
                     if (GlobalStates.orbitPocketRequested && root._presentedOpen)
                         root.consumeOrbitPocketRequest()

@@ -15,7 +15,8 @@ import "UmbrielToml.js" as Toml
 // Only the rules Settings wrote are read back; iNiR's own and the person's hand-written ones stay where they are.
 // CompositorConfig holds it (`CompositorConfig.appRules`): the one place that tells the compositor anything.
 // A rule: { app, title, open: ""|tiled|floating|maximized|fullscreen, workspace: ""|position|name, screen, opacity,
-// hidden, width: 0|fraction, extra: Umbriel keys Settings does not draw, kept as they were }.
+// hidden, width: 0|fraction, attention: ""|focus|mark (what its asking for the focus does), grab (the pointer stays
+// inside while it has the focus), extra: Umbriel keys Settings does not draw, kept as they were }.
 Scope {
     id: root
 
@@ -39,6 +40,7 @@ Scope {
     function has(key: string): bool {
         if (key === "workspace") return root.positions > 0 || root.workspaceNames.length > 0
         if (key === "screen") return root.config.outputs.length > 1
+        if (key === "attention" || key === "grab") return root.niri && NiriService.version >= 2612
         return root.niri || root.umbriel
     }
 
@@ -138,6 +140,8 @@ Scope {
             if (String(rule.screen ?? "").length > 0) lines.push(`    open-on-output ${root.kdlString(rule.screen)}`)
             if (Number(rule.opacity ?? 1) < 1) lines.push(`    opacity ${Math.round(Number(rule.opacity) * 100) / 100}`)
             if (rule.hidden === true) lines.push('    block-out-from "screen-capture"')
+            if (rule.attention === "focus" || rule.attention === "mark") lines.push(`    on-xdg-activate "${rule.attention === "mark" ? "set-urgent" : "focus"}"`)
+            if (rule.grab === true) lines.push("    grab-mouse-when-focused true")
             if (Number(rule.width ?? 0) > 0) lines.push(`    default-column-width { proportion ${Math.round(Number(rule.width) * 10000) / 10000}; }`)
             lines.push("}")
         }
@@ -171,6 +175,8 @@ Scope {
                 screen: unquote(grab(/open-on-output "((?:[^"\\]|\\.)*)"/)),
                 opacity: Number(grab(/\bopacity ([0-9.]+)/) ?? 1),
                 hidden: /block-out-from "screen-capture"/.test(body),
+                attention: /on-xdg-activate "set-urgent"/.test(body) ? "mark" : /on-xdg-activate "focus"/.test(body) ? "focus" : "",
+                grab: /grab-mouse-when-focused true/.test(body),
                 width: Number(grab(/proportion ([0-9.]+)/) ?? 0),
                 extra: ({})
             })

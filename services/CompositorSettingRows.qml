@@ -161,6 +161,7 @@ Singleton {
         { group: "Keyboard", comp: "input", key: "keyboard.repeat-rate", label: Translation.tr("Repeat speed"), kind: "range", fallback: 25, min: 10, max: 80, unit: " /s" },
         { group: "Keyboard", comp: "input", key: "keyboard.numlock", label: Translation.tr("Num Lock on at login"), kind: "switch", fallback: false },
         { group: "Keyboard", comp: "input", key: "mod-key", label: Translation.tr("Shortcut key"), description: Translation.tr("What Mod means in your shortcuts."), kind: "choice", read: "general.mod_key", fallback: "Super", choices: [{label: Translation.tr("Super"),value:"Super"},{label: Translation.tr("Alt"),value:"Alt"},{label: Translation.tr("Ctrl"),value:"Ctrl"}] },
+        { group: "Keyboard", comp: "input", key: "super-tap", label: Translation.tr("Super opens the launcher"), description: Translation.tr("Pressed and let go on its own."), kind: "switch", read: "general.super_tap", fallback: false },
         { group: "Mouse", comp: "input", key: "mouse.accel-speed", label: Translation.tr("Speed"), kind: "range", fallback: 0, min: -1, max: 1, step: 0.05 },
         { group: "Mouse", comp: "input", key: "mouse.accel-profile", label: Translation.tr("Acceleration"), kind: "choice", fallback: "adaptive", choices: [{label: Translation.tr("Adaptive"),value:"adaptive"},{label: Translation.tr("Flat"),value:"flat"}] },
         { group: "Mouse", comp: "input", key: "mouse.natural-scroll", label: Translation.tr("Natural scrolling"), kind: "switch", fallback: false },

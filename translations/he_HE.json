@@ -4816,5 +4816,13 @@
   "File": "קובץ",
   "This network is out of range.": "הרשת הזו מחוץ לטווח.",
   "The certificate file couldn't be opened.": "לא ניתן לפתוח את קובץ האישור.",
-  "Draw": "ציור"
+  "Draw": "ציור",
+  "Super opens the launcher": "Super פותח את המשגר",
+  "Pressed and let go on its own.": "בלחיצה ושחרור שלו לבד.",
+  "When it asks for attention": "כשהיא מבקשת תשומת לב",
+  "A link opened, a new message. As usual lets Niri decide.": "קישור שנפתח, הודעה חדשה. כרגיל משאיר את ההחלטה ל-Niri.",
+  "Comes forward": "עוברת לחזית",
+  "Only a mark": "רק סימון",
+  "Keeps the pointer inside": "שומרת את הסמן בפנים",
+  "While it has the focus, for games that let it slip to the other screen.": "כל עוד המיקוד עליה, למשחקים שהסמן בורח מהם למסך האחר."
 }

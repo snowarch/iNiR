@@ -4816,5 +4816,13 @@
   "File": "파일",
   "This network is out of range.": "이 네트워크는 범위 밖에 있습니다.",
   "The certificate file couldn't be opened.": "인증서 파일을 열 수 없습니다.",
-  "Draw": "그리기"
+  "Draw": "그리기",
+  "Super opens the launcher": "Super로 런처 열기",
+  "Pressed and let go on its own.": "단독으로 눌렀다 뗄 때.",
+  "When it asks for attention": "주의를 요청할 때",
+  "A link opened, a new message. As usual lets Niri decide.": "링크 열기나 새 메시지 등. 기본대로는 Niri가 결정합니다.",
+  "Comes forward": "앞으로 나옴",
+  "Only a mark": "표시만",
+  "Keeps the pointer inside": "포인터를 안에 가둠",
+  "While it has the focus, for games that let it slip to the other screen.": "포커스가 있는 동안. 포인터가 다른 화면으로 빠져나가는 게임용."
 }

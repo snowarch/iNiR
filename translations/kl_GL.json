@@ -4816,5 +4816,13 @@
   "File": "Fili",
   "This network is out of range.": "Attavik ungasippallaarpoq.",
   "The certificate file couldn't be opened.": "Uppernarsaatip fiilia ammarneqarsinnaanngilaq.",
-  "Draw": "Titartaruk"
+  "Draw": "Titartaruk",
+  "Super opens the launcher": "Super aallartitsissummik ammaasarpoq",
+  "Pressed and let go on its own.": "Kisimiilluni toorneqarlunilu iperarneqaraangat.",
+  "When it asks for attention": "Soqutigineqarnissaminik qinnuigigaangat",
+  "A link opened, a new message. As usual lets Niri decide.": "Link ammarneqartoq, nalunaarut nutaaq. Ilumut Niri aalajangiisippaa.",
+  "Comes forward": "Siumut nuuttarpoq",
+  "Only a mark": "Nalunaaqutaannaq",
+  "Keeps the pointer inside": "Tikkuut iluani tigummivaa",
+  "While it has the focus, for games that let it slip to the other screen.": "Isiginiarneqarnermini, spilinut tikkuutip igalaamut allamut qimaaffigisartagaanut."
 }

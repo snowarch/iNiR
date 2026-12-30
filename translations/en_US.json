@@ -4816,5 +4816,13 @@
   "File": "File",
   "This network is out of range.": "This network is out of range.",
   "The certificate file couldn't be opened.": "The certificate file couldn't be opened.",
-  "Draw": "Draw"
+  "Draw": "Draw",
+  "Super opens the launcher": "Super opens the launcher",
+  "Pressed and let go on its own.": "Pressed and let go on its own.",
+  "When it asks for attention": "When it asks for attention",
+  "A link opened, a new message. As usual lets Niri decide.": "A link opened, a new message. As usual lets Niri decide.",
+  "Comes forward": "Comes forward",
+  "Only a mark": "Only a mark",
+  "Keeps the pointer inside": "Keeps the pointer inside",
+  "While it has the focus, for games that let it slip to the other screen.": "While it has the focus, for games that let it slip to the other screen."
 }

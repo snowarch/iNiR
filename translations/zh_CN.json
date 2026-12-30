@@ -4816,5 +4816,13 @@
   "File": "文件",
   "This network is out of range.": "此网络不在范围内。",
   "The certificate file couldn't be opened.": "无法打开证书文件。",
-  "Draw": "绘制"
+  "Draw": "绘制",
+  "Super opens the launcher": "Super 键打开启动器",
+  "Pressed and let go on its own.": "单独按下并松开时。",
+  "When it asks for attention": "请求注意时",
+  "A link opened, a new message. As usual lets Niri decide.": "打开链接、收到新消息。“默认”由 Niri 决定。",
+  "Comes forward": "来到前面",
+  "Only a mark": "只做标记",
+  "Keeps the pointer inside": "将指针留在窗口内",
+  "While it has the focus, for games that let it slip to the other screen.": "获得焦点期间，适合指针会滑到另一块屏幕的游戏。"
 }

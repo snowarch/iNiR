@@ -531,6 +531,14 @@ Singleton {
         overviewOpen = true
     }
 
+    /// The launcher of the family in use, with these words already in it.
+    function searchFor(text: string): void {
+        const verb = root.familyVerb("overview", "search")
+        if (verb) { verb(text); return }
+        overviewSearchPrefix = text
+        openOverview("")
+    }
+
     function closeOverview(): void {
         overviewOpen = false
         orbitPocketRequested = false

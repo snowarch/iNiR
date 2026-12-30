@@ -4816,5 +4816,13 @@
   "File": "Tệp",
   "This network is out of range.": "Mạng này nằm ngoài phạm vi.",
   "The certificate file couldn't be opened.": "Không thể mở tệp chứng chỉ.",
-  "Draw": "Vẽ"
+  "Draw": "Vẽ",
+  "Super opens the launcher": "Super mở trình khởi chạy",
+  "Pressed and let go on its own.": "Khi chỉ nhấn rồi thả riêng phím này.",
+  "When it asks for attention": "Khi ứng dụng cần chú ý",
+  "A link opened, a new message. As usual lets Niri decide.": "Một liên kết được mở, một tin nhắn mới. Như thường lệ để Niri quyết định.",
+  "Comes forward": "Hiện lên trước",
+  "Only a mark": "Chỉ đánh dấu",
+  "Keeps the pointer inside": "Giữ con trỏ bên trong",
+  "While it has the focus, for games that let it slip to the other screen.": "Khi đang có tiêu điểm, cho các trò chơi để con trỏ lọt sang màn hình khác."
 }
