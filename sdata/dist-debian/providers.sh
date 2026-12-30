@@ -264,9 +264,11 @@ ensure_debian_backports() {
   APT_PKG_AVAILABLE_CACHE=()
 }
 
+# ensure_rust_toolchain [OLDEST]: a cargo older than OLDEST counts as missing (Debian 13 ships 1.85)
 ensure_rust_toolchain() {
   [[ -f "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"
-  command -v cargo &>/dev/null && return 0
+  command -v cargo &>/dev/null \
+    && dpkg --compare-versions "$(cargo --version | cut -d' ' -f2)" ge "${1:-0}" && return 0
 
   log_info "Rust is required for this source fallback — installing via rustup..."
   if curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y; then
@@ -627,6 +629,9 @@ _niri_session_files() {
   sudo install -Dm755 "$1/resources/niri-session" /usr/local/bin/niri-session \
     && sudo install -Dm644 "$1/resources/niri.desktop" /usr/local/share/wayland-sessions/niri.desktop \
     && sudo install -Dm644 "$1/resources/niri-portals.conf" /usr/local/share/xdg-desktop-portal/niri-portals.conf \
+    && sudo install -Dm644 "$1/resources/rs.bxt.niri.desktop" /usr/local/share/applications/rs.bxt.niri.desktop \
+    && sudo install -Dm644 "$1/resources/niri.png" /usr/local/share/icons/hicolor/256x256/apps/niri.png \
+    && sudo install -Dm644 "$1/resources/niri.svg" /usr/local/share/icons/hicolor/scalable/apps/niri.svg \
     && sudo install -Dm644 "$1/resources/niri.service" /etc/systemd/user/niri.service \
     && sudo install -Dm644 "$1/resources/niri-shutdown.target" /etc/systemd/user/niri-shutdown.target \
     && { systemctl --user daemon-reload 2>/dev/null || true; }
@@ -634,7 +639,7 @@ _niri_session_files() {
 
 provider_niri() {
 # the release inir's config is written for
-local NIRI_TAG=v26.04
+local NIRI_TAG=v26.12
 if ! command -v niri &>/dev/null; then
   # Check for Ubuntu 25.10+ which has PPA available
   if $IS_UBUNTU && [[ "${UBUNTU_VERSION%%.*}" -ge 25 ]]; then
@@ -667,8 +672,8 @@ if ! command -v niri &>/dev/null; then
   # If still not installed, compile from source
   if ! command -v niri &>/dev/null; then
     log_info "Niri not in repos — compiling from source..."
-    if ! ensure_rust_toolchain; then
-      log_error "Niri source fallback requires Rust: sudo apt install cargo, then ./setup install"
+    if ! ensure_rust_toolchain 1.88; then
+      log_error "Niri needs Rust 1.88 or newer: install it from https://rustup.rs, then ./setup install"
       return 1
     fi
   
