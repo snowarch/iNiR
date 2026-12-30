@@ -133,9 +133,9 @@ PanelWindow {
                 if (!layout || !layout.tile_pos_in_workspace_view || !layout.tile_size)
                     continue
 
-                // Positions are per workspace view: a window of another output would land on this one.
-                const output = NiriService.workspaces?.[w.workspace_id]?.output
-                if (output && root.screen && output !== root.screen.name)
+                // Positions are per workspace view: a window of another output or workspace would land on this one.
+                const workspace = NiriService.workspaces?.[w.workspace_id]
+                if (workspace?.is_active === false || workspace?.output && root.screen && workspace.output !== root.screen.name)
                     continue
 
                 const pos = layout.tile_pos_in_workspace_view
@@ -146,9 +146,11 @@ PanelWindow {
                     size: [size[0], size[1]],
                     class: w.app_id || w.appId || "",
                     title: w.title || "",
+                    floating: w.is_floating === true
                 })
             }
-            return regions
+            // The one on top answers first: niri 26.12 also places the tiled ones, which floating windows cover.
+            return regions.sort((a, b) => Number(b.floating) - Number(a.floating))
         }
 
         return []
