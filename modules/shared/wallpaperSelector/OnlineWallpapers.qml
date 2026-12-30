@@ -106,6 +106,22 @@ PanelWindow {
     readonly property bool busy: Wallhaven.runningRequests > 0 || !!Wallhaven.pendingSearch
     readonly property var results: Wallhaven.safeImages(provider, false)
     readonly property var images: results.filter(item => matches(item))
+    onImagesChanged: win._syncImageModel()
+    ListModel { id: imageModel }
+    function _syncImageModel(): void {
+        const list = win.images ?? []
+        const cur = imageModel.count
+        let prefixMatches = list.length >= cur
+        for (let i = 0; prefixMatches && i < cur; ++i) {
+            if (String(list[i]?.id ?? "") !== imageModel.get(i).itemId)
+                prefixMatches = false
+        }
+        if (!prefixMatches)
+            imageModel.clear()
+        for (let i = imageModel.count; i < list.length; ++i)
+            imageModel.append({ itemId: String(list[i]?.id ?? "") })
+    }
+    Component.onCompleted: win._syncImageModel()
     readonly property var replies: Wallhaven.responses.filter(r => r && r.provider === provider)
     readonly property var last: replies[replies.length - 1] ?? null
     // A page the filter thinned brings the next one by itself.
@@ -373,7 +389,7 @@ PanelWindow {
                         enabled: !win.waiting
                         cellWidth: width/Math.max(2,Math.floor(width/(252*win.d)))
                         cellHeight: Math.round(cellWidth*0.6)
-                        model: win.images
+                        model: imageModel
                         keyNavigationEnabled: true
                         boundsBehavior: Flickable.StopAtBounds
                         Keys.onReturnPressed: win.download()
@@ -392,8 +408,8 @@ PanelWindow {
                         // Pictures sit straight on the sheet: no frame around them, the chosen one wears the accent.
                         delegate: Item {
                             id: tile
-                            required property var modelData
                             required property int index
+                            readonly property var modelData: win.images[index] ?? ({})
                             readonly property bool current: GridView.isCurrentItem
                             width: grid.cellWidth
                             height: grid.cellHeight

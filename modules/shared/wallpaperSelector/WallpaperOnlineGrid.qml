@@ -39,6 +39,21 @@ Item {
     readonly property bool live: Wallhaven.isLive(root.provider)
     readonly property var responses: (Wallhaven.responses ?? []).filter(response => response && response.provider === root.provider)
     readonly property var images: Wallhaven.safeImages(root.provider, false)
+    onImagesChanged: root._syncImageModel()
+    ListModel { id: imageModel }
+    function _syncImageModel(): void {
+        const list = root.images ?? []
+        const cur = imageModel.count
+        let prefixMatches = list.length >= cur
+        for (let i = 0; prefixMatches && i < cur; ++i) {
+            if (String(list[i]?.id ?? "") !== imageModel.get(i).itemId)
+                prefixMatches = false
+        }
+        if (!prefixMatches)
+            imageModel.clear()
+        for (let i = imageModel.count; i < list.length; ++i)
+            imageModel.append({ itemId: String(list[i]?.id ?? "") })
+    }
     readonly property int page: root.responses.reduce((top, response) => Math.max(top, Number(response.page) || 1), 0)
     readonly property int lastPage: root.responses.reduce((top, response) => Math.max(top, Number(response.lastPage) || 0), 0)
     readonly property bool exhausted: (root.lastPage > 0 && root.page >= root.lastPage)
@@ -99,7 +114,10 @@ Item {
     onProviderChanged: { root.subject = 0; root.search(1, true) }
     onQueryChanged: searchDelay.restart()
     onShownChanged: if (root.shown) root.search(1, true)
-    Component.onCompleted: if (root.shown) root.search(1, true)
+    Component.onCompleted: {
+        root._syncImageModel()
+        if (root.shown) root.search(1, true)
+    }
     Timer { id: searchDelay; interval: 450; onTriggered: root.search(1, true) }
 
     Connections {
@@ -162,7 +180,7 @@ Item {
         id: grid
         anchors { fill: parent; topMargin: 44 }
         visible: root.images.length > 0
-        model: root.images
+        model: imageModel
         cellWidth: Math.floor(width / root.columns)
         cellHeight: Math.floor(cellWidth / root.cellAspectRatio)
         clip: true
@@ -174,8 +192,8 @@ Item {
 
         delegate: MouseArea {
             id: tile
-            required property var modelData
             required property int index
+            readonly property var modelData: root.images[index] ?? ({})
             readonly property bool marked: index === grid.currentIndex || containsMouse
             readonly property bool busy: root.busyKey === root.keyOf(modelData)
             width: grid.cellWidth
