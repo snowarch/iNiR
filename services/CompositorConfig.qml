@@ -254,7 +254,8 @@ Singleton {
             return root.hypr.has(section, key)
         }
         const entry = root.entryOf(section, key)
-        if (key === "super-tap") return root.niri && NiriService.version >= 2612
+        // Written by the same helper that keeps niri 26.12's rules: an older one knows neither.
+        if (key === "super-tap") return root.niri && Persistent.states.niri.rulesFor === "26.12"
         if (root.niri) return !entry?.only && !root.hyprlandOnly.includes(section + ":" + key)
         if (!entry) return false
         root.revision
