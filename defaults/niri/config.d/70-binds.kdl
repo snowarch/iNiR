@@ -291,10 +291,11 @@ binds {
     XF86MonBrightnessDown allow-when-locked=true { spawn "inir" "brightness" "decrement"; }
 
     // Play, pause, next and previous, in any player
-    XF86AudioPlay  { spawn "inir" "mpris" "playPause"; }
-    XF86AudioPause { spawn "inir" "mpris" "playPause"; }
-    XF86AudioNext  { spawn "inir" "mpris" "next"; }
-    XF86AudioPrev  { spawn "inir" "mpris" "previous"; }
+    XF86AudioPlay  allow-when-locked=true { spawn "inir" "mpris" "playPause"; }
+    XF86AudioPause allow-when-locked=true { spawn "inir" "mpris" "playPause"; }
+    XF86AudioStop  allow-when-locked=true { spawn "inir" "mpris" "pauseAll"; }
+    XF86AudioNext  allow-when-locked=true { spawn "inir" "mpris" "next"; }
+    XF86AudioPrev  allow-when-locked=true { spawn "inir" "mpris" "previous"; }
 
     // Play or pause
     Ctrl+Mod+Space { spawn "inir" "mpris" "playPause"; }
