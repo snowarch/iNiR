@@ -154,14 +154,22 @@ Singleton {
         }
     }
     // What niri 26.12 brings goes once in the person's niri config, and comes out under an older niri, which would
-    // refuse the whole file. A block they delete stays deleted.
+    // refuse the whole file. A block they delete stays deleted. The older one is looked at on every start: the config
+    // may come from another machine, where niri is newer.
     readonly property string _rulesWanted: root.version >= 2612 ? "26.12" : ""
-    readonly property bool _rulesDue: root.version > 0 && Persistent.ready && Persistent.states.niri.rulesFor !== root._rulesWanted
+    property bool _rulesLooked: false
+    readonly property bool _rulesDue: root.version > 0 && Persistent.ready && !root._rulesLooked
+        && (root._rulesWanted === "" || Persistent.states.niri.rulesFor !== root._rulesWanted)
     on_RulesDueChanged: if (root._rulesDue) versionRules.running = true
     Process {
         id: versionRules
         command: [Directories.accelPath, "niri-config", "sync-version-rules", root._rulesWanted || "0.0"]
-        onExited: code => { if (code === 0) Persistent.states.niri.rulesFor = root._rulesWanted }
+        onExited: code => {
+            root._rulesLooked = true
+            if (code === 0) Persistent.states.niri.rulesFor = root._rulesWanted
+            // Two files change: niri can read between them, and then waits for a third change that never comes.
+            if (root.configLoadFailed) root.reloadCompositorConfig()
+        }
     }
 
     function invalidateModel(): void {
