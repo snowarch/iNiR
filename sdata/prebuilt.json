@@ -2,10 +2,10 @@
   "manifest": "https://inir.space/releases/manifest.json",
   "fallback": "https://github.com/snowarch/{repo}/releases/download/v{version}/{file}",
   "cli": {
-    "version": "0.2.36",
+    "version": "0.2.37",
     "sha256": {
-      "amd64": "3af91dab9f670847afbd385a1825227cb799b03154203f2d6d78851a866e9735",
-      "arm64": "8ed75571776deaaf49328aaf5374deb1d444c20b8047f04c4bc4168567fee8fe"
+      "amd64": "5eadb921edcd7377dfb5dfefa2eeae17c9d0ac9fdf22398e7d5c5632cce0ac2c",
+      "arm64": "92ddef26bfa19dff10f5bb13464489a3f1435020e7389648f3d313f3dfc70e49"
     }
   },
   "parts": {
@@ -19,17 +19,17 @@
     "inir-accel": {
       "repo": "inir-accel",
       "dest": "accel",
-      "version": "0.1.15",
-      "file": "inir-accel-0.1.15-x86_64.tar.gz",
-      "sha256": "edb5d9d66b17bafbbcc4d0d5a40aa60f72a9ac8811c69c16a1e22f8c5eafd9cf"
+      "version": "0.1.16",
+      "file": "inir-accel-0.1.16-x86_64.tar.gz",
+      "sha256": "d262e512808e48faa9f535f60a1b54ac9611e72fd1917c755c868c6d955acbe4"
     },
     "inir-accel-aarch64": {
       "repo": "inir-accel",
       "dest": "accel",
       "arch": "aarch64",
-      "version": "0.1.15",
-      "file": "inir-accel-0.1.15-aarch64.tar.gz",
-      "sha256": "e1fe2758248bb815a7051563cee451670baa461684fda40a01f41c65f89cf541"
+      "version": "0.1.16",
+      "file": "inir-accel-0.1.16-aarch64.tar.gz",
+      "sha256": "204452fc4f9566ba9252e81b2e92d5944601adec3ce5a0ae7ee23cec625693b7"
     },
     "inir-files": {
       "repo": "inir-files",
