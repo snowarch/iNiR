@@ -44,6 +44,40 @@ MouseArea {
     readonly property bool showPowerButtons: Config.family?.lock?.widgets?.powerButtons ?? true
     readonly property bool showHintText: Config.family?.lock?.widgets?.hintText ?? true
 
+    // The words outside a plate stand on the wallpaper itself, which can be pale at the top and deep at the foot: each
+    // ink is the scheme's, moved only as far as the ground under it asks (6:1, the blur moves the picture a little). The rect is in parts of the screen, `scrim`
+    // the black this surface lays over it there.
+    function inkOver(ink: color, x: real, y: real, w: real, h: real, scrim: real): color {
+        const seen = Lume.readFrom(WallpaperLuma.imagePath(root._wallpaperSource), root.Screen.name,
+            root.width * x, root.height * y, root.width * w, root.height * h)
+        if (!seen) return ink
+        const dim = Config.family?.lock?.dim
+        const keep = (1 - scrim) * (1 - ((dim?.enable ?? false) ? (dim?.opacity ?? 0.3) : 0))
+        const ground = Qt.rgba(seen.color.r * keep, seen.color.g * keep, seen.color.b * keep, 1)
+        // The scheme's inverse ink first: pushing the hue of a near-white down to a dark one turns it violet.
+        const turned = !root.editorial && ColorUtils.contrastRatio(ink, ground) < 6 ? Appearance.m3colors.m3inverseOnSurface : ink
+        return ColorUtils.ensureReadable(turned, ground, 6)
+    }
+    // A black shadow lifts a pale ink; under a dark one it is only mud.
+    function castsShadow(ink: color): bool {
+        return Appearance.effectsEnabled && !root._zzz && !root.editorial && ink.hslLightness > 0.5
+    }
+    readonly property color wordInk: root.editorial ? Appearance.editorial.ink : Appearance.colors.colOnSurface
+    readonly property color quietInk: root.editorial ? Appearance.editorial.muted : Appearance.colors.colOnSurfaceVariant
+    readonly property color statusInk: root.inkOver(root.wordInk, 0.35, 0, 0.3, 0.1, 0.1)
+    readonly property color statusQuiet: root.inkOver(root.quietInk, 0.35, 0, 0.3, 0.1, 0.1)
+    readonly property rect clockZone: clockView.clockPosition === "topLeft" ? Qt.rect(0, 0.08, 0.35, 0.25)
+        : clockView.clockPosition === "bottomLeft" ? Qt.rect(0, 0.6, 0.35, 0.25) : Qt.rect(0.35, 0.28, 0.3, 0.25)
+    readonly property color clockInk: root.inkOver(root.wordInk, root.clockZone.x, root.clockZone.y, root.clockZone.width, root.clockZone.height, 0.08)
+    readonly property color dateInk: root.editorial
+        ? root.inkOver(root.quietInk, root.clockZone.x, root.clockZone.y, root.clockZone.width, root.clockZone.height, 0.08) : root.clockInk
+    readonly property color noticeInk: root.inkOver(root.quietInk, 0.35, 0.6, 0.3, 0.25, 0.15)
+    readonly property color footInk: root.inkOver(root.wordInk, 0, 0.85, 0.3, 0.12, 0.26)
+    readonly property color footQuiet: root.inkOver(root.quietInk, 0, 0.85, 0.3, 0.12, 0.26)
+    readonly property color hintInk: root.inkOver(root.quietInk, 0.35, 0.88, 0.3, 0.1, 0.28)
+    readonly property color loginInk: root.inkOver(Appearance.colors.colOnSurface, 0.35, 0.3, 0.3, 0.4, 0.44)
+    readonly property color loginFootInk: root.inkOver(root.quietInk, 0, 0.88, 0.3, 0.1, 0.57)
+
     function safeLockNotificationImage(source): string {
         const value = String(source ?? "")
         return value.startsWith("image://qsimage/") ? "" : value
@@ -410,9 +444,9 @@ MouseArea {
                         anchors.verticalCenter: parent.verticalCenter
                         text: Network.materialSymbol ?? "signal_wifi_off"
                         iconSize: 16
-                        color: root.editorial ? Appearance.editorial.ink : Appearance.colors.colOnSurface
+                        color: root.statusInk
 
-                        layer.enabled: Appearance.effectsEnabled && !root._zzz && !root.editorial
+                        layer.enabled: root.castsShadow(color)
                         layer.effect: DropShadow {
                             horizontalOffset: 0; verticalOffset: 1; radius: 4; samples: 9
                             color: Qt.rgba(0, 0, 0, 0.4)
@@ -425,9 +459,9 @@ MouseArea {
                         visible: text.length > 0 && text.length < 16
                         font.pixelSize: Appearance.font.pixelSize.smaller
                         font.family: Appearance.font.family.main
-                        color: root.editorial ? Appearance.editorial.muted : Appearance.colors.colOnSurfaceVariant
+                        color: root.statusQuiet
 
-                        layer.enabled: Appearance.effectsEnabled && !root._zzz && !root.editorial
+                        layer.enabled: root.castsShadow(color)
                         layer.effect: DropShadow {
                             horizontalOffset: 0; verticalOffset: 1; radius: 4; samples: 9
                             color: Qt.rgba(0, 0, 0, 0.4)
@@ -443,9 +477,9 @@ MouseArea {
                     anchors.verticalCenter: parent.verticalCenter
                     text: BluetoothStatus.connected ? "bluetooth_connected" : "bluetooth"
                     iconSize: 16
-                    color: root.editorial ? Appearance.editorial.ink : Appearance.colors.colOnSurface
+                    color: root.statusInk
 
-                    layer.enabled: Appearance.effectsEnabled && !root._zzz && !root.editorial
+                    layer.enabled: root.castsShadow(color)
                     layer.effect: DropShadow {
                         horizontalOffset: 0; verticalOffset: 1; radius: 4; samples: 9
                         color: Qt.rgba(0, 0, 0, 0.4)
@@ -464,9 +498,9 @@ MouseArea {
                             : Audio.value < 0.66 ? "volume_down"
                             : "volume_up"
                         iconSize: 16
-                        color: root.editorial ? Appearance.editorial.ink : Appearance.colors.colOnSurface
+                        color: root.statusInk
 
-                        layer.enabled: Appearance.effectsEnabled && !root._zzz && !root.editorial
+                        layer.enabled: root.castsShadow(color)
                         layer.effect: DropShadow {
                             horizontalOffset: 0; verticalOffset: 1; radius: 4; samples: 9
                             color: Qt.rgba(0, 0, 0, 0.4)
@@ -478,9 +512,9 @@ MouseArea {
                         text: Math.round(Audio.value * 100) + "%"
                         font.pixelSize: Appearance.font.pixelSize.smaller
                         font.family: Appearance.font.family.numbers
-                        color: root.editorial ? Appearance.editorial.muted : Appearance.colors.colOnSurfaceVariant
+                        color: root.statusQuiet
 
-                        layer.enabled: Appearance.effectsEnabled && !root._zzz && !root.editorial
+                        layer.enabled: root.castsShadow(color)
                         layer.effect: DropShadow {
                             horizontalOffset: 0; verticalOffset: 1; radius: 4; samples: 9
                             color: Qt.rgba(0, 0, 0, 0.4)
@@ -511,9 +545,9 @@ MouseArea {
                         iconSize: 16
                         color: (topBatteryRow.batteryLevel <= 15 && !topBatteryRow.isCharging)
                             ? Appearance.colors.colError
-                            : (root.editorial ? Appearance.editorial.ink : Appearance.colors.colOnSurface)
+                            : (root.statusInk)
 
-                        layer.enabled: Appearance.effectsEnabled && !root._zzz && !root.editorial
+                        layer.enabled: root.castsShadow(color)
                         layer.effect: DropShadow {
                             horizontalOffset: 0; verticalOffset: 1; radius: 4; samples: 9
                             color: Qt.rgba(0, 0, 0, 0.4)
@@ -525,9 +559,9 @@ MouseArea {
                         text: topBatteryRow.batteryLevel + "%"
                         font.pixelSize: Appearance.font.pixelSize.smaller
                         font.family: Appearance.font.family.numbers
-                        color: root.editorial ? Appearance.editorial.muted : Appearance.colors.colOnSurfaceVariant
+                        color: root.statusQuiet
 
-                        layer.enabled: Appearance.effectsEnabled && !root._zzz && !root.editorial
+                        layer.enabled: root.castsShadow(color)
                         layer.effect: DropShadow {
                             horizontalOffset: 0; verticalOffset: 1; radius: 4; samples: 9
                             color: Qt.rgba(0, 0, 0, 0.4)
@@ -588,9 +622,9 @@ MouseArea {
                     font.weight: root.editorial ? Font.Normal : Font.Light
                     font.family: Appearance.font.family.numbers
                     font.letterSpacing: root.editorial ? -1.2 : 0
-                    color: root.editorial ? Appearance.editorial.ink : Appearance.colors.colOnSurface
+                    color: root.clockInk
 
-                    layer.enabled: Appearance.effectsEnabled && !root._zzz && !root.editorial
+                    layer.enabled: root.castsShadow(color)
                     layer.effect: DropShadow {
                         horizontalOffset: 0
                         verticalOffset: 3
@@ -609,9 +643,9 @@ MouseArea {
                     font.family: root.editorial ? Appearance.editorial.displayFamily : Appearance.font.family.title
                     font.letterSpacing: root.editorial ? 1.1 : 0.5
                     font.capitalization: root.editorial ? Font.AllUppercase : Font.MixedCase
-                    color: root.editorial ? Appearance.editorial.muted : Appearance.colors.colOnSurface
+                    color: root.dateInk
 
-                    layer.enabled: Appearance.effectsEnabled && !root._zzz && !root.editorial
+                    layer.enabled: root.castsShadow(color)
                     layer.effect: DropShadow {
                         horizontalOffset: 0
                         verticalOffset: 1
@@ -660,9 +694,9 @@ MouseArea {
                         font.family: root.editorial ? Appearance.editorial.displayFamily : Appearance.font.family.title
                         font.letterSpacing: root.editorial ? 1.1 : 0.5
                         font.capitalization: root.editorial ? Font.AllUppercase : Font.MixedCase
-                        color: root.editorial ? Appearance.editorial.muted : Appearance.colors.colOnSurface
+                        color: root.dateInk
 
-                        layer.enabled: Appearance.effectsEnabled && !root._zzz && !root.editorial
+                        layer.enabled: root.castsShadow(color)
                         layer.effect: DropShadow {
                             horizontalOffset: 0; verticalOffset: 1; radius: 8; samples: 17
                             color: Qt.rgba(0, 0, 0, 0.4)
@@ -1023,9 +1057,9 @@ MouseArea {
                     font.family: root.editorial ? Appearance.font.family.numbers : Appearance.font.family.main
                     font.weight: root.editorial ? Font.DemiBold : Font.Normal
                     font.letterSpacing: root.editorial ? 0.6 : 0
-                    color: root.editorial ? Appearance.editorial.muted : Appearance.colors.colOnSurfaceVariant
+                    color: root.noticeInk
 
-                    layer.enabled: Appearance.effectsEnabled && !root._zzz && !root.editorial
+                    layer.enabled: root.castsShadow(color)
                     layer.effect: DropShadow {
                         horizontalOffset: 0
                         verticalOffset: 1
@@ -1086,9 +1120,9 @@ MouseArea {
                     text: parent.getWeatherIconWithTime(Weather.data?.wCode ?? "113")
                     iconSize: 44
                     fill: 0
-                    color: root.editorial ? Appearance.editorial.accent : Appearance.colors.colOnSurface
+                    color: root.footInk
                     
-                    layer.enabled: Appearance.effectsEnabled && !root._zzz && !root.editorial
+                    layer.enabled: root.castsShadow(color)
                     layer.effect: DropShadow {
                         horizontalOffset: 0
                         verticalOffset: 2
@@ -1107,9 +1141,9 @@ MouseArea {
                         font.pixelSize: Math.round(26 * Appearance.fontSizeScale)
                         font.weight: root.editorial ? Font.Medium : Font.Light
                         font.family: root.editorial ? Appearance.font.family.numbers : Appearance.font.family.main
-                        color: root.editorial ? Appearance.editorial.ink : Appearance.colors.colOnSurface
+                        color: root.footInk
 
-                        layer.enabled: Appearance.effectsEnabled && !root._zzz && !root.editorial
+                        layer.enabled: root.castsShadow(color)
                         layer.effect: DropShadow {
                             horizontalOffset: 0
                             verticalOffset: 1
@@ -1127,9 +1161,9 @@ MouseArea {
                         font.weight: root.editorial ? Font.DemiBold : Font.Normal
                         font.letterSpacing: root.editorial ? 0.7 : 0
                         font.capitalization: root.editorial ? Font.AllUppercase : Font.MixedCase
-                        color: root.editorial ? Appearance.editorial.muted : Appearance.colors.colOnSurfaceVariant
+                        color: root.footQuiet
 
-                        layer.enabled: Appearance.effectsEnabled && !root._zzz && !root.editorial
+                        layer.enabled: root.castsShadow(color)
                         layer.effect: DropShadow {
                             horizontalOffset: 0
                             verticalOffset: 1
@@ -1155,12 +1189,12 @@ MouseArea {
             font.weight: root.editorial ? Font.DemiBold : Font.Normal
             font.letterSpacing: root.editorial ? 1.2 : 0
             font.capitalization: root.editorial ? Font.AllUppercase : Font.MixedCase
-            color: root.editorial ? Appearance.editorial.muted : Appearance.colors.colOnSurfaceVariant
+            color: root.hintInk
             opacity: root.showHintText ? hintOpacity : 0
             
-            property real hintOpacity: 0.7
+            property real hintOpacity: 1
             
-            layer.enabled: Appearance.effectsEnabled && !root._zzz && !root.editorial
+            layer.enabled: root.castsShadow(color)
             layer.effect: DropShadow {
                 horizontalOffset: 0
                 verticalOffset: 1
@@ -1181,7 +1215,7 @@ MouseArea {
                 target: clockView
                 function onVisibleChanged() {
                     if (clockView.visible) {
-                        hintText.hintOpacity = 0.7
+                        hintText.hintOpacity = 1
                         hintFadeTimer.restart()
                     }
                 }
@@ -1370,13 +1404,13 @@ MouseArea {
                 font.weight: root.editorial ? Appearance.editorial.titleWeight : Font.Medium
                 font.family: root.editorial ? Appearance.editorial.displayFamily : Appearance.font.family.main
                 font.letterSpacing: root.editorial ? Appearance.editorial.titleTracking : 0
-                color: root.editorial ? Appearance.editorial.paperOnInk : Appearance.colors.colOnSurface
+                color: root.editorial ? Appearance.editorial.paperOnInk : root.loginInk
                 
                 // Stagger animation (delayed)
                 opacity: Math.min(1, Math.max(0, loginContent.animProgress * 3 - 0.3))
                 transform: Translate { y: (1 - Math.min(1, Math.max(0, loginContent.animProgress * 3 - 0.3))) * 15 }
                 
-                layer.enabled: Appearance.effectsEnabled && !root._zzz && !root.editorial
+                layer.enabled: root.castsShadow(color)
                 layer.effect: DropShadow {
                     horizontalOffset: 0
                     verticalOffset: 1
@@ -1640,9 +1674,9 @@ MouseArea {
                     text: Translation.tr("Touch sensor to unlock")
                     font.pixelSize: Appearance.font.pixelSize.small
                     font.family: Appearance.font.family.main
-                    color: root.editorial ? Appearance.editorial.paperOnInk : Appearance.colors.colOnSurfaceVariant
+                    color: root.editorial ? Appearance.editorial.paperOnInk : root.loginInk
                     
-                    layer.enabled: Appearance.effectsEnabled && !root._zzz && !root.editorial
+                    layer.enabled: root.castsShadow(color)
                     layer.effect: DropShadow {
                         horizontalOffset: 0
                         verticalOffset: 1
@@ -1731,9 +1765,9 @@ MouseArea {
                         fill: 1
                         color: (Battery.isLow && !Battery.isCharging) 
                             ? Appearance.colors.colError 
-                            : (root.editorial ? Appearance.editorial.muted : Appearance.colors.colOnSurfaceVariant)
+                            : root.loginFootInk
                         
-                        layer.enabled: Appearance.effectsEnabled && !root._zzz && !root.editorial
+                        layer.enabled: root.castsShadow(color)
                         layer.effect: DropShadow {
                             horizontalOffset: 0
                             verticalOffset: 1
@@ -1751,9 +1785,9 @@ MouseArea {
                         font.weight: root.editorial ? Font.DemiBold : Font.Normal
                         color: (Battery.isLow && !Battery.isCharging) 
                             ? Appearance.colors.colError 
-                            : (root.editorial ? Appearance.editorial.muted : Appearance.colors.colOnSurfaceVariant)
+                            : root.loginFootInk
                         
-                        layer.enabled: Appearance.effectsEnabled && !root._zzz && !root.editorial
+                        layer.enabled: root.castsShadow(color)
                         layer.effect: DropShadow {
                             horizontalOffset: 0
                             verticalOffset: 1
@@ -1780,9 +1814,9 @@ MouseArea {
                         text: "keyboard"
                         iconSize: 18
                         fill: 1
-                        color: root.editorial ? Appearance.editorial.muted : Appearance.colors.colOnSurfaceVariant
+                        color: root.loginFootInk
                         
-                        layer.enabled: Appearance.effectsEnabled && !root._zzz && !root.editorial
+                        layer.enabled: root.castsShadow(color)
                         layer.effect: DropShadow {
                             horizontalOffset: 0
                             verticalOffset: 1
@@ -1799,9 +1833,9 @@ MouseArea {
                         font.family: root.editorial ? Appearance.editorial.displayFamily : Appearance.font.family.main
                         font.weight: root.editorial ? Font.DemiBold : Font.Normal
                         font.letterSpacing: root.editorial ? 0.8 : 0
-                        color: root.editorial ? Appearance.editorial.muted : Appearance.colors.colOnSurfaceVariant
+                        color: root.loginFootInk
                         
-                        layer.enabled: Appearance.effectsEnabled && !root._zzz && !root.editorial
+                        layer.enabled: root.castsShadow(color)
                         layer.effect: DropShadow {
                             horizontalOffset: 0
                             verticalOffset: 1
