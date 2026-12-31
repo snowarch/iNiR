@@ -4824,5 +4824,6 @@
   "Comes forward": "يأتي إلى الأمام",
   "Only a mark": "علامة فقط",
   "Keeps the pointer inside": "يُبقي المؤشر داخله",
-  "While it has the focus, for games that let it slip to the other screen.": "ما دام التركيز عليه، للألعاب التي يفلت منها المؤشر إلى الشاشة الأخرى."
+  "While it has the focus, for games that let it slip to the other screen.": "ما دام التركيز عليه، للألعاب التي يفلت منها المؤشر إلى الشاشة الأخرى.",
+  "There is no keyboard layout called %1. Try us, es, latam or de.": "لا يوجد تخطيط لوحة مفاتيح باسم %1. جرّب us أو es أو latam أو de."
 }

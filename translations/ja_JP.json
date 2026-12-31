@@ -4824,5 +4824,6 @@
   "Comes forward": "前面に出る",
   "Only a mark": "印だけ付ける",
   "Keeps the pointer inside": "ポインターを中に留める",
-  "While it has the focus, for games that let it slip to the other screen.": "フォーカスがある間。ポインターが別の画面に抜けてしまうゲーム向け。"
+  "While it has the focus, for games that let it slip to the other screen.": "フォーカスがある間。ポインターが別の画面に抜けてしまうゲーム向け。",
+  "There is no keyboard layout called %1. Try us, es, latam or de.": "%1 というキーボードレイアウトはありません。us、es、latam、de を試してください。"
 }

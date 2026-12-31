@@ -4824,5 +4824,6 @@
   "Comes forward": "Pasa al frente",
   "Only a mark": "Solo una marca",
   "Keeps the pointer inside": "Retiene el puntero",
-  "While it has the focus, for games that let it slip to the other screen.": "Mientras tiene el foco, para juegos que lo dejan escapar a la otra pantalla."
+  "While it has the focus, for games that let it slip to the other screen.": "Mientras tiene el foco, para juegos que lo dejan escapar a la otra pantalla.",
+  "There is no keyboard layout called %1. Try us, es, latam or de.": "No hay una distribución de teclado llamada %1. Probá us, es, latam o de."
 }

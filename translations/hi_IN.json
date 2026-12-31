@@ -4824,5 +4824,6 @@
   "Comes forward": "सामने आता है",
   "Only a mark": "सिर्फ़ एक निशान",
   "Keeps the pointer inside": "पॉइंटर को अंदर रखता है",
-  "While it has the focus, for games that let it slip to the other screen.": "जब तक फ़ोकस इस पर है, उन गेम के लिए जिनसे पॉइंटर दूसरी स्क्रीन पर निकल जाता है।"
+  "While it has the focus, for games that let it slip to the other screen.": "जब तक फ़ोकस इस पर है, उन गेम के लिए जिनसे पॉइंटर दूसरी स्क्रीन पर निकल जाता है।",
+  "There is no keyboard layout called %1. Try us, es, latam or de.": "%1 नाम का कोई कीबोर्ड लेआउट नहीं है। us, es, latam या de आज़माएँ।"
 }

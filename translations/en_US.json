@@ -4824,5 +4824,6 @@
   "Comes forward": "Comes forward",
   "Only a mark": "Only a mark",
   "Keeps the pointer inside": "Keeps the pointer inside",
-  "While it has the focus, for games that let it slip to the other screen.": "While it has the focus, for games that let it slip to the other screen."
+  "While it has the focus, for games that let it slip to the other screen.": "While it has the focus, for games that let it slip to the other screen.",
+  "There is no keyboard layout called %1. Try us, es, latam or de.": "There is no keyboard layout called %1. Try us, es, latam or de."
 }
