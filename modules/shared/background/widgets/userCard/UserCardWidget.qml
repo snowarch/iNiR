@@ -292,7 +292,9 @@ AbstractBackgroundWidget {
                     root.widgetSemanticOnContainer(root.widgetPrimaryRole), 0.90)
                 colRipple: ColorUtils.mix(root.widgetSemanticContainer(root.widgetPrimaryRole),
                     root.widgetSemanticOnContainer(root.widgetPrimaryRole), 0.80)
-                onClicked: root.lockScreen()
+                enabled: !GlobalStates.screenLocked
+                opacity: enabled ? 1 : 0.4
+                onClicked: if (!GlobalStates.screenLocked) root.lockScreen()
                 contentItem: RowLayout {
                     spacing: Math.round(6 * root.scaleFactor)
                     Item {
@@ -327,7 +329,9 @@ AbstractBackgroundWidget {
                     root.widgetSemanticOnContainer(root.widgetPrimaryRole), 0.90)
                 colRipple: ColorUtils.mix(root.widgetSemanticContainer(root.widgetPrimaryRole),
                     root.widgetSemanticOnContainer(root.widgetPrimaryRole), 0.80)
-                onClicked: GlobalStates.openSettings()
+                enabled: !GlobalStates.screenLocked
+                opacity: enabled ? 1 : 0.4
+                onClicked: if (!GlobalStates.screenLocked) GlobalStates.openSettings()
                 contentItem: MaterialSymbol {
                     anchors.centerIn: parent
                     text: "settings"
@@ -474,12 +478,14 @@ AbstractBackgroundWidget {
                     spacing: Math.round(5 * root.scaleFactor)
                     Repeater {
                         model: [
-                            { icon: "lock", action: () => root.lockScreen() },
-                            { icon: "settings", action: () => GlobalStates.openSettings() },
-                            { icon: "power_settings_new", action: () => GlobalStates.sessionOpen = true }
+                            { icon: "lock", lockedOff: true, action: () => { if (!GlobalStates.screenLocked) root.lockScreen() } },
+                            { icon: "settings", lockedOff: true, action: () => { if (!GlobalStates.screenLocked) GlobalStates.openSettings() } },
+                            { icon: "power_settings_new", lockedOff: false, action: () => GlobalStates.sessionOpen = true }
                         ]
                         RippleButton {
                             required property var modelData
+                            enabled: !(GlobalStates.screenLocked && modelData.lockedOff)
+                            opacity: enabled ? 1 : 0.4
                             implicitWidth: Math.round(30 * root.scaleFactor)
                             implicitHeight: implicitWidth
                             buttonRadius: Math.round(6 * root.scaleFactor)
