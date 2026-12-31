@@ -37,10 +37,16 @@ Item {
     // Error handling state
     property bool _imageError: false
     onResolvedSourceChanged: root._imageError = false
+    // A theme may lack the app's icon and the generic one too. A caller that asks for no fallback draws its own.
+    readonly property string _themed: root.isFileUrl ? (root._imageError ? root.fallback : "")
+        : root.resolvedSource.replace(/^image:\/\/icon\//, "").replace(/\?.*$/, "")
+    readonly property bool found: root.isFileUrl && !root._imageError
+        || root._themed.length > 0 && Quickshell.iconPath(root._themed, true).length > 0
 
     Loader {
         anchors.fill: parent
         sourceComponent: {
+            if (!root.found && root.fallback.length > 0) return markKind
             if (root._imageError) return fallbackKind
             if (root.isFileUrl) return imageKind
             return iconKind
@@ -92,7 +98,17 @@ Item {
         }
     }
     
-    // 3. Last Resort Fallback
+    // 3. No icon anywhere: the kit's own window mark, never a hole
+    Component {
+        id: markKind
+        MaterialSymbol {
+            text: "web_asset"
+            iconSize: root.iconSize
+            color: root.color
+        }
+    }
+
+    // 4. The picture failed: the generic icon
     Component {
         id: fallbackKind
         Kirigami.Icon {
