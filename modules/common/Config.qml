@@ -663,8 +663,15 @@ Singleton {
                 root.mascotInstances = root._cloneObject(mascotData);
                 root._mascotSnapshotForInject = ({});
             }
+            // A write that changes nothing is never acknowledged, and one in flight for ever holds every save after it.
+            const text = root._qtJson(root._jsonMirror) + "\n";
+            if (text === configFileView.text()) {
+                root._endWriteFlight("");
+                return;
+            }
             root._writeInFlight = true;
-            configFileView.setText(root._qtJson(root._jsonMirror) + "\n");
+            configFileView.setText(text);
+            writeFlightGuard.restart();
         } catch (e) { root._writeInFlight = false; }
     }
 
