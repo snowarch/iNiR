@@ -1244,12 +1244,15 @@ Singleton {
         if (previousWindows.length !== nextWindows.length)
             return true
 
-        const previousById = new Map()
-        for (const window of previousWindows)
-            previousById.set(window.id, window)
-
-        for (const window of nextWindows) {
-            const previous = previousById.get(window.id)
+        let previousById
+        for (let i = 0; i < nextWindows.length; ++i) {
+            const window = nextWindows[i]
+            let previous = previousWindows[i]
+            if (previous === window) continue
+            if (previous.id !== window.id) {
+                if (!previousById) previousById = new Map(previousWindows.map(w => [w.id, w]))
+                previous = previousById.get(window.id)
+            }
             if (!previous)
                 return true
             if (previous.app_id !== window.app_id
@@ -1277,13 +1280,14 @@ Singleton {
         // Usar _pendingWindows si hay cambios pendientes, o windows actual
         const currentList = _windowsDirty ? _pendingWindows : windows
         const updatedWindows = [...currentList]
+        const indices = data.changes.length > 1 ? new Map(currentList.map((w, i) => [w.id, i])) : null
         let hasChanges = false
 
         for (const change of data.changes) {
             const windowId = change[0]
             const layoutData = change[1]
 
-            const windowIndex = updatedWindows.findIndex(w => w.id === windowId)
+            const windowIndex = indices ? (indices.get(windowId) ?? -1) : updatedWindows.findIndex(w => w.id === windowId)
             if (windowIndex < 0)
                 continue
 
@@ -1711,14 +1715,26 @@ Singleton {
         if (windows.length === 0)
             return []
 
+        return matchToplevels(sortWindowsByLayout(windows), toplevels)
+    }
+
+    function matchToplevels(ordered, toplevels) {
+        // Only handles of the same application can match. Keep protocol order
+        // within each bucket: the first equal-scoring title wins.
+        const byApp = new Map()
+        for (const handle of toplevels) {
+            const id = handle.appId
+            const group = byApp.get(id)
+            if (group) group.push(handle)
+            else byApp.set(id, [handle])
+        }
         const usedToplevels = new Set()
         const enrichedToplevels = []
-
-        for (const niriWindow of sortWindowsByLayout(windows)) {
+        for (const niriWindow of ordered) {
             let bestMatch = null
             let bestScore = -1
 
-            for (const toplevel of toplevels) {
+            for (const toplevel of byApp.get(niriWindow.app_id) ?? []) {
                 if (usedToplevels.has(toplevel))
                     continue
 
@@ -1839,34 +1855,7 @@ Singleton {
 
         const workspaceWindows = windows.filter(window =>
             window.workspace_id === currentWorkspaceId)
-        const usedToplevels = new Set()
-        const result = []
-
-        for (const niriWindow of workspaceWindows) {
-            let bestMatch = null
-            let bestScore = -1
-
-            for (const toplevel of toplevels) {
-                if (usedToplevels.has(toplevel))
-                    continue
-
-                const score = matchToplevelToWindow(toplevel, niriWindow)
-                if (score > bestScore) {
-                    bestScore = score
-                    bestMatch = toplevel
-                    if (score === 3)
-                        break
-                }
-            }
-
-            if (!bestMatch || bestScore <= 0)
-                continue
-
-            usedToplevels.add(bestMatch)
-            result.push(enrichToplevel(bestMatch, niriWindow))
-        }
-
-        return result
+        return matchToplevels(workspaceWindows, toplevels)
     }
 
     // ========== TILING LAYOUTS ==========

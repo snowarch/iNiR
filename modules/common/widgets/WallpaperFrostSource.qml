@@ -17,7 +17,8 @@ Item {
     property real brightness: 0
     readonly property Item host: root.QsWindow.contentItem ?? null
     readonly property string recipeKey: JSON.stringify(["frost", clear.recipeKey, root.blur, root.blurMax, root.grain, root.saturation, root.contrast, root.brightness])
-    readonly property Item leader: root.active ? WallpaperMaterialPool.leader(root) : null
+    property Item provider: null
+    readonly property Item leader: root.active && root.provider?.host === root.host ? root.provider : null
     readonly property bool direct: root.blur <= 0 && root.saturation === 0 && root.contrast === 0 && root.brightness === 0
     readonly property Item localTexture: root.direct ? clear.texture : frost.item
     readonly property bool localReady: clear.ready && (root.direct || frost.item !== null)
@@ -27,20 +28,11 @@ Item {
     width: clear.width
     height: clear.height
     opacity: 0
-    function syncRequest(): void {
-        if (root.active && root.host) WallpaperMaterialPool.register(root)
-        else WallpaperMaterialPool.unregister(root)
-    }
-    onActiveChanged: syncTimer.restart()
-    onHostChanged: syncTimer.restart()
-    onRecipeKeyChanged: syncTimer.restart()
-    Component.onCompleted: syncTimer.restart()
+    onActiveChanged: WallpaperMaterialPool.sync(root)
+    onHostChanged: WallpaperMaterialPool.sync(root)
+    onRecipeKeyChanged: if (root.active) WallpaperMaterialPool.sync(root)
+    Component.onCompleted: WallpaperMaterialPool.sync(root)
     Component.onDestruction: WallpaperMaterialPool.unregister(root)
-    Timer {
-        id: syncTimer
-        interval: 0
-        onTriggered: root.syncRequest()
-    }
     WallpaperMaterialSource {
         id: clear
         active: root.active && root.leader === root

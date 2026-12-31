@@ -19,7 +19,8 @@ Item {
         || root.wallpaperUrl === WallpaperListener.wallpaperUrlForScreen(root.screen)
         || root.wallpaperUrl === Wallpapers.effectiveWallpaperUrl
     readonly property string recipeKey: JSON.stringify(["clear", root.output, root.desktop ? root.path : root.wallpaperUrl, root.live, root.grain])
-    readonly property Item leader: root.active ? WallpaperMaterialPool.leader(root) : null
+    property Item provider: null
+    readonly property Item leader: root.active && root.provider?.host === root.host ? root.provider : null
     readonly property var desktopWindow: root.desktop && !Wallpapers.desktopShowsBackdrop ? root.QsWindow.window : null
     readonly property Item desktopLayer: root.desktopWindow?.wallpaperLayer ?? null
     // The full scene may be sampled directly only when it maps exactly to
@@ -40,20 +41,11 @@ Item {
     width: root.screen?.width ?? 0
     height: root.screen?.height ?? 0
     opacity: 0
-    function syncRequest(): void {
-        if (root.active && root.host) WallpaperMaterialPool.register(root)
-        else WallpaperMaterialPool.unregister(root)
-    }
-    onActiveChanged: syncTimer.restart()
-    onHostChanged: syncTimer.restart()
-    onRecipeKeyChanged: syncTimer.restart()
-    Component.onCompleted: syncTimer.restart()
+    onActiveChanged: WallpaperMaterialPool.sync(root)
+    onHostChanged: WallpaperMaterialPool.sync(root)
+    onRecipeKeyChanged: if (root.active) WallpaperMaterialPool.sync(root)
+    Component.onCompleted: WallpaperMaterialPool.sync(root)
     Component.onDestruction: WallpaperMaterialPool.unregister(root)
-    Timer {
-        id: syncTimer
-        interval: 0
-        onTriggered: root.syncRequest()
-    }
     Loader {
         id: renderer
         anchors.fill: parent

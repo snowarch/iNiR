@@ -1075,18 +1075,23 @@ ShellRoot {
             readonly property bool criticalWanted: family.chosen
                 && (family.criticalUsed || GlobalStates.bootGreetingStill || !family.greetingDue)
             onCriticalWantedChanged: if (family.criticalWanted && !family.criticalUsed) Qt.callLater(() => { if (family.criticalWanted) family.criticalUsed = true })
-            LazyLoader {
-                id: greetingPart
-                source: family.greeting
+            // Constructing a welcome can update the plugin registry. Resolve
+            // its URL once outside the loader's synchronous source binding.
+            function syncGreeting(): void {
+                greetingPart.source = family.greeting
                     ? (Plugins.part(family.modelData, "greeting") || Plugins.baseUrl("modules/shared/bootGreeting/BootGreeting.qml"))
                     : ""
+            }
+            onGreetingChanged: Qt.callLater(family.syncGreeting)
+            LazyLoader {
+                id: greetingPart
                 active: greetingPart.source !== ""
                 // The parts compile on the loader's thread while the welcome enters, and are made once it stands still:
                 // compiled only then, they kept the welcome up a second longer. Started with the welcome, they held
                 // its own compile back 1.4 s (a nest).
                 onItemChanged: if (greetingPart.item) {
-                    family.compile("critical", part => family.criticalCompiled = part)
-                    family.compile("panels", part => family.panelsCompiled = part)
+                    if (!family.criticalCompiled) family.criticalCompiled = family.compile("critical")
+                    if (!family.panelsCompiled) family.panelsCompiled = family.compile("panels")
                 }
             }
 
@@ -1125,19 +1130,19 @@ ShellRoot {
             // reads these lines and rolls the family back (robust-update.sh, restart_shell_and_verify).
             property var criticalCompiled: null
             property var panelsCompiled: null
-            function compile(name: string, done: var): void {
+            function compile(name: string): var {
                 const url = Plugins.part(family.modelData, name)
-                if (url === "") return
+                if (url === "") return null
                 const part = Qt.createComponent(url, Component.Asynchronous)
                 const settle = () => {
                     if (part.status === Component.Loading) return
                     if (part.status === Component.Error)
                         console.error(`[Plugins] family ${family.modelData} failed to load: ${part.errorString().trim()}`)
-                    done(part)
                     if (root._transitionInProgress) Qt.callLater(family.finishNow)
                 }
                 if (part.status === Component.Loading) part.statusChanged.connect(settle)
                 else settle()
+                return part
             }
             onCriticalUsedChanged: {
                 if (!family.criticalUsed) {
@@ -1145,14 +1150,14 @@ ShellRoot {
                     return
                 }
                 console.info(`[Plugins] family ${family.modelData} loading`)
-                family.compile("critical", part => family.criticalCompiled = part)
+                if (!family.criticalCompiled) family.criticalCompiled = family.compile("critical")
             }
             onPanelsUsedChanged: {
                 if (!family.panelsUsed) {
                     family.panelsCompiled = null
                     return
                 }
-                family.compile("panels", part => family.panelsCompiled = part)
+                if (!family.panelsCompiled) family.panelsCompiled = family.compile("panels")
             }
             readonly property bool up: panelParts.item !== null
             readonly property bool standing: criticalParts.item !== null
@@ -1185,6 +1190,7 @@ ShellRoot {
             }
             onUpChanged: if (family.up) console.info(`[Plugins] family ${family.modelData} loaded`)
             Component.onCompleted: {
+                if (family.greeting) Qt.callLater(family.syncGreeting)
                 family.criticalUsed = family.criticalUsed || family.criticalWanted
                 family.panelsUsed = family.panelsUsed || family.panelsWanted
             }
@@ -1192,14 +1198,14 @@ ShellRoot {
             // loading reads the source too: neither runtime starts a load asked for before its component came
             LazyLoader {
                 id: criticalParts
-                source: family.criticalUsed && family.criticalCompiled ? Plugins.part(family.modelData, "critical") : ""
+                source: family.criticalUsed && family.criticalCompiled?.status === Component.Ready ? Plugins.part(family.modelData, "critical") : ""
                 loading: family.criticalWanted && criticalParts.source !== ""
                 activeAsync: family.criticalWanted && criticalParts.source !== ""
             }
 
             LazyLoader {
                 id: panelParts
-                source: family.panelsUsed && family.panelsCompiled ? Plugins.part(family.modelData, "panels") : ""
+                source: family.panelsUsed && family.panelsCompiled?.status === Component.Ready ? Plugins.part(family.modelData, "panels") : ""
                 loading: family.panelsWanted && panelParts.source !== ""
                 activeAsync: family.panelsWanted && panelParts.source !== ""
             }

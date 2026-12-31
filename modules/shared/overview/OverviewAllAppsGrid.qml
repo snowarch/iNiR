@@ -445,6 +445,8 @@ Item {
         }
         onPointerDragActiveChanged: {
             if (appBtn.pointerDragActive && appBtn.desktopEntryId.length > 0) {
+                // Qt loads the drag pixmap synchronously. Only the dragged row needs one.
+                appDragProxy.Drag.imageSource = Quickshell.iconPath(String(appBtn.entry?.icon ?? ""), "application-x-executable")
                 appBtn.nativeApplicationDragActive = true
                 root.applicationDragActive = true
                 appBtn.suppressClick = true
@@ -526,8 +528,6 @@ Item {
             Drag.mimeData: ({
                 "application/x-inir-desktop-entry": appBtn.desktopEntryId
             })
-            Drag.imageSource: Quickshell.iconPath(
-                String(appBtn.entry?.icon ?? ""), "application-x-executable")
             Drag.imageSourceSize: Qt.size(52, 52)
             Drag.hotSpot: Qt.point(26, 26)
             Drag.active: appBtn.nativeApplicationDragActive && appBtn.desktopEntryId.length > 0
@@ -535,6 +535,7 @@ Item {
                 appDragProxy.x = 0
                 appDragProxy.y = 0
                 appBtn.nativeApplicationDragActive = false
+                appDragProxy.Drag.imageSource = ""
                 root.applicationDragActive = false
                 if (dropAction === Qt.CopyAction)
                     GlobalStates.closeOverview()

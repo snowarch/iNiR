@@ -112,8 +112,8 @@ Item { // Wrapper
     }
 
     function focusFirstItem() {
-        if (root.actionMode && actionModeView.visible) {
-            actionModeView.focusFirstItem()
+        if (actionLoader.item?.visible) {
+            actionLoader.item.focusFirstItem()
         } else if (appResults.visible && appResults.count > 0) {
             appResults.currentIndex = 0
             root.focusAppResultCurrentOrFirst()
@@ -500,41 +500,50 @@ Item { // Wrapper
             ColorAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
         }
 
-        RegaliaPlate {
+        Loader {
             anchors.fill: parent
-            visible: Appearance.regaliaEverywhere && !root.islandStyle
-            fillColor: root.showResults ? Appearance.regalia.bg1 : Appearance.regalia.barSurfaceFloating
-            radius: searchWidgetContent.radius
-            inset: root.showResults ? Appearance.regalia.surfaceInset : Appearance.regalia.controlInset
-            elevated: true
-            glassEnabled: true
+            active: Appearance.regaliaEverywhere && !root.islandStyle
+            visible: active
+            sourceComponent: RegaliaPlate {
+                fillColor: root.showResults ? Appearance.regalia.bg1 : Appearance.regalia.barSurfaceFloating
+                radius: searchWidgetContent.radius
+                inset: root.showResults ? Appearance.regalia.surfaceInset : Appearance.regalia.controlInset
+                elevated: true
+                glassEnabled: true
+            }
         }
 
 
         // Collapsed search: a CLEAN plate (just the left category accent bar). The
         // search field is a small control — no ghost text, tape or frame labels.
-        ZzzGraphicPlate {
+        Loader {
             anchors.fill: parent
-            visible: root.zzzEverywhere && !root.showResults && !root.islandStyle
-            accentColor: Appearance.zzz.accent
+            active: root.zzzEverywhere && !root.showResults && !root.islandStyle
+            visible: active
+            sourceComponent: ZzzGraphicPlate {
+                accentColor: Appearance.zzz.accent
+            }
         }
 
         // Expanded results: a large surface, so a restrained backdrop is welcome —
         // a faint ghost mark only, no ticks/burst noise.
-        ZzzPanelBackdrop {
+        Loader {
             anchors.fill: parent
-            visible: root.zzzEverywhere && root.showResults && !root.islandStyle
-            label: "RESULTS"
-            index: "RX"
-            ghostText: "RESULT"
-            accentColor: Appearance.zzz.accent
-            showTicks: false
-            showBurst: false
-            showGrid: false
-            horizontalBias: 0.1
-            verticalBias: 0.04
-            ghostWidthFactor: 0.8
-            ghostStrength: 0.7
+            active: root.zzzEverywhere && root.showResults && !root.islandStyle
+            visible: active
+            sourceComponent: ZzzPanelBackdrop {
+                label: "RESULTS"
+                index: "RX"
+                ghostText: "RESULT"
+                accentColor: Appearance.zzz.accent
+                showTicks: false
+                showBurst: false
+                showGrid: false
+                horizontalBias: 0.1
+                verticalBias: 0.04
+                ghostWidthFactor: 0.8
+                ghostStrength: 0.7
+            }
         }
 
         Behavior on implicitHeight {
@@ -567,6 +576,7 @@ Item { // Wrapper
 
             SearchBar {
                 id: searchBar
+                actionModeView: actionLoader.item
                 property real verticalPadding: 4
                 Layout.fillWidth: true
                 Layout.leftMargin: root.zzzEverywhere ? 18 : 10
@@ -591,14 +601,17 @@ Item { // Wrapper
             }
 
             // ── Action Mode View (replaces normal results when in / mode) ──
-            ActionModeView {
-                id: actionModeView
+            Loader {
+                id: actionLoader
                 Layout.fillWidth: true
-                visible: root.actionMode && root.showResults
-                query: root.actionQuery
-                availableHeight: root.resultsAvailableHeight
-                onActionExecuted: GlobalStates.overviewOpen = false
-                onReturnToSearch: root.focusSearchInput()
+                active: root.actionMode && root.showResults
+                visible: active
+                sourceComponent: ActionModeView {
+                    query: root.actionQuery
+                    availableHeight: root.resultsAvailableHeight
+                    onActionExecuted: GlobalStates.overviewOpen = false
+                    onReturnToSearch: root.focusSearchInput()
+                }
             }
 
             ListView { // App results

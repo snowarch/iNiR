@@ -14,6 +14,7 @@ import Quickshell.Io
 RowLayout {
     id: root
     spacing: Appearance.editorialEverywhere ? Math.round(10 * Appearance.editorial.spacing) : 6
+    property Item actionModeView: null
     property bool animateWidth: false
     property alias searchInput: searchInput
     property string searchingText

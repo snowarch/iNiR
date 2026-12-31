@@ -81,8 +81,7 @@ Item {
         }
         return true
     }
-    function composition(): real {
-        const r = root.sceneRect()
+    function composition(r: rect): real {
         let opacity = 1
         for (let item = root; item; item = item.parent) {
             if (!item.visible) return -1
@@ -93,20 +92,17 @@ Item {
         }
         return opacity
     }
-    // The composed opacity if the item may move out now, else −1.
-    function eligible(): real {
-        if (!root.live || !root.allowed || root.stay || !root.hostCalm || root.content === null || root.width <= 0 || root.height <= 0)
-            return -1
-        const opacity = root.composition()
-        return opacity <= 0.001 ? -1 : opacity
-    }
+    // An inactive visualizer has no reason to wake up with every host frame.
+    readonly property bool tracking: root.live && root.allowed && !root.stay && root.hostCalm
+        && root.visible && root.content !== null && root.width > 0 && root.height > 0
     // Every host frame is a chance something moved it: a changed rect, scale, opacity or gate brings it home at
     // once, in that same frame; an unchanged one starts (or keeps) the settle before it moves out again.
     // A fade is motion too: a changed opacity brings it home, as a changed rect does.
     function evaluate(): void {
-        const opacity = root.eligible()
-        if (opacity < 0) { root.away = false; settle.stop(); return }
+        if (!root.tracking) { root.away = false; settle.stop(); return }
         const r = root.sceneRect()
+        const opacity = root.composition(r)
+        if (opacity <= 0.001) { root.away = false; settle.stop(); return }
         const same = Math.abs(opacity - root.composedOpacity) < 0.001
             && Math.abs(r.x - root.restRect.x) < 0.01 && Math.abs(r.y - root.restRect.y) < 0.01
             && Math.abs(r.width - root.width) < 0.01 && Math.abs(r.height - root.height) < 0.01
@@ -122,9 +118,10 @@ Item {
         id: settle
         interval: root.settleMs
         onTriggered: {
-            const opacity = root.eligible()
-            if (opacity < 0) return
+            if (!root.tracking) return
             const r = root.sceneRect()
+            const opacity = root.composition(r)
+            if (opacity <= 0.001) return
             if (Math.abs(opacity - root.composedOpacity) < 0.001 && Math.abs(r.x - root.restRect.x) < 0.01 && Math.abs(r.y - root.restRect.y) < 0.01
                 && Math.abs(r.width - root.width) < 0.01 && Math.abs(r.height - root.height) < 0.01) {
                 root.placedRect = r
@@ -134,16 +131,12 @@ Item {
         }
     }
     Connections {
-        target: root.hostWindow
+        target: root.tracking ? root.hostWindow : null
         function onAfterAnimating(): void { root.evaluate() }
     }
-    onLiveChanged: root.evaluate()
-    onAllowedChanged: root.evaluate()
-    onStayChanged: root.evaluate()
-    onHostCalmChanged: root.evaluate()
-    onVisibleChanged: root.evaluate()
-    onWidthChanged: root.evaluate()
-    onHeightChanged: root.evaluate()
+    onTrackingChanged: root.evaluate()
+    onWidthChanged: if (root.tracking) root.evaluate()
+    onHeightChanged: if (root.tracking) root.evaluate()
     Component.onCompleted: root.evaluate()
 
     // In place: always built (it keeps its state for an instant return), drawing only while home.
