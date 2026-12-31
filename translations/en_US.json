@@ -4826,5 +4826,7 @@
   "Keeps the pointer inside": "Keeps the pointer inside",
   "While it has the focus, for games that let it slip to the other screen.": "While it has the focus, for games that let it slip to the other screen.",
   "There is no keyboard layout called %1. Try us, es, latam or de.": "There is no keyboard layout called %1. Try us, es, latam or de.",
-  "Rec": "Rec"
+  "Rec": "Rec",
+  "Enter your password to restart": "Enter your password to restart",
+  "Enter your password to shut down": "Enter your password to shut down"
 }

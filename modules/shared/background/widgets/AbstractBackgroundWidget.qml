@@ -64,6 +64,8 @@ AbstractWidget {
         root._setOutputValues(values)
     }
     property bool visibleWhenLocked: false
+    // A lock that shows this widget may let its buttons answer; what it does there is the face's to decide.
+    property bool interactiveWhenLocked: false
     property int widgetIndex: 0 // stable base stacking order
     readonly property string editInstanceKey: root.outputName + "::" + root.configEntryName
     readonly property bool editSelected: GlobalStates.widgetEditMode
@@ -234,7 +236,7 @@ AbstractWidget {
         * (root.familyFaced ? 1 : root.widgetOpacity * root.dimOpacity)
         * (root.stackPresent ? 1 : 0)
         * (1 - root.absorb)
-    enabled: !GlobalStates.screenLocked
+    enabled: !GlobalStates.screenLocked || (root.interactiveWhenLocked && !GlobalStates.widgetEditMode)
     Behavior on opacity {
         animation: NumberAnimation { duration: Appearance.animation.elementMoveFast.duration; easing.type: Appearance.animation.elementMoveFast.type; easing.bezierCurve: Appearance.animation.elementMoveFast.bezierCurve }
     }

@@ -1950,6 +1950,7 @@ MouseArea {
         }
         
         if (event.key === Qt.Key_Escape) {
+            root.context.resetTargetAction()
             if (root.context.currentText.length > 0) {
                 root.context.currentText = ""
             } else if (root.showLoginView && root.currentView === "login") {

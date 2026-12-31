@@ -4826,5 +4826,7 @@
   "Keeps the pointer inside": "Retient le pointeur",
   "While it has the focus, for games that let it slip to the other screen.": "Tant qu'elle a le focus, pour les jeux qui le laissent filer sur l'autre écran.",
   "There is no keyboard layout called %1. Try us, es, latam or de.": "Aucune disposition de clavier ne s'appelle %1. Essayez us, es, latam ou de.",
-  "Rec": "Enr"
+  "Rec": "Enr",
+  "Enter your password to restart": "Saisissez votre mot de passe pour redémarrer",
+  "Enter your password to shut down": "Saisissez votre mot de passe pour éteindre"
 }

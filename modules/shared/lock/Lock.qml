@@ -68,6 +68,8 @@ Scope {
     Connections {
         target: GlobalStates
         function onScreenLockedChanged(): void {
+            // The session screen neither waits under the lock nor outlives it.
+            GlobalStates.sessionOpen = false
             root.writeRecoveryState(GlobalStates.screenLocked)
         }
     }

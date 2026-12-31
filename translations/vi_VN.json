@@ -4826,5 +4826,7 @@
   "Keeps the pointer inside": "Giữ con trỏ bên trong",
   "While it has the focus, for games that let it slip to the other screen.": "Khi đang có tiêu điểm, cho các trò chơi để con trỏ lọt sang màn hình khác.",
   "There is no keyboard layout called %1. Try us, es, latam or de.": "Không có bố cục bàn phím nào tên %1. Hãy thử us, es, latam hoặc de.",
-  "Rec": "Ghi"
+  "Rec": "Ghi",
+  "Enter your password to restart": "Nhập mật khẩu để khởi động lại",
+  "Enter your password to shut down": "Nhập mật khẩu để tắt máy"
 }

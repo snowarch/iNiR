@@ -4826,5 +4826,7 @@
   "Keeps the pointer inside": "Menahan penunjuk di dalam",
   "While it has the focus, for games that let it slip to the other screen.": "Selama mendapat fokus, untuk gim yang membiarkannya lolos ke layar lain.",
   "There is no keyboard layout called %1. Try us, es, latam or de.": "Tidak ada tata letak keyboard bernama %1. Coba us, es, latam, atau de.",
-  "Rec": "Rek"
+  "Rec": "Rek",
+  "Enter your password to restart": "Masukkan kata sandi untuk memulai ulang",
+  "Enter your password to shut down": "Masukkan kata sandi untuk mematikan"
 }

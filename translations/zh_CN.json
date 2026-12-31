@@ -4826,5 +4826,7 @@
   "Keeps the pointer inside": "将指针留在窗口内",
   "While it has the focus, for games that let it slip to the other screen.": "获得焦点期间，适合指针会滑到另一块屏幕的游戏。",
   "There is no keyboard layout called %1. Try us, es, latam or de.": "没有名为 %1 的键盘布局。请尝试 us、es、latam 或 de。",
-  "Rec": "录制"
+  "Rec": "录制",
+  "Enter your password to restart": "输入密码以重启",
+  "Enter your password to shut down": "输入密码以关机"
 }

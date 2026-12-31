@@ -4826,5 +4826,7 @@
   "Keeps the pointer inside": "Удерживает указатель",
   "While it has the focus, for games that let it slip to the other screen.": "Пока окно в фокусе — для игр, из которых он ускользает на другой экран.",
   "There is no keyboard layout called %1. Try us, es, latam or de.": "Нет раскладки клавиатуры с именем %1. Попробуйте us, es, latam или de.",
-  "Rec": "Зап"
+  "Rec": "Зап",
+  "Enter your password to restart": "Введите пароль, чтобы перезагрузить",
+  "Enter your password to shut down": "Введите пароль, чтобы выключить"
 }

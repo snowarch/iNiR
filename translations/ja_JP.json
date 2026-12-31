@@ -4826,5 +4826,7 @@
   "Keeps the pointer inside": "ポインターを中に留める",
   "While it has the focus, for games that let it slip to the other screen.": "フォーカスがある間。ポインターが別の画面に抜けてしまうゲーム向け。",
   "There is no keyboard layout called %1. Try us, es, latam or de.": "%1 というキーボードレイアウトはありません。us、es、latam、de を試してください。",
-  "Rec": "録画"
+  "Rec": "録画",
+  "Enter your password to restart": "再起動するにはパスワードを入力",
+  "Enter your password to shut down": "電源を切るにはパスワードを入力"
 }

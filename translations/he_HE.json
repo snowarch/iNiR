@@ -4826,5 +4826,7 @@
   "Keeps the pointer inside": "שומרת את הסמן בפנים",
   "While it has the focus, for games that let it slip to the other screen.": "כל עוד המיקוד עליה, למשחקים שהסמן בורח מהם למסך האחר.",
   "There is no keyboard layout called %1. Try us, es, latam or de.": "אין פריסת מקלדת בשם %1. נסו us, es, latam או de.",
-  "Rec": "הקלטה"
+  "Rec": "הקלטה",
+  "Enter your password to restart": "יש להזין סיסמה כדי להפעיל מחדש",
+  "Enter your password to shut down": "יש להזין סיסמה כדי לכבות"
 }
