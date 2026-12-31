@@ -306,7 +306,8 @@ Singleton {
         required property string translationsDir
         signal languagesScanned(var languages)
 
-        command: ["find", translationScanner.translationsDir, "-maxdepth", "1", "-type", "f", "-name", "*.json", "-exec", "basename", "{}", ".json", ";"]
+        // -L: a package may link the folder or its files.
+        command: ["find", "-L", translationScanner.translationsDir, "-maxdepth", "1", "-type", "f", "-name", "*.json", "-printf", "%f\\n"]
         running: false
 
         stdout: StdioCollector {
@@ -314,7 +315,7 @@ Singleton {
             onStreamFinished: {
                 const output = languagesCollector.text ?? "";
                 const files = output.trim().length > 0
-                    ? output.trim().split('\n').map(f => f.trim()).filter(f => f.length > 0)
+                    ? output.trim().split('\n').map(f => f.trim().replace(/\.json$/, "")).filter(f => f.length > 0)
                     : [];
                 translationScanner.languagesScanned(files);
             }
