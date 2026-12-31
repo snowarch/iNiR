@@ -630,7 +630,7 @@ Item { // Wrapper
                 bottomMargin: root.zzzEverywhere ? 14 : 10
                 spacing: root.zzzEverywhere ? 6 : 2
                 KeyNavigation.up: searchBar
-                highlightMoveDuration: 100
+                ListCursor { id: cursor; view: appResults; duration: Appearance.animationsEnabled ? 100 : 0 }
 
                 // One cursor for the keys and the pointer, which takes it once it moves: resting where the list opens
                 // or scrolls by marks nothing.
@@ -639,12 +639,14 @@ Item { // Wrapper
                     id: hand
                     onHoveredChanged: if (!hovered) appResults.restedAt = Qt.point(-1, -1)
                     onPointChanged: {
-                        const at = hand.point.scenePosition, rested = appResults.restedAt
+                        // Worked out before the new place is written: a point read from a property follows the property.
+                        const at = hand.point.position, first = appResults.restedAt.x < 0
+                        const moved = Math.abs(at.x - appResults.restedAt.x) + Math.abs(at.y - appResults.restedAt.y) >= 1
                         appResults.restedAt = Qt.point(at.x, at.y)
-                        if (rested.x < 0 || Math.abs(at.x - rested.x) + Math.abs(at.y - rested.y) < 1) return
-                        const here = appResults.contentItem.mapFromItem(null, at.x, at.y)
+                        if (first || !moved) return
+                        const here = appResults.contentItem.mapFromItem(appResults, at.x, at.y)
                         const row = appResults.indexAt(here.x, here.y)
-                        if (row >= 0) appResults.currentIndex = row
+                        if (row >= 0) cursor.point(() => appResults.currentIndex = row)
                     }
                 }
 
