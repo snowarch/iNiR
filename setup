@@ -1915,8 +1915,7 @@ run_webengine() {
         restart_shell_and_verify 30 || rc=$?
         # as after an update: qs-rs that won't load goes back to Quickshell rather than leave no shell
         if ((rc == 1)) && command -v qs >/dev/null 2>&1; then
-            prebuilt_runtime_off
-            restart_shell_and_verify 30 && rc=0 && tui_warn "qs-rs did not start here, so the shell runs on Quickshell; inir update tries qs-rs again"
+            prebuilt_try_quickshell && rc=0 && tui_warn "qs-rs did not start here, so the shell runs on Quickshell; inir update tries qs-rs again"
         fi
     else
         bash "${REPO_ROOT}/scripts/inir" restart >/dev/null 2>&1 || rc=1
@@ -2618,8 +2617,7 @@ run_update() {
             local verified=$?
             # qs-rs that won't load on this machine: the same version on Quickshell before going back
             if ((verified == 1)) && [[ -L "$(_prebuilt_home)/runtime/current" ]] && command -v qs >/dev/null 2>&1; then
-                prebuilt_runtime_off
-                restart_shell_and_verify 30 && {
+                prebuilt_try_quickshell && {
                     verified=0
                     tui_warn "qs-rs did not start here, so the shell runs on Quickshell; inir update tries qs-rs again"
                 }

@@ -159,9 +159,17 @@ prebuilt_files_legacy_service() {
     fi
 }
 
-# prebuilt_runtime_off: the shell back on Quickshell when qs-rs did not load (the launcher takes runtime/current
-# first); the next update tries again
-prebuilt_runtime_off() { rm -f "$(_prebuilt_home)/runtime/current"; }
+# prebuilt_try_quickshell: the shell back on Quickshell when qs-rs did not load (the launcher takes runtime/current
+# first); the next update tries again. When Quickshell fails too, qs-rs was not the cause and keeps its link
+prebuilt_try_quickshell() {
+    local link have
+    link="$(_prebuilt_home)/runtime/current"
+    have="$(readlink "$link" 2>/dev/null)"
+    rm -f "$link"
+    restart_shell_and_verify 30 && return 0
+    [[ -z "$have" ]] || ln -sfn "$have" "$link"
+    return 1
+}
 
 # shell_qs_running: the binary of the inir shell running now (qs-rs or Quickshell), read from Quickshell's run dir as
 # the launcher does (scripts/inir running_shell_qs); its pid lands in SHELL_QS_PID when called outside $(...).
