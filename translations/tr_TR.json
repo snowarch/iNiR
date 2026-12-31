@@ -4825,5 +4825,6 @@
   "Only a mark": "Yalnızca bir işaret",
   "Keeps the pointer inside": "İşaretçiyi içeride tutar",
   "While it has the focus, for games that let it slip to the other screen.": "Odak ondayken; işaretçiyi diğer ekrana kaçıran oyunlar için.",
-  "There is no keyboard layout called %1. Try us, es, latam or de.": "%1 adında bir klavye düzeni yok. us, es, latam veya de deneyin."
+  "There is no keyboard layout called %1. Try us, es, latam or de.": "%1 adında bir klavye düzeni yok. us, es, latam veya de deneyin.",
+  "Rec": "Kayıt"
 }

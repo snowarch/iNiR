@@ -4825,5 +4825,6 @@
   "Only a mark": "Solo un segno",
   "Keeps the pointer inside": "Trattiene il puntatore",
   "While it has the focus, for games that let it slip to the other screen.": "Finché ha il focus, per i giochi che lo lasciano scappare sull'altro schermo.",
-  "There is no keyboard layout called %1. Try us, es, latam or de.": "Non esiste un layout di tastiera chiamato %1. Prova us, es, latam o de."
+  "There is no keyboard layout called %1. Try us, es, latam or de.": "Non esiste un layout di tastiera chiamato %1. Prova us, es, latam o de.",
+  "Rec": "Reg"
 }

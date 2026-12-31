@@ -4825,5 +4825,6 @@
   "Only a mark": "표시만",
   "Keeps the pointer inside": "포인터를 안에 가둠",
   "While it has the focus, for games that let it slip to the other screen.": "포커스가 있는 동안. 포인터가 다른 화면으로 빠져나가는 게임용.",
-  "There is no keyboard layout called %1. Try us, es, latam or de.": "%1(이)라는 키보드 레이아웃이 없습니다. us, es, latam, de 중에서 시도해 보세요."
+  "There is no keyboard layout called %1. Try us, es, latam or de.": "%1(이)라는 키보드 레이아웃이 없습니다. us, es, latam, de 중에서 시도해 보세요.",
+  "Rec": "녹화"
 }
