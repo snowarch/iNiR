@@ -497,7 +497,8 @@ Singleton {
             + "&wind_speed_unit=" + windUnit
             + "&precipitation_unit=" + precipUnit
 
-        openMeteoFetcher.command = ["curl", "-fs", "--max-time", "15", url]
+        // One lost connection is asked again here before the other provider's reading takes over.
+        openMeteoFetcher.command = ["curl", "-fs", "--max-time", "8", "--retry", "1", "--retry-max-time", "20", url]
         openMeteoFetcher.running = true
     }
 
@@ -989,7 +990,7 @@ Singleton {
                 try {
                     root.refineOpenMeteoData(JSON.parse(text))
                 } catch (e) {
-                    console.warn("[Weather] Open-Meteo unavailable, trying wttr.in")
+                    console.info("[Weather] Open-Meteo unavailable, trying wttr.in")
                     root.fetchWttr()
                 }
             }
