@@ -142,6 +142,11 @@ Singleton {
                 ThemePresets.applyPreset(themeId, applyExternal);
             }
         }
+        // A picked preset is also the saved preference, so Auto keeps what was last seen.
+        if (!["auto", "custom"].includes(themeId) && Config.ready
+            && typeof Appearance.m3colors.darkmode === "boolean"
+            && (Config.options?.appearance?.customTheme?.darkmode ?? true) !== Appearance.m3colors.darkmode)
+            Config.setNestedValue("appearance.customTheme.darkmode", Appearance.m3colors.darkmode)
         root._log("[ThemeService] setTheme completed");
     }
 
