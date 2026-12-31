@@ -3757,7 +3757,7 @@
      "args": [
       "index"
      ],
-     "description": "Switch to standalone Window mode and open page `index`",
+     "description": "Switch to window mode and open page `index`",
      "values": [
       "index"
      ]
@@ -3812,7 +3812,7 @@
      "args": [
       "id"
      ],
-     "description": "Open a Hub item in the active Settings host, including a separate Settings process.",
+     "description": "Open a Hub item in the Settings in use, over the desktop or in its window.",
      "values": []
     },
     {
