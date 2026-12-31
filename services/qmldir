@@ -62,6 +62,7 @@ PolkitServiceImpl 1.0 PolkitServiceImpl.qml
 CompositorRules 1.0 CompositorRules.qml
 CompositorHyprland 1.0 CompositorHyprland.qml
 CompositorJay 1.0 CompositorJay.qml
+CompositorJayKeyboard 1.0 CompositorJayKeyboard.qml
 singleton PowerProfilePersistence 1.0 PowerProfilePersistence.qml
 singleton Privacy 1.0 Privacy.qml
 singleton Recolour 1.0 Recolour.qml

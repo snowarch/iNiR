@@ -278,6 +278,12 @@ Singleton {
         }
     }
 
+    readonly property var jayKeyboard: jayKeyboardLoader.item
+    LazyLoader {
+        id: jayKeyboardLoader
+        active: root.isJay
+        component: CompositorJayKeyboard {}
+    }
     Connections {
         target: ToplevelManager
         enabled: root.isJay

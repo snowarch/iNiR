@@ -80,7 +80,10 @@ Singleton {
     }
 
     function logout() {
-        NiriService.quit();
+        if (CompositorService.isJay)
+            Quickshell.execDetached(["jay", "quit"])
+        else
+            NiriService.quit()
     }
 
     function launchTaskManager() {

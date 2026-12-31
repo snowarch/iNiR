@@ -1648,9 +1648,11 @@ Singleton {
 
     // ========== KEYBOARD ==========
     function switchLayout() {
+        if (CompositorService.isJay) return CompositorService.jayKeyboard?.step(1) ?? false
         return send({ "Action": { "SwitchLayout": { "layout": "Next" } } })
     }
     function switchLayoutPrevious() {
+        if (CompositorService.isJay) return CompositorService.jayKeyboard?.step(-1) ?? false
         return send({ "Action": { "SwitchLayout": { "layout": "Prev" } } })
     }
 

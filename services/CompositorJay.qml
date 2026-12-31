@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "JayKeymap.js" as JayKeymap
 
 Scope {
     id: root
@@ -44,6 +45,9 @@ Scope {
         "hardware-cursor": "use-hardware-cursor",
         "middle-paste": "middle-click-paste",
         "simple-im": "simple-im.enabled",
+        "keyboard-layout": "keymap.rmlvo.layout",
+        "keyboard-variant": "keymap.rmlvo.variants",
+        "keyboard-options": "keymap.rmlvo.options",
         "repeat-rate": "repeat-rate.rate",
         "repeat-delay": "repeat-rate.delay",
         "transaction-timeout": "transactions.transaction-timeout.millis",
@@ -100,6 +104,12 @@ Scope {
         if (root.writing?.key === key) return root.writing.value
         const found = root.readKey(key ?? "")
         if (found !== undefined) return found
+        // A keymap written as XKB text still says which layouts it holds.
+        if (typeof root.settings.keymap === "string" && spec.key.startsWith("keyboard-")) {
+            const written = JayKeymap.read(root.settings.keymap, () => "").layouts
+            const parts = spec.key === "keyboard-layout" ? written.map(l => l.layout) : spec.key === "keyboard-variant" ? written.map(l => l.variant) : []
+            return parts.some(Boolean) ? parts.join(",") : ""
+        }
         if (spec.key === "title-font") return root.readKey("theme.font") ?? spec.fallback
         if (spec.key === "focused-border-color") return root.readKey("theme.border-color") ?? spec.fallback
         return spec.fallback
@@ -123,7 +133,12 @@ Scope {
         else if (spec.kind === "switch") next = next === true
         else if (spec.kind === "text") {
             next = String(next).trim()
-            if (!next.length || (spec.key.endsWith("color") && !/^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(next))) {
+            if (spec.key === "keyboard-layout") {
+                next = next.split(/[\s,]+/).filter(Boolean).join(",") || "us"
+                const known = CompositorService.jayKeyboard?.names ?? {}
+                const unknown = Object.keys(known).length ? next.split(",").find(name => !known[name]) : undefined
+                if (unknown) { root.fail(Translation.tr("There is no keyboard layout called %1. Try us, es, latam or de.").arg(unknown)); return }
+            } else if (!spec.key.startsWith("keyboard-") && (!next.length || (spec.key.endsWith("color") && !/^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(next)))) {
                 root.config.error = Translation.tr("Enter a valid Jay colour or font name.")
                 root.config.errorFile = root.path
                 root.config.revision++

@@ -7,7 +7,7 @@ import qs.modules.common
 import qs.services
 
 /**
- * The active keyboard layout's name and xkb code for indicators, from NiriService (Niri and Hyprland).
+ * The active keyboard layout's name and xkb code for indicators, from NiriService (every compositor).
  */
 Singleton {
     id: root
@@ -35,8 +35,6 @@ Singleton {
     }
 
     function syncFromNiri() {
-        if (!CompositorService.isNiri || typeof NiriService === "undefined")
-            return;
         const names = NiriService.keyboardLayoutNames || [];
         root.layoutCodes = names;
         root.currentLayoutName = NiriService.getCurrentKeyboardLayoutName();
@@ -83,13 +81,9 @@ Singleton {
 
     Connections {
         target: NiriService
-        enabled: CompositorService.isNiri
         function onKeyboardLayoutNamesChanged() { root.syncFromNiri(); }
         function onCurrentKeyboardLayoutIndexChanged() { root.syncFromNiri(); }
     }
 
-    Component.onCompleted: {
-        if (CompositorService.isNiri)
-            root.syncFromNiri();
-    }
+    Component.onCompleted: root.syncFromNiri()
 }
