@@ -9,10 +9,12 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs
 import qs.modules.common
 import qs.services
 
-// Settings as its own window: the family whose Settings is in use draws it (its plugin.json part `settingsApp`).
+// Settings in a process of its own, for when no shell runs (`inir settings-window`): the family whose Settings is in use
+// draws it, with the same window the shell opens (its plugin.json part `settingsWindow`; `settingsApp` in older ones).
 ShellRoot {
     id: root
 
@@ -30,7 +32,21 @@ ShellRoot {
         Qt.quit()
     }
     onSettledChanged: root._quitIfNone()
+    // The window opens on the page the launcher named, and the process ends with it.
+    readonly property bool shown: GlobalStates.settingsWindowOpen
+    onShownChanged: if (!root.shown) Qt.quit()
+    function _ask(): void {
+        const page = Quickshell.env("QS_SETTINGS_PAGE") ?? ""
+        const number = parseInt(page)
+        GlobalStates.settingsOverlayRequestedSection = Quickshell.env("QS_SETTINGS_SECTION") ?? ""
+        if (!isNaN(number)) GlobalStates.settingsOverlayRequestedPage = number
+        else GlobalStates.settingsOverlayRequestedKey = page
+        GlobalStates.settingsWindowOpen = true
+    }
     Component.onCompleted: {
+        Quickshell.watchFiles = false
+        Config.readWriteDelay = 0
+        root._ask()
         if (root.configReady) ThemeService.applyCurrentTheme()
         const item = Quickshell.env("QS_SETTINGS_HUB_ITEM") ?? ""
         if (item.length > 0) Hub.navigateToItem(item)
@@ -49,5 +65,5 @@ ShellRoot {
         }
     }
 
-    FamilyPartLoader { id: app; family: Plugins.settingsFamily; part: "settingsApp"; when: Config.ready && Translation.ready }
+    FamilyPartLoader { id: app; family: Plugins.settingsFamily; part: Plugins.part(Plugins.settingsFamily, "settingsWindow").length > 0 ? "settingsWindow" : "settingsApp"; when: Config.ready && Translation.ready }
 }

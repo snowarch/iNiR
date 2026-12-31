@@ -527,7 +527,7 @@ QtObject {
     // Arranging and power: what every widget shares.
     readonly property var sharedRows: [
         { section: "widgets", group: "Arranging", label: "Edit desktop widgets", description: "Carry a widget near another and it lines up; drop it on one that is taken and it finds the nearest free spot. Hold Alt to place it freely.",
-            kind: "action", button: "Edit", run: () => { GlobalStates.settingsOverlayOpen = false; GlobalStates.setWidgetEditMode(true) },
+            kind: "action", button: "Edit", run: () => { GlobalStates.closeSettings(); GlobalStates.setWidgetEditMode(true) },
             keywords: ["arrange", "move", "edit", "drag", "editar", "mover"] },
         { section: "widgets", group: "Arranging", label: "Snap", description: "To the grid, the screen's edges and centre, and the widgets around.", path: "background.widgets.editGrid.snap", kind: "switch", fallback: true,
             keywords: ["snap", "magnet", "grid", "align", "guides", "imán", "alinear"] },

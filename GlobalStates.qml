@@ -124,7 +124,8 @@ Singleton {
     // ("widgets", "orbit"), never its position, which moves whenever a page is added.
     property var settingsPageKeys: []
     property int settingsOverlayCurrentPage: -1 // Published by whichever overlay chrome is loaded
-    // iRiS Settings as a window: open or toggle with it mapped but not focused brings it forward instead.
+    property bool settingsWindowOpen: false // Settings as a window of the shell
+    // Settings as a window: open or toggle with it mapped but not focused brings it forward instead.
     property bool settingsWindowBehind: false
     property int settingsRaiseRequest: 0
     // Files or wallpapers are being picked over what is open. The surface under the picker lets go of the keyboard, or
@@ -144,13 +145,16 @@ Singleton {
         root._openSettings(index, String(root.settingsPageKeys[index] ?? ""), section)
     }
 
-    // Inside the shell when the Settings in use has no window, or brings an overlay (`settingsHost`) and the person
-    // asked for it; its own window otherwise.
+    // Over the desktop when the Settings in use has no window, or brings an overlay (`settingsHost`) and the person
+    // asked for it; a window otherwise. The window belongs to the shell (part `settingsWindow`): a process of its own
+    // booted a second shell to show it, and every change reached this one through the file.
     function _settingsInShell(): bool {
         const family = Plugins.settingsFamily
-        if (Plugins.part(family, "settingsApp").length === 0) return true
+        if (Plugins.part(family, "settingsWindow").length === 0 && Plugins.part(family, "settingsApp").length === 0) return true
         return Plugins.part(family, "settingsHost").length > 0 && Boolean(Plugins.setting(family, "settingsOverlay", false))
     }
+    // A family from before `settingsWindow` keeps its process.
+    function _settingsHasWindow(): bool { return Plugins.part(Plugins.settingsFamily, "settingsWindow").length > 0 }
 
     // Overlay or window is the Settings family's own choice (plugin.json `settings.settingsOverlay`).
     function setSettingsOverlay(on: bool): void {
@@ -160,13 +164,15 @@ Singleton {
 
     function _openSettings(index: int, key: string, section): void {
         const requestedSection = String(section ?? "")
-        if (root._settingsInShell()) {
+        const overlay = root._settingsInShell()
+        if (overlay || root._settingsHasWindow()) {
             // The name goes last: iRiS Settings acts when it changes, with the section already there.
             root.settingsOverlayRequestedSection = requestedSection
             root.settingsOverlayRequestedPage = index
             root.settingsOverlayRequestedKey = key
-            if (root.settingsOverlayOpen) root.settingsRaiseRequest++
-            root.settingsOverlayOpen = true
+            if (overlay ? root.settingsOverlayOpen : root.settingsWindowOpen) root.settingsRaiseRequest++
+            if (overlay) root.settingsOverlayOpen = true
+            else root.settingsWindowOpen = true
         } else {
             // Each window knows its pages by name; the number is for callers that only have one.
             const args = ["env", `QS_SETTINGS_PAGE=${key.length > 0 ? key : index}`]
@@ -181,6 +187,9 @@ Singleton {
         if (root._settingsInShell()) {
             if (root.settingsOverlayOpen) root.settingsRaiseRequest++
             root.settingsOverlayOpen = true
+        } else if (root._settingsHasWindow()) {
+            if (root.settingsWindowOpen) root.settingsRaiseRequest++
+            root.settingsWindowOpen = true
         } else {
             Quickshell.execDetached([Directories.inir, "settings-window"])
         }
@@ -190,9 +199,28 @@ Singleton {
         if (root._settingsInShell()) {
             if (root.settingsOverlayOpen && root.settingsWindowBehind) root.settingsRaiseRequest++
             else root.settingsOverlayOpen = !root.settingsOverlayOpen
+        } else if (root._settingsHasWindow()) {
+            if (root.settingsWindowOpen && root.settingsWindowBehind) root.settingsRaiseRequest++
+            else root.settingsWindowOpen = !root.settingsWindowOpen
         } else {
             Quickshell.execDetached([Directories.inir, "settings-window", "--toggle"])
         }
+    }
+
+    // Whichever way it is open.
+    function closeSettings(): void {
+        root.settingsOverlayOpen = false
+        root.settingsWindowOpen = false
+    }
+
+    // From the overlay to a window or back, on the page being read (its name or its number; -1 where it was left).
+    function moveSettings(overlay: bool, page): void {
+        root.closeSettings()
+        root.setSettingsOverlay(overlay)
+        const number = parseInt(page)
+        if (isNaN(number)) root.openSettingsAt(String(page), "")
+        else if (number >= 0) root.openSettingsPage(number, "")
+        else root.openSettings()
     }
 
     function setSettingsNativeDialogVisible(dialogKey: string, visible: bool): void {

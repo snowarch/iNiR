@@ -625,7 +625,7 @@ Singleton {
 
     // Panels opening and closing, whichever family draws them.
     readonly property var _panelFlags: ["sidebarLeftOpen", "sidebarRightOpen", "overviewOpen", "searchOpen", "sessionOpen",
-        "settingsOverlayOpen", "controlPanelOpen", "dashboardOpen", "clipboardOpen", "wallpaperSelectorOpen", "cheatsheetOpen",
+        "settingsOverlayOpen", "settingsWindowOpen", "controlPanelOpen", "dashboardOpen", "clipboardOpen", "wallpaperSelectorOpen", "cheatsheetOpen",
         "mediaControlsOpen", "familyQuickSettingsOpen", "familyNotificationsOpen"]
     readonly property int openPanels: root._panelFlags.filter(flag => GlobalStates[flag] === true).length
     property int _openPanelsBefore: 0
@@ -642,6 +642,9 @@ Singleton {
         target: GlobalStates
         function onSettingsOverlayOpenChanged(): void {
             if (GlobalStates.settingsOverlayOpen) root.refreshPacks()
+        }
+        function onSettingsWindowOpenChanged(): void {
+            if (GlobalStates.settingsWindowOpen) root.refreshPacks()
         }
         function onScreenLockedChanged(): void {
             if (!GlobalStates.shellEntryReady) return

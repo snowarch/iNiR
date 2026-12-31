@@ -49,7 +49,8 @@ empty and the base falls back:
 shell.qml             -> Plugins.part(family, "critical")      first frame
 shell.qml             -> Plugins.part(family, "panels")        everything else
 shell.qml             -> Plugins.part(id, "panel")             a component's panel, worn with the families it lists
-settings.qml          -> Plugins.part(family, "settingsApp")   its Settings window (iRiS keeps Settings in the shell)
+shell.qml             -> Plugins.part(family, "settingsWindow")   its Settings window, inside the shell (SettingsWindow)
+settings.qml          -> the same window in a process of its own, for when no shell runs
 welcome.qml           -> Plugins.part(family, "welcome")       its own steps in the first-run wizard
 shared surfaces       -> Plugins.part(family, "lockSurface")   what a family draws on a shared surface
 ShellLayoutController -> Plugins.part(family, "layout")        where its bar, dock and sidebars sit

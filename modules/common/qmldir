@@ -21,3 +21,4 @@ singleton Voice 1.0 Voice.qml
 ToastManager 1.0 ToastManager.qml
 KeepWarm 1.0 KeepWarm.qml
 NetworkTraffic 1.0 NetworkTraffic.qml
+SettingsWindow 1.0 SettingsWindow.qml

@@ -1,7 +1,7 @@
 //@ pragma UseQApplication
 //@ pragma NativeTextRendering
 //@ pragma ShellId inir
-// The shell's own windows are its Settings (iRiS's window mode): they wear iNiR Settings' desktop entry and icon.
+// The shell's own windows are its Settings: they wear iNiR Settings' desktop entry and icon.
 //@ pragma AppId inir-settings
 //@ pragma Env QS_NO_RELOAD_POPUP=1
 //@ pragma DefaultEnv QT_LOGGING_RULES=quickshell.dbus.properties=false;quickshell.dbus.objectmanager.warning=false;qt.qpa.wayland.textinput.warning=false;qt.svg.warning=false
@@ -745,25 +745,15 @@ ShellRoot {
         }
         /// Switch to overlay mode and open Settings
         function openOverlay(): void {
-            GlobalStates.setSettingsOverlay(true)
-            GlobalStates.settingsOverlayOpen = true
+            GlobalStates.moveSettings(true, -1)
         }
         /// Switch to overlay mode, open Settings and keep the page, or jump to a page by its number
         function openOverlayAt(index: int): void {
-            if (index >= 0)
-                GlobalStates.settingsOverlayRequestedPage = index
-            GlobalStates.setSettingsOverlay(true)
-            GlobalStates.settingsOverlayOpen = true
+            GlobalStates.moveSettings(true, index)
         }
-        /// Switch to standalone Window mode and open page `index`
+        /// Switch to window mode and open page `index`
         function openWindowAt(index: int): void {
-            const args = ["env"]
-            if (index >= 0)
-                args.push(`QS_SETTINGS_PAGE=${index}`)
-            args.push(Directories.inir, "settings-window")
-            Quickshell.execDetached(args)
-            GlobalStates.setSettingsOverlay(false)
-            GlobalStates.settingsOverlayOpen = false
+            GlobalStates.moveSettings(false, index)
         }
         /// Kept for scripts from before Settings had one layout: opens the overlay at page `index`
         function setOverlayStyle(style: string, index: int): void {
@@ -802,11 +792,11 @@ ShellRoot {
             GlobalStates.openSettingsAt(key, "")
             return key
         }
-        /// Open a Hub item in the active Settings host, including a separate Settings process.
+        /// Open a Hub item in the Settings in use, over the desktop or in its window.
         function openHubItem(id: string): string {
             if (!/^[a-z0-9][a-z0-9-]{0,46}[a-z0-9]$/.test(id))
                 return "invalid item id"
-            if (GlobalStates._settingsInShell()) {
+            if (GlobalStates._settingsInShell() || GlobalStates._settingsHasWindow()) {
                 Hub.requestedId = id
                 Hub.ensureLoaded()
                 GlobalStates.openSettingsAt("hub", "")
@@ -832,6 +822,13 @@ ShellRoot {
 
     // The Settings in use may keep a host in the shell (its plugin.json part `settingsHost`): page names, overlay.
     FamilyPartLoader { family: Plugins.settingsFamily; part: "settingsHost"; when: Config.ready }
+    // Its window (part `settingsWindow`), built while it is open. A family that has none takes no window over.
+    FamilyPartLoader {
+        family: Plugins.settingsFamily
+        part: "settingsWindow"
+        when: Config.ready && GlobalStates.settingsWindowOpen
+        onUrlChanged: if (url.length === 0) GlobalStates.settingsWindowOpen = false
+    }
 
     // === Panel Loaders ===
     // Keep one permanent IPC router so mode/family changes never overlap two
