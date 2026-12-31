@@ -607,21 +607,17 @@ Singleton {
 
     // JSON in the layout the adapter writes (Qt's indented form: sorted keys, empty containers on two lines, a final
     // newline). The mirror wrote JSON.stringify's layout right after each adapter save, so every start rewrote the whole
-    // file into the other form with the same values.
-    function _qtJson(value, depth = 0): string {
-        const pad = "    ".repeat(depth), inner = "    ".repeat(depth + 1);
-        if (Array.isArray(value)) {
-            if (value.length === 0) return "[\n" + pad + "]";
-            return "[\n" + value.map(v => inner + root._qtJson(v === undefined || typeof v === "function" ? null : v, depth + 1))
-                .join(",\n") + "\n" + pad + "]";
-        }
-        if (value !== null && typeof value === "object") {
-            const keys = Object.keys(value).filter(k => value[k] !== undefined && typeof value[k] !== "function").sort();
-            if (keys.length === 0) return "{\n" + pad + "}";
-            return "{\n" + keys.map(k => inner + JSON.stringify(k) + ": " + root._qtJson(value[k], depth + 1)).join(",\n")
-                + "\n" + pad + "}";
-        }
-        return JSON.stringify(value) ?? "null";
+    // file into the other form with the same values. The engine writes the text; only the order and the empty containers
+    // are ours: a string per value in JavaScript held the main thread ~100 ms a save.
+    function _qtJson(value): string {
+        const sorted = node => {
+            if (Array.isArray(node)) return node.map(sorted);
+            if (node === null || typeof node !== "object") return node;
+            const out = {};
+            for (const key of Object.keys(node).sort()) out[key] = sorted(node[key]);
+            return out;
+        };
+        return JSON.stringify(sorted(value), null, 4).replace(/^( *)(.*)(\[|\{)(\]|\})(,?)$/gm, "$1$2$3\n$1$4$5");
     }
 
     // Fallback: write the mirror directly when writeAdapter() doesn't emit onSaved.

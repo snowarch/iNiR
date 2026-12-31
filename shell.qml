@@ -172,7 +172,7 @@ ShellRoot {
         if (root._greetingEntering)
             root._shellEntryHeld = true
         else
-            shellEntryTimer.start()
+            root._shellEntryDue = true
     }
     // Still, or closed before its entrance ended (a click): either way the desktop is built from here.
     on_GreetingEnteringChanged: {
@@ -180,7 +180,7 @@ ShellRoot {
             return
         root._shellEntryHeld = false
         console.info("[Boot] T+" + (Date.now() - root._bootCompletedAt) + "ms: welcome still")
-        shellEntryTimer.start()
+        root._shellEntryDue = true
     }
     Timer {
         interval: 2500
@@ -194,14 +194,23 @@ ShellRoot {
         onTriggered: GlobalStates.desktopReady = true
     }
 
-    // Shell entry animation: panels start hidden, slide in after a brief delay
-    // 200ms is enough for LazyLoader panels to be created on warm cache;
-    // on cold boot the progressive slide-in is better UX than extra blank time
-    // Tier 1-2: Implicit — UI-critical services load with panels (Audio, Battery, etc.)
+    // The desktop comes in as it is ready, never on a clock: the family's first part (wallpaper, bar) is made whole as
+    // soon as it is compiled, its entrance plays once it stands, and the rest follows two frames later. A first part that
+    // is still compiling after 2.5 s (a cold cache on a slow machine) no longer holds the rest back.
+    property bool _shellEntryDue: false
+    property bool _firstPartStands: false
+    readonly property bool _shellEnters: root._shellEntryDue && (root._firstPartStands || shellEntryFailsafe.passed)
+    on_ShellEntersChanged: if (root._shellEnters) shellEntryTimer.start()
+    Timer {
+        id: shellEntryFailsafe
+        property bool passed: false
+        interval: 2500
+        running: root._shellEntryDue && !root._firstPartStands
+        onTriggered: passed = true
+    }
     Timer {
         id: shellEntryTimer
-        // Under the welcome nothing waits on a first frame: the desktop is built out of sight (see deferredInitTimer).
-        interval: Appearance.animationsEnabled && !GlobalStates.bootGreetingOpen ? 200 : 0
+        interval: 0
         repeat: false
         onTriggered: {
             if (!root._bootShellEntryAt) root._bootShellEntryAt = Date.now();
@@ -221,14 +230,10 @@ ShellRoot {
         }
     }
 
-    // Deferred initialization: load non-critical services and panels after the first frame
-    // is rendered, spreading startup work over time to reduce the boot contention burst
-    // Tier 3: T+500ms — display/interaction services needed soon after first frame
+    // Tier 3: the other panels and the display services, once the first part has been drawn.
     Timer {
         id: deferredInitTimer
-        // The tiers are spread out so that a desktop on screen keeps drawing. Under the welcome, which stands still
-        // while they run, they follow at once: spread, they held the welcome up 1.7 s on timers alone.
-        interval: GlobalStates.bootGreetingOpen ? 50 : 500
+        interval: 32
         repeat: false
         onTriggered: {
             root._log("[Boot] T+" + (Date.now() - root._bootCompletedAt) + "ms: Tier 3 (display/interaction)");
@@ -255,12 +260,16 @@ ShellRoot {
         }
     }
 
-    // Tier 4: T+1500ms — background features that can wait (updates, sync, content)
-    // These services do background work (network requests, file I/O) that doesn't affect UX
+    // Tier 4: background work (updates, sync, content). Under the welcome it is done with the rest, so the welcome opens
+    // onto a desktop at rest; on a desktop already in sight it waits until that one stands still.
     property real _bootLateFeaturesAt: 0
+    Connections {
+        target: GlobalStates
+        function onDesktopReadyChanged(): void { if (GlobalStates.desktopReady && lateFeaturesTimer.running) lateFeaturesTimer.restart() }
+    }
     Timer {
         id: lateFeaturesTimer
-        interval: GlobalStates.bootGreetingOpen ? 50 : 1000  // +1000ms after Tier 3 = T+1500ms total
+        interval: GlobalStates.bootGreetingOpen ? 50 : GlobalStates.desktopReady ? 700 : 5000
         repeat: false
         onTriggered: {
             root._log("[Boot] T+" + (Date.now() - root._bootCompletedAt) + "ms: Tier 4 (background features)");
@@ -1120,6 +1129,12 @@ ShellRoot {
                 void criticalParts.item
                 void panelParts.item
             }
+            // At startup there is nothing on screen to keep smooth either: the first part always, the rest while the
+            // welcome covers it.
+            function finishAtBoot(): void {
+                void criticalParts.item
+                if (GlobalStates.bootGreetingOpen) void panelParts.item
+            }
             onPanelsWantedChanged: if (family.panelsWanted) family.panelsUsed = true
             // The switch's curtain lifts once the chosen family stands: lifted on the swap alone, Material was still
             // building its panels on screen for a second or two (his 10-30: "se lagea todo").
@@ -1139,6 +1154,7 @@ ShellRoot {
                     if (part.status === Component.Error)
                         console.error(`[Plugins] family ${family.modelData} failed to load: ${part.errorString().trim()}`)
                     if (root._transitionInProgress) Qt.callLater(family.finishNow)
+                    else if (!GlobalStates.desktopReady) Qt.callLater(family.finishAtBoot)
                 }
                 if (part.status === Component.Loading) part.statusChanged.connect(settle)
                 else settle()
@@ -1161,12 +1177,13 @@ ShellRoot {
             }
             readonly property bool up: panelParts.item !== null
             readonly property bool standing: criticalParts.item !== null
+            Binding { when: family.chosen; target: root; property: "_firstPartStands"; value: family.standing; restoreMode: Binding.RestoreNone }
             // The welcome opens onto a desktop that is whole and still. Let go on the first part alone, it opened while
             // the panels, the late services and the parts' own loaders were still being made and every surface drew
             // its first frames, and its motion fell to 5-8 frames a second over them (a nest, iRiS). Still: the main
             // thread, which makes and draws everything, kept time for 300 ms.
-            readonly property bool settling: family.chosen && family.standing && family.up && root._bootLateFeaturesAt > 0
-                && !GlobalStates.desktopReady
+            readonly property bool settling: family.chosen && family.standing && family.up
+                && (root._bootLateFeaturesAt > 0 || !GlobalStates.bootGreetingOpen) && !GlobalStates.desktopReady
             property real tickAt: 0
             property real stillSince: 0
             property Timer settle: Timer {
