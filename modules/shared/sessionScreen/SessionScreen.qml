@@ -22,12 +22,12 @@ Scope {
     property int current: 0
 
     readonly property var ways: [
-        { icon: "lock", label: Translation.tr("Lock"), run: () => Session.lock() },
-        { icon: "dark_mode", label: Translation.tr("Sleep"), run: () => Session.suspend() }
+        { icon: "lock", label: Translation.tr("Lock[L]"), run: () => Session.lock() },
+        { icon: "dark_mode", label: Translation.tr("Sleep[Shift+S]"), run: () => Session.suspend() }
     ].concat(Session.showHibernateAction ? [{ icon: "mode_cool", label: Translation.tr("Hibernate"), run: () => Session.hibernate() }] : [], [
-        { icon: "logout", label: Translation.tr("Logout"), run: () => Session.logout() },
-        { icon: "restart_alt", label: Translation.tr("Reboot"), run: () => Session.reboot() },
-        { icon: "power_settings_new", label: Translation.tr("Shutdown"), run: () => Session.poweroff() }
+        { icon: "logout", label: Translation.tr("Logout[Shift+L]"), run: () => Session.logout() },
+        { icon: "restart_alt", label: Translation.tr("Reboot[R]"), run: () => Session.reboot() },
+        { icon: "power_settings_new", label: Translation.tr("Shutdown[S]"), run: () => Session.poweroff() }
     ])
     readonly property var others: [
         { icon: "browse_activity", label: Translation.tr("Task Manager"), run: () => Session.launchTaskManager() },
@@ -119,6 +119,13 @@ Scope {
                     else if (event.key === Qt.Key_Up && root.current >= first)
                         root.current = root.current === first ? 0 : first - 1
                     else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) root.choose(root.current)
+
+                    else if (event.key === Qt.Key_L && (event.modifiers & Qt.ShiftModifier)) Session.logout()  // log out
+                    else if (event.key === Qt.Key_S && (event.modifiers & Qt.ShiftModifier)) Session.suspend()                     // sleep
+                    else if (event.key === Qt.Key_L) Session.lock()                      // lock
+                    else if (event.key === Qt.Key_S) Session.poweroff()   // shutdown
+                    else if (event.key === Qt.Key_R) Session.reboot()   // reboot
+
                     else return
                     event.accepted = true
                 }

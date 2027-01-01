@@ -1,0 +1,20 @@
+{
+  "commit": "d4e20ca78",
+  "dependencies": "setup",
+  "installMode": "repo-copy",
+  "install_mode": "repo-copy",
+  "installedAt": "2026-12-31T12:09:05-06:00",
+  "installed_at": "2026-12-31T12:09:05-06:00",
+  "packageManager": "",
+  "packageName": "",
+  "packageUpdateHint": "",
+  "package_manager": "",
+  "package_name": "",
+  "package_update_hint": "",
+  "repoPath": "/home/mal/iNiR",
+  "repo_path": "/home/mal/iNiR",
+  "source": "setup-update",
+  "updateStrategy": "repo-setup",
+  "update_strategy": "repo-setup",
+  "version": "3.3.5"
+}

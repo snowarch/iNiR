@@ -186,3 +186,7 @@ SurfaceBlurRegions 1.0 SurfaceBlurRegions.qml
 CornerBlurRegion 1.0 CornerBlurRegion.qml
 WallpaperContourMaterial 1.0 WallpaperContourMaterial.qml
 UpdateMark 1.0 UpdateMark.qml
+<<<<<<< Updated upstream
+=======
+
+>>>>>>> Stashed changes
