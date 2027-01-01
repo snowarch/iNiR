@@ -120,11 +120,11 @@ Scope {
                         root.current = root.current === first ? 0 : first - 1
                     else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) root.choose(root.current)
 
-                    else if (event.key === Qt.Key_L && (event.modifiers & Qt.ShiftModifier)) root.choose(root.ways.length - 3)  // log out
-                    else if (event.key === Qt.Key_S && (event.modifiers & Qt.ShiftModifier)) root.choose(1)                     // sleep
-                    else if (event.key === Qt.Key_L) root.choose(0)                      // lock
-                    else if (event.key === Qt.Key_S) root.choose(root.ways.length - 1)   // shutdown
-                    else if (event.key === Qt.Key_R) root.choose(root.ways.length - 2)   // reboot
+                    else if (event.key === Qt.Key_L && (event.modifiers & Qt.ShiftModifier)) Session.logout()  // log out
+                    else if (event.key === Qt.Key_S && (event.modifiers & Qt.ShiftModifier)) Session.suspend()                     // sleep
+                    else if (event.key === Qt.Key_L) Session.lock()                      // lock
+                    else if (event.key === Qt.Key_S) Session.poweroff()   // shutdown
+                    else if (event.key === Qt.Key_R) Session.reboot()   // reboot
 
                     else return
                     event.accepted = true
